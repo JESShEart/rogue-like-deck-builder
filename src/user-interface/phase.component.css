@@ -1,13 +1,43 @@
 .phase-container {
-  display: inline-block;
-  margin-top: 4px;
-  background: rgba(255, 255, 255, 0.6);
+  list-style: none;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(10, 16, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 16px;
+  line-height: 1.5;
 }
 
-.phase.passed {
-  background-color: #aaaaaa;
+.phase {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.phase-marker {
+  display: inline-block;
+  width: 18px;
+  text-align: center;
+}
+
+.phase.done {
+  color: #90a4ae;
+}
+
+.phase.done .phase-marker {
+  color: #a5d6a7;
 }
 
 .phase.current {
-  background-color: #cccccc;
+  color: white;
+  font-weight: bold;
+}
+
+.phase.current .phase-marker {
+  color: #fdd835;
+}
+
+.phase.upcoming {
+  color: #607d8b;
 }

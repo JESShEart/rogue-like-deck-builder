@@ -89,15 +89,6 @@
   text-shadow: 0 1px 3px black;
 }
 
-.dev-tools {
-  font-size: 14px;
-  color: black;
-}
-
-.dev-tools button {
-  font-size: 14px;
-}
-
 .outcome {
   position: absolute;
   inset: 0;

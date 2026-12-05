@@ -1,0 +1,58 @@
+.time-travel-panel {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 200px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(10, 16, 24, 0.82);
+  color: white;
+  text-align: center;
+  font-size: 16px;
+}
+
+.time-travel-panel.active {
+  border-color: #80deea;
+  box-shadow: 0 0 12px rgba(128, 222, 234, 0.5);
+}
+
+.time-travel-title {
+  font-size: 13px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #b0bec5;
+  margin-bottom: 6px;
+}
+
+.time-travel-status {
+  font-size: 18px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.time-travel-panel button {
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 8px;
+  background: #263238;
+  color: white;
+  font-size: 16px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.time-travel-panel button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.time-travel-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.time-travel-panel button.resume {
+  flex: 1;
+  border-color: #80deea;
+}
