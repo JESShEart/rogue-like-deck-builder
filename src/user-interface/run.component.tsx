@@ -40,11 +40,9 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
     const node = RunService.currentNode(run);
     return (
       <div className='run'>
-        <div className='encounter-title'>
-          {node && NODE_ICON[node.type]} {run.encounterName}
-        </div>
         <BattleComponent
           key={battleKey}
+          title={`${node ? NODE_ICON[node.type] : ''} ${run.encounterName || ''}`}
           initialState={battle}
           onFinish={(finished) => dispatch({type: 'FINISH_BATTLE', battle: finished.battle})}
         />

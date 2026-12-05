@@ -1,47 +1,97 @@
+/*
+ * Every part of a character has a fixed height, so a new intent, block or
+ * status never pushes the portrait around.
+ */
 .character {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
+  width: 340px;
+  height: 590px;
   text-align: center;
   color: white;
+  border-radius: 12px;
+  box-sizing: border-box;
 }
 
-.drop-highlight {
-  outline: 3px solid #e53935;
-  outline-offset: -3px;
-  border-radius: 8px;
-  background: rgba(229, 57, 53, 0.15);
+.character-hero {
+  width: 400px;
+}
+
+.character-info {
+  flex: 0 0 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  text-shadow: 0 1px 3px black;
 }
 
 .character .intent {
+  height: 36px;
+  line-height: 36px;
+  font-size: 26px;
   font-weight: bold;
   color: #ffcdd2;
-  min-height: 1.2em;
+  white-space: nowrap;
 }
 
-.character .block {
-  color: #90caf9;
+.character .vitals {
+  height: 74px;
+}
+
+.character-name {
+  font-size: 24px;
+  height: 32px;
+  line-height: 32px;
+}
+
+.character-tags {
+  height: 34px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.character .tag {
+  padding: 1px 8px;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.6);
+  font-size: 18px;
   font-weight: bold;
-  min-height: 1.2em;
+}
+
+.tag-block { color: #90caf9; }
+.status-vulnerable { color: #ff8a80; }
+.status-weak { color: #b0bec5; }
+.status-poison { color: #aed581; }
+
+.portrait {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.portrait img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+}
+
+.drop-highlight {
+  outline: 4px solid #e53935;
+  outline-offset: -4px;
+  background: rgba(229, 57, 53, 0.15);
 }
 
 .character.defeated {
   filter: grayscale(1);
   opacity: 0.35;
 }
-
-.character .statuses {
-  min-height: 1.2em;
-  font-size: 12px;
-}
-
-.character .status {
-  display: inline-block;
-  margin: 0 2px;
-  padding: 0 4px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.55);
-}
-
-.status-vulnerable { color: #ff8a80; }
-.status-weak { color: #b0bec5; }
-.status-poison { color: #aed581; }

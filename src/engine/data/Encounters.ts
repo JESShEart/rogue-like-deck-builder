@@ -1,15 +1,28 @@
 import {IEnemyCharacter} from '../battle/ICharacter';
-import {brute, hexer, overlord, raider, stinger, warlord} from './Enemies';
+import {brute, drone, hexer, overlord, raider, stinger, warlord} from './Enemies';
+
+/** The battle screen has room for this many enemies. */
+export const MAX_ENEMIES = 3;
 
 export interface IEncounter {
   readonly name: string;
   readonly enemies: IEnemyCharacter[];
 }
 
+/** Fights on the first two floors: one strong enemy or two weak ones. */
+export const EASY_ENCOUNTERS: IEncounter[] = [
+  {name: 'Lone brute', enemies: [brute]},
+  {name: 'Scouts', enemies: [raider, drone]},
+  {name: 'Stinger nest', enemies: [stinger, drone]},
+];
+
+/** Fights further up the map: two or three enemies. */
 export const NORMAL_ENCOUNTERS: IEncounter[] = [
   {name: 'Raiding party', enemies: [raider, brute]},
   {name: 'Ambush', enemies: [stinger, raider]},
   {name: 'Dark ritual', enemies: [hexer, stinger]},
+  {name: 'Drone swarm', enemies: [drone, drone, drone]},
+  {name: 'War band', enemies: [raider, hexer, drone]},
 ];
 
 export const ELITE_ENCOUNTERS: IEncounter[] = [

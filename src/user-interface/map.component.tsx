@@ -9,9 +9,9 @@ interface IProps {
   onChoose: (nodeId: string) => void;
 }
 
-const WIDTH = 520;
-const FLOOR_HEIGHT = 72;
-const NODE_SIZE = 44;
+const WIDTH = 900;
+const FLOOR_HEIGHT = 96;
+const NODE_SIZE = 60;
 
 /** The run's map, drawn bottom (start) to top (boss), with the paths between floors. */
 export default function MapComponent({map, path, available, onChoose}: IProps) {

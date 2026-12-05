@@ -1,28 +1,101 @@
+/* The battle fills the 1600x900 stage. Every region has a fixed size. */
 .battlefield {
-  width: 1000px;
-  height: 600px;
-  border: 3px solid black;
-  border-radius: 4px;
-  padding: 4px;
-  margin-top: 20px;
-  background-image: url('./background-2.jpg');
-  background-repeat: no-repeat;
-  background-size: cover;
+  position: relative;
+  width: 1600px;
+  height: 900px;
+  background: url('./background-2.jpg') no-repeat center / cover;
   overflow: hidden;
 }
 
-.battlefield {
-  position: relative;
+.battle-top-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 44px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 2px 4px black;
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
 }
 
 .characters {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  height: 590px;
   display: flex;
-  justify-content: space-between;
+}
+
+.hero-zone {
+  flex: 0 0 460px;
+  display: flex;
+  justify-content: center;
+}
+
+/* room for three enemies side by side; fewer are centered */
+.enemy-zone {
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.battle-bottom {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 266px;
+}
+
+.control-panel {
+  position: absolute;
+  left: 16px;
+  bottom: 16px;
+  width: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.control-panel .end-turn {
+  font-size: 24px;
+  font-weight: bold;
+  padding: 10px 28px;
+  border-radius: 10px;
+  border: 3px solid #fdd835;
+  background: #263238;
+  color: white;
+  cursor: pointer;
+}
+
+.control-panel .end-turn:disabled {
+  border-color: #555;
+  color: #888;
+  cursor: default;
 }
 
 .pile-counts {
-  margin-left: 12px;
-  color: white;
+  display: flex;
+  gap: 18px;
+  font-size: 20px;
+  text-shadow: 0 1px 3px black;
+}
+
+.dev-tools {
+  font-size: 14px;
+  color: black;
+}
+
+.dev-tools button {
+  font-size: 14px;
 }
 
 .outcome {
@@ -32,18 +105,18 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 16px;
+  gap: 24px;
   background: rgba(0, 0, 0, 0.6);
   color: white;
   z-index: 50;
 }
 
 .outcome-title {
-  font-size: 56px;
+  font-size: 96px;
   font-weight: bold;
 }
 
 .outcome button {
-  font-size: 20px;
-  padding: 8px 24px;
+  font-size: 32px;
+  padding: 12px 40px;
 }

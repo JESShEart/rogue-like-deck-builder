@@ -17,9 +17,11 @@ interface IProps {
   onFinish?: (battleHistory: IBattleHistory) => void;
   /** Label for the button on the victory or defeat screen. */
   finishLabel?: string;
+  /** Shown in the top bar, such as the encounter's name. */
+  title?: string;
 }
 
-export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue'}: IProps) {
+export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -62,39 +64,52 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       // dropping an untargeted card anywhere on the battlefield plays it on the hero
       {...{[DROP_TARGET_ATTRIBUTE]: battle.hero}}
     >
-      <div className='characters'>
-        {renderCharacter(battle.hero)}
-        {battle.enemyList.map(renderCharacter)}
+      <div className='battle-top-bar'>
+        <span className='battle-title'>{title}</span>
+        <span className='battle-turn'>Turn {battle.turn}</span>
       </div>
-      <HandComponent
-        hand={battle.hand.map((id) => battle.cardMap[id])}
-        drag={drag}
-        handlersFor={handlersFor}
-        isPlayable={isPlayable}
-      />
-      <ManaBarComponent
-        mana={battle.mana}
-        maxMana={battle.maxMana}
-      />
-      <TimeTravelComponent
-        history={history}
-        timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
-        goBack={() => dispatch({type: 'GO_BACK'})}
-        goForward={() => dispatch({type: 'GO_FORWARD'})}
-        resume={() => dispatch({type: 'RESUME'})}
-      />
-      <button
-        onClick={() => dispatch({type: 'END_TURN'})}
-        disabled={!BattleTesterService.isPlayerTurn(battle)}
-      >
-        End Turn
-      </button>
-      Turn {battle.turn}
-      <span className='pile-counts'>
-        Draw pile {battle.deck.length} · Discard {battle.discardPile.length}
-      </span>
-      <div>
-        <PhaseComponent phase={battle.phase}/>
+      <div className='characters'>
+        <div className='hero-zone'>
+          {renderCharacter(battle.hero)}
+        </div>
+        <div className='enemy-zone'>
+          {battle.enemyList.map(renderCharacter)}
+        </div>
+      </div>
+      <div className='battle-bottom'>
+        <div className='control-panel'>
+          <ManaBarComponent
+            mana={battle.mana}
+            maxMana={battle.maxMana}
+          />
+          <button
+            className='end-turn'
+            onClick={() => dispatch({type: 'END_TURN'})}
+            disabled={!BattleTesterService.isPlayerTurn(battle)}
+          >
+            End Turn
+          </button>
+          <div className='pile-counts'>
+            <span title='Draw pile'>🂠 {battle.deck.length}</span>
+            <span title='Discard pile'>♻ {battle.discardPile.length}</span>
+          </div>
+          <div className='dev-tools'>
+            <TimeTravelComponent
+              history={history}
+              timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
+              goBack={() => dispatch({type: 'GO_BACK'})}
+              goForward={() => dispatch({type: 'GO_FORWARD'})}
+              resume={() => dispatch({type: 'RESUME'})}
+            />
+            <PhaseComponent phase={battle.phase}/>
+          </div>
+        </div>
+        <HandComponent
+          hand={battle.hand.map((id) => battle.cardMap[id])}
+          drag={drag}
+          handlersFor={handlersFor}
+          isPlayable={isPlayable}
+        />
       </div>
       {showOutcome && (
         <div className='outcome' role='dialog' aria-label='Battle over'>

@@ -1,56 +1,58 @@
 .run {
+  width: 1600px;
+  height: 900px;
   color: white;
 }
 
 .run-panel {
-  width: 1000px;
-  min-height: 600px;
-  margin-top: 20px;
-  padding: 16px 4px;
-  border: 3px solid black;
-  border-radius: 4px;
-  background: #102027 url('./background-2.jpg') no-repeat center / cover;
-  text-align: center;
   box-sizing: border-box;
+  padding: 24px;
+  text-align: center;
+  background: url('./background-2.jpg') no-repeat center / cover;
 }
 
-.run-panel h1,
+.run-panel h1 {
+  font-size: 64px;
+  margin: 200px 0 24px;
+  text-shadow: 0 2px 6px black;
+}
+
 .run-panel h2 {
-  margin: 8px 0 16px;
+  font-size: 34px;
+  margin: 8px 0 12px;
   text-shadow: 0 2px 4px black;
+}
+
+.run-panel p {
+  font-size: 26px;
 }
 
 .run-status {
   display: flex;
   justify-content: center;
-  gap: 24px;
+  gap: 36px;
+  font-size: 26px;
   font-weight: bold;
 }
 
 .run-message {
   color: #fff59d;
+  margin: 0 0 8px;
 }
 
 .map-legend {
   display: flex;
   justify-content: center;
-  gap: 18px;
-  margin-top: 12px;
-  font-size: 14px;
-}
-
-.encounter-title {
+  gap: 28px;
   margin-top: 12px;
   font-size: 20px;
-  font-weight: bold;
-  color: black;
 }
 
 .reward-choices {
   display: flex;
   justify-content: center;
-  gap: 24px;
-  margin: 24px 0;
+  gap: 130px;
+  margin: 110px 0 60px;
 }
 
 .reward-card {
@@ -59,12 +61,13 @@
   padding: 0;
   cursor: pointer;
   color: black;
+  transform: scale(1.4);
   transition: transform 120ms;
 }
 
 .reward-card:hover,
 .reward-card:focus-visible {
-  transform: translateY(-8px) scale(1.08);
+  transform: scale(1.5) translateY(-6px);
 }
 
 .reward-card .card {
@@ -73,13 +76,7 @@
 
 .run-panel button.skip,
 .run-panel button.new-run {
-  font-size: 18px;
-  padding: 6px 24px;
-}
-
-/* panels inside the battle keep their dark text on light backgrounds */
-.run .mana-bar,
-.run .phase-container,
-.run .battlefield button {
-  color: black;
+  font-size: 26px;
+  padding: 10px 40px;
+  margin-top: 40px;
 }
