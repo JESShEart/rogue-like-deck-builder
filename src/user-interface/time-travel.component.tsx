@@ -2,6 +2,7 @@ import {useState} from 'react';
 import IHistory from '../engine/battle/IHistory';
 import {clickSound} from './sound';
 import './time-travel.component.css';
+import Icon from './icon.component';
 
 interface IProps {
   history: IHistory;
@@ -43,12 +44,12 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
   const statusClass = hint ? 'time-travel-hint' : timeTraveling ? '' : 'time-travel-live';
   return (
     <div className={timeTraveling ? 'time-travel-panel active' : 'time-travel-panel'}>
-      <div className='time-travel-title'>⏳ Time travel</div>
+      <div className='time-travel-title'><Icon name='timeTravel'/> Time travel</div>
       {/* both states use the same three rows, so the panel never changes size */}
       <div className='time-travel-status' aria-live='polite'>
         <span className={statusClass}>{hint ?? status}</span>
       </div>
-      {/* a new key swaps in fresh buttons, so Rewind isn't reused as ◀ under the pointer */}
+      {/* a new key swaps in fresh buttons, so Rewind isn't reused as Back under the pointer */}
       <div className='time-travel-buttons' key={timeTraveling ? 'traveling' : 'live'}>
         {timeTraveling ? (
           <>
@@ -58,7 +59,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
               aria-label='Back one step'
               {...hintFor('Back one step')}
             >
-              ◀
+              <Icon name='back'/>
             </button>
             <button onClick={resume} className='resume' {...hintFor('Play on from here')}>Resume</button>
             <button
@@ -67,12 +68,12 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
               aria-label='Forward one step'
               {...hintFor('Forward one step')}
             >
-              ▶
+              <Icon name='forward'/>
             </button>
           </>
         ) : (
           <button className='time-travel-start' onClick={timeTravel} {...hintFor('Step back in time')}>
-            ⏪ Rewind
+            <Icon name='rewind'/> Rewind
           </button>
         )}
       </div>

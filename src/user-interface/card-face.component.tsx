@@ -1,5 +1,6 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {effectLines} from './cardLook';
+import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
 const BESIDE_CARD = {anchor: '.card', place: 'side'} as const;
@@ -14,14 +15,14 @@ export default function CardFace({card}: {card: ICard | IdentifiedCard}) {
       <div className='card-text'>
         {effectLines(card).map((line, i) => (
           <div key={i} className={`card-effect card-effect-${line.theme}`} {...tip(line.sentence, undefined, BESIDE_CARD)}>
-            <span className='card-effect-icon' aria-hidden='true'>{line.icon}</span>
+            <span className='card-effect-icon' aria-hidden='true'><Icon name={line.icon}/></span>
             <span className='card-effect-amount' aria-hidden='true'>{line.amount}</span>
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
             <span className='visually-hidden'>{line.sentence}</span>
           </div>
         ))}
       </div>
-      <div className='card-kind'>{card.cardType === CardType.TARGETED ? '🎯 Target an enemy' : 'Play anywhere'}</div>
+      <div className='card-kind'>{card.cardType === CardType.TARGETED ? <><Icon name='target'/> Target an enemy</> : 'Play anywhere'}</div>
     </>
   );
 }

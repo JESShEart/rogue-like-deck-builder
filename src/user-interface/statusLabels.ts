@@ -1,4 +1,5 @@
 import {StatusType} from '../engine/battle/IStatus';
+import {IconName} from './icons';
 
 export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.VULNERABLE]: 'Vulnerable',
@@ -6,10 +7,10 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.POISON]: 'Poison',
 };
 
-export const STATUS_ICON: {[status in StatusType]: string} = {
-  [StatusType.VULNERABLE]: '💔',
-  [StatusType.WEAK]: '🪶',
-  [StatusType.POISON]: '☠',
+export const STATUS_ICON: {[status in StatusType]: IconName} = {
+  [StatusType.VULNERABLE]: 'vulnerable',
+  [StatusType.WEAK]: 'weak',
+  [StatusType.POISON]: 'poison',
 };
 
 export const STATUS_HELP: {[status in StatusType]: string} = {

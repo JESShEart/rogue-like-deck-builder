@@ -6,6 +6,8 @@ import CharacterEffectComponent from './character-effect.component';
 import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
+import Icon from './icon.component';
+import {IconName} from './icons';
 import Nightmare from './Nightmare.png';
 import Phoenix from './Phoenix.png';
 import {STATUS_HELP, STATUS_ICON, STATUS_LABEL} from './statusLabels';
@@ -57,22 +59,27 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
   }).filter((part) => part).join(' ');
 }
 
-/** A short summary of an enemy's plan, such as "⚔ 6  🛡 4", with Weak and Vulnerable counted in. */
-function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): string {
-  return intent.effectList.map((effect) => {
-    switch (effect.effectType) {
-      case EffectType.DAMAGE_TARGET:
-        return `⚔ ${StatusService.attackDamage(effect.amount, enemy, hero)}`;
-      case EffectType.APPLY_STATUS:
-        return `${STATUS_ICON[effect.status]} ${effect.amount}`;
-      case EffectType.BLOCK_TARGET:
-        return `🛡 ${effect.amount}`;
-      case EffectType.HEAL_TARGET:
-        return `✚ ${effect.amount}`;
-      default:
-        return '';
-    }
-  }).filter((part) => part).join('  ');
+function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): [IconName, number] | undefined {
+  switch (effect.effectType) {
+    case EffectType.DAMAGE_TARGET:
+      return ['attack', StatusService.attackDamage(effect.amount, enemy, hero)];
+    case EffectType.APPLY_STATUS:
+      return [STATUS_ICON[effect.status], effect.amount];
+    case EffectType.BLOCK_TARGET:
+      return ['block', effect.amount];
+    case EffectType.HEAL_TARGET:
+      return ['heal', effect.amount];
+    default:
+      return undefined;
+  }
+}
+
+/** A short summary of an enemy's plan, an icon and number per effect, with Weak and Vulnerable counted in. */
+function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter) {
+  return intent.effectList
+    .map((effect) => intentPart(effect, enemy, hero))
+    .filter((part) => part !== undefined)
+    .map(([icon, amount], i) => <span key={i} className='intent-part'><Icon name={icon}/> {amount}</span>);
 }
 
 const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
@@ -85,15 +92,15 @@ function renderTags(character: IdentifiedCharacter) {
   return (
     <div className='character-tags'>
       {!!character.block && (
-        <span className='tag tag-block' {...tip(BLOCK_HELP, `🛡 Block ${character.block}`)}>🛡 {character.block}</span>
+        <span className='tag tag-block' {...tip(BLOCK_HELP, `Block ${character.block}`)}><Icon name='block'/> {character.block}</span>
       )}
       {statuses.map(({status, amount}) => (
         <span
           key={status}
           className={`tag status status-${status.toLowerCase()}`}
-          {...tip(STATUS_HELP[status], `${STATUS_ICON[status]} ${STATUS_LABEL[status]} ${amount}`)}
+          {...tip(STATUS_HELP[status], `${STATUS_LABEL[status]} ${amount}`)}
         >
-          {STATUS_ICON[status]} {amount}
+          <Icon name={STATUS_ICON[status]}/> {amount}
         </span>
       ))}
     </div>

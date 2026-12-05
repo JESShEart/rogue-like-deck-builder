@@ -10,6 +10,7 @@ import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
 import {actionAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
+import Icon from './icon.component';
 import ManaBarComponent from './mana-bar.component';
 import {clickSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
@@ -26,7 +27,7 @@ interface IProps {
   /** Label for the button on the victory or defeat screen. */
   finishLabel?: string;
   /** Shown in the top bar, such as the encounter's name. */
-  title?: string;
+  title?: React.ReactNode;
 }
 
 export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title}: IProps) {
@@ -122,8 +123,8 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           {/* top to bottom: glance-only info first, then what you act on, End Turn nearest the hand */}
           <PhaseComponent phase={battle.phase}/>
           <div className='pile-counts'>
-            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
-            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
+            <span {...tip('Cards left to draw.', 'Draw pile')}><Icon name='draw'/> {battle.deck.length}</span>
+            <span {...tip(DISCARD_HELP, 'Discard pile')}><Icon name='discard'/> {battle.discardPile.length}</span>
           </div>
           <ManaBarComponent
             mana={battle.mana}

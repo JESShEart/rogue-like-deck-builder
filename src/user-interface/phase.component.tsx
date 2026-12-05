@@ -1,5 +1,6 @@
 import {Phase} from '../engine/battle/IBattle';
 import './phase.component.css';
+import Icon from './icon.component';
 
 interface IProps {
   phase: Phase;
@@ -21,7 +22,9 @@ export default function PhaseComponent({phase}: IProps) {
         const state = p < phase ? 'done' : p === phase ? 'current' : 'upcoming';
         return (
           <li key={p} className={`phase ${state}`} aria-current={state === 'current' ? 'step' : undefined}>
-            <span className='phase-marker'>{state === 'done' ? '✓' : state === 'current' ? '●' : '○'}</span>
+            <span className='phase-marker'>
+              {state === 'done' ? <Icon name='done'/> : <Icon name='dot' filled={state === 'current'}/>}
+            </span>
             {name}
           </li>
         );

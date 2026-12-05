@@ -7,6 +7,7 @@ import CardFace from './card-face.component';
 import {cardClass} from './cardLook';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
+import Icon from './icon.component';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
 import {runReducer} from './runReducer';
@@ -20,8 +21,8 @@ interface IProps {
 function RunStatus({run}: {run: IRun}) {
   return (
     <div className='run-status'>
-      <span>❤ {run.health}/{run.maxHealth} HP</span>
-      <span>🂠 {run.deck.length} cards</span>
+      <span><Icon name='health'/> {run.health}/{run.maxHealth} HP</span>
+      <span><Icon name='draw'/> {run.deck.length} cards</span>
       <span>Floor {run.path.length}/{run.map.floors.length}</span>
     </div>
   );
@@ -44,7 +45,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
       <div className='run'>
         <BattleComponent
           key={battleKey}
-          title={`${node ? NODE_ICON[node.type] : ''} ${run.encounterName || ''}`}
+          title={<>{node && <Icon name={NODE_ICON[node.type]}/>} {run.encounterName || ''}</>}
           initialState={battle}
           onFinish={(finished) => dispatch({type: 'FINISH_BATTLE', battle: finished.battle})}
         />
@@ -101,7 +102,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
       />
       <div className='map-legend'>
         {Object.values(NodeType).map((type) => (
-          <span key={type}>{NODE_ICON[type]} {NODE_LABEL[type]}</span>
+          <span key={type}><Icon name={NODE_ICON[type]} className={`node-icon-${type.toLowerCase()}`}/> {NODE_LABEL[type]}</span>
         ))}
       </div>
     </div>

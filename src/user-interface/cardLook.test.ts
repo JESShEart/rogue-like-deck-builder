@@ -17,8 +17,8 @@ describe('cardLook', () => {
 
   it('gives each effect an icon row and a full sentence', () => {
     expect(effectLines(sunder).map(({icon, amount, label, sentence}) => ({icon, amount, label, sentence}))).toEqual([
-      {icon: '⚔', amount: 8, label: 'damage', sentence: 'Deal 8 damage.'},
-      {icon: '💔', amount: 2, label: 'Vulnerable', sentence: 'Apply 2 Vulnerable.'},
+      {icon: 'attack', amount: 8, label: 'damage', sentence: 'Deal 8 damage.'},
+      {icon: 'vulnerable', amount: 2, label: 'Vulnerable', sentence: 'Apply 2 Vulnerable.'},
     ]);
     expect(effectLines(secondWind).map((line) => line.sentence)).toEqual(['Gain 4 block.', 'Draw a card.']);
   });
