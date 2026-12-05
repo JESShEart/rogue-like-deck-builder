@@ -4,6 +4,7 @@ import RunService from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import './card.component.css';
 import CardFace from './card-face.component';
+import {cardClass} from './cardLook';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import './run.component.css';
@@ -62,7 +63,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
               className='reward-card'
               onClick={() => dispatch({type: 'CHOOSE_REWARD', card})}
             >
-              <div className='card'><CardFace card={card}/></div>
+              <div className={cardClass(card)}><CardFace card={card}/></div>
             </button>
           ))}
         </div>

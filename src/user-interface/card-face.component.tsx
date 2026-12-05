@@ -1,36 +1,23 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
-import {EffectType} from '../engine/battle/IEffect';
-import {STATUS_LABEL} from './statusLabels';
+import {effectLines} from './cardLook';
 
-function describe(card: ICard): string[] {
-  return card.effectList.map((effect) => {
-    switch (effect.effectType) {
-      case EffectType.DAMAGE_TARGET:
-        return `Deal ${effect.amount} damage.`;
-      case EffectType.BLOCK_TARGET:
-        return `Gain ${effect.amount} block.`;
-      case EffectType.HEAL_TARGET:
-        return `Heal ${effect.amount}.`;
-      case EffectType.APPLY_STATUS:
-        return `Apply ${effect.amount} ${STATUS_LABEL[effect.status]}.`;
-      case EffectType.DRAW_EFFECT:
-        return 'Draw a card.';
-      default:
-        return '';
-    }
-  }).filter((line) => line);
-}
-
-/** The printed side of a card: cost, name, rules text. */
+/** The printed side of a card: cost, name, and one icon row per effect. */
 export default function CardFace({card}: {card: ICard | IdentifiedCard}) {
   return (
     <>
       <div className='card-cost'>{card.cost}</div>
       <div className='card-name'>{card.name}</div>
       <div className='card-text'>
-        {describe(card).map((line, i) => <div key={i}>{line}</div>)}
+        {effectLines(card).map((line, i) => (
+          <div key={i} className={`card-effect card-effect-${line.theme}`} title={line.sentence}>
+            <span className='card-effect-icon' aria-hidden='true'>{line.icon}</span>
+            <span className='card-effect-amount' aria-hidden='true'>{line.amount}</span>
+            <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
+            <span className='visually-hidden'>{line.sentence}</span>
+          </div>
+        ))}
       </div>
-      <div className='card-kind'>{card.cardType === CardType.TARGETED ? 'Target an enemy' : 'Play anywhere'}</div>
+      <div className='card-kind'>{card.cardType === CardType.TARGETED ? '🎯 Target an enemy' : 'Play anywhere'}</div>
     </>
   );
 }

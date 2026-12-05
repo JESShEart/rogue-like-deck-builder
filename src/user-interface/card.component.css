@@ -45,6 +45,51 @@
 
 .card-text {
   min-height: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Light tints by card kind. The icons carry the meaning too, so color is only a helper. */
+.card-attack { background: #ffe4e1; }
+.card-defend { background: #e1efff; }
+.card-debuff { background: #efe4ff; }
+.card-skill { background: #e3f6e3; }
+
+/* one row per effect: big icon and number, then a short word */
+.card-effect {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+
+.card-effect-icon {
+  font-size: 22px;
+  line-height: 1;
+}
+
+.card-effect-amount {
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.card-effect-label {
+  font-size: 14px;
+  color: #333;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .card-kind {
