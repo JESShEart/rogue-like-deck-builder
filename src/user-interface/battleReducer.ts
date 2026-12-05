@@ -35,6 +35,19 @@ export function tickDelay({battle, history}: IBattleHistory): number | undefined
   return undefined;
 }
 
+/**
+ * Whether a card may be picked up and played right now: it is the player's turn and
+ * the last card (and every effect it queued) has finished resolving. Blocking here,
+ * instead of queueing, means a card is only ever played against a settled battle, so
+ * its cost and target are checked against the energy and enemies that are really left.
+ * While time traveling the player may play from the moment they are looking at,
+ * which resumes the battle first.
+ */
+export function canPlayNow({battle, history}: IBattleHistory): boolean {
+  if (!BattleTesterService.isPlayerTurn(battle)) { return false; }
+  return history.timeTraveling || BattleTesterService.canPlayCard(battle);
+}
+
 function tick(state: IBattleHistory): IBattleHistory {
   if (tickDelay(state) === undefined) { return state; }
   const {battle} = state;
@@ -60,6 +73,8 @@ function resumeIfTimeTraveling(state: IBattleHistory): IBattleHistory {
 export function battleReducer(state: IBattleHistory, action: BattleAction): IBattleHistory {
   switch (action.type) {
     case 'PLAY_CARD':
+      // a card dropped while the previous one is still resolving is ignored
+      if (!canPlayNow(state)) { return state; }
       return BattleHistoryService.playCard(state, action.cardId, action.targetId);
     case 'END_TURN':
       return BattleHistoryService.endTurn(resumeIfTimeTraveling(state));
