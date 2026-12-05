@@ -1,46 +1,33 @@
 import BattleBuilder from '../battle/BattleBuilder';
-import IBattle, {Phase} from '../battle/IBattle';
+import {BattleService} from '../battle/BattleService';
 import IBattleHistory from '../battle/IBattleHistory';
-import {CardType, ITargetedCard} from '../battle/ICard';
 import {CharacterType} from '../battle/ICharacter';
-import {EffectType} from '../battle/IEffect';
-import IHistory, {InitialHistory} from '../battle/IHistory';
+import {InitialHistory} from '../battle/IHistory';
+import {defend, heavyBlow, strike} from './Cards';
+import {brute, raider} from './Enemies';
 
-const fiveDamage: ITargetedCard = {
-  cardType: CardType.TARGETED,
-  cost: 1,
-  effectList: [{
-    amount: 5,
-    effectType: EffectType.DAMAGE_TARGET,
-  }],
-  name: '5 Damage',
+export const STARTER_DECK = [
+  strike, strike, strike, strike, strike,
+  defend, defend, defend, defend,
+  heavyBlow,
+];
+
+/** A fresh battle against the first encounter. The seed decides every shuffle. */
+export const createBattleHistory = (seed: number): IBattleHistory => {
+  let builder = BattleBuilder.initial()
+    .withSeed(seed)
+    .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 70, maxHealth: 70})
+    .withEnemy(raider)
+    .withEnemy(brute)
+    .withMana(3, 3);
+  STARTER_DECK.forEach((card) => { builder = builder.putCardInDeck(card); });
+  const battle = BattleService.startBattle(builder.build());
+  return {
+    battle,
+    history: new InitialHistory(battle),
+  };
 };
 
-const sevenDamage: ITargetedCard = {
-  cardType: CardType.TARGETED,
-  cost: 2,
-  effectList: [{
-    amount: 7,
-    effectType: EffectType.DAMAGE_TARGET,
-  }],
-  name: '7 Damage',
-};
+export const newSeed = (): number => Math.floor(Math.random() * 2 ** 31);
 
-const battle: IBattle = BattleBuilder.initial()
-  .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 100, maxHealth: 100})
-  .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy 1', health: 100, maxHealth: 100})
-  .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy 2', health: 100, maxHealth: 100})
-  .withMana(5, 5)
-  .withPhase(Phase.PLAYER_ACTION)
-  .putCardInHand(fiveDamage)
-  .putCardInHand(fiveDamage)
-  .putCardInHand(sevenDamage)
-  .putCardInHand(sevenDamage)
-  .build();
-
-const history: IHistory = new InitialHistory(battle);
-
-export const getInitialBattleHistory = (): IBattleHistory => ({
-  battle,
-  history,
-});
+export const getInitialBattleHistory = (): IBattleHistory => createBattleHistory(newSeed());

@@ -1,30 +1,53 @@
 import EffectService from './EffectService';
-import IBattle, {Phase} from './IBattle';
+import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
-import {EffectType, IEffect, IUnTargetedEffect} from './IEffect';
+import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
+import {EffectType, IEffect, ITargetedAmountEffect, IUnTargetedEffect} from './IEffect';
+import {shuffled} from './Random';
+
+export const HAND_SIZE = 5;
 
 export class BattleService {
 
-  public static draw(battle: IBattle, quantity: number = 1): IBattle {
-    // TODO check and handle for edge cases, like not enough cards to draw, hand too large, whatever...
-    const drawn = battle.deck.slice(0, quantity);
-    const deck = battle.deck.slice(quantity, battle.deck.length);
-    const hand = [...drawn, ...battle.hand];
+  /** Shuffles the starting deck and gets the battle ready for its first upkeep. */
+  public static startBattle(battle: IBattle): IBattle {
+    const [deck, seed] = shuffled([...battle.deck, ...battle.discardPile, ...battle.hand], battle.seed);
     return {
       ...battle,
       deck,
-      hand,
+      discardPile: [],
+      hand: [],
+      mana: battle.maxMana,
+      phase: Phase.UPKEEP,
+      seed,
+      turn: 1,
     };
   }
 
+  /** Draws from the top of the deck, shuffling the discard pile in when the deck runs out. */
+  public static draw(battle: IBattle, quantity: number = 1): IBattle {
+    for (let i = 0; i < quantity; i++) {
+      if (!battle.deck.length) {
+        battle = BattleService.shuffle(battle);
+      }
+      if (!battle.deck.length) { break; }
+      battle = {
+        ...battle,
+        deck: battle.deck.slice(1),
+        hand: [battle.deck[0], ...battle.hand],
+      };
+    }
+    return battle;
+  }
+
+  /** Shuffles the discard pile into the deck. */
   public static shuffle(battle: IBattle): IBattle {
-    // TODO actually shuffle the deck here
-    const deck = [...battle.deck, ...battle.discardPile];
-    const discardPile = [];
+    const [deck, seed] = shuffled([...battle.deck, ...battle.discardPile], battle.seed);
     return {
       ...battle,
       deck,
-      discardPile,
+      discardPile: [],
+      seed,
     };
   }
 
@@ -34,7 +57,7 @@ export class BattleService {
       // TODO fire an event to show a 'not enough mana' message
       return battle;
     }
-    const effectToQueueList = BattleService.prepCardEffects(card, targetId);
+    const effectToQueueList = BattleService.prepCardEffects(card, battle.hero, targetId);
     const effectQueue = [...battle.effectQueue, ...effectToQueueList];
     const hand = battle.hand.filter((id) => id !== cardId);
     const discardPile = [...battle.discardPile, cardId];
@@ -63,15 +86,41 @@ export class BattleService {
     if (!battle.activeEffect) { return battle; }
     const effectLog = [...battle.effectLog, battle.activeEffect];
     const activeEffect = undefined;
+    // once the battle is decided, nothing left in the queue matters
+    const effectQueue = battle.outcome ? [] : battle.effectQueue;
     return {
       ...battle,
       activeEffect,
       effectLog,
+      effectQueue,
     };
   }
 
+  /** Works out whether the battle has been won or lost. */
+  public static checkOutcome(battle: IBattle): IBattle {
+    if (battle.outcome) { return battle; }
+    let outcome: BattleOutcome | undefined;
+    if (battle.characterMap[battle.hero].health <= 0) {
+      outcome = BattleOutcome.LOST;
+    } else if (battle.enemyList.every((id) => battle.characterMap[id].health <= 0)) {
+      outcome = BattleOutcome.WON;
+    }
+    return outcome ? {...battle, outcome} : battle;
+  }
+
+  public static isAlive(character?: IdentifiedCharacter): boolean {
+    return !!character && character.health > 0;
+  }
+
+  /** Living enemies, in the order they appear. */
+  public static livingEnemies(battle: IBattle): IdentifiedEnemy[] {
+    return battle.enemyList
+      .map((id) => battle.characterMap[id])
+      .filter((c): c is IdentifiedEnemy => c.characterType === CharacterType.ENEMY && c.health > 0);
+  }
+
   public static endTurn(battle: IBattle): IBattle {
-    if (battle.phase !== Phase.PLAYER_ACTION) { return battle; }
+    if (battle.phase !== Phase.PLAYER_ACTION || battle.outcome) { return battle; }
     const discardPile = [...battle.discardPile, ...battle.hand];
     const hand = [];
     battle = {
@@ -83,6 +132,7 @@ export class BattleService {
   }
 
   public static advanceNonPlayerPhase(battle: IBattle): IBattle {
+    if (battle.outcome) { return battle; }
     switch (battle.phase) {
       case Phase.UPKEEP:
         return this.selectEnemyAction(battle);
@@ -104,19 +154,28 @@ export class BattleService {
     // TODO stuff like, tick buffs and expire any that have timed out
     const mana = battle.maxMana; // TODO possibly factor in any buffs/de-buffs for this
     const turn = battle.turn + 1;
-    battle = {
+    // the hero's block lasts through the enemies' turn, then wears off
+    battle = BattleService.clearBlock(battle, [battle.hero]);
+    return {
       ...battle,
       mana,
       phase,
       turn,
     };
-    return this.shuffle(battle);
   }
 
+  /** Each living enemy picks its next move, in order, repeating once it runs out. */
   private static selectEnemyAction(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_CHOOSE_ACTION;
+    const characterMap = {...battle.characterMap};
+    BattleService.livingEnemies(battle).forEach((enemy) => {
+      const intents = enemy.intents || [];
+      const intent = intents.length ? intents[(battle.turn - 1) % intents.length] : undefined;
+      characterMap[enemy.id] = {...enemy, intent};
+    });
     return {
       ...battle,
+      characterMap,
       phase,
     };
   }
@@ -124,7 +183,8 @@ export class BattleService {
   private static doDrawStep(battle: IBattle): IBattle {
     const phase = Phase.DRAW;
     const drawCard: IUnTargetedEffect = {effectType: EffectType.DRAW_EFFECT};
-    const effectQueue = [drawCard, drawCard, drawCard, drawCard, drawCard].filter((e, i) => i < battle.deck.length);
+    const available = battle.deck.length + battle.discardPile.length;
+    const effectQueue = Array.from({length: Math.min(HAND_SIZE, available)}, () => drawCard);
     return {
       ...battle,
       effectQueue,
@@ -132,10 +192,18 @@ export class BattleService {
     };
   }
 
+  /** Enemies lose last turn's block, then carry out the moves they showed the player. */
   private static queueEnemyActions(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_ACTION;
-    // TODO also place enemy actions onto the event queue now
-    const effectQueue = [...battle.effectQueue];
+    battle = BattleService.clearBlock(battle, battle.enemyList);
+    const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
+      (enemy.intent ? enemy.intent.effectList : []).map((effect): ITargetedAmountEffect => ({
+        ...effect,
+        sourceId: enemy.id,
+        targetId: effect.effectType === EffectType.DAMAGE_TARGET ? battle.hero : enemy.id,
+      })),
+    );
+    const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {
       ...battle,
       effectQueue,
@@ -151,11 +219,33 @@ export class BattleService {
     };
   }
 
-  private static prepCardEffects(card: ICard, targetId?: number): IEffect[] {
-    if (card.cardType === CardType.TARGETED) {
-      return card.effectList.map((effect) => ({...effect, targetId}));
-    } else {
-      return card.effectList;
-    }
+  private static clearBlock(battle: IBattle, ids: number[]): IBattle {
+    const characterMap = {...battle.characterMap};
+    ids.forEach((id) => {
+      if (characterMap[id] && characterMap[id].block) {
+        characterMap[id] = {...characterMap[id], block: 0};
+      }
+    });
+    return {...battle, characterMap};
+  }
+
+  /**
+   * Fills in targets. Block always goes to the hero who played the card. Other
+   * effects of a targeted card hit the chosen target; on an untargeted card they
+   * apply to the hero.
+   */
+  private static prepCardEffects(card: ICard, heroId: number, targetId?: number): IEffect[] {
+    return card.effectList.map((effect) => {
+      if (effect.effectType === EffectType.BLOCK_TARGET) {
+        return {...effect, sourceId: heroId, targetId: heroId};
+      }
+      if (card.cardType === CardType.TARGETED) {
+        return 'amount' in effect ? {...effect, sourceId: heroId, targetId} : {...effect, targetId};
+      }
+      if ('amount' in effect) {
+        return {...effect, sourceId: heroId, targetId: heroId};
+      }
+      return effect;
+    });
   }
 }

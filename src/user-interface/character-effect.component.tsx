@@ -16,6 +16,9 @@ export default class CharacterEffectComponent extends React.Component<IProps> {
       case EffectType.HEAL_TARGET:
         className += ' heal';
         break;
+      case EffectType.BLOCK_TARGET:
+        className += ' block-gain';
+        break;
     }
     return className;
   }

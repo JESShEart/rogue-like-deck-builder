@@ -10,6 +10,11 @@ export enum Phase {
   ENEMY_ACTION = 4,
 }
 
+export enum BattleOutcome {
+  WON = 'WON',
+  LOST = 'LOST',
+}
+
 export default interface IBattle {
   readonly phase: Phase;
   readonly turn: number;
@@ -31,4 +36,9 @@ export default interface IBattle {
   readonly effectLog: IEffect[];
 
   readonly nextId: number;
+
+  /** Seed for the next random result. Kept in state so history replays the same. */
+  readonly seed: number;
+  /** Set once every enemy or the hero is defeated. */
+  readonly outcome?: BattleOutcome;
 }
