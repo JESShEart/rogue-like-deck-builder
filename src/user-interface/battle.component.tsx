@@ -19,6 +19,7 @@ import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDr
 
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
+import {backgroundStyle} from './battleBackgrounds';
 
 interface IProps {
   initialState: IBattleHistory;
@@ -28,9 +29,11 @@ interface IProps {
   finishLabel?: string;
   /** Shown in the top bar, such as the encounter's name. */
   title?: React.ReactNode;
+  /** Background id from the map node (see data/Backgrounds). Without one the battle shows the star art. */
+  background?: string;
 }
 
-export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title}: IProps) {
+export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -91,6 +94,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   return (
     <div
       className='battlefield'
+      style={backgroundStyle(background)}
       // dropping an untargeted card anywhere on the battlefield plays it on the hero
       {...{[DROP_TARGET_ATTRIBUTE]: battle.hero}}
     >

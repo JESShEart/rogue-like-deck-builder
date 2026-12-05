@@ -1,13 +1,14 @@
 import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
 import {HEROES} from '../data/Heroes';
-import {IRun, RunScreen} from '../run/IRun';
+import {IRun, IRunMap, RunScreen} from '../run/IRun';
+import {assignBackgrounds} from '../run/MapService';
 
 /**
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -34,10 +35,23 @@ export interface ISaveSummary {
   readonly screen: RunScreen;
 }
 
+const isObject = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
 type Migration = (save: Record<string, unknown>) => Record<string, unknown>;
 
 /** MIGRATIONS[n] turns a version n save into version n + 1. */
-const MIGRATIONS: {[from: number]: Migration} = {};
+const MIGRATIONS: {[from: number]: Migration} = {
+  // version 2 gives each fight on the map a background
+  1: (save) => {
+    const run = save.run;
+    if (!isObject(run) || !isObject(run.map) || !Array.isArray(run.map.floors)
+      || !run.map.floors.every(Array.isArray) || typeof run.seed !== 'number') {
+      return save;
+    }
+    return {...save, run: {...run, map: assignBackgrounds(run.map as unknown as IRunMap, run.seed)}, version: 2};
+  },
+};
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
 const toCards = (names: unknown): ICard[] =>
@@ -56,9 +70,6 @@ export function toSave(run: IRun, savedAt: number): ISaveFile {
     version: SAVE_VERSION,
   };
 }
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Reads a save written by any version so far. Returns undefined if it can't be used. */
 export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefined {
