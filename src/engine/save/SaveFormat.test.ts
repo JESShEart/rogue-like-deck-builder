@@ -1,6 +1,6 @@
 import {ALL_CARDS, REWARD_POOL, strike} from '../data/Cards';
 import {HEROES} from '../data/Heroes';
-import {RunScreen} from '../run/IRun';
+import {NodeType, RunScreen} from '../run/IRun';
 import RunService from '../run/RunService';
 import {fromSave, SAVE_VERSION, summarize, toSave} from './SaveFormat';
 
@@ -48,5 +48,15 @@ describe('save format', () => {
     expect(summarize(run)).toEqual({
       deckSize: 10, floor: 2, floors: run.map.floors.length, health: 40, heroName: 'Ada', maxHealth: 70, screen: RunScreen.MAP,
     });
+  });
+
+  it('gives a version 1 save backgrounds for its fights, the same each time it loads', () => {
+    const save = toSave(RunService.create(4), 0);
+    const floors = save.run.map.floors.map((floor) => floor.map((node) => ({...node, background: undefined})));
+    const v1 = {...save, run: {...save.run, map: {floors}}, version: 1};
+    const loaded = roundTrip(v1)!;
+    const fights = loaded.run.map.floors.flat().filter((n) => n.type !== NodeType.REST);
+    expect(fights.every((n) => n.background)).toBe(true);
+    expect(roundTrip(v1)!.run.map).toEqual(loaded.run.map);
   });
 });

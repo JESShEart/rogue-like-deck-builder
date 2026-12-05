@@ -14,6 +14,8 @@ export interface IMapNode {
   readonly type: NodeType;
   /** Ids of the nodes on the next floor this node leads to. */
   readonly next: string[];
+  /** Background id for a fight on this node (see data/Backgrounds). Rest stops have none. */
+  readonly background?: string;
 }
 
 export interface IRunMap {

@@ -1,4 +1,5 @@
-import {nextInt} from '../battle/Random';
+import {nextInt, shuffled} from '../battle/Random';
+import {backgroundPool} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -27,6 +28,7 @@ function connections(i: number, from: number, to: number): number[] {
 
 /** Builds a map of floors with two to four choices each, ending in one boss. Returns the next seed too. */
 export function generateMap(seed: number): [IRunMap, number] {
+  const startSeed = seed;
   const sizes: number[] = [];
   for (let floor = 0; floor < FLOORS_BEFORE_BOSS; floor++) {
     const [extra, next] = nextInt(seed, 3);
@@ -52,7 +54,36 @@ export function generateMap(seed: number): [IRunMap, number] {
     type: types[floor][column],
   })));
 
-  return [{floors}, seed];
+  return [assignBackgrounds({floors}, startSeed), seed];
+}
+
+/**
+ * Gives every fight on the map a background. Each kind of node deals from its
+ * own shuffled pool and reshuffles when it runs out, so a run sees them all
+ * before any repeats. Nodes that already have one keep it.
+ *
+ * It uses its own seed made from the map's seed, so adding backgrounds didn't
+ * change the maps, fights or rewards that a seed gives.
+ */
+export function assignBackgrounds(map: IRunMap, mapSeed: number): IRunMap {
+  let seed = (mapSeed ^ 0x5bd1e995) | 0;
+  const decks = new Map<string, string[]>();
+  const deal = (pool: string[], key: string): string => {
+    let deck = decks.get(key) ?? [];
+    if (deck.length === 0) {
+      [deck, seed] = shuffled(pool, seed);
+    }
+    decks.set(key, deck.slice(1));
+    return deck[0];
+  };
+  return {
+    floors: map.floors.map((floor) => floor.map((node) => {
+      const pool = backgroundPool(node.type);
+      if (node.background || pool.length === 0) { return node; }
+      // battles and elites deal from one deck, so a run spreads them over every place
+      return {...node, background: deal(pool, node.type === NodeType.BOSS ? 'boss' : 'fight')};
+    })),
+  };
 }
 
 export function findNode(map: IRunMap, id?: string): IMapNode | undefined {

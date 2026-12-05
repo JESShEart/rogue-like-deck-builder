@@ -1,5 +1,6 @@
 import {NodeType} from './IRun';
-import {FLOORS_BEFORE_BOSS, findNode, generateMap} from './MapService';
+import {backgroundPool, isBattleBackground} from '../data/Backgrounds';
+import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap} from './MapService';
 
 describe('generateMap', () => {
   it('is the same for the same seed and differs between seeds', () => {
@@ -34,4 +35,29 @@ describe('generateMap', () => {
       });
     });
   }
+
+  it('gives every fight a background from its pool, and rest stops none', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      generateMap(seed)[0].floors.flat().forEach((node) => {
+        if (node.type === NodeType.REST) {
+          expect(node.background).toBeUndefined();
+        } else {
+          expect(isBattleBackground(node.background)).toBe(true);
+          expect(backgroundPool(node.type)).toContain(node.background);
+        }
+      });
+    }
+  });
+
+  it('deals fight backgrounds without repeats until the pool runs out', () => {
+    const fights = generateMap(3)[0].floors.flat().filter((n) => n.type === NodeType.BATTLE || n.type === NodeType.ELITE);
+    const poolSize = backgroundPool(NodeType.BATTLE).length;
+    const first = fights.slice(0, poolSize).map((n) => n.background);
+    expect(new Set(first).size).toBe(first.length);
+  });
+
+  it('keeps backgrounds a map already has', () => {
+    const [map] = generateMap(9);
+    expect(assignBackgrounds(map, 1234)).toEqual(map);
+  });
 });
