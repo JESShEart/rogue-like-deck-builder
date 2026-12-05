@@ -1,9 +1,9 @@
 import {useEffect, useRef} from 'react';
 import IBattle, {BattleOutcome} from '../engine/battle/IBattle';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
-import {blockSound, defeatSound, hitSound, victorySound} from './sound';
+import {blockSound, defeatSound, drawSound, hitSound, victorySound} from './sound';
 
-export type EffectSound = 'hit' | 'block';
+export type EffectSound = 'hit' | 'block' | 'draw';
 
 /**
  * The sound for an effect as it plays: a hit for damage that got through, a
@@ -12,6 +12,8 @@ export type EffectSound = 'hit' | 'block';
  */
 export function effectSound(effect?: IEffect): EffectSound | undefined {
   if (!effect) { return undefined; }
+  // each card drawn is its own short step, so draws come out staggered
+  if (effect.effectType === EffectType.DRAW_EFFECT) { return 'draw'; }
   if (effect.effectType === EffectType.BLOCK_TARGET) { return 'block'; }
   if (effect.effectType !== EffectType.DAMAGE_TARGET || effect.ignoresBlock) { return undefined; }
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }
@@ -25,13 +27,16 @@ export function effectSound(effect?: IEffect): EffectSound | undefined {
  */
 export function useBattleSounds(battle: IBattle, showOutcome: boolean, timeTraveling: boolean): void {
   const {activeEffect} = battle;
+  const stepCount = battle.effectLog.length;
   useEffect(() => {
     if (timeTraveling) { return; }
     const sound = effectSound(activeEffect);
     // damage lands as the attacker's lunge reaches its target
     if (sound === 'hit') { hitSound(0.12); }
+    if (sound === 'draw') { drawSound(); }
     if (sound === 'block') { blockSound(activeEffect?.effectType === EffectType.DAMAGE_TARGET ? 0.12 : 0); }
-  }, [activeEffect, timeTraveling]);
+  // the step count matters too: the five opening draws share one effect object
+  }, [activeEffect, stepCount, timeTraveling]);
 
   const played = useRef(false);
   useEffect(() => {

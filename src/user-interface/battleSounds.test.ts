@@ -10,6 +10,10 @@ describe('effectSound', () => {
     expect(effectSound({...strike, dealt: 0, blocked: 6})).toBe('block');
   });
 
+  it('flicks for each card drawn', () => {
+    expect(effectSound({effectType: EffectType.DRAW_EFFECT})).toBe('draw');
+  });
+
   it('clanks when gaining block', () => {
     expect(effectSound({effectType: EffectType.BLOCK_TARGET, amount: 5, sourceId: 1, targetId: 1})).toBe('block');
   });

@@ -8,6 +8,7 @@ import {cardClass} from './cardLook';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import './run.component.css';
+import {clickSound, pickSound} from './sound';
 import {runReducer} from './runReducer';
 
 interface IProps {
@@ -61,13 +62,13 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
             <button
               key={i}
               className='reward-card'
-              onClick={() => dispatch({type: 'CHOOSE_REWARD', card})}
+              onClick={() => { pickSound(); dispatch({type: 'CHOOSE_REWARD', card}); }}
             >
               <div className={cardClass(card)}><CardFace card={card}/></div>
             </button>
           ))}
         </div>
-        <button className='skip' onClick={() => dispatch({type: 'CHOOSE_REWARD'})}>Skip</button>
+        <button className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>Skip</button>
       </div>
     );
   }
@@ -82,7 +83,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
             ? `You won with ${run.health}/${run.maxHealth} HP and a deck of ${run.deck.length} cards.`
             : `You fell on floor ${run.path.length} of ${run.map.floors.length}.`}
         </p>
-        <button className='new-run' onClick={() => dispatch({type: 'NEW_RUN', seed: newSeed()})}>New run</button>
+        <button className='new-run' onClick={() => { clickSound(); dispatch({type: 'NEW_RUN', seed: newSeed()}); }}>New run</button>
       </div>
     );
   }
