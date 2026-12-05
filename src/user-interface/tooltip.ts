@@ -5,10 +5,25 @@
  */
 export const TIP_ATTRIBUTE = 'data-tip';
 export const TIP_TITLE_ATTRIBUTE = 'data-tip-title';
+/** Set to 'side' to put the tooltip beside an element instead of above it. */
+export const TIP_PLACE_ATTRIBUTE = 'data-tip-place';
+/** A selector for an ancestor the tooltip should sit beside, such as the whole card. */
+export const TIP_ANCHOR_ATTRIBUTE = 'data-tip-anchor';
+
+export interface ITipOptions {
+  /** 'side': to the right of the anchor, or to the left when there is no room. */
+  readonly place?: 'above' | 'side';
+  /** A selector for an ancestor to keep clear of, such as '.card'. */
+  readonly anchor?: string;
+}
 
 /** Spread onto an element to give it a tooltip. */
-export function tip(text: string, title?: string): {[attribute: string]: string} {
-  return title ? {[TIP_ATTRIBUTE]: text, [TIP_TITLE_ATTRIBUTE]: title} : {[TIP_ATTRIBUTE]: text};
+export function tip(text: string, title?: string, options: ITipOptions = {}): {[attribute: string]: string} {
+  const attributes: {[attribute: string]: string} = {[TIP_ATTRIBUTE]: text};
+  if (title) { attributes[TIP_TITLE_ATTRIBUTE] = title; }
+  if (options.place) { attributes[TIP_PLACE_ATTRIBUTE] = options.place; }
+  if (options.anchor) { attributes[TIP_ANCHOR_ATTRIBUTE] = options.anchor; }
+  return attributes;
 }
 
 export interface IRect {
@@ -36,4 +51,21 @@ export function placeTip(
   }
   const below = target.top + target.height + TIP_GAP;
   return {left, top: Math.min(below, Math.max(TIP_MARGIN, viewportHeight - tipHeight - TIP_MARGIN)), below: true};
+}
+
+/**
+ * Where to put a tooltip beside an anchor (such as a whole card) so it never
+ * covers it: to the right, or to the left when the right has no room. It is
+ * lined up with the hovered row, and kept inside the viewport.
+ */
+export function placeTipBeside(
+  anchor: IRect, row: IRect, tipWidth: number, tipHeight: number, viewportWidth: number, viewportHeight: number,
+): {left: number; top: number; side: 'right' | 'left'} {
+  const centered = row.top + row.height / 2 - tipHeight / 2;
+  const top = Math.min(Math.max(centered, TIP_MARGIN), Math.max(TIP_MARGIN, viewportHeight - tipHeight - TIP_MARGIN));
+  const right = anchor.left + anchor.width + TIP_GAP;
+  if (right + tipWidth <= viewportWidth - TIP_MARGIN) {
+    return {left: right, top, side: 'right'};
+  }
+  return {left: Math.max(TIP_MARGIN, anchor.left - TIP_GAP - tipWidth), top, side: 'left'};
 }

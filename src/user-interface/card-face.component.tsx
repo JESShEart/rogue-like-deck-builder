@@ -1,5 +1,8 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {effectLines} from './cardLook';
+
+/** Card tooltips sit beside the card so they never cover it. */
+const BESIDE_CARD = {anchor: '.card', place: 'side'} as const;
 import {tip} from './tooltip';
 
 /** The printed side of a card: cost, name, and one icon row per effect. */
@@ -10,7 +13,7 @@ export default function CardFace({card}: {card: ICard | IdentifiedCard}) {
       <div className='card-name'>{card.name}</div>
       <div className='card-text'>
         {effectLines(card).map((line, i) => (
-          <div key={i} className={`card-effect card-effect-${line.theme}`} {...tip(line.sentence)}>
+          <div key={i} className={`card-effect card-effect-${line.theme}`} {...tip(line.sentence, undefined, BESIDE_CARD)}>
             <span className='card-effect-icon' aria-hidden='true'>{line.icon}</span>
             <span className='card-effect-amount' aria-hidden='true'>{line.amount}</span>
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>

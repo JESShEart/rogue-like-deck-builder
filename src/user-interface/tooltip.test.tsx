@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {placeTip, tip} from './tooltip';
+import {placeTip, placeTipBeside, tip} from './tooltip';
 import TooltipLayer from './tooltip.component';
 
 afterEach(cleanup);
@@ -19,6 +19,26 @@ describe('placeTip', () => {
   it('stays inside the viewport', () => {
     expect(placeTip({...target, left: 780}, 60, 30, 800, 600).left).toBe(734);
     expect(placeTip({...target, left: 0}, 60, 30, 800, 600).left).toBe(6);
+  });
+});
+
+describe('placeTipBeside', () => {
+  const card = {left: 100, top: 300, width: 150, height: 210};
+  const row = {left: 110, top: 360, width: 130, height: 30};
+
+  it('goes to the right of the card, lined up with the row', () => {
+    expect(placeTipBeside(card, row, 120, 40, 800, 600)).toEqual({left: 258, top: 355, side: 'right'});
+  });
+
+  it('flips to the left when the right has no room', () => {
+    const nearEdge = {...card, left: 600};
+    expect(placeTipBeside(nearEdge, row, 120, 40, 800, 600)).toEqual({left: 472, top: 355, side: 'left'});
+  });
+
+  it('keeps side placement in the tip attributes', () => {
+    expect(tip('Deal 6 damage.', undefined, {anchor: '.card', place: 'side'})).toEqual({
+      'data-tip': 'Deal 6 damage.', 'data-tip-anchor': '.card', 'data-tip-place': 'side',
+    });
   });
 });
 
