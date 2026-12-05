@@ -5,7 +5,7 @@ import {CardType, ITargetedCard} from '../engine/battle/ICard';
 import {CharacterType} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {InitialHistory} from '../engine/battle/IHistory';
-import {battleReducer, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
+import {AUTO_END_TURN_DELAY, battleReducer, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
 
 const fiveDamage: ITargetedCard = {
   cardType: CardType.TARGETED,
@@ -104,6 +104,37 @@ describe('battleReducer', () => {
     expect(ended.history.timeTraveling).toBe(false);
     expect(ended.history.timeline).toHaveLength(2);
     expect(ended.battle.characterMap[2].health).toBe(20);
+  });
+
+  it('ends the turn on its own once the last energy is spent', () => {
+    const lowEnergy = {...initial(), battle: {...initial().battle, mana: 1}};
+    const played = settle(battleReducer(lowEnergy, {type: 'PLAY_CARD', cardId: 3, targetId: 2}));
+    // settle runs the automatic end of turn and the enemy phases, back to a new turn
+    expect(played.battle.turn).toBe(2);
+    expect(played.battle.phase).toBe(Phase.PLAYER_ACTION);
+  });
+
+  it('waits a moment, then ends the turn, when nothing in hand can be paid for', () => {
+    const broke = {...initial(), battle: {...initial().battle, mana: 0}};
+    expect(tickDelay(broke)).toBe(AUTO_END_TURN_DELAY);
+    const ended = battleReducer(broke, {type: 'TICK'});
+    expect(ended.battle.phase).toBe(Phase.ENEMY_ACTION);
+    expect(ended.battle.discardPile.sort()).toEqual([3, 4]);
+  });
+
+  it('also ends the turn when the hand is empty', () => {
+    const empty = {...initial(), battle: {...initial().battle, hand: []}};
+    expect(tickDelay(empty)).toBe(AUTO_END_TURN_DELAY);
+  });
+
+  it('does not end the turn while energy and a playable card remain', () => {
+    const played = battleReducer(initial(), {type: 'PLAY_CARD', cardId: 3, targetId: 2});
+    expect(tickDelay(battleReducer(played, {type: 'TICK'}))).toBeUndefined();
+  });
+
+  it('does not end the turn on its own while time traveling', () => {
+    const broke = {...initial(), battle: {...initial().battle, mana: 0}};
+    expect(tickDelay(battleReducer(broke, {type: 'TIME_TRAVEL'}))).toBeUndefined();
   });
 
   it('ignores a TICK when nothing is pending', () => {
