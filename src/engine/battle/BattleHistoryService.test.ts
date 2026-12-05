@@ -91,7 +91,7 @@ test('run queued effect', () => {
   const result = BattleHistoryService.run(testBattle);
   expect(result.history.timeline.length).toBe(2);
   expect(result.battle.effectQueue.length).toBe(0);
-  expect(result.battle.activeEffect).toBe(fiveDamageToHero);
+  expect(result.battle.activeEffect).toEqual({...fiveDamageToHero, blocked: 0, dealt: 5});
   expect(result.battle.characterMap[result.battle.hero].health).toBe(95);
 });
 
@@ -125,7 +125,7 @@ test('run active effect with queued effect', () => {
   const result = BattleHistoryService.run(testBattle);
   expect(result.history.timeline.length).toBe(2);
   expect(result.battle.effectLog).toStrictEqual([activeEffect]);
-  expect(result.battle.activeEffect).toBe(fiveDamageToHero);
+  expect(result.battle.activeEffect).toEqual({...fiveDamageToHero, blocked: 0, dealt: 5});
   expect(result.battle.characterMap[result.battle.hero].health).toBe(95);
 });
 

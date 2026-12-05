@@ -27,6 +27,10 @@ export interface ITargetedAmountEffect {
   readonly sourceId?: number;
   /** Damage that skips block and is not changed by Weak or Vulnerable, such as poison. */
   readonly ignoresBlock?: boolean;
+  /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */
+  readonly dealt?: number;
+  /** Filled in once damage resolves: how much of it block absorbed. */
+  readonly blocked?: number;
 }
 
 export interface IStatusEffect {
