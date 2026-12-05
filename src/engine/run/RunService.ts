@@ -6,13 +6,20 @@ import {ICard} from '../battle/ICard';
 import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
 import {nextInt, shuffled} from '../battle/Random';
-import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
+import {REWARD_POOL} from '../data/Cards';
+import {HEROES, IHero} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
-export const HERO_NAME = 'Hero';
-export const HERO_HEALTH = 70;
+export const HERO_HEALTH = HEROES[0].maxHealth;
+/** Longest hero name, so it always fits in the save slots and the battle name plate. */
+export const HERO_NAME_MAX_LENGTH = 16;
+
+/** Trims a typed name, squeezes repeated spaces, and cuts it to the longest allowed. */
+export function cleanHeroName(name: string): string {
+  return name.replace(/\s+/g, ' ').trim().slice(0, HERO_NAME_MAX_LENGTH).trim();
+}
 export const ENERGY = 3;
 /** Share of max health a rest stop heals. */
 export const REST_HEAL = 0.3;
@@ -50,13 +57,16 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
 }
 
 export default class RunService {
-  public static create(seed: number): IRun {
+  /** A new run for a hero. An empty name falls back to the hero's default name. */
+  public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultName): IRun {
     const [map, next] = generateMap(seed);
     return {
-      deck: [...STARTER_DECK],
-      health: HERO_HEALTH,
+      deck: [...hero.deck],
+      health: hero.maxHealth,
+      heroId: hero.id,
+      heroName: cleanHeroName(name) || hero.defaultName,
       map,
-      maxHealth: HERO_HEALTH,
+      maxHealth: hero.maxHealth,
       path: [],
       screen: RunScreen.MAP,
       seed: next,
@@ -166,7 +176,7 @@ export default class RunService {
     const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : []);
     let builder = BattleBuilder.initial()
       .withSeed(run.battleSeed || 1)
-      .withHero({characterType: CharacterType.HERO, name: HERO_NAME, health: run.health, maxHealth: run.maxHealth})
+      .withHero({characterType: CharacterType.HERO, name: run.heroName, health: run.health, maxHealth: run.maxHealth})
       .withMana(ENERGY, ENERGY);
     enemies.forEach((enemy) => { builder = builder.withEnemy(enemy); });
     run.deck.forEach((card) => { builder = builder.putCardInDeck(card); });

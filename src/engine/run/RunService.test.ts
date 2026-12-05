@@ -8,7 +8,10 @@ import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
 import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
 import {IRun, NodeType, RunScreen} from './IRun';
-import RunService, {encounterPool, HERO_HEALTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies} from './RunService';
+import RunService, {
+  cleanHeroName, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies,
+} from './RunService';
+import {HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {drone, raider} from '../data/Enemies';
 
@@ -270,5 +273,27 @@ describe('encounters', () => {
     const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Drone swarm')!.enemies);
     expect(named.map((e) => e.name)).toEqual(['Drone 1', 'Drone 2', 'Drone 3']);
     expect(nameEnemies([raider, drone]).map((e) => e.name)).toEqual(['Raider', 'Drone']);
+  });
+});
+
+describe('hero names', () => {
+  it('a new run uses the hero, and its default name unless given one', () => {
+    expect(RunService.create(1).heroName).toBe(HEROES[0].defaultName);
+    expect(RunService.create(1).heroId).toBe(HEROES[0].id);
+    expect(RunService.create(1, HEROES[0], '  Ada  ').heroName).toBe('Ada');
+    expect(RunService.create(1, HEROES[0], '   ').heroName).toBe(HEROES[0].defaultName);
+  });
+
+  it('cleans typed names', () => {
+    expect(cleanHeroName('  Sir   Clank ')).toBe('Sir Clank');
+    expect(cleanHeroName('x'.repeat(40))).toHaveLength(HERO_NAME_MAX_LENGTH);
+    expect(cleanHeroName('abcdefghijklmno pqr')).toBe('abcdefghijklmno');
+  });
+
+  it('the hero fights under their name', () => {
+    let run = RunService.create(1, HEROES[0], 'Ada');
+    run = RunService.chooseNode(run, run.map.floors[0][0].id);
+    const {battle} = RunService.createBattle(run);
+    expect(battle.characterMap[battle.hero].name).toBe('Ada');
   });
 });

@@ -1,15 +1,71 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import App from './App';
+import {readSlot} from './user-interface/saveSlots';
 
+beforeEach(() => localStorage.clear());
 afterEach(cleanup);
 
-it('opens on the run map and starts a battle from the first floor', () => {
+const startNewGame = (name?: string) => {
+  fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
+  if (name !== undefined) {
+    fireEvent.change(screen.getByRole('textbox', {name: /Hero name/}), {target: {value: name}});
+  }
+  fireEvent.click(screen.getByRole('button', {name: /Start run/}));
+};
+
+it('opens on three empty save slots', () => {
   render(<App />);
+  expect(screen.getByText('Choose a save slot')).toBeTruthy();
+  expect(screen.getAllByRole('button', {name: /New game in Slot/})).toHaveLength(3);
+});
+
+it('starts a named hero in a slot, previews their deck, and saves on arriving at a fight', () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
+  expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×5');
+  const nameField = screen.getByRole('textbox', {name: /Hero name/}) as HTMLInputElement;
+  expect(nameField.value).toBe('Phoenix');
+  expect(nameField.maxLength).toBe(16);
+  fireEvent.change(nameField, {target: {value: '   '}});
+  expect((screen.getByRole('button', {name: /Start run/}) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.change(nameField, {target: {value: '  Ada  '}});
+  fireEvent.click(screen.getByRole('button', {name: /Start run/}));
+
   expect(screen.getByText('Choose your path')).toBeTruthy();
-  const firstFloor = screen.getAllByRole('button', {name: /Battle, floor 1/});
-  expect(firstFloor.length).toBeGreaterThanOrEqual(2);
-  fireEvent.click(firstFloor[0]);
+  const saved = readSlot(1);
+  expect(saved.kind === 'saved' && saved.run.heroName).toBe('Ada');
+
+  fireEvent.click(screen.getAllByRole('button', {name: /Battle, floor 1/})[0]);
   expect(screen.getByText('End Turn')).toBeTruthy();
-  expect(screen.getByText('Hero')).toBeTruthy();
+  expect(screen.getAllByText('Ada').length).toBeGreaterThan(0);
+  const atFight = readSlot(1);
+  expect(atFight.kind === 'saved' && atFight.run.screen).toBe('BATTLE');
+});
+
+it('continues a saved run, showing its summary in the slot', () => {
+  render(<App />);
+  startNewGame('Ada');
+  fireEvent.click(screen.getByText('Save & quit'));
+  const slot = screen.getByText('Slot 2').closest('li')!;
+  expect(within(slot).getByText('Ada')).toBeTruthy();
+  expect(within(slot).getByText('70/70 HP')).toBeTruthy();
+  expect(within(slot).getByText('10 cards')).toBeTruthy();
+  expect(within(slot).getByText(/Last played/)).toBeTruthy();
+  fireEvent.click(within(slot).getByRole('button', {name: 'Continue Slot 2'}));
+  expect(screen.getByText('Choose your path')).toBeTruthy();
+});
+
+it('asks before deleting a save', () => {
+  render(<App />);
+  startNewGame('Ada');
+  fireEvent.click(screen.getByText('Save & quit'));
+  fireEvent.click(screen.getByRole('button', {name: 'Delete Slot 2'}));
+  expect(screen.getByText("Delete Ada's save? This can't be undone.")).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
+  expect(readSlot(1).kind).toBe('saved');
+  fireEvent.click(screen.getByRole('button', {name: 'Delete Slot 2'}));
+  fireEvent.click(screen.getByRole('button', {name: /Yes, delete/}));
+  expect(readSlot(1).kind).toBe('empty');
+  expect(screen.getAllByRole('button', {name: /New game in Slot/})).toHaveLength(3);
 });

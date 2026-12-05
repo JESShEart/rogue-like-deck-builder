@@ -12,7 +12,7 @@ const fresh = () => RunService.create(4);
 describe('RunComponent', () => {
   it('shows the map with only the first floor open', () => {
     const run = fresh();
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     const enabled = screen.getAllByRole('button').filter((b) => b.className.includes('map-node') && !b.hasAttribute('disabled'));
     expect(enabled).toHaveLength(run.map.floors[0].length);
     expect(screen.getByText('70/70 HP')).toBeTruthy();
@@ -20,7 +20,7 @@ describe('RunComponent', () => {
 
   it('adds the chosen reward card to the deck and returns to the map', () => {
     const run: IRun = {...fresh(), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     expect(screen.getByText('Choose a card to add to your deck')).toBeTruthy();
     fireEvent.click(screen.getByText(REWARD_POOL[1].name));
     expect(screen.getByText(`${REWARD_POOL[1].name} added to your deck.`)).toBeTruthy();
@@ -29,7 +29,7 @@ describe('RunComponent', () => {
 
   it('can skip the reward', () => {
     const run: IRun = {...fresh(), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getByText('Skip'));
     expect(screen.getByText('10 cards')).toBeTruthy();
   });
@@ -46,7 +46,7 @@ describe('RunComponent', () => {
     const rest = run.map.floors.flat().find((n) => n.type === NodeType.REST)!;
     const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
     run = {...run, currentNodeId: before.id, health: 20, path: [before.id]};
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, floor ${rest.floor + 1}`)})[0]);
     expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: /Recover 21 HP/}));
@@ -55,7 +55,7 @@ describe('RunComponent', () => {
   });
 
   it('removes a card at a rest stop after confirming', () => {
-    render(<RunComponent initialRun={atRest([...fresh().deck, REWARD_POOL[0]])} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={atRest([...fresh().deck, REWARD_POOL[0]])} onExit={() => {}}/>);
     fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
     fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
     expect(screen.getByText('Remove one Strike from your deck?')).toBeTruthy();
@@ -66,14 +66,14 @@ describe('RunComponent', () => {
   });
 
   it(`won't remove a card from a ${MIN_DECK_SIZE} card deck`, () => {
-    render(<RunComponent initialRun={atRest()} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={atRest()} onExit={() => {}}/>);
     const remove = screen.getByRole('button', {name: /Remove a card/}) as HTMLButtonElement;
     expect(remove.disabled).toBe(true);
     expect(screen.getByText(`Your deck can't go below ${MIN_DECK_SIZE} cards`)).toBeTruthy();
   });
 
   it('shows the deck from the map, grouped by card', () => {
-    render(<RunComponent initialRun={fresh()} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={fresh()} onExit={() => {}}/>);
     fireEvent.click(screen.getByRole('button', {name: /View deck/}));
     const viewer = screen.getByRole('dialog', {name: 'Your deck'});
     expect(viewer.textContent).toContain('×5');
@@ -85,7 +85,7 @@ describe('RunComponent', () => {
   it(`asks for room before taking a reward into a ${MAX_DECK_SIZE} card deck`, () => {
     const deck = Array.from({length: MAX_DECK_SIZE}, (_, i) => STARTER_DECK[i % STARTER_DECK.length]);
     const run: IRun = {...fresh(), deck, rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     expect(screen.getByText(/Your deck is full/)).toBeTruthy();
     const reward = screen.getByText(REWARD_POOL[1].name).closest('button') as HTMLButtonElement;
     expect(reward.disabled).toBe(true);
@@ -100,7 +100,7 @@ describe('RunComponent', () => {
 
   it('lets the player trim their deck after beating the boss, down to the minimum', () => {
     const run: IRun = {...fresh(), deck: [...STARTER_DECK, REWARD_POOL[0], REWARD_POOL[1]], screen: RunScreen.WON};
-    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getByRole('button', {name: /Manage your deck/}));
     expect(screen.getByText(`A deck holds ${MIN_DECK_SIZE} to ${MAX_DECK_SIZE} cards.`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
@@ -111,17 +111,31 @@ describe('RunComponent', () => {
     expect((screen.getByRole('button', {name: 'Remove Defend'}) as HTMLButtonElement).disabled).toBe(true);
   });
 
-  it('offers a new run after losing', () => {
+  it('goes back to the save slots after losing', () => {
     const run: IRun = {...fresh(), health: 0, path: ['0-0', '1-0'], screen: RunScreen.LOST};
-    render(<RunComponent initialRun={run} newSeed={() => 9}/>);
+    const onExit = vi.fn();
+    render(<RunComponent initialRun={run} onExit={onExit}/>);
     expect(screen.getByText('Your run is over')).toBeTruthy();
-    fireEvent.click(screen.getByText('New run'));
-    expect(screen.getByText('Choose your path')).toBeTruthy();
-    expect(screen.getByText('70/70 HP')).toBeTruthy();
+    fireEvent.click(screen.getByText('Back to save slots'));
+    expect(onExit).toHaveBeenCalled();
+  });
+
+  it('reports every change so it can be saved, and can save and quit', () => {
+    const onChange = vi.fn();
+    const onExit = vi.fn();
+    const run = fresh();
+    render(<RunComponent initialRun={run} onChange={onChange} onExit={onExit}/>);
+    expect(onChange).toHaveBeenLastCalledWith(run);
+    fireEvent.click(screen.getAllByRole('button', {name: /Battle, floor 1/})[0]);
+    expect(onChange.mock.lastCall![0].screen).toBe(RunScreen.BATTLE);
+    cleanup();
+    render(<RunComponent initialRun={run} onExit={onExit}/>);
+    fireEvent.click(screen.getByText('Save & quit'));
+    expect(onExit).toHaveBeenCalled();
   });
 
   it('celebrates a won run', () => {
-    render(<RunComponent initialRun={{...fresh(), screen: RunScreen.WON}} newSeed={() => 1}/>);
+    render(<RunComponent initialRun={{...fresh(), screen: RunScreen.WON}} onExit={() => {}}/>);
     expect(screen.getByText('You defeated the Overlord!')).toBeTruthy();
   });
 });

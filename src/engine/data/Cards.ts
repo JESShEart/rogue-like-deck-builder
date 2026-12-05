@@ -104,3 +104,6 @@ export const shieldBash: ITargetedCard = {
 
 /** Every card a fight can offer as a reward. */
 export const REWARD_POOL = [sunder, hobble, toxicDart, venomStrike, shieldWall, quickJab, secondWind, shieldBash];
+
+/** Every card in the game, so a save can store card names and find the cards again. */
+export const ALL_CARDS = [...new Set([...STARTER_DECK, ...REWARD_POOL])];

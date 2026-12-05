@@ -1,4 +1,4 @@
-import {useMemo, useReducer, useState} from 'react';
+import {useEffect, useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
@@ -14,28 +14,36 @@ import {clickSound, pickSound} from './sound';
 import {runReducer} from './runReducer';
 
 interface IProps {
-  initialRun: IRun;
-  /** Picks the seed for a new run. */
-  newSeed: () => number;
+  readonly initialRun: IRun;
+  /** Called with the run each time it changes, to autosave it. */
+  readonly onChange?: (run: IRun) => void;
+  /** Back to the save slots. */
+  readonly onExit: () => void;
 }
 
-function RunStatus({run, onViewDeck}: {run: IRun, onViewDeck: () => void}) {
+function RunStatus({run, onViewDeck, onExit}: {run: IRun, onViewDeck: () => void, onExit: () => void}) {
   return (
     <div className='run-status'>
+      <span className='run-hero-name'>{run.heroName}</span>
       <span><Icon name='health'/> {run.health}/{run.maxHealth} HP</span>
       <button className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </button>
       <span>Floor {run.path.length}/{run.map.floors.length}</span>
+      <button className='run-exit-button' onClick={() => { clickSound(); onExit(); }}>Save &amp; quit</button>
     </div>
   );
 }
 
-export default function RunComponent({initialRun, newSeed}: IProps) {
+export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [run, dispatch] = useReducer(runReducer, initialRun);
   const [deckOpen, setDeckOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
-  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)}/>;
+  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit}/>;
+
+  // autosave: every change to the run is a safe point, including arriving at a fight,
+  // so reloading during a battle restarts that battle
+  useEffect(() => { onChange?.(run); }, [run, onChange]);
   const deckViewer = deckOpen && (
     <DeckViewer cards={run.deck} title='Your deck' onClose={() => setDeckOpen(false)}/>
   );
@@ -161,7 +169,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
               <Icon name='remove'/> Manage your deck
             </button>
           )}
-          <button className='new-run' onClick={() => { clickSound(); dispatch({type: 'NEW_RUN', seed: newSeed()}); }}>New run</button>
+          <button className='new-run' onClick={() => { clickSound(); onExit(); }}>Back to save slots</button>
         </div>
         {won && remover('Manage your deck', true)}
       </div>
