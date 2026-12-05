@@ -147,3 +147,69 @@
   border-style: dashed;
   color: #bdbdbd;
 }
+
+.deck-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 12px 24px;
+  border: 3px solid white;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.run-panel .deck-full p {
+  margin: 0;
+  font-size: 24px;
+  text-align: left;
+}
+
+.deck-full button,
+.run-end-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck-full button {
+  padding: 8px 20px;
+  border: 2px solid black;
+  border-radius: 8px;
+  background: white;
+  color: black;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.deck-full button:hover,
+.deck-full button:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.reward-choices-full {
+  margin-top: 70px;
+}
+
+/* a full deck can't take a card: the rewards fade and stop lifting on hover */
+.reward-choices-full .reward-card {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.reward-choices-full .reward-card:hover {
+  transform: scale(1.4);
+}
+
+.reward-choices-full .reward-card .card {
+  cursor: default;
+}
+
+.run-end-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {REWARD_POOL} from '../engine/data/Cards';
+import {REWARD_POOL, STARTER_DECK} from '../engine/data/Cards';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService, {MIN_DECK_SIZE} from '../engine/run/RunService';
+import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import RunComponent from './run.component';
 
 afterEach(cleanup);
@@ -80,6 +80,35 @@ describe('RunComponent', () => {
     expect(screen.getByLabelText('4 copies')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: /Close/}));
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it(`asks for room before taking a reward into a ${MAX_DECK_SIZE} card deck`, () => {
+    const deck = Array.from({length: MAX_DECK_SIZE}, (_, i) => STARTER_DECK[i % STARTER_DECK.length]);
+    const run: IRun = {...fresh(), deck, rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
+    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    expect(screen.getByText(/Your deck is full/)).toBeTruthy();
+    const reward = screen.getByText(REWARD_POOL[1].name).closest('button') as HTMLButtonElement;
+    expect(reward.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove Defend'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Defend'}));
+    expect(screen.getByText('Defend removed from your deck.')).toBeTruthy();
+    expect(screen.queryByText(/Your deck is full/)).toBeNull();
+    fireEvent.click(screen.getByText(REWARD_POOL[1].name));
+    expect(screen.getByText(`${MAX_DECK_SIZE} cards`)).toBeTruthy();
+  });
+
+  it('lets the player trim their deck after beating the boss, down to the minimum', () => {
+    const run: IRun = {...fresh(), deck: [...STARTER_DECK, REWARD_POOL[0], REWARD_POOL[1]], screen: RunScreen.WON};
+    render(<RunComponent initialRun={run} newSeed={() => 1}/>);
+    fireEvent.click(screen.getByRole('button', {name: /Manage your deck/}));
+    expect(screen.getByText(`A deck holds ${MIN_DECK_SIZE} to ${MAX_DECK_SIZE} cards.`)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    expect(screen.getByText(`Your deck is at the ${MIN_DECK_SIZE} card minimum.`)).toBeTruthy();
+    expect((screen.getByRole('button', {name: 'Remove Defend'}) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('offers a new run after losing', () => {

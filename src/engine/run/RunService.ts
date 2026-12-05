@@ -19,6 +19,8 @@ export const REST_HEAL = 0.3;
 export const REWARD_CHOICES = 3;
 /** A card can't be removed once the deck is this small. */
 export const MIN_DECK_SIZE = 10;
+/** A card can't be added once the deck is this big: the player has to remove one first. */
+export const MAX_DECK_SIZE = 40;
 
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
@@ -113,6 +115,28 @@ export default class RunService {
     return run.deck.length > MIN_DECK_SIZE;
   }
 
+  /** Whether a reward card would push the deck over the cap. */
+  public static deckFull(run: IRun): boolean {
+    return run.deck.length >= MAX_DECK_SIZE;
+  }
+
+  /**
+   * Where a card can be removed: at a rest stop (instead of healing), after beating
+   * the boss (as many as the player likes), and on the reward screen when the deck is full.
+   */
+  public static removalAllowed(run: IRun): boolean {
+    if (!RunService.canRemoveCard(run)) { return false; }
+    switch (run.screen) {
+      case RunScreen.REST:
+      case RunScreen.WON:
+        return true;
+      case RunScreen.REWARD:
+        return RunService.deckFull(run);
+      default:
+        return false;
+    }
+  }
+
   /** Rest stop choice: heal, then back to the map. */
   public static rest(run: IRun): IRun {
     if (run.screen !== RunScreen.REST) { return run; }
@@ -120,13 +144,14 @@ export default class RunService {
     return {...run, health: run.health + healed, message: `You rest and recover ${healed} HP.`, screen: RunScreen.MAP};
   }
 
-  /** Rest stop choice: remove one copy of a card, then back to the map. */
+  /** Removes one copy of a card. A rest stop then goes back to the map; other screens stay put. */
   public static removeCard(run: IRun, cardName: string): IRun {
-    if (run.screen !== RunScreen.REST || !RunService.canRemoveCard(run)) { return run; }
+    if (!RunService.removalAllowed(run)) { return run; }
     const index = run.deck.map((c) => c.name).lastIndexOf(cardName);
     if (index < 0) { return run; }
     const deck = [...run.deck.slice(0, index), ...run.deck.slice(index + 1)];
-    return {...run, deck, message: `${cardName} removed from your deck.`, screen: RunScreen.MAP};
+    const screen = run.screen === RunScreen.REST ? RunScreen.MAP : run.screen;
+    return {...run, deck, message: `${cardName} removed from your deck.`, screen};
   }
 
   public static encounter(run: IRun): IEncounter | undefined {
@@ -174,7 +199,8 @@ export default class RunService {
   /** Adds the chosen card to the deck, or none when skipped, and goes back to the map. */
   public static chooseReward(run: IRun, card?: ICard): IRun {
     if (run.screen !== RunScreen.REWARD) { return run; }
-    const valid = card && run.rewardChoices && run.rewardChoices.includes(card);
+    const valid = card && run.rewardChoices && run.rewardChoices.includes(card) && !RunService.deckFull(run);
+    if (card && !valid) { return run; }
     return {
       ...run,
       deck: valid ? [...run.deck, card] : run.deck,

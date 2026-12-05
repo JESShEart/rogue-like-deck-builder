@@ -1,5 +1,6 @@
 import {useEffect, useState} from 'react';
 import {ICard} from '../engine/battle/ICard';
+import {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import './card.component.css';
 import CardFace from './card-face.component';
 import {cardClass} from './cardLook';
@@ -18,6 +19,8 @@ interface IPick {
   /** What picking a card does, such as "Remove". */
   readonly verb: string;
   readonly onPick: (cardName: string) => void;
+  /** Why no card can be picked right now, such as the deck being at its minimum. */
+  readonly blocked?: string;
 }
 
 interface IProps {
@@ -50,7 +53,10 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick}
   const panel = (
     <section className={inline ? 'deck-viewer deck-viewer-inline' : 'deck-viewer'} aria-label={title}>
       <header className='deck-viewer-header'>
-        <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
+        <div className='deck-viewer-title'>
+          <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
+          <p className='deck-viewer-limits'>A deck holds {MIN_DECK_SIZE} to {MAX_DECK_SIZE} cards.</p>
+        </div>
         <div className='deck-viewer-sort' role='group' aria-label='Sort by'>
           <span>Sort by</span>
           {SORTS.map((s) => (
@@ -81,6 +87,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick}
                     className='deck-viewer-pick'
                     aria-label={`${pick.verb} ${card.name}`}
                     aria-pressed={chosen === card.name}
+                    disabled={!!pick.blocked}
                     onClick={() => { clickSound(); setChosen(card.name); }}
                   >
                     {face}
@@ -93,17 +100,18 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick}
       </ul>
       {pick && (
         <footer className='deck-viewer-footer'>
-          {chosen
+          {pick.blocked && <span>{pick.blocked}</span>}
+          {!pick.blocked && chosen
             ? (
               <>
                 <span>{pick.verb} one {chosen} from your deck?</span>
-                <button className='deck-viewer-confirm' onClick={() => pick.onPick(chosen)}>
+                <button className='deck-viewer-confirm' onClick={() => { setChosen(undefined); pick.onPick(chosen); }}>
                   <Icon name='remove'/> Yes, {pick.verb.toLowerCase()} {chosen}
                 </button>
                 <button onClick={() => { clickSound(); setChosen(undefined); }}>Cancel</button>
               </>
             )
-            : <span>Choose a card to {pick.verb.toLowerCase()}.</span>}
+            : !pick.blocked && <span>Choose a card to {pick.verb.toLowerCase()}.</span>}
         </footer>
       )}
     </section>

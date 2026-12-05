@@ -8,7 +8,7 @@ import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
 import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
 import {IRun, NodeType, RunScreen} from './IRun';
-import RunService, {encounterPool, HERO_HEALTH, MIN_DECK_SIZE, nameEnemies} from './RunService';
+import RunService, {encounterPool, HERO_HEALTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies} from './RunService';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {drone, raider} from '../data/Enemies';
 
@@ -137,6 +137,28 @@ describe('RunService', () => {
     const bigger = {...run, deck: [...run.deck, REWARD_POOL[0]]};
     expect(RunService.removeCard({...bigger, screen: RunScreen.MAP}, 'Strike').deck).toHaveLength(11);
     expect(RunService.removeCard(bigger, 'Not a card')).toBe(bigger);
+  });
+
+  it('after beating the boss, removes as many cards as the player likes, down to the minimum', () => {
+    let run = {...RunService.create(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
+    run = RunService.removeCard(run, 'Strike');
+    expect(run.screen).toBe(RunScreen.WON);
+    run = RunService.removeCard(run, 'Defend');
+    expect(run.deck).toHaveLength(MIN_DECK_SIZE);
+    expect(RunService.removeCard(run, 'Strike')).toBe(run);
+  });
+
+  it(`won't take a reward into a ${MAX_DECK_SIZE} card deck until a card is removed`, () => {
+    const full = Array.from({length: MAX_DECK_SIZE}, (_, i) => STARTER_DECK[i % STARTER_DECK.length]);
+    const run = {...RunService.create(1), deck: full, rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
+    expect(RunService.deckFull(run)).toBe(true);
+    expect(RunService.chooseReward(run, REWARD_POOL[0])).toBe(run);
+    const trimmed = RunService.removeCard(run, 'Strike');
+    expect(trimmed.screen).toBe(RunScreen.REWARD);
+    expect(trimmed.deck).toHaveLength(MAX_DECK_SIZE - 1);
+    expect(RunService.removeCard(trimmed, 'Strike')).toBe(trimmed);
+    expect(RunService.chooseReward(trimmed, REWARD_POOL[0]).deck).toHaveLength(MAX_DECK_SIZE);
+    expect(RunService.chooseReward(run).screen).toBe(RunScreen.MAP);
   });
 
   it('elite and boss nodes use their own encounters', () => {

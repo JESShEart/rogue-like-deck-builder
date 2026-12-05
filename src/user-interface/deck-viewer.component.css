@@ -35,8 +35,11 @@
   margin-bottom: 16px;
 }
 
-.deck-viewer-header h2 {
+.deck-viewer-title {
   flex: 1;
+}
+
+.deck-viewer-header h2 {
   margin: 0;
   font-size: 34px;
   text-shadow: none;
@@ -161,4 +164,14 @@
   background: white;
   color: black;
   font-weight: bold;
+}
+
+.deck-viewer p.deck-viewer-limits {
+  margin: 4px 0 0;
+  font-size: 20px;
+  color: #e0e0e0;
+}
+
+.deck-viewer-pick:disabled .card {
+  cursor: default;
 }
