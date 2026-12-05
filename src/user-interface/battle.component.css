@@ -58,17 +58,23 @@
   position: absolute;
   left: 16px;
   bottom: 16px;
-  width: 300px;
+  /* one column: every block is the same width */
+  width: 200px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.control-panel > * {
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .control-panel .end-turn {
   font-size: 24px;
   font-weight: bold;
-  padding: 10px 28px;
+  padding: 8px 28px;
   border-radius: 10px;
   border: 3px solid #fdd835;
   background: #263238;
@@ -101,9 +107,12 @@
 
 .pile-counts {
   display: flex;
-  gap: 18px;
+  justify-content: space-around;
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: rgba(10, 16, 24, 0.82);
+  border: 1px solid rgba(255, 255, 255, 0.25);
   font-size: 20px;
-  text-shadow: 0 1px 3px black;
 }
 
 .outcome {
