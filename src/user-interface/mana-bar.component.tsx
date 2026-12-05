@@ -26,7 +26,9 @@ export default function ManaBarComponent({mana, maxMana}: IProps) {
       </div>
       <div className='mana-segments'>
         {Array.from({length: segments}, (_, i) => (
-          <div key={i} className={i < mana ? 'mana-segment full' : 'mana-segment empty'}/>
+          <div key={i} className={i < mana ? 'mana-segment full' : 'mana-segment empty'}>
+            <div className='mana-fill'/>
+          </div>
         ))}
       </div>
     </div>
