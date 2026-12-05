@@ -1,127 +1,85 @@
-import React from 'react';
-import BattleHistoryService from '../engine/battle/BattleHistoryService';
-import BattleTesterService from '../engine/battle/BattleTesterService';
+import {useCallback, useEffect, useReducer} from 'react';
 import {Phase} from '../engine/battle/IBattle';
 import IBattleHistory from '../engine/battle/IBattleHistory';
-import {EffectType} from '../engine/battle/IEffect';
+import {CharacterType} from '../engine/battle/ICharacter';
 import './battle.component.css';
+import {battleReducer, tickDelay} from './battleReducer';
 import CharacterComponent from './character.component';
 import HandComponent from './hand.component';
 import ManaBarComponent from './mana-bar.component';
 import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
+import {useCardDrag} from './useCardDrag';
 
 interface IProps {
   initialState: IBattleHistory;
 }
 
-export default class BattleComponent extends React.Component<IProps, IBattleHistory> {
-  private animationDelay;
+export default function BattleComponent({initialState}: IProps) {
+  const [state, dispatch] = useReducer(battleReducer, initialState);
+  const {battle, history} = state;
 
-  constructor(props: any) {
-    super(props);
+  // Advance the battle on its own (effects, enemy phases) one step at a time.
+  // Any new state cancels the pending step, so it never acts on stale data.
+  const delay = tickDelay(state);
+  useEffect(() => {
+    if (delay === undefined) { return; }
+    const timeout = setTimeout(() => dispatch({type: 'TICK'}), delay);
+    return () => clearTimeout(timeout);
+  }, [state, delay]);
 
-    this.updateBattle = this.updateBattle.bind(this);
-    this.playCard = this.playCard.bind(this);
-    this.timeTravel = this.timeTravel.bind(this);
-    this.goBack = this.goBack.bind(this);
-    this.goForward = this.goForward.bind(this);
-    this.resume = this.resume.bind(this);
-    this.endTurn = this.endTurn.bind(this);
+  const characterMap = battle.characterMap;
+  const isValidTarget = useCallback(
+    (id: number) => characterMap[id]?.characterType === CharacterType.ENEMY,
+    [characterMap],
+  );
+  const playCard = useCallback(
+    (cardId: number, targetId: number) => dispatch({type: 'PLAY_CARD', cardId, targetId}),
+    [],
+  );
+  const {drag, handlersFor} = useCardDrag(battle.hand, isValidTarget, playCard);
 
-    this.state = this.props.initialState;
-  }
+  const renderCharacter = (id: number) => (
+    <CharacterComponent
+      character={characterMap[id]}
+      effect={battle.activeEffect}
+      highlighted={drag?.targetId === id}
+    />
+  );
 
-  public render() {
-    return (
-      <div
-        className='battlefield'
+  return (
+    <div
+      className='battlefield'
+    >
+      {renderCharacter(battle.hero)}
+      {renderCharacter(battle.enemyList[0])}
+      {renderCharacter(battle.enemyList[1])}
+      <HandComponent
+        hand={battle.hand.map((id) => battle.cardMap[id])}
+        drag={drag}
+        handlersFor={handlersFor}
+      />
+      <ManaBarComponent
+        mana={battle.mana}
+        maxMana={battle.maxMana}
+      />
+      <TimeTravelComponent
+        history={history}
+        timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
+        goBack={() => dispatch({type: 'GO_BACK'})}
+        goForward={() => dispatch({type: 'GO_FORWARD'})}
+        resume={() => dispatch({type: 'RESUME'})}
+      />
+      <button
+        onClick={() => dispatch({type: 'END_TURN'})}
+        disabled={battle.phase !== Phase.PLAYER_ACTION}
       >
-        <CharacterComponent
-          character={this.state.battle.characterMap[this.state.battle.hero]}
-          effect={this.state.battle.activeEffect}
-        />
-        <CharacterComponent
-          character={this.state.battle.characterMap[this.state.battle.enemyList[0]]}
-          effect={this.state.battle.activeEffect}
-        />
-        <CharacterComponent
-          character={this.state.battle.characterMap[this.state.battle.enemyList[1]]}
-          effect={this.state.battle.activeEffect}
-        />
-        <HandComponent
-          hand={this.state.battle.hand.map((id) => this.state.battle.cardMap[id])}
-          playCard={this.playCard}
-        />
-        <ManaBarComponent
-          mana={this.state.battle.mana}
-          maxMana={this.state.battle.maxMana}
-        />
-        <TimeTravelComponent
-          history={this.state.history}
-          timeTravel={this.timeTravel}
-          goBack={this.goBack}
-          goForward={this.goForward}
-          resume={this.resume}
-        />
-        <button
-          onClick={this.endTurn}
-          disabled={this.state.battle.phase !== Phase.PLAYER_ACTION}
-        >
-          End Turn
-        </button>
-        Turn {this.state.battle.turn}
-        <div>
-          <PhaseComponent phase={this.state.battle.phase}/>
-        </div>
+        End Turn
+      </button>
+      Turn {battle.turn}
+      <div>
+        <PhaseComponent phase={battle.phase}/>
       </div>
-    );
-  }
-
-  private timeTravel() {
-    this.setState(BattleHistoryService.timeTravel(this.state));
-  }
-
-  private goBack() {
-    this.setState(BattleHistoryService.goBack(this.state));
-  }
-
-  private goForward() {
-    this.setState(BattleHistoryService.goForward(this.state));
-  }
-
-  private resume() {
-    this.updateBattle(BattleHistoryService.resume(this.state));
-  }
-
-  private playCard(cardId: number, targetId: number) {
-    this.updateBattle(BattleHistoryService.playCard(this.state, cardId, targetId));
-  }
-
-  private endTurn() {
-    this.updateBattle(BattleHistoryService.endTurn(this.state));
-  }
-
-  private updateBattle(battleHistory: IBattleHistory) {
-    this.setState(battleHistory);
-    if (battleHistory.battle.activeEffect) {
-      if (this.animationDelay) {
-        clearTimeout(this.animationDelay);
-      }
-      this.animationDelay = setTimeout(() => {
-        this.animationDelay = undefined;
-        this.updateBattle(BattleHistoryService.run(battleHistory));
-      }, battleHistory.battle.activeEffect.effectType === EffectType.DRAW_EFFECT ? 200 : 750);
-    } else if (!BattleTesterService.isPlayerTurn(battleHistory.battle)) {
-      if (this.animationDelay) {
-        clearTimeout(this.animationDelay);
-      }
-      this.animationDelay = setTimeout(() => {
-        this.animationDelay = undefined;
-        battleHistory = BattleHistoryService.advancePhase(battleHistory);
-        this.updateBattle(battleHistory);
-      }, 350);
-    }
-  }
-
+    </div>
+  );
 }

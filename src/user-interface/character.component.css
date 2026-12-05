@@ -4,3 +4,10 @@
   text-align: center;
   color: white;
 }
+
+.drop-highlight {
+  outline: 3px solid #e53935;
+  outline-offset: -3px;
+  border-radius: 8px;
+  background: rgba(229, 57, 53, 0.15);
+}

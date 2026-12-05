@@ -6,4 +6,27 @@
   background: white;
   height: 140px;
   width: 100px;
+  cursor: grab;
+  /* let pointer events drive the drag instead of scrolling or selecting text */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* the card left behind in the hand while its ghost follows the pointer */
+.card-dragging {
+  opacity: 0.3;
+  cursor: grabbing;
+}
+
+.card-ghost {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
+}
+
+.card-ghost.on-target {
+  border-color: #e53935;
 }
