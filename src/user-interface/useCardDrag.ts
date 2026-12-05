@@ -42,6 +42,8 @@ export function useCardDrag(
   cardIds: number[],
   isValidTarget: IsValidTarget,
   onDrop: (cardId: number, targetId: number) => void,
+  /** False while cards can't be played, such as while the last card is resolving. */
+  enabled = true,
 ) {
   // The ref is the source of truth, updated synchronously: two fingers landing in
   // the same frame must not both start a drag before React re-renders.
@@ -66,6 +68,7 @@ export function useCardDrag(
   const handlersFor = (cardId: number): ICardDragHandlers => ({
     onPointerDown: (e) => {
       if (e.pointerType === 'mouse' && e.button !== 0) { return; }
+      if (!enabled) { return; }
       const rect = e.currentTarget.getBoundingClientRect();
       const next = startDrag(dragRef.current, {
         cardId,

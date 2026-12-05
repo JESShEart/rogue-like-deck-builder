@@ -5,7 +5,7 @@ import {CardType} from '../engine/battle/ICard';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
 import './time-travel-overlay.css';
-import {battleReducer, tickDelay} from './battleReducer';
+import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
 import {actionAlreadyLunged} from './characterMotion';
@@ -46,16 +46,20 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     (cardId: number, targetId: number) => BattleTesterService.isValidTarget(battle, cardId, targetId),
     [battle],
   );
+  const ready = canPlayNow(state);
+  // the player's turn, but the last card is still resolving: hold the hand until it lands
+  const resolving = BattleTesterService.isPlayerTurn(battle) && !ready;
   const playCard = useCallback(
     (cardId: number, targetId: number) => {
-      if (BattleTesterService.isPlayerTurn(battle) && BattleTesterService.cardWillSucceed(battle, cardId, targetId)) {
+      if (!ready) { return; }
+      if (BattleTesterService.cardWillSucceed(battle, cardId, targetId)) {
         playCardSound();
       }
       dispatch({type: 'PLAY_CARD', cardId, targetId});
     },
-    [battle],
+    [battle, ready],
   );
-  const {drag, handlersFor} = useCardDrag(battle.hand, isValidTarget, playCard);
+  const {drag, handlersFor} = useCardDrag(battle.hand, isValidTarget, playCard, ready);
   const isPlayable = (cardId: number) =>
     BattleTesterService.isPlayerTurn(battle) && BattleTesterService.canAfford(battle, cardId);
 
@@ -128,7 +132,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           <button
             className='end-turn'
             onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}
-            disabled={!BattleTesterService.isPlayerTurn(battle)}
+            disabled={!BattleTesterService.isPlayerTurn(battle) || resolving}
           >
             End Turn
           </button>
@@ -145,6 +149,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           drag={drag}
           handlersFor={handlersFor}
           isPlayable={isPlayable}
+          resolving={resolving}
         />
       </div>
       {showOutcome && (

@@ -5,7 +5,7 @@ import {CardType, ITargetedCard} from '../engine/battle/ICard';
 import {CharacterType} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {InitialHistory} from '../engine/battle/IHistory';
-import {AUTO_END_TURN_DELAY, battleReducer, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
+import {AUTO_END_TURN_DELAY, battleReducer, canPlayNow, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
 
 const fiveDamage: ITargetedCard = {
   cardType: CardType.TARGETED,
@@ -53,6 +53,17 @@ describe('battleReducer', () => {
     const resolved = battleReducer(played, {type: 'TICK'});
     expect(resolved.battle.activeEffect).toBeUndefined();
     expect(tickDelay(resolved)).toBeUndefined();
+  });
+
+  it('ignores a second card dropped while the first is still resolving', () => {
+    const played = battleReducer(initial(), {type: 'PLAY_CARD', cardId: 3, targetId: 2});
+    expect(played.battle.activeEffect).toBeDefined();
+    expect(canPlayNow(played)).toBe(false);
+    expect(battleReducer(played, {type: 'PLAY_CARD', cardId: 4, targetId: 2})).toBe(played);
+
+    const resolved = settle(played);
+    expect(canPlayNow(resolved)).toBe(true);
+    expect(battleReducer(resolved, {type: 'PLAY_CARD', cardId: 4, targetId: 2}).battle.hand).toEqual([]);
   });
 
   it('runs the enemy phases on its own after the turn ends and comes back to the player', () => {

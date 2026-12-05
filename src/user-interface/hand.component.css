@@ -19,9 +19,18 @@
 .card-container {
   position: relative;
   flex: 0 0 auto;
-  transition: margin 200ms;
+  transition: margin 200ms, filter 150ms;
 }
 
 .card-container:hover {
   z-index: 5;
+}
+
+/* while the last card is still resolving, the hand dims a little and can't be picked up */
+.hand-resolving .card-container {
+  filter: brightness(0.7);
+}
+
+.hand-resolving .card {
+  cursor: default;
 }
