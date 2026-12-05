@@ -17,14 +17,19 @@ interface IProps {
  */
 export default function TimeTravelComponent({history, timeTravel, goBack, goForward, resume}: IProps) {
   const {index, timeline, timeTraveling} = history;
-  const [hint, setHint] = useState<string | null>(null);
+  const atStart = index === 0;
+  const atEnd = index === timeline.length - 1;
+  const [hovered, setHovered] = useState<string | null>(null);
   // the help for a button, shown in the status line while it is hovered or focused
   const hintFor = (text: string) => ({
-    onPointerEnter: () => setHint(text),
-    onPointerLeave: () => setHint(null),
-    onFocus: () => setHint(text),
-    onBlur: () => setHint(null),
+    onPointerEnter: () => setHovered(text),
+    onPointerLeave: () => setHovered(null),
+    onFocus: () => setHovered(text),
+    onBlur: () => setHovered(null),
   });
+  // a disabled button has nothing to explain, even if it became disabled while hovered
+  const disabledHints = [atStart && 'Back one step', atEnd && 'Forward one step'];
+  const hint = hovered && !disabledHints.includes(hovered) ? hovered : null;
   const status = timeTraveling ? `Step ${index + 1} of ${timeline.length}` : 'Live';
   const statusClass = hint ? 'time-travel-hint' : timeTraveling ? '' : 'time-travel-live';
   return (
@@ -37,11 +42,11 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
       <div className='time-travel-buttons'>
         {timeTraveling ? (
           <>
-            <button onClick={goBack} disabled={index === 0} aria-label='Back one step' {...hintFor('Back one step')}>◀</button>
-            <button onClick={() => { setHint(null); resume(); }} className='resume' {...hintFor('Play on from here')}>Resume</button>
+            <button onClick={goBack} disabled={atStart} aria-label='Back one step' {...hintFor('Back one step')}>◀</button>
+            <button onClick={() => { setHovered(null); resume(); }} className='resume' {...hintFor('Play on from here')}>Resume</button>
             <button
               onClick={goForward}
-              disabled={index === timeline.length - 1}
+              disabled={atEnd}
               aria-label='Forward one step'
               {...hintFor('Forward one step')}
             >
@@ -49,7 +54,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
             </button>
           </>
         ) : (
-          <button className='time-travel-start' onClick={() => { setHint(null); timeTravel(); }} {...hintFor('Step back in time')}>
+          <button className='time-travel-start' onClick={() => { setHovered(null); timeTravel(); }} {...hintFor('Step back in time')}>
             ⏪ Rewind
           </button>
         )}

@@ -45,6 +45,22 @@
   cursor: pointer;
 }
 
+.time-travel-panel button:not(:disabled):hover,
+.time-travel-panel button:not(:disabled):focus-visible {
+  background: #37474f;
+  border-color: #80deea;
+  box-shadow: 0 0 8px rgba(128, 222, 234, 0.5);
+}
+
+.time-travel-panel button:not(:disabled):active {
+  background: #1c262b;
+  transform: translateY(1px);
+}
+
+.time-travel-panel button {
+  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+}
+
 .time-travel-panel button:disabled {
   opacity: 0.35;
   cursor: default;

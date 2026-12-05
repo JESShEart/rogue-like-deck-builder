@@ -76,6 +76,23 @@
   cursor: pointer;
 }
 
+.control-panel .end-turn {
+  transition: background 0.12s, box-shadow 0.12s, transform 0.12s;
+}
+
+.control-panel .end-turn:not(:disabled):hover,
+.control-panel .end-turn:not(:disabled):focus-visible {
+  background: #37474f;
+  box-shadow: 0 0 14px rgba(253, 216, 53, 0.55);
+  transform: translateY(-1px);
+}
+
+.control-panel .end-turn:not(:disabled):active {
+  background: #1c262b;
+  box-shadow: none;
+  transform: translateY(1px);
+}
+
 .control-panel .end-turn:disabled {
   border-color: #555;
   color: #888;
