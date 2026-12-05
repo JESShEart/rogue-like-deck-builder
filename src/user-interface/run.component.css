@@ -213,3 +213,25 @@
   justify-content: center;
   gap: 24px;
 }
+
+.run-hero-name {
+  max-width: 420px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.run-exit-button {
+  padding: 4px 14px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+  font-size: 20px;
+}
+
+.run-exit-button:hover,
+.run-exit-button:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}

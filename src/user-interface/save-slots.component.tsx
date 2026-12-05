@@ -1,0 +1,106 @@
+import {useState} from 'react';
+import {RunScreen} from '../engine/run/IRun';
+import {summarize} from '../engine/save/SaveFormat';
+import Icon from './icon.component';
+import './save-slots.component.css';
+import {SlotState} from './saveSlots';
+import {clickSound, pickSound} from './sound';
+
+interface IProps {
+  readonly slots: readonly SlotState[];
+  readonly onContinue: (slot: number) => void;
+  readonly onNewGame: (slot: number) => void;
+  readonly onDelete: (slot: number) => void;
+}
+
+const lastPlayed = (savedAt: number) =>
+  new Date(savedAt).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
+
+function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
+  const s = summarize(slot.run);
+  const progress = s.screen === RunScreen.WON
+    ? 'Defeated the Overlord'
+    : s.screen === RunScreen.LOST ? `Fell on floor ${s.floor} of ${s.floors}`
+      : s.floor === 0 ? 'Starting out' : `Floor ${s.floor} of ${s.floors}`;
+  return (
+    <>
+      <h2 className='save-slot-name'>{s.heroName}</h2>
+      <ul className='save-slot-stats'>
+        <li><Icon name='health'/> {s.health}/{s.maxHealth} HP</li>
+        <li><Icon name={s.screen === RunScreen.WON ? 'boss' : 'rest'}/> {progress}</li>
+        <li><Icon name='draw'/> {s.deckSize} cards</li>
+      </ul>
+      <p className='save-slot-time'>Last played {lastPlayed(slot.savedAt)}</p>
+    </>
+  );
+}
+
+/** The first screen: three save slots to continue, start, or delete. */
+export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IProps) {
+  const [confirming, setConfirming] = useState<number>();
+  const play = (action: (slot: number) => void, slot: number) => () => { pickSound(); action(slot); };
+
+  return (
+    <div className='run run-panel save-slots-screen'>
+      <h1>Choose a save slot</h1>
+      <ol className='save-slots'>
+        {slots.map((slot, i) => {
+          const label = `Slot ${i + 1}`;
+          if (slot.kind === 'empty') {
+            return (
+              <li key={i} className='save-slot save-slot-empty'>
+                <span className='save-slot-label'>{label}</span>
+                <button className='save-slot-new' onClick={play(onNewGame, i)} aria-label={`New game in ${label}`}>
+                  <Icon name='add'/>
+                  <span>New game</span>
+                </button>
+              </li>
+            );
+          }
+          const finished = slot.kind === 'saved' && (slot.run.screen === RunScreen.WON || slot.run.screen === RunScreen.LOST);
+          const name = slot.kind === 'saved' ? slot.run.heroName : 'this';
+          return (
+            <li key={i} className='save-slot'>
+              <span className='save-slot-label'>{label}</span>
+              {slot.kind === 'saved'
+                ? <SlotProgress slot={slot}/>
+                : <p className='save-slot-unreadable'>This save can't be loaded. It may be from a newer version of the game.</p>}
+              {confirming === i
+                ? (
+                  <div className='save-slot-confirm' role='group' aria-label='Confirm delete'>
+                    <p>Delete {name === 'this' ? 'this' : `${name}'s`} save? This can't be undone.</p>
+                    <div className='save-slot-buttons'>
+                      <button
+                        className='save-slot-danger'
+                        onClick={() => { clickSound(); setConfirming(undefined); onDelete(i); }}
+                      >
+                        <Icon name='remove'/> Yes, delete
+                      </button>
+                      <button onClick={() => { clickSound(); setConfirming(undefined); }}>Cancel</button>
+                    </div>
+                  </div>
+                )
+                : (
+                  <div className='save-slot-buttons'>
+                    {slot.kind === 'saved' && !finished && (
+                      <button className='save-slot-primary' onClick={play(onContinue, i)} aria-label={`Continue ${label}`}>
+                        <Icon name='play'/> Continue
+                      </button>
+                    )}
+                    {finished && (
+                      <button className='save-slot-primary' onClick={play(onNewGame, i)} aria-label={`New game in ${label}`}>
+                        <Icon name='add'/> New game
+                      </button>
+                    )}
+                    <button onClick={() => { clickSound(); setConfirming(i); }} aria-label={`Delete ${label}`}>
+                      <Icon name='remove'/> Delete
+                    </button>
+                  </div>
+                )}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}

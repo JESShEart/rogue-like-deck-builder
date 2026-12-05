@@ -33,6 +33,10 @@ export enum RunScreen {
 
 /** Everything about a run outside of a single battle. Every change makes a new object. */
 export interface IRun {
+  /** Which hero the run started with. */
+  readonly heroId: string;
+  /** The name the player gave the hero. */
+  readonly heroName: string;
   /** Seed for the next random result in the run (map, encounters, rewards, battle shuffles). */
   readonly seed: number;
   readonly health: number;

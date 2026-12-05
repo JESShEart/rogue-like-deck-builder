@@ -1,0 +1,79 @@
+import {useState} from 'react';
+import {HEROES, IHero} from '../engine/data/Heroes';
+import {cleanHeroName, HERO_NAME_MAX_LENGTH} from '../engine/run/RunService';
+import DeckViewer from './deck-viewer.component';
+import {HERO_ART} from './heroArt';
+import Icon from './icon.component';
+import './new-game.component.css';
+import {clickSound, pickSound} from './sound';
+
+interface IProps {
+  readonly slot: number;
+  readonly onStart: (hero: IHero, name: string) => void;
+  readonly onBack: () => void;
+}
+
+/** Pick a hero, see their starting deck, and name them. */
+export default function NewGame({slot, onStart, onBack}: IProps) {
+  const [hero, setHero] = useState(HEROES[0]);
+  const [name, setName] = useState(HEROES[0].defaultName);
+  const cleaned = cleanHeroName(name);
+
+  const chooseHero = (next: IHero) => {
+    clickSound();
+    // keep a name the player typed, but swap a default name for the new hero's
+    if (name === hero.defaultName) { setName(next.defaultName); }
+    setHero(next);
+  };
+
+  return (
+    <div className='run run-panel new-game'>
+      <h1>New game <span className='new-game-slot'>Slot {slot + 1}</span></h1>
+      <div className='new-game-columns'>
+        <div className='new-game-setup'>
+          <h2>Choose your hero</h2>
+          <ul className='new-game-heroes'>
+            {HEROES.map((h) => (
+              <li key={h.id}>
+                <button className='new-game-hero' aria-pressed={h === hero} onClick={() => chooseHero(h)}>
+                  <img src={HERO_ART[h.id]} alt=''/>
+                  <span className='new-game-hero-text'>
+                    <strong>{h.title}</strong>
+                    <span>{h.description}</span>
+                    <span className='new-game-hero-stats'>
+                      <span><Icon name='health'/> {h.maxHealth} HP</span>
+                      <span><Icon name='draw'/> {h.deck.length} cards</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+          <label className='new-game-name'>
+            <span>Hero name</span>
+            <input
+              value={name}
+              maxLength={HERO_NAME_MAX_LENGTH}
+              spellCheck={false}
+              autoComplete='off'
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && cleaned) { pickSound(); onStart(hero, cleaned); } }}
+            />
+            <span className='new-game-name-count' aria-live='polite'>
+              {cleaned ? `${name.length}/${HERO_NAME_MAX_LENGTH}` : 'Enter a name'}
+            </span>
+          </label>
+          <div className='new-game-buttons'>
+            <button onClick={() => { clickSound(); onBack(); }}><Icon name='back'/> Back</button>
+            <button className='new-game-start' disabled={!cleaned} onClick={() => { pickSound(); onStart(hero, cleaned); }}>
+              <Icon name='play'/> Start run
+            </button>
+          </div>
+        </div>
+        <div className='new-game-deck'>
+          <DeckViewer cards={hero.deck} title='Starting deck' inline/>
+        </div>
+      </div>
+    </div>
+  );
+}

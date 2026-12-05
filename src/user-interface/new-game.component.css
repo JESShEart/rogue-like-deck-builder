@@ -1,0 +1,154 @@
+.run-panel.new-game h1 {
+  margin: 8px 0 20px;
+  font-size: 48px;
+}
+
+.new-game-slot {
+  margin-left: 12px;
+  font-size: 28px;
+  font-weight: normal;
+  color: #e0e0e0;
+}
+
+.new-game-columns {
+  display: flex;
+  gap: 32px;
+  height: 760px;
+  text-align: left;
+}
+
+.new-game-setup {
+  display: flex;
+  flex-direction: column;
+  width: 560px;
+}
+
+.run-panel .new-game-setup h2 {
+  margin: 0 0 14px;
+  font-size: 30px;
+}
+
+.new-game-heroes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.new-game-hero {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  padding: 14px;
+  border: 3px solid #9e9e9e;
+  border-radius: 12px;
+  background: rgba(20, 28, 34, 0.92);
+  color: white;
+  text-align: left;
+}
+
+/* the chosen hero gets a thick white border and a check-like yellow ring, never color alone */
+.new-game-hero[aria-pressed='true'] {
+  border: 5px solid white;
+  box-shadow: 0 0 0 4px #fdd835;
+}
+
+.new-game-hero img {
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.new-game-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 20px;
+}
+
+.new-game-hero-text strong {
+  font-size: 28px;
+}
+
+.new-game-hero-stats {
+  display: flex;
+  gap: 24px;
+  font-weight: bold;
+}
+
+.new-game-name {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 32px;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+.new-game-name input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 14px;
+  border: 3px solid white;
+  border-radius: 8px;
+  background: white;
+  color: black;
+  font: inherit;
+  font-size: 32px;
+}
+
+.new-game-name input:focus-visible {
+  outline: 4px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.new-game-name-count {
+  font-size: 18px;
+  font-weight: normal;
+  color: #e0e0e0;
+}
+
+.new-game-buttons {
+  display: flex;
+  gap: 16px;
+  margin-top: auto;
+}
+
+.new-game-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: #263238;
+  color: white;
+  font-size: 26px;
+}
+
+.new-game-buttons button.new-game-start {
+  flex: 1;
+  justify-content: center;
+  background: white;
+  color: black;
+  font-weight: bold;
+}
+
+.new-game-buttons button.new-game-start:disabled {
+  background: #616161;
+  color: #e0e0e0;
+  border-style: dashed;
+}
+
+.new-game-buttons button:hover:not(:disabled),
+.new-game-buttons button:focus-visible,
+.new-game-hero:hover,
+.new-game-hero:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.new-game-deck {
+  flex: 1;
+  min-width: 0;
+}
