@@ -93,17 +93,15 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
             <span title='Draw pile'>🂠 {battle.deck.length}</span>
             <span title='Discard pile'>♻ {battle.discardPile.length}</span>
           </div>
-          <div className='dev-tools'>
-            <TimeTravelComponent
-              history={history}
-              timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
-              goBack={() => dispatch({type: 'GO_BACK'})}
-              goForward={() => dispatch({type: 'GO_FORWARD'})}
-              resume={() => dispatch({type: 'RESUME'})}
-            />
-            <PhaseComponent phase={battle.phase}/>
-          </div>
+          <PhaseComponent phase={battle.phase}/>
         </div>
+        <TimeTravelComponent
+          history={history}
+          timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
+          goBack={() => dispatch({type: 'GO_BACK'})}
+          goForward={() => dispatch({type: 'GO_FORWARD'})}
+          resume={() => dispatch({type: 'RESUME'})}
+        />
         <HandComponent
           hand={battle.hand.map((id) => battle.cardMap[id])}
           drag={drag}

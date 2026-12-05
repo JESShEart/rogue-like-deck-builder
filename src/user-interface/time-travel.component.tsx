@@ -1,5 +1,5 @@
-import React from 'react';
 import IHistory from '../engine/battle/IHistory';
+import './time-travel.component.css';
 
 interface IProps {
   history: IHistory;
@@ -9,72 +9,30 @@ interface IProps {
   resume: () => void;
 }
 
-export default class TimeTravelComponent extends React.Component<IProps> {
-
-  private static timeTravelButton({timeTraveling}: IHistory, timeTravel: () => void) {
-    if (timeTraveling) { return; }
-    return (
-      <button
-        onClick={timeTravel}
-      >
-        Time Travel
-      </button>
-    );
-  }
-
-  private static backButton({timeTraveling, index}: IHistory, goBack: () => void) {
-    if (!timeTraveling) { return; }
-    return (
-      <button
-        onClick={goBack}
-        disabled={index === 0}
-      >
-        Back
-      </button>
-    );
-  }
-
-  private static forwardButton({index, timeline, timeTraveling}: IHistory, goForward: () => void) {
-    if (!timeTraveling) { return; }
-    return (
-      <button
-        onClick={goForward}
-        disabled={index === timeline.length - 1}
-      >
-        Forward
-      </button>
-    );
-  }
-
-  private static playButton({timeTraveling}: IHistory, resume: () => void) {
-    if (!timeTraveling) { return; }
-    return (
-      <button
-        onClick={resume}
-      >
-        Resume
-      </button>
-    );
-  }
-
-  private static status({index, timeline, timeTraveling}: IHistory) {
-    if (!timeTraveling) { return; }
-    return (
-      <span>
-        &nbsp;Timeline {index + 1} / {timeline.length}
-      </span>
-    );
-  }
-
-  public render() {
-    return (
-      <div>
-        {TimeTravelComponent.timeTravelButton(this.props.history, this.props.timeTravel)}
-        {TimeTravelComponent.backButton(this.props.history, this.props.goBack)}
-        {TimeTravelComponent.playButton(this.props.history, this.props.resume)}
-        {TimeTravelComponent.forwardButton(this.props.history, this.props.goForward)}
-        {TimeTravelComponent.status(this.props.history)}
-      </div>
-    );
-  }
+/**
+ * A small corner panel for stepping back and forth through the battle's
+ * history. It's a tech demo rather than a game feature, so it stays out of the way.
+ */
+export default function TimeTravelComponent({history, timeTravel, goBack, goForward, resume}: IProps) {
+  const {index, timeline, timeTraveling} = history;
+  return (
+    <div className={timeTraveling ? 'time-travel-panel active' : 'time-travel-panel'}>
+      <div className='time-travel-title'>⏳ Time travel</div>
+      {!timeTraveling && (
+        <button className='time-travel-start' onClick={timeTravel} title='Step back through this battle'>
+          ⏪ Rewind
+        </button>
+      )}
+      {timeTraveling && (
+        <>
+          <div className='time-travel-status'>Step {index + 1} of {timeline.length}</div>
+          <div className='time-travel-buttons'>
+            <button onClick={goBack} disabled={index === 0} title='Back' aria-label='Back'>◀</button>
+            <button onClick={resume} title='Play on from here' className='resume'>Resume</button>
+            <button onClick={goForward} disabled={index === timeline.length - 1} title='Forward' aria-label='Forward'>▶</button>
+          </div>
+        </>
+      )}
+    </div>
+  );
 }
