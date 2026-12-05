@@ -180,3 +180,23 @@ describe('poison', () => {
     expect(health(again, HERO)).toBe(49);
   });
 });
+
+describe('resolved effects', () => {
+  it('record the damage actually dealt and how much block absorbed', () => {
+    let battle = withStatus(base, HERO, StatusType.VULNERABLE, 1);
+    battle = {...battle, characterMap: {...battle.characterMap, [HERO]: {...battle.characterMap[HERO], block: 4}}};
+    battle = BattleService.activateNextEffect({...battle, effectQueue: [hit(10, ENEMY, HERO)]});
+    expect(battle.activeEffect).toMatchObject({amount: 10, blocked: 4, dealt: 11});
+    battle = BattleService.completeActiveEffect(battle);
+    expect(battle.effectLog[battle.effectLog.length - 1]).toMatchObject({dealt: 11});
+  });
+
+  it('record the health actually healed', () => {
+    const hurt = {...base, characterMap: {...base.characterMap, [HERO]: {...base.characterMap[HERO], health: 47}}};
+    const battle = BattleService.activateNextEffect({
+      ...hurt,
+      effectQueue: [{amount: 10, effectType: EffectType.HEAL_TARGET, targetId: HERO}],
+    });
+    expect(battle.activeEffect).toMatchObject({dealt: 3});
+  });
+});
