@@ -1,7 +1,7 @@
 import {CharacterType, IdentifiedCharacter} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
-import {characterMotion} from './characterMotion';
+import {actionAlreadyLunged, characterMotion} from './characterMotion';
 
 const hero = {id: 1, characterType: CharacterType.HERO} as IdentifiedCharacter;
 const enemy = {id: 2, characterType: CharacterType.ENEMY} as IdentifiedCharacter;
@@ -29,5 +29,29 @@ describe('characterMotion', () => {
   it('does nothing for characters the effect does not involve', () => {
     expect(characterMotion({...enemy, id: 3}, {...strike, dealt: 6})).toBeUndefined();
     expect(characterMotion(hero, undefined)).toBeUndefined();
+  });
+});
+
+describe('one lunge per action', () => {
+  const venomStrike = [
+    {effectType: EffectType.DAMAGE_TARGET, amount: 5, sourceId: 1, targetId: 2, startsAction: true},
+    {effectType: EffectType.APPLY_STATUS, status: StatusType.POISON, amount: 2, sourceId: 1, targetId: 2},
+  ] as const;
+
+  it('lunges on the first hit of a card and not on the rest', () => {
+    expect(actionAlreadyLunged([], venomStrike[0])).toBe(false);
+    expect(actionAlreadyLunged([venomStrike[0]], venomStrike[1])).toBe(true);
+    expect(characterMotion(hero, venomStrike[1], true)).toBeUndefined();
+    // the target still reacts to every hit
+    expect(characterMotion(enemy, {...venomStrike[0], dealt: 5}, true)).toBe('hit');
+  });
+
+  it('lunges again for the next card, even the same one', () => {
+    expect(actionAlreadyLunged([venomStrike[0], venomStrike[1]], venomStrike[0])).toBe(false);
+  });
+
+  it('still lunges when a card blocks first and attacks second', () => {
+    const block = {effectType: EffectType.BLOCK_TARGET, amount: 5, sourceId: 1, targetId: 1, startsAction: true} as const;
+    expect(actionAlreadyLunged([block], {...strike})).toBe(false);
   });
 });

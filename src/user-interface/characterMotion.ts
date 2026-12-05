@@ -14,10 +14,13 @@ export type CharacterMotion =
  * another character (damage or a status) is a lunge; effects on yourself, such
  * as block, stay put.
  */
-export function characterMotion(character: IdentifiedCharacter, effect?: IEffect): CharacterMotion | undefined {
+export function characterMotion(
+  character: IdentifiedCharacter, effect?: IEffect, alreadyLunged = false,
+): CharacterMotion | undefined {
   if (!effect || !('targetId' in effect) || effect.targetId === undefined) { return undefined; }
-  const actsOnOther = effect.effectType === EffectType.DAMAGE_TARGET || effect.effectType === EffectType.APPLY_STATUS;
-  if ('sourceId' in effect && effect.sourceId === character.id && effect.targetId !== character.id && actsOnOther) {
+  if (isLunge(effect) && 'sourceId' in effect && effect.sourceId === character.id) {
+    // one lunge per card or enemy move, even when it hits several times (Venom Strike)
+    if (alreadyLunged) { return undefined; }
     return character.characterType === CharacterType.ENEMY ? 'lunge-left' : 'lunge-right';
   }
   if (effect.targetId !== character.id || effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
@@ -25,4 +28,24 @@ export function characterMotion(character: IdentifiedCharacter, effect?: IEffect
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }
   if ((effect.blocked ?? 0) > 0) { return 'blocked'; }
   return undefined;
+}
+
+/** Damage or a status aimed at someone other than its source. */
+function isLunge(effect: IEffect): boolean {
+  const actsOnOther = effect.effectType === EffectType.DAMAGE_TARGET || effect.effectType === EffectType.APPLY_STATUS;
+  return actsOnOther && 'sourceId' in effect && effect.sourceId !== undefined && effect.targetId !== effect.sourceId;
+}
+
+/**
+ * True when an earlier effect of the same card play or enemy move already
+ * lunged. Walks back through the resolved effects to where the action started.
+ */
+export function actionAlreadyLunged(effectLog: readonly IEffect[], active?: IEffect): boolean {
+  if (!active || active.startsAction) { return false; }
+  for (let i = effectLog.length - 1; i >= 0; i--) {
+    const effect = effectLog[i];
+    if (isLunge(effect)) { return true; }
+    if (effect.startsAction) { return false; }
+  }
+  return false;
 }
