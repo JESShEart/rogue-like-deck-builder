@@ -153,3 +153,86 @@
   filter: grayscale(1);
   opacity: 0.35;
 }
+
+/*
+ * Battle motions, one per effect (each lasts less than an effect's 750ms turn).
+ * An attacker lunges toward its target and back; the target of a direct hit
+ * shakes and flashes; poison pulses green without a shake; a hit that block
+ * fully soaks up flashes a shield glow.
+ */
+.portrait img.motion-lunge-right {
+  animation: lunge-right 0.45s ease-in-out;
+}
+
+.portrait img.motion-lunge-left {
+  animation: lunge-left 0.45s ease-in-out;
+}
+
+@keyframes lunge-right {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(70px); }
+  100% { transform: translateX(0); }
+}
+
+@keyframes lunge-left {
+  0% { transform: translateX(0); }
+  35% { transform: translateX(-70px); }
+  100% { transform: translateX(0); }
+}
+
+.portrait img.motion-hit {
+  animation: hit-shake 0.4s ease-out 0.12s, hit-flash 0.4s ease-out 0.12s;
+}
+
+@keyframes hit-shake {
+  0%, 100% { transform: translateY(0); }
+  20% { transform: translateY(-10px); }
+  40% { transform: translateY(8px); }
+  60% { transform: translateY(-6px); }
+  80% { transform: translateY(3px); }
+}
+
+@keyframes hit-flash {
+  0% { filter: brightness(1); }
+  15% { filter: brightness(2.2) drop-shadow(0 0 12px rgba(255, 255, 255, 0.9)); }
+  100% { filter: brightness(1); }
+}
+
+.portrait img.motion-poison {
+  animation: poison-pulse 0.6s ease-in-out;
+}
+
+@keyframes poison-pulse {
+  0%, 100% { filter: none; }
+  45% { filter: sepia(0.6) hue-rotate(60deg) saturate(2.5) drop-shadow(0 0 16px rgba(102, 187, 106, 0.9)); }
+}
+
+.portrait img.motion-blocked {
+  animation: blocked-flash 0.45s ease-out 0.12s;
+}
+
+@keyframes blocked-flash {
+  0%, 100% { filter: none; transform: scale(1); }
+  30% { filter: drop-shadow(0 0 18px rgba(128, 222, 234, 0.95)); transform: scale(1.02); }
+}
+
+/* no movement for reduced motion; the glows still say what happened */
+@media (prefers-reduced-motion: reduce) {
+  .portrait img.motion-lunge-right,
+  .portrait img.motion-lunge-left {
+    animation: none;
+  }
+
+  .portrait img.motion-hit {
+    animation: hit-flash 0.4s ease-out 0.12s;
+  }
+
+  .portrait img.motion-blocked {
+    animation-name: blocked-flash-still;
+  }
+
+  @keyframes blocked-flash-still {
+    0%, 100% { filter: none; }
+    30% { filter: drop-shadow(0 0 18px rgba(128, 222, 234, 0.95)); }
+  }
+}
