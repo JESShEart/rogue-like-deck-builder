@@ -1,6 +1,7 @@
 import {useCallback, useEffect, useReducer} from 'react';
 import BattleTesterService from '../engine/battle/BattleTesterService';
 import {BattleOutcome} from '../engine/battle/IBattle';
+import {CardType} from '../engine/battle/ICard';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
 import {battleReducer, tickDelay} from './battleReducer';
@@ -9,7 +10,7 @@ import HandComponent from './hand.component';
 import ManaBarComponent from './mana-bar.component';
 import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
-import {DROP_TARGET_ATTRIBUTE, useCardDrag} from './useCardDrag';
+import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
 
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
@@ -49,13 +50,21 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   const isPlayable = (cardId: number) =>
     BattleTesterService.isPlayerTurn(battle) && BattleTesterService.canAfford(battle, cardId);
 
+  const draggedCard = drag ? battle.cardMap[drag.cardId] : undefined;
+  const draggingTargeted = draggedCard?.cardType === CardType.TARGETED;
+  const draggingAnywhere = draggedCard?.cardType === CardType.UN_TARGETED;
+  const targetState = (id: number) => {
+    if (!drag || !draggingTargeted || !isValidTarget(drag.cardId, id)) { return undefined; }
+    return drag.targetId === id ? 'locked' : 'available';
+  };
+
   const renderCharacter = (id: number) => (
     <CharacterComponent
       key={id}
       character={battle.characterMap[id]}
       effect={battle.activeEffect}
       hero={battle.characterMap[battle.hero]}
-      highlighted={drag?.targetId === id}
+      target={targetState(id)}
     />
   );
 
@@ -79,7 +88,17 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           {battle.enemyList.map(renderCharacter)}
         </div>
       </div>
-      <div className='battle-bottom'>
+      {draggingAnywhere && (
+        <div className={drag?.targetId !== undefined ? 'play-zone armed' : 'play-zone'} aria-hidden='true'>
+          <div className='play-zone-line'>
+            <span className='play-zone-label'>
+              {drag?.targetId !== undefined ? 'Release to play' : 'Drag above this line to play'}
+            </span>
+          </div>
+        </div>
+      )}
+      {/* the whole bottom strip is below the play line, so dropping there never plays a card */}
+      <div className='battle-bottom' {...{[NO_DROP_ATTRIBUTE]: ''}}>
         <div className='control-panel'>
           <ManaBarComponent
             mana={battle.mana}

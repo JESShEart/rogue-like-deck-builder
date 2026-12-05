@@ -85,10 +85,68 @@
   user-select: none;
 }
 
-.drop-highlight {
-  outline: 4px solid #e53935;
-  outline-offset: -4px;
-  background: rgba(229, 57, 53, 0.15);
+/*
+ * Targeting reticle: corner brackets around the whole character, which is the
+ * area the pointer has to reach. Faint on every enemy a dragged card can hit,
+ * bright and pulled in on the one under the pointer.
+ */
+.target-reticle {
+  position: absolute;
+  inset: 14px;
+  pointer-events: none;
+  z-index: 2;
+  transition: inset 0.15s ease-out;
+}
+
+.target-reticle .corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border: 0 solid rgba(255, 255, 255, 0.5);
+  transition: border-color 0.15s, filter 0.15s;
+}
+
+.target-reticle .top-left { top: 0; left: 0; border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 12px; }
+.target-reticle .top-right { top: 0; right: 0; border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 12px; }
+.target-reticle .bottom-left { bottom: 0; left: 0; border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 12px; }
+.target-reticle .bottom-right { bottom: 0; right: 0; border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 12px; }
+
+.target-locked .target-reticle {
+  inset: 2px;
+}
+
+.target-locked .target-reticle .corner {
+  border-color: #ffab40;
+  border-width: 0;
+  filter: drop-shadow(0 0 6px rgba(255, 171, 64, 0.9));
+}
+
+.target-locked .target-reticle .top-left { border-top-width: 6px; border-left-width: 6px; }
+.target-locked .target-reticle .top-right { border-top-width: 6px; border-right-width: 6px; }
+.target-locked .target-reticle .bottom-left { border-bottom-width: 6px; border-left-width: 6px; }
+.target-locked .target-reticle .bottom-right { border-bottom-width: 6px; border-right-width: 6px; }
+
+.target-locked .portrait img {
+  filter: drop-shadow(0 0 14px rgba(255, 171, 64, 0.55));
+}
+
+.target-label {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.85);
+  border: 1px solid #ffab40;
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .target-reticle, .target-reticle .corner { transition: none; }
 }
 
 .character.defeated {

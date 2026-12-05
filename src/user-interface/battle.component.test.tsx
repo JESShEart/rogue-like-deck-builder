@@ -57,9 +57,13 @@ describe('BattleComponent card dragging', () => {
   it('plays a card dropped on an enemy', () => {
     const jab = cardElement('Jab');
     down(jab, 1);
+    // every enemy the card can hit is marked while it is dragged
+    expect(screen.getByText('Enemy 1').closest('.character')!.className).toContain('target-available');
+    expect(document.querySelector('.play-zone')).toBeNull();
     pointAt(dropTarget(2));
     move(jab, 1);
-    expect(screen.getByText('Enemy 1').closest('.character')!.className).toContain('drop-highlight');
+    expect(screen.getByText('Enemy 1').closest('.character')!.className).toContain('target-locked');
+    expect(screen.getByText('Release to play')).toBeTruthy();
     up(jab, 1);
 
     expect(screen.queryByText('Jab')).toBeNull();
@@ -135,10 +139,14 @@ describe('BattleComponent targeting', () => {
     render(<BattleComponent initialState={{battle: withDefend, history: new InitialHistory(withDefend)}}/>);
     const defend = cardElement('Defend');
     down(defend, 1);
+    expect(screen.getByText('Drag above this line to play')).toBeTruthy();
     // over an enemy: the enemy is not a valid target, the battlefield behind it is
     document.elementsFromPoint = () => [dropTarget(2), document.querySelector('.battlefield')!, document.body];
     move(defend, 1);
-    expect(screen.getByText('Hero').closest('.character')!.className).toContain('drop-highlight');
+    // no outline on the hero: the play line lights up instead
+    expect(screen.getByText('Hero').closest('.character')!.className).not.toContain('target');
+    expect(document.querySelector('.play-zone')!.className).toContain('armed');
+    expect(screen.getByText('Release to play')).toBeTruthy();
     up(defend, 1);
     expect(screen.queryByText('Defend')).toBeNull();
     expect(screen.getByText('🛡 5')).toBeTruthy();
