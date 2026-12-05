@@ -20,16 +20,24 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
   const atStart = index === 0;
   const atEnd = index === timeline.length - 1;
   const [hovered, setHovered] = useState<string | null>(null);
-  // the help for a button, shown in the status line while it is hovered or focused
+  // After a click the status line shows the step count, even if a new button
+  // appears under the pointer (Rewind turns into Resume). Hints come back once
+  // the pointer leaves a button. Touch taps never show hints.
+  const [quiet, setQuiet] = useState(false);
   const hintFor = (text: string) => ({
-    onPointerEnter: () => setHovered(text),
-    onPointerLeave: () => setHovered(null),
-    onFocus: () => setHovered(text),
+    onPointerEnter: (event: React.PointerEvent) => { if (event.pointerType === 'mouse') { setHovered(text); } },
+    onPointerLeave: (event: React.PointerEvent) => {
+      setHovered(null);
+      // a button removed by the click (Rewind) "leaves" too; that doesn't count
+      if (event.currentTarget.isConnected) { setQuiet(false); }
+    },
+    onFocus: (event: React.FocusEvent) => { if (event.currentTarget.matches(':focus-visible')) { setHovered(text); } },
     onBlur: () => setHovered(null),
+    onClickCapture: () => setQuiet(true),
   });
   // a disabled button has nothing to explain, even if it became disabled while hovered
   const disabledHints = [atStart && 'Back one step', atEnd && 'Forward one step'];
-  const hint = hovered && !disabledHints.includes(hovered) ? hovered : null;
+  const hint = hovered && !quiet && !disabledHints.includes(hovered) ? hovered : null;
   const status = timeTraveling ? `Step ${index + 1} of ${timeline.length}` : 'Live';
   const statusClass = hint ? 'time-travel-hint' : timeTraveling ? '' : 'time-travel-live';
   return (
@@ -39,11 +47,19 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
       <div className='time-travel-status' aria-live='polite'>
         <span className={statusClass}>{hint ?? status}</span>
       </div>
-      <div className='time-travel-buttons'>
+      {/* a new key swaps in fresh buttons, so Rewind isn't reused as ◀ under the pointer */}
+      <div className='time-travel-buttons' key={timeTraveling ? 'traveling' : 'live'}>
         {timeTraveling ? (
           <>
-            <button onClick={goBack} disabled={atStart} aria-label='Back one step' {...hintFor('Back one step')}>◀</button>
-            <button onClick={() => { setHovered(null); resume(); }} className='resume' {...hintFor('Play on from here')}>Resume</button>
+            <button
+              onClick={goBack}
+              disabled={atStart}
+              aria-label='Back one step'
+              {...hintFor('Back one step')}
+            >
+              ◀
+            </button>
+            <button onClick={resume} className='resume' {...hintFor('Play on from here')}>Resume</button>
             <button
               onClick={goForward}
               disabled={atEnd}
@@ -54,7 +70,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
             </button>
           </>
         ) : (
-          <button className='time-travel-start' onClick={() => { setHovered(null); timeTravel(); }} {...hintFor('Step back in time')}>
+          <button className='time-travel-start' onClick={timeTravel} {...hintFor('Step back in time')}>
             ⏪ Rewind
           </button>
         )}

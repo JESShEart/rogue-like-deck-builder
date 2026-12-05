@@ -23,7 +23,7 @@ it('keeps the same rows whether live or time traveling, so the panel does not ch
 
 it("shows a button's help in the status line while it is hovered, instead of a floating tooltip", () => {
   renderPanel({index: 1, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: true});
-  fireEvent.pointerEnter(screen.getByLabelText('Back one step'));
+  fireEvent.pointerEnter(screen.getByLabelText('Back one step'), {pointerType: 'mouse'});
   expect(screen.getByText('Back one step', {selector: 'span'})).toBeTruthy();
   expect(screen.queryByText('Step 2 of 2')).toBeNull();
   fireEvent.pointerLeave(screen.getByLabelText('Back one step'));
@@ -33,8 +33,26 @@ it("shows a button's help in the status line while it is hovered, instead of a f
 
 it('shows no hint for a disabled button', () => {
   renderPanel({index: 0, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: true});
-  fireEvent.pointerEnter(screen.getByLabelText('Back one step'));
+  fireEvent.pointerEnter(screen.getByLabelText('Back one step'), {pointerType: 'mouse'});
   expect(screen.getByText('Step 1 of 2')).toBeTruthy();
-  fireEvent.pointerEnter(screen.getByLabelText('Forward one step'));
+  fireEvent.pointerEnter(screen.getByLabelText('Forward one step'), {pointerType: 'mouse'});
   expect(screen.getByText('Forward one step', {selector: 'span'})).toBeTruthy();
+});
+
+it('shows the step count after a click until the pointer leaves and comes back', () => {
+  renderPanel({index: 1, timeline: [{}, {}, {}] as IHistory['timeline'], timeTraveling: true});
+  const back = screen.getByLabelText('Back one step');
+  fireEvent.pointerEnter(back, {pointerType: 'mouse'});
+  expect(screen.getByText('Back one step', {selector: 'span'})).toBeTruthy();
+  fireEvent.click(back);
+  expect(screen.getByText('Step 2 of 3')).toBeTruthy();
+  fireEvent.pointerLeave(back);
+  fireEvent.pointerEnter(back, {pointerType: 'mouse'});
+  expect(screen.getByText('Back one step', {selector: 'span'})).toBeTruthy();
+});
+
+it('never shows a hint for a touch tap', () => {
+  renderPanel({index: 1, timeline: [{}, {}, {}] as IHistory['timeline'], timeTraveling: true});
+  fireEvent.pointerEnter(screen.getByLabelText('Back one step'), {pointerType: 'touch'});
+  expect(screen.getByText('Step 2 of 3')).toBeTruthy();
 });
