@@ -1,3 +1,5 @@
+import {StatusType} from './IStatus';
+
 export enum EffectType {
   UN_TARGETED,
   TARGETED,
@@ -5,6 +7,7 @@ export enum EffectType {
   HEAL_TARGET,
   DRAW_EFFECT,
   BLOCK_TARGET,
+  APPLY_STATUS,
 }
 
 export interface IUnTargetedEffect {
@@ -22,9 +25,20 @@ export interface ITargetedAmountEffect {
   readonly targetId?: number;
   /** Who caused the effect, when it came from a character. */
   readonly sourceId?: number;
+  /** Damage that skips block and is not changed by Weak or Vulnerable, such as poison. */
+  readonly ignoresBlock?: boolean;
+}
+
+export interface IStatusEffect {
+  readonly effectType: EffectType.APPLY_STATUS;
+  readonly status: StatusType;
+  readonly amount: number;
+  readonly targetId?: number;
+  readonly sourceId?: number;
 }
 
 export type IEffect =
   IUnTargetedEffect |
   ITargetedEffect |
-  ITargetedAmountEffect;
+  ITargetedAmountEffect |
+  IStatusEffect;

@@ -13,11 +13,13 @@ import {DROP_TARGET_ATTRIBUTE, useCardDrag} from './useCardDrag';
 
 interface IProps {
   initialState: IBattleHistory;
-  /** Makes a fresh battle for the "Play again" button. */
-  createBattle?: () => IBattleHistory;
+  /** Called with the finished battle when the player leaves the victory or defeat screen. */
+  onFinish?: (battleHistory: IBattleHistory) => void;
+  /** Label for the button on the victory or defeat screen. */
+  finishLabel?: string;
 }
 
-export default function BattleComponent({initialState, createBattle}: IProps) {
+export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue'}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -47,6 +49,7 @@ export default function BattleComponent({initialState, createBattle}: IProps) {
       key={id}
       character={battle.characterMap[id]}
       effect={battle.activeEffect}
+      hero={battle.characterMap[battle.hero]}
       highlighted={drag?.targetId === id}
     />
   );
@@ -96,9 +99,9 @@ export default function BattleComponent({initialState, createBattle}: IProps) {
       {showOutcome && (
         <div className='outcome' role='dialog' aria-label='Battle over'>
           <div className='outcome-title'>{battle.outcome === BattleOutcome.WON ? 'Victory!' : 'Defeat'}</div>
-          {createBattle && (
-            <button onClick={() => dispatch({type: 'RESTART', state: createBattle()})}>
-              Play again
+          {onFinish && (
+            <button onClick={() => onFinish(state)}>
+              {finishLabel}
             </button>
           )}
         </div>

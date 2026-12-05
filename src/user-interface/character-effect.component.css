@@ -38,3 +38,11 @@
 .effect-amount.block-gain {
   -webkit-text-fill-color: #90caf9;
 }
+
+.effect-amount.poison {
+  -webkit-text-fill-color: #aed581;
+}
+
+.effect-amount.status {
+  -webkit-text-fill-color: #ce93d8;
+}

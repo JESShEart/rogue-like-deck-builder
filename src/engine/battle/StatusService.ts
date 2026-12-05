@@ -1,0 +1,63 @@
+import IBattle from './IBattle';
+import {ICharacter, IdentifiedCharacter} from './ICharacter';
+import {EffectType, ITargetedAmountEffect} from './IEffect';
+import {StatusType} from './IStatus';
+
+export const VULNERABLE_MULTIPLIER = 1.5;
+export const WEAK_MULTIPLIER = 0.75;
+
+export default class StatusService {
+  public static amount(character: ICharacter | undefined, status: StatusType): number {
+    return (character && character.statuses && character.statuses[status]) || 0;
+  }
+
+  /** Attack damage after the attacker's Weak and the defender's Vulnerable. */
+  public static attackDamage(base: number, attacker?: ICharacter, defender?: ICharacter): number {
+    let damage = base;
+    if (StatusService.amount(attacker, StatusType.WEAK) > 0) {
+      damage = Math.floor(damage * WEAK_MULTIPLIER);
+    }
+    if (StatusService.amount(defender, StatusType.VULNERABLE) > 0) {
+      damage = Math.floor(damage * VULNERABLE_MULTIPLIER);
+    }
+    return damage;
+  }
+
+  public static add<T extends ICharacter>(character: T, status: StatusType, amount: number): T {
+    const total = StatusService.amount(character, status) + amount;
+    return {...character, statuses: {...character.statuses, [status]: Math.max(0, total)}};
+  }
+
+  /** Counts Weak and Vulnerable down by one for these characters, at the end of their turn. */
+  public static tickDurations(battle: IBattle, ids: number[]): IBattle {
+    const characterMap = {...battle.characterMap};
+    ids.forEach((id) => {
+      let character = characterMap[id];
+      if (!character) { return; }
+      [StatusType.WEAK, StatusType.VULNERABLE].forEach((status) => {
+        if (StatusService.amount(character, status) > 0) {
+          character = StatusService.add(character, status, -1);
+        }
+      });
+      characterMap[id] = character;
+    });
+    return {...battle, characterMap};
+  }
+
+  /**
+   * At the start of their turn, poisoned characters queue the poison damage
+   * (shown like any other hit) and their poison goes down by one.
+   */
+  public static tickPoison(battle: IBattle, ids: number[]): IBattle {
+    const characterMap = {...battle.characterMap};
+    const poisonEffects: ITargetedAmountEffect[] = [];
+    ids.forEach((id) => {
+      const character: IdentifiedCharacter = characterMap[id];
+      const poison = StatusService.amount(character, StatusType.POISON);
+      if (!character || character.health <= 0 || poison <= 0) { return; }
+      poisonEffects.push({amount: poison, effectType: EffectType.DAMAGE_TARGET, ignoresBlock: true, targetId: id});
+      characterMap[id] = StatusService.add(character, StatusType.POISON, -1);
+    });
+    return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...poisonEffects]};
+  }
+}

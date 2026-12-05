@@ -1,0 +1,57 @@
+.run-map {
+  position: relative;
+  margin: 0 auto;
+}
+
+.run-map-paths {
+  position: absolute;
+  inset: 0;
+}
+
+.run-map-paths line {
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 3;
+  stroke-dasharray: 6 6;
+}
+
+.run-map-paths line.open {
+  stroke: rgba(255, 255, 255, 0.8);
+}
+
+.run-map-paths line.walked {
+  stroke: #fdd835;
+  stroke-dasharray: none;
+}
+
+.map-node {
+  position: absolute;
+  border-radius: 50%;
+  border: 3px solid #555;
+  background: #263238;
+  color: white;
+  font-size: 20px;
+  padding: 0;
+  opacity: 0.55;
+}
+
+.map-node.available {
+  opacity: 1;
+  border-color: white;
+  cursor: pointer;
+  animation: map-node-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.map-node.visited {
+  opacity: 1;
+  border-color: #fdd835;
+  background: #5d4037;
+}
+
+.map-node-boss {
+  font-size: 24px;
+}
+
+@keyframes map-node-pulse {
+  from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
+  to { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+}

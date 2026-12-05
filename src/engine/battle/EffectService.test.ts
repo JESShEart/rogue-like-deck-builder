@@ -17,7 +17,7 @@ test('damage enemy', () => {
     ...baseBattle,
     activeEffect: {
       amount: 90,
-      effectType: EffectType.DAMAGE_TARGET,
+      effectType: EffectType.DAMAGE_TARGET as const,
       targetId: ENEMY,
     },
   };
@@ -30,7 +30,7 @@ test('damage hero', () => {
     ...baseBattle,
     activeEffect: {
       amount: 90,
-      effectType: EffectType.DAMAGE_TARGET,
+      effectType: EffectType.DAMAGE_TARGET as const,
       targetId: HERO,
     },
   };
@@ -44,7 +44,7 @@ test('heal enemy', () => {
     ...baseBattle,
     activeEffect: {
       amount: 80,
-      effectType: EffectType.HEAL_TARGET,
+      effectType: EffectType.HEAL_TARGET as const,
       targetId: ENEMY,
     },
     characterMap: {
@@ -62,7 +62,7 @@ test('heal hero', () => {
     ...baseBattle,
     activeEffect: {
       amount: 80,
-      effectType: EffectType.HEAL_TARGET,
+      effectType: EffectType.HEAL_TARGET as const,
       targetId: HERO,
     },
     characterMap: {
@@ -80,7 +80,7 @@ test('over heal hero', () => {
     ...baseBattle,
     activeEffect: {
       amount: 100,
-      effectType: EffectType.HEAL_TARGET,
+      effectType: EffectType.HEAL_TARGET as const,
       targetId: HERO,
     },
     characterMap: {

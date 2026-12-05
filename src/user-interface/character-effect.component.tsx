@@ -1,39 +1,30 @@
-import React from 'react';
-import {EffectType, ITargetedAmountEffect} from '../engine/battle/IEffect';
+import {EffectType, IStatusEffect, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import './character-effect.component.css';
+import {STATUS_ICON} from './statusLabels';
 
 interface IProps {
-  effect: ITargetedAmountEffect;
+  effect: ITargetedAmountEffect | IStatusEffect;
 }
 
-export default class CharacterEffectComponent extends React.Component<IProps> {
-  private static getClassName({effectType}: ITargetedAmountEffect): string {
-    let className = 'effect-amount';
-    switch (effectType) {
-      case EffectType.DAMAGE_TARGET:
-        className += ' damage';
-        break;
-      case EffectType.HEAL_TARGET:
-        className += ' heal';
-        break;
-      case EffectType.BLOCK_TARGET:
-        className += ' block-gain';
-        break;
-    }
-    return className;
+function className(effect: ITargetedAmountEffect | IStatusEffect): string {
+  switch (effect.effectType) {
+    case EffectType.DAMAGE_TARGET:
+      return effect.ignoresBlock ? 'effect-amount poison' : 'effect-amount damage';
+    case EffectType.HEAL_TARGET:
+      return 'effect-amount heal';
+    case EffectType.BLOCK_TARGET:
+      return 'effect-amount block-gain';
+    case EffectType.APPLY_STATUS:
+      return 'effect-amount status';
   }
+}
 
-  public render() {
-    return (
-      <div
-        className='effect-container'
-      >
-        <div
-          className={CharacterEffectComponent.getClassName(this.props.effect)}
-        >
-          {this.props.effect.amount}
-        </div>
+export default function CharacterEffectComponent({effect}: IProps) {
+  return (
+    <div className='effect-container'>
+      <div className={className(effect)}>
+        {effect.effectType === EffectType.APPLY_STATUS ? `${STATUS_ICON[effect.status]}${effect.amount}` : effect.amount}
       </div>
-    );
-  }
+    </div>
+  );
 }

@@ -10,9 +10,7 @@ export type BattleAction =
   | {readonly type: 'GO_BACK'}
   | {readonly type: 'GO_FORWARD'}
   | {readonly type: 'RESUME'}
-  | {readonly type: 'TICK'}
-  /** Start over with a new battle. */
-  | {readonly type: 'RESTART', readonly state: IBattleHistory};
+  | {readonly type: 'TICK'};
 
 /** How long each automatic step is shown before the battle moves on, in milliseconds. */
 export const DRAW_DELAY = 200;
@@ -68,8 +66,6 @@ export function battleReducer(state: IBattleHistory, action: BattleAction): IBat
       return BattleHistoryService.resume(state);
     case 'TICK':
       return tick(state);
-    case 'RESTART':
-      return action.state;
     default:
       return state;
   }

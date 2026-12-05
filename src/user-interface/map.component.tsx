@@ -1,0 +1,72 @@
+import {IMapNode, IRunMap} from '../engine/run/IRun';
+import './map.component.css';
+import {NODE_ICON, NODE_LABEL} from './nodeLabels';
+
+interface IProps {
+  map: IRunMap;
+  path: string[];
+  available: IMapNode[];
+  onChoose: (nodeId: string) => void;
+}
+
+const WIDTH = 520;
+const FLOOR_HEIGHT = 72;
+const NODE_SIZE = 44;
+
+/** The run's map, drawn bottom (start) to top (boss), with the paths between floors. */
+export default function MapComponent({map, path, available, onChoose}: IProps) {
+  const height = map.floors.length * FLOOR_HEIGHT;
+  const position = (node: IMapNode) => {
+    const count = map.floors[node.floor].length;
+    return {
+      x: ((node.column + 1) * WIDTH) / (count + 1),
+      y: height - (node.floor * FLOOR_HEIGHT + FLOOR_HEIGHT / 2),
+    };
+  };
+  const nodes = map.floors.flat();
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const availableIds = new Set(available.map((n) => n.id));
+  const visited = new Set(path);
+  const current = path[path.length - 1];
+  const walked = new Set(path.slice(1).map((id, i) => `${path[i]}>${id}`));
+
+  return (
+    <div className='run-map' style={{width: WIDTH, height}}>
+      <svg className='run-map-paths' width={WIDTH} height={height}>
+        {nodes.flatMap((node) => node.next.map((nextId) => {
+          const from = position(node);
+          const to = position(byId.get(nextId)!);
+          const isWalked = walked.has(`${node.id}>${nextId}`);
+          const isOpen = node.id === current && availableIds.has(nextId);
+          return (
+            <line
+              key={`${node.id}>${nextId}`}
+              x1={from.x} y1={from.y} x2={to.x} y2={to.y}
+              className={isWalked ? 'walked' : isOpen ? 'open' : ''}
+            />
+          );
+        }))}
+      </svg>
+      {nodes.map((node) => {
+        const {x, y} = position(node);
+        const classes = ['map-node', `map-node-${node.type.toLowerCase()}`];
+        if (availableIds.has(node.id)) { classes.push('available'); }
+        if (visited.has(node.id)) { classes.push('visited'); }
+        if (node.id === current) { classes.push('current'); }
+        return (
+          <button
+            key={node.id}
+            className={classes.join(' ')}
+            style={{left: x - NODE_SIZE / 2, top: y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE}}
+            disabled={!availableIds.has(node.id)}
+            onClick={() => onChoose(node.id)}
+            title={NODE_LABEL[node.type]}
+            aria-label={`${NODE_LABEL[node.type]}, floor ${node.floor + 1}`}
+          >
+            {NODE_ICON[node.type]}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
