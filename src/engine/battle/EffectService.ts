@@ -63,7 +63,8 @@ export default class EffectService {
       health: target.health - damage,
     };
 
-    return BattleService.checkOutcome(this.updateCharacter(battle, newCharacter));
+    const resolved = {...this.updateCharacter(battle, newCharacter), activeEffect: {...effect, blocked, dealt: damage}};
+    return BattleService.checkOutcome(resolved);
   }
 
   private static heal(battle: IBattle, effect: ITargetedAmountEffect): IBattle {
@@ -80,7 +81,7 @@ export default class EffectService {
       health,
     };
 
-    return this.updateCharacter(battle, newCharacter);
+    return {...this.updateCharacter(battle, newCharacter), activeEffect: {...effect, dealt: health - target.health}};
   }
 
   private static block(battle: IBattle, effect: ITargetedAmountEffect): IBattle {

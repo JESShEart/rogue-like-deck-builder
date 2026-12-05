@@ -16,6 +16,8 @@ export type BattleAction =
 export const DRAW_DELAY = 200;
 export const EFFECT_DELAY = 750;
 export const PHASE_DELAY = 350;
+/** Pause before ending a turn on its own, so the last card can be seen landing. */
+export const AUTO_END_TURN_DELAY = 600;
 
 /**
  * How long to wait before the battle should advance on its own, or undefined when
@@ -29,6 +31,7 @@ export function tickDelay({battle, history}: IBattleHistory): number | undefined
   }
   if (battle.effectQueue.length) { return DRAW_DELAY; }
   if (!BattleTesterService.isPlayerTurn(battle)) { return PHASE_DELAY; }
+  if (!BattleTesterService.hasPlayableCard(battle)) { return AUTO_END_TURN_DELAY; }
   return undefined;
 }
 
@@ -37,6 +40,10 @@ function tick(state: IBattleHistory): IBattleHistory {
   const {battle} = state;
   if (battle.activeEffect || battle.effectQueue.length) {
     return BattleHistoryService.run(state);
+  }
+  if (BattleTesterService.isPlayerTurn(battle)) {
+    // nothing left the player can pay for: end the turn for them
+    return BattleHistoryService.endTurn(state);
   }
   return BattleHistoryService.advancePhase(state);
 }
