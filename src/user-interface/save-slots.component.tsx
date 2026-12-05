@@ -58,7 +58,6 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
             );
           }
           const finished = slot.kind === 'saved' && (slot.run.screen === RunScreen.WON || slot.run.screen === RunScreen.LOST);
-          const name = slot.kind === 'saved' ? slot.run.heroName : 'this';
           return (
             <li key={i} className='save-slot'>
               <span className='save-slot-label'>{label}</span>
@@ -68,7 +67,7 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
               {confirming === i
                 ? (
                   <div className='save-slot-confirm' role='group' aria-label='Confirm delete'>
-                    <p>Delete {name === 'this' ? 'this' : `${name}'s`} save? This can't be undone.</p>
+                    <p>Delete this save? This can't be undone.</p>
                     <div className='save-slot-buttons'>
                       <button
                         className='save-slot-danger'
