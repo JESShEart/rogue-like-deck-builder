@@ -20,14 +20,15 @@
   cursor: grabbing;
 }
 
-.card-ghost {
+/* .card.card-ghost so it beats the later .card { position: relative } */
+.card.card-ghost {
   position: fixed;
   z-index: 1000;
   pointer-events: none;
   box-shadow: 0 8px 16px rgba(0, 0, 0, 0.5);
 }
 
-.card-ghost.on-target {
+.card.card-ghost.on-target {
   border-color: #e53935;
 }
 
