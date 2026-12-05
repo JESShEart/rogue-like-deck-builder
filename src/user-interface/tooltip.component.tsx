@@ -1,7 +1,9 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {createPortal} from 'react-dom';
 import './tooltip.component.css';
-import {placeTip, TIP_ATTRIBUTE, TIP_TITLE_ATTRIBUTE} from './tooltip';
+import {
+  placeTip, placeTipBeside, TIP_ANCHOR_ATTRIBUTE, TIP_ATTRIBUTE, TIP_PLACE_ATTRIBUTE, TIP_TITLE_ATTRIBUTE,
+} from './tooltip';
 
 /** How long a finger has to rest on something before its tooltip shows. */
 const LONG_PRESS_MS = 400;
@@ -32,7 +34,7 @@ function stateFor(target: Element): ITipState {
 /** Renders the one tooltip for the whole game. Mount it once, near the root. */
 export default function TooltipLayer() {
   const [tipState, setTipState] = useState<ITipState | null>(null);
-  const [position, setPosition] = useState<{left: number; top: number; below: boolean} | null>(null);
+  const [position, setPosition] = useState<{left: number; top: number; direction: string} | null>(null);
   const tipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -136,9 +138,19 @@ export default function TooltipLayer() {
       return;
     }
     const tipBox = tipRef.current.getBoundingClientRect();
-    setPosition(placeTip(
-      tipState.target.getBoundingClientRect(), tipBox.width, tipBox.height, window.innerWidth, window.innerHeight,
-    ));
+    const {target} = tipState;
+    const row = target.getBoundingClientRect();
+    if (target.getAttribute(TIP_PLACE_ATTRIBUTE) === 'side') {
+      const anchorSelector = target.getAttribute(TIP_ANCHOR_ATTRIBUTE);
+      const anchor = (anchorSelector && target.closest(anchorSelector)) || target;
+      const placed = placeTipBeside(
+        anchor.getBoundingClientRect(), row, tipBox.width, tipBox.height, window.innerWidth, window.innerHeight,
+      );
+      setPosition({left: placed.left, top: placed.top, direction: placed.side});
+      return;
+    }
+    const placed = placeTip(row, tipBox.width, tipBox.height, window.innerWidth, window.innerHeight);
+    setPosition({left: placed.left, top: placed.top, direction: placed.below ? 'below' : 'above'});
   }, [tipState]);
 
   if (!tipState) { return null; }
@@ -147,7 +159,7 @@ export default function TooltipLayer() {
       ref={tipRef}
       id={TIP_ID}
       role='tooltip'
-      className={position?.below ? 'game-tooltip below' : 'game-tooltip'}
+      className={`game-tooltip ${position?.direction ?? 'above'}`}
       style={position ? {left: position.left, top: position.top} : {left: 0, top: 0, visibility: 'hidden'}}
     >
       {tipState.title && <div className='game-tooltip-title'>{tipState.title}</div>}

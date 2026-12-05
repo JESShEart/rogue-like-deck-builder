@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {cleanup, render, screen} from '@testing-library/react';
+import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import IHistory from '../engine/battle/IHistory';
 import TimeTravelComponent from './time-travel.component';
 
@@ -19,4 +19,14 @@ it('keeps the same rows whether live or time traveling, so the panel does not ch
   const travelingRows = [...traveling.container.querySelector('.time-travel-panel')!.children].map((e) => e.className);
   expect(screen.getByText('Step 1 of 2')).toBeTruthy();
   expect(travelingRows).toEqual(liveRows);
+});
+
+it("shows a button's help in the status line while it is hovered, instead of a floating tooltip", () => {
+  renderPanel({index: 1, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: true});
+  fireEvent.pointerEnter(screen.getByLabelText('Back one step'));
+  expect(screen.getByText('Back one step', {selector: 'span'})).toBeTruthy();
+  expect(screen.queryByText('Step 2 of 2')).toBeNull();
+  fireEvent.pointerLeave(screen.getByLabelText('Back one step'));
+  expect(screen.getByText('Step 2 of 2')).toBeTruthy();
+  expect(document.querySelector('[data-tip]')).toBeNull();
 });
