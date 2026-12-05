@@ -36,9 +36,10 @@
   color: #90a4ae;
 }
 
+/* the pills share the full width evenly, however many there are: more energy, narrower pills */
 .mana-segments {
   display: flex;
-  gap: 8px;
+  gap: var(--mana-gap, 8px);
 }
 
 /*
@@ -47,7 +48,8 @@
  */
 .mana-segment {
   position: relative;
-  width: 44px;
+  flex: 1 1 0;
+  min-width: 0;
   height: 20px;
   border-radius: 10px;
   box-sizing: border-box;
