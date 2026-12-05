@@ -41,21 +41,43 @@
   gap: 8px;
 }
 
-/* Full and empty differ by brightness and fill, not only by color. */
+/*
+ * Full and empty differ by brightness and fill, not only by color. The fill
+ * is its own layer so spending or regaining energy can ease instead of snap.
+ */
 .mana-segment {
+  position: relative;
   width: 44px;
   height: 20px;
   border-radius: 10px;
   box-sizing: border-box;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.5);
+  border: 2px solid #455a64;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mana-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#b3e5fc, #4fc3f7 45%, #0288d1);
+  transform-origin: left center;
+  transition: transform 0.3s ease, opacity 0.3s ease;
 }
 
 .mana-segment.full {
-  background: linear-gradient(#b3e5fc, #4fc3f7 45%, #0288d1);
-  border: 2px solid #e1f5fe;
+  border-color: #e1f5fe;
   box-shadow: 0 0 8px rgba(79, 195, 247, 0.6);
 }
 
-.mana-segment.empty {
-  background: rgba(0, 0, 0, 0.5);
-  border: 2px solid #455a64;
+.mana-segment.empty .mana-fill {
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mana-segment,
+  .mana-fill {
+    transition: none;
+  }
 }
