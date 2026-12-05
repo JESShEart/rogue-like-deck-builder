@@ -3,6 +3,7 @@ import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
 import StatusService from '../engine/battle/StatusService';
 import CharacterEffectComponent from './character-effect.component';
+import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Nightmare from './Nightmare.png';
@@ -21,6 +22,8 @@ interface IProps {
    * 'locked' the one under the pointer.
    */
   target?: 'available' | 'locked';
+  /** Changes with every effect, so the same motion twice in a row plays twice. */
+  effectKey?: number;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -95,13 +98,14 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, target}: IProps) {
+export default function CharacterComponent({character, effect, hero, target, effectKey}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
+  const motion = characterMotion(character, effect);
   return (
     <div
       className={classes.join(' ')}
@@ -128,7 +132,14 @@ export default function CharacterComponent({character, effect, hero, target}: IP
         </div>
       )}
       <div className='portrait'>
-        <img src={isEnemy ? Nightmare : Phoenix} alt={character.name} draggable={false}/>
+        {/* a new key restarts the animation for each effect */}
+        <img
+          key={motion ? `${effectKey}-${motion}` : 'still'}
+          className={motion ? `motion-${motion}` : undefined}
+          src={isEnemy ? Nightmare : Phoenix}
+          alt={character.name}
+          draggable={false}
+        />
         {renderEffect(character, effect)}
       </div>
     </div>

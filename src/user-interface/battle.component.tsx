@@ -65,6 +65,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       effect={battle.activeEffect}
       hero={battle.characterMap[battle.hero]}
       target={targetState(id)}
+      effectKey={battle.effectLog.length}
     />
   );
 
