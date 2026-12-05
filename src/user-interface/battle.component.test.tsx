@@ -169,7 +169,7 @@ describe('BattleComponent targeting', () => {
 });
 
 describe('BattleComponent battle end', () => {
-  it('shows victory when the last enemy falls and starts over on Play again', () => {
+  it('shows victory when the last enemy falls and hands the result back on Continue', () => {
     cleanup();
     const nearlyWon = {
       ...battle,
@@ -179,10 +179,10 @@ describe('BattleComponent battle end', () => {
         3: {...battle.characterMap[3], health: 5},
       },
     };
-    const fresh = {battle, history: new InitialHistory(battle)};
+    const onFinish = vi.fn();
     render(<BattleComponent
       initialState={{battle: nearlyWon, history: new InitialHistory(nearlyWon)}}
-      createBattle={() => fresh}
+      onFinish={onFinish}
     />);
     const jab = cardElement('Jab');
     down(jab, 1);
@@ -192,9 +192,9 @@ describe('BattleComponent battle end', () => {
     expect(screen.getByText('Victory!')).toBeTruthy();
     expect(screen.getByText('End Turn').hasAttribute('disabled')).toBe(true);
 
-    fireEvent.click(screen.getByText('Play again'));
-    expect(screen.queryByText('Victory!')).toBeNull();
-    expect(healthOf('Enemy 2')).toBe('50/50 HP');
+    fireEvent.click(screen.getByText('Continue'));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0][0].battle.outcome).toBe('WON');
   });
 });
 

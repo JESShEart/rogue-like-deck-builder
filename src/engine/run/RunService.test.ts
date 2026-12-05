@@ -1,0 +1,187 @@
+import BattleHistoryService from '../battle/BattleHistoryService';
+import BattleTesterService from '../battle/BattleTesterService';
+import {BattleOutcome, Phase} from '../battle/IBattle';
+import IBattleHistory from '../battle/IBattleHistory';
+import {CardType, ICard} from '../battle/ICard';
+import {CharacterType, IdentifiedEnemy} from '../battle/ICharacter';
+import {EffectType} from '../battle/IEffect';
+import StatusService from '../battle/StatusService';
+import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
+import {IRun, NodeType, RunScreen} from './IRun';
+import RunService, {HERO_HEALTH} from './RunService';
+
+const firstOfType = (run: IRun, type: NodeType) =>
+  run.map.floors.flat().find((n) => n.type === type)!;
+
+/** Puts the player on a node directly, for setting up tests. */
+const standOn = (run: IRun, nodeId: string): IRun => ({...run, currentNodeId: nodeId, screen: RunScreen.MAP});
+
+/** Damage the enemies plan to deal this turn, after Weak and Vulnerable. */
+const incomingDamage = (battle: IBattleHistory['battle']): number =>
+  battle.enemyList.map((id) => battle.characterMap[id])
+    .filter((enemy) => enemy.health > 0 && enemy.characterType === CharacterType.ENEMY && enemy.intent)
+    .flatMap((enemy) => (enemy as IdentifiedEnemy).intent!.effectList
+      .filter((e) => e.effectType === EffectType.DAMAGE_TARGET)
+      .map((e) => StatusService.attackDamage(e.amount, enemy, battle.characterMap[battle.hero])))
+    .reduce((a, b) => a + b, 0);
+
+const blockOf = (card: ICard) => card.effectList
+  .map((e) => (e.effectType === EffectType.BLOCK_TARGET ? e.amount : 0)).reduce((a, b) => a + b, 0);
+
+/**
+ * Plays a battle like a careful beginner: block until the coming hits are covered,
+ * then attack the weakest enemy.
+ */
+export const autoBattle = (state: IBattleHistory): IBattleHistory => {
+  for (let steps = 0; steps < 20000 && !state.battle.outcome; steps++) {
+    const {battle} = state;
+    if (battle.activeEffect || battle.effectQueue.length) {
+      state = BattleHistoryService.run(state);
+    } else if (battle.phase !== Phase.PLAYER_ACTION) {
+      state = BattleHistoryService.advancePhase(state);
+    } else {
+      const playable = battle.hand.filter((id) => BattleTesterService.canAfford(battle, id));
+      const needBlock = incomingDamage(battle) > (battle.characterMap[battle.hero].block || 0);
+      const blockers = playable.filter((id) => blockOf(battle.cardMap[id]) > 0)
+        .sort((a, b) => blockOf(battle.cardMap[b]) - blockOf(battle.cardMap[a]));
+      const others = playable.filter((id) => blockOf(battle.cardMap[id]) === 0)
+        .sort((a, b) => battle.cardMap[b].cost - battle.cardMap[a].cost);
+      const cardId = needBlock && blockers.length ? blockers[0] : others[0];
+      if (cardId === undefined) {
+        state = BattleHistoryService.endTurn(state);
+        continue;
+      }
+      const enemies = battle.enemyList.filter((id) => battle.characterMap[id].health > 0)
+        .sort((a, b) => battle.characterMap[a].health - battle.characterMap[b].health);
+      const targetId = battle.cardMap[cardId].cardType === CardType.TARGETED ? enemies[0] : battle.hero;
+      state = BattleHistoryService.playCard(state, cardId, targetId);
+    }
+  }
+  return state;
+};
+
+describe('RunService', () => {
+  it('starts on the map with the starter deck and full health', () => {
+    const run = RunService.create(1);
+    expect(run.screen).toBe(RunScreen.MAP);
+    expect(run.deck).toEqual(STARTER_DECK);
+    expect(run.health).toBe(HERO_HEALTH);
+    expect(RunService.availableNodes(run)).toEqual(run.map.floors[0]);
+  });
+
+  it('only lets the player move along a path', () => {
+    const run = RunService.create(1);
+    const farAway = run.map.floors[3][0].id;
+    expect(RunService.chooseNode(run, farAway)).toBe(run);
+  });
+
+  it('starts a fight on a battle node, with the run deck and health', () => {
+    const run = {...RunService.create(1), health: 50};
+    const node = run.map.floors[0][0];
+    const fighting = RunService.chooseNode(run, node.id);
+    expect(fighting.screen).toBe(RunScreen.BATTLE);
+    expect(fighting.currentNodeId).toBe(node.id);
+    expect(fighting.path).toEqual([node.id]);
+    expect(fighting.encounterName).toBeDefined();
+    expect(RunService.availableNodes(fighting)).toEqual([]);
+
+    const {battle} = RunService.createBattle(fighting);
+    expect(Object.keys(battle.cardMap)).toHaveLength(STARTER_DECK.length);
+    expect(battle.characterMap[battle.hero].health).toBe(50);
+    expect(battle.characterMap[battle.hero].maxHealth).toBe(HERO_HEALTH);
+    expect(battle.enemyList.length).toBeGreaterThan(0);
+    expect(battle.phase).toBe(Phase.UPKEEP);
+  });
+
+  it('a rest heals 30% of max health without going over', () => {
+    let run = RunService.create(1);
+    const rest = firstOfType(run, NodeType.REST);
+    const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
+    run = {...standOn(run, before.id), health: 30};
+    const rested = RunService.chooseNode(run, rest.id);
+    expect(rested.health).toBe(51);
+    expect(rested.screen).toBe(RunScreen.MAP);
+    expect(rested.message).toBe('You rest and recover 21 HP.');
+    expect(RunService.chooseNode({...run, health: 65}, rest.id).health).toBe(HERO_HEALTH);
+  });
+
+  it('elite and boss nodes use their own encounters', () => {
+    const run = RunService.create(3);
+    const boss = run.map.floors[run.map.floors.length - 1][0];
+    const lastRest = run.map.floors[run.map.floors.length - 2][0];
+    const atBoss = RunService.chooseNode(standOn(run, lastRest.id), boss.id);
+    expect(atBoss.encounterName).toBe('The Overlord');
+  });
+
+  it('after a won fight the hero keeps their health and picks one of three cards', () => {
+    let run = RunService.chooseNode(RunService.create(2), RunService.create(2).map.floors[0][0].id);
+    const end = autoBattle(RunService.createBattle(run));
+    expect(end.battle.outcome).toBe(BattleOutcome.WON);
+    run = RunService.finishBattle(run, end.battle);
+    expect(run.screen).toBe(RunScreen.REWARD);
+    expect(run.health).toBe(end.battle.characterMap[end.battle.hero].health);
+    expect(run.rewardChoices).toHaveLength(3);
+    expect(new Set(run.rewardChoices).size).toBe(3);
+    run.rewardChoices!.forEach((card) => expect(REWARD_POOL).toContain(card));
+
+    const picked = RunService.chooseReward(run, run.rewardChoices![1]);
+    expect(picked.screen).toBe(RunScreen.MAP);
+    expect(picked.deck).toHaveLength(STARTER_DECK.length + 1);
+    expect(picked.deck[picked.deck.length - 1]).toBe(run.rewardChoices![1]);
+  });
+
+  it('a reward can be skipped, and a card that was not offered is refused', () => {
+    const run: IRun = {...RunService.create(1), rewardChoices: [REWARD_POOL[0]], screen: RunScreen.REWARD};
+    expect(RunService.chooseReward(run).deck).toHaveLength(STARTER_DECK.length);
+    expect(RunService.chooseReward(run, REWARD_POOL[5]).deck).toHaveLength(STARTER_DECK.length);
+  });
+
+  it('losing a fight ends the run', () => {
+    const run = RunService.chooseNode(RunService.create(1), RunService.create(1).map.floors[0][0].id);
+    const {battle} = RunService.createBattle(run);
+    const lost = {...battle, outcome: BattleOutcome.LOST};
+    expect(RunService.finishBattle(run, lost).screen).toBe(RunScreen.LOST);
+  });
+
+  it('beating the boss wins the run', () => {
+    const run = RunService.create(1);
+    const boss = run.map.floors[run.map.floors.length - 1][0];
+    const lastRest = run.map.floors[run.map.floors.length - 2][0];
+    const atBoss = RunService.chooseNode(standOn(run, lastRest.id), boss.id);
+    const {battle} = RunService.createBattle(atBoss);
+    expect(RunService.finishBattle(atBoss, {...battle, outcome: BattleOutcome.WON}).screen).toBe(RunScreen.WON);
+  });
+});
+
+describe('whole runs', () => {
+  const playRun = (seed: number): IRun => {
+    let run = RunService.create(seed);
+    for (let steps = 0; steps < 50; steps++) {
+      if (run.screen === RunScreen.MAP) {
+        const options = RunService.availableNodes(run);
+        // prefer rests when hurt, avoid elites
+        const rest = options.find((n) => n.type === NodeType.REST);
+        const safe = options.find((n) => n.type !== NodeType.ELITE);
+        run = RunService.chooseNode(run, (run.health < 40 && rest ? rest : safe || options[0]).id);
+      } else if (run.screen === RunScreen.BATTLE) {
+        run = RunService.finishBattle(run, autoBattle(RunService.createBattle(run)).battle);
+      } else if (run.screen === RunScreen.REWARD) {
+        run = RunService.chooseReward(run, run.rewardChoices![0]);
+      } else {
+        return run;
+      }
+    }
+    return run;
+  };
+
+  it('always ends in a win or a loss, and a simple strategy can sometimes win', () => {
+    const endings: RunScreen[] = [];
+    for (let seed = 1; seed <= 30; seed++) {
+      const end = playRun(seed);
+      expect([RunScreen.WON, RunScreen.LOST]).toContain(end.screen);
+      endings.push(end.screen);
+    }
+    expect(endings).toContain(RunScreen.WON);
+    expect(endings).toContain(RunScreen.LOST);
+  });
+});

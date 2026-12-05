@@ -28,3 +28,20 @@
   filter: grayscale(1);
   opacity: 0.35;
 }
+
+.character .statuses {
+  min-height: 1.2em;
+  font-size: 12px;
+}
+
+.character .status {
+  display: inline-block;
+  margin: 0 2px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.status-vulnerable { color: #ff8a80; }
+.status-weak { color: #b0bec5; }
+.status-poison { color: #aed581; }

@@ -2,8 +2,9 @@ import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
-import {EffectType, IEffect, ITargetedAmountEffect, IUnTargetedEffect} from './IEffect';
+import {EffectType, IEffect, IUnTargetedEffect} from './IEffect';
 import {shuffled} from './Random';
+import StatusService from './StatusService';
 
 export const HAND_SIZE = 5;
 
@@ -154,8 +155,12 @@ export class BattleService {
     // TODO stuff like, tick buffs and expire any that have timed out
     const mana = battle.maxMana; // TODO possibly factor in any buffs/de-buffs for this
     const turn = battle.turn + 1;
+    // the enemies' turn is over: their Weak and Vulnerable count down
+    battle = StatusService.tickDurations(battle, battle.enemyList);
     // the hero's block lasts through the enemies' turn, then wears off
     battle = BattleService.clearBlock(battle, [battle.hero]);
+    // poison hurts at the start of the hero's turn
+    battle = StatusService.tickPoison(battle, [battle.hero]);
     return {
       ...battle,
       mana,
@@ -192,15 +197,21 @@ export class BattleService {
     };
   }
 
-  /** Enemies lose last turn's block, then carry out the moves they showed the player. */
+  /**
+   * The hero's turn is over, so the hero's Weak and Vulnerable count down. Enemies
+   * lose last turn's block, take their poison, then carry out the moves they
+   * showed the player.
+   */
   private static queueEnemyActions(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_ACTION;
+    battle = StatusService.tickDurations(battle, [battle.hero]);
     battle = BattleService.clearBlock(battle, battle.enemyList);
+    battle = StatusService.tickPoison(battle, battle.enemyList);
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
-      (enemy.intent ? enemy.intent.effectList : []).map((effect): ITargetedAmountEffect => ({
+      (enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => ({
         ...effect,
         sourceId: enemy.id,
-        targetId: effect.effectType === EffectType.DAMAGE_TARGET ? battle.hero : enemy.id,
+        targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id,
       })),
     );
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
@@ -217,6 +228,11 @@ export class BattleService {
       ...battle,
       phase,
     };
+  }
+
+  /** Enemy attacks and statuses go to the hero; their block and heals are for themselves. */
+  private static hitsHero(effect: IEffect): boolean {
+    return effect.effectType === EffectType.DAMAGE_TARGET || effect.effectType === EffectType.APPLY_STATUS;
   }
 
   private static clearBlock(battle: IBattle, ids: number[]): IBattle {
