@@ -4,6 +4,7 @@ import {BattleOutcome} from '../engine/battle/IBattle';
 import {CardType} from '../engine/battle/ICard';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
+import './time-travel-overlay.css';
 import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
@@ -104,6 +105,8 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           {battle.enemyList.map(renderCharacter)}
         </div>
       </div>
+      {/* sepia wash, vignette and scanlines while looking back in time; the bottom strip stays crisp */}
+      <div className={history.timeTraveling ? 'time-travel-overlay active' : 'time-travel-overlay'} aria-hidden='true'/>
       {draggingAnywhere && (
         <div className={drag?.targetId !== undefined ? 'play-zone armed' : 'play-zone'} aria-hidden='true'>
           <div className='play-zone-line'>
@@ -116,6 +119,12 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       {/* the whole bottom strip is below the play line, so dropping there never plays a card */}
       <div className='battle-bottom' {...{[NO_DROP_ATTRIBUTE]: ''}}>
         <div className='control-panel'>
+          {/* top to bottom: glance-only info first, then what you act on, End Turn nearest the hand */}
+          <PhaseComponent phase={battle.phase}/>
+          <div className='pile-counts'>
+            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
+            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
+          </div>
           <ManaBarComponent
             mana={battle.mana}
             maxMana={battle.maxMana}
@@ -127,11 +136,6 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           >
             End Turn
           </button>
-          <div className='pile-counts'>
-            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
-            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
-          </div>
-          <PhaseComponent phase={battle.phase}/>
         </div>
         <TimeTravelComponent
           history={history}
