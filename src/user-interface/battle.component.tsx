@@ -4,6 +4,7 @@ import {BattleOutcome} from '../engine/battle/IBattle';
 import {CardType} from '../engine/battle/ICard';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
+import './time-travel-overlay.css';
 import {battleReducer, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
@@ -100,6 +101,8 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           {battle.enemyList.map(renderCharacter)}
         </div>
       </div>
+      {/* sepia wash, vignette and scanlines while looking back in time; the bottom strip stays crisp */}
+      <div className={history.timeTraveling ? 'time-travel-overlay active' : 'time-travel-overlay'} aria-hidden='true'/>
       {draggingAnywhere && (
         <div className={drag?.targetId !== undefined ? 'play-zone armed' : 'play-zone'} aria-hidden='true'>
           <div className='play-zone-line'>
