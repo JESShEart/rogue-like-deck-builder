@@ -61,7 +61,7 @@ it('asks before deleting a save', () => {
   startNewGame('Ada');
   fireEvent.click(screen.getByText('Save & quit'));
   fireEvent.click(screen.getByRole('button', {name: 'Delete Slot 2'}));
-  expect(screen.getByText("Delete Ada's save? This can't be undone.")).toBeTruthy();
+  expect(screen.getByText("Delete this save? This can't be undone.")).toBeTruthy();
   fireEvent.click(screen.getByRole('button', {name: 'Cancel'}));
   expect(readSlot(1).kind).toBe('saved');
   fireEvent.click(screen.getByRole('button', {name: 'Delete Slot 2'}));
