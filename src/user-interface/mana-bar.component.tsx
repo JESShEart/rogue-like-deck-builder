@@ -33,7 +33,11 @@ export default function ManaBarComponent({mana, maxMana}: IProps) {
         <span className='mana-title'>Energy</span>
         <span className='mana-count'>{mana}<span className='mana-max'> / {maxMana}</span></span>
       </div>
-      <div className='mana-segments'>
+      <div
+        className='mana-segments'
+        // tighter gaps once there are many pills, so each stays wide enough to read
+        style={{'--mana-gap': segments > 5 ? '4px' : '8px'} as React.CSSProperties}
+      >
         {Array.from({length: segments}, (_, i) => (
           <div
             key={i}
