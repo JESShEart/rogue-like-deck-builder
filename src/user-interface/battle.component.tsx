@@ -10,7 +10,7 @@ import CharacterComponent from './character.component';
 import {actionAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
 import ManaBarComponent from './mana-bar.component';
-import {playCardSound} from './sound';
+import {clickSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
@@ -118,7 +118,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           />
           <button
             className='end-turn'
-            onClick={() => dispatch({type: 'END_TURN'})}
+            onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}
             disabled={!BattleTesterService.isPlayerTurn(battle)}
           >
             End Turn
@@ -147,7 +147,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
         <div className='outcome' role='dialog' aria-label='Battle over'>
           <div className='outcome-title'>{battle.outcome === BattleOutcome.WON ? 'Victory!' : 'Defeat'}</div>
           {onFinish && (
-            <button onClick={() => onFinish(state)}>
+            <button onClick={() => { clickSound(); onFinish(state); }}>
               {finishLabel}
             </button>
           )}

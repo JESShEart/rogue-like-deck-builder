@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import IHistory from '../engine/battle/IHistory';
+import {clickSound} from './sound';
 import './time-travel.component.css';
 
 interface IProps {
@@ -33,7 +34,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
     },
     onFocus: (event: React.FocusEvent) => { if (event.currentTarget.matches(':focus-visible')) { setHovered(text); } },
     onBlur: () => setHovered(null),
-    onClickCapture: () => setQuiet(true),
+    onClickCapture: () => { clickSound(); setQuiet(true); },
   });
   // a disabled button has nothing to explain, even if it became disabled while hovered
   const disabledHints = [atStart && 'Back one step', atEnd && 'Forward one step'];

@@ -95,6 +95,20 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     [520, 1170, 1890].forEach((frequency, i) => tone(ctx, out, 'triangle', frequency, t, 0.22 - i * 0.04, 0.28 - i * 0.07));
     noise(ctx, out, 'highpass', 4000, 6000, t, 0.05, 0.25);
   },
+  /** A button press: a soft wooden tock. */
+  click: (ctx, out, t) => {
+    tone(ctx, out, 'sine', 1100, t, 0.05, 0.35, 650);
+    noise(ctx, out, 'highpass', 3000, 5000, t, 0.015, 0.15);
+  },
+  /** Choosing a card reward: a bright two-note chime. */
+  pick: (ctx, out, t) => {
+    tone(ctx, out, 'triangle', note(19), t, 0.22, 0.4);
+    tone(ctx, out, 'triangle', note(26), t + 0.07, 0.3, 0.36);
+  },
+  /** Drawing a card: a light, short flick, quieter than playing one. */
+  draw: (ctx, out, t) => {
+    noise(ctx, out, 'bandpass', 2200, 4500, t, 0.07, 0.9);
+  },
   /** Victory: a short rising fanfare. */
   victory: (ctx, out, t) => {
     // C5 E5 G5, then a held C major chord
@@ -120,5 +134,8 @@ export const playCardSound = (): void => play('playCard');
 /** Timed to land as the attacker's lunge reaches its target. */
 export const hitSound = (delay = 0.12): void => play('hit', delay);
 export const blockSound = (delay = 0): void => play('block', delay);
+export const clickSound = (): void => play('click');
+export const pickSound = (): void => play('pick');
+export const drawSound = (): void => play('draw');
 export const victorySound = (): void => play('victory');
 export const defeatSound = (): void => play('defeat');
