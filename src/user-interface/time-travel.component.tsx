@@ -2,6 +2,8 @@ import IHistory from '../engine/battle/IHistory';
 import './time-travel.component.css';
 import {tip} from './tooltip';
 
+const REWIND_HELP = 'Step back through this battle, then play on from any point.';
+
 interface IProps {
   history: IHistory;
   timeTravel: () => void;
@@ -19,23 +21,25 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
   return (
     <div className={timeTraveling ? 'time-travel-panel active' : 'time-travel-panel'}>
       <div className='time-travel-title'>⏳ Time travel</div>
-      {!timeTraveling && (
-        <button className='time-travel-start' onClick={timeTravel} {...tip('Step back through this battle, then play on from any point.')}>
-          ⏪ Rewind
-        </button>
-      )}
-      {timeTraveling && (
-        <>
-          <div className='time-travel-status'>Step {index + 1} of {timeline.length}</div>
-          <div className='time-travel-buttons'>
+      {/* both states use the same three rows, so the panel never changes size */}
+      <div className='time-travel-status'>
+        {timeTraveling ? `Step ${index + 1} of ${timeline.length}` : <span className='time-travel-live'>Live</span>}
+      </div>
+      <div className='time-travel-buttons'>
+        {timeTraveling ? (
+          <>
             <button onClick={goBack} disabled={index === 0} aria-label='Back' {...tip('Back one step')}>◀</button>
             <button onClick={resume} className='resume' {...tip('Play on from here. Later steps are dropped.')}>Resume</button>
             <button onClick={goForward} disabled={index === timeline.length - 1} aria-label='Forward' {...tip('Forward one step')}>
               ▶
             </button>
-          </div>
-        </>
-      )}
+          </>
+        ) : (
+          <button className='time-travel-start' onClick={timeTravel} {...tip(REWIND_HELP)}>
+            ⏪ Rewind
+          </button>
+        )}
+      </div>
     </div>
   );
 }

@@ -9,6 +9,7 @@
   background: rgba(10, 16, 24, 0.82);
   color: white;
   text-align: center;
+  transition: border-color 0.2s, box-shadow 0.2s;
   font-size: 16px;
 }
 
@@ -28,6 +29,8 @@
 .time-travel-status {
   font-size: 18px;
   font-weight: bold;
+  height: 26px;
+  line-height: 26px;
   margin-bottom: 8px;
 }
 
@@ -37,7 +40,8 @@
   background: #263238;
   color: white;
   font-size: 16px;
-  padding: 4px 10px;
+  height: 32px;
+  padding: 0 10px;
   cursor: pointer;
 }
 
@@ -52,7 +56,14 @@
   gap: 6px;
 }
 
-.time-travel-panel button.resume {
+.time-travel-live {
+  font-size: 16px;
+  font-weight: normal;
+  color: #90a4ae;
+}
+
+.time-travel-panel button.resume,
+.time-travel-panel button.time-travel-start {
   flex: 1;
   border-color: #80deea;
 }
