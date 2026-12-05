@@ -5,9 +5,11 @@ import {CardType} from '../engine/battle/ICard';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
 import {battleReducer, tickDelay} from './battleReducer';
+import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
 import HandComponent from './hand.component';
 import ManaBarComponent from './mana-bar.component';
+import {playCardSound} from './sound';
 import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
@@ -43,8 +45,13 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     [battle],
   );
   const playCard = useCallback(
-    (cardId: number, targetId: number) => dispatch({type: 'PLAY_CARD', cardId, targetId}),
-    [],
+    (cardId: number, targetId: number) => {
+      if (BattleTesterService.isPlayerTurn(battle) && BattleTesterService.cardWillSucceed(battle, cardId, targetId)) {
+        playCardSound();
+      }
+      dispatch({type: 'PLAY_CARD', cardId, targetId});
+    },
+    [battle],
   );
   const {drag, handlersFor} = useCardDrag(battle.hand, isValidTarget, playCard);
   const isPlayable = (cardId: number) =>
@@ -70,6 +77,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   );
 
   const showOutcome = battle.outcome && !battle.activeEffect && !history.timeTraveling;
+  useBattleSounds(battle, !!showOutcome, history.timeTraveling);
 
   return (
     <div
