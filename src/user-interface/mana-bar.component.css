@@ -54,7 +54,7 @@
   overflow: hidden;
   background: rgba(0, 0, 0, 0.5);
   border: 2px solid #455a64;
-  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  transition: border-color 0.25s ease var(--mana-delay, 0s), box-shadow 0.25s ease var(--mana-delay, 0s);
 }
 
 .mana-fill {
@@ -62,7 +62,7 @@
   inset: 0;
   background: linear-gradient(#b3e5fc, #4fc3f7 45%, #0288d1);
   transform-origin: left center;
-  transition: transform 0.3s ease, opacity 0.3s ease;
+  transition: transform 0.25s ease var(--mana-delay, 0s), opacity 0.25s ease var(--mana-delay, 0s);
 }
 
 .mana-segment.full {
