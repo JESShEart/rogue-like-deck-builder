@@ -24,6 +24,11 @@ export default class BattleTesterService {
     return battle.mana >= battle.cardMap[cardId].cost;
   }
 
+  /** Whether any card in hand can still be paid for. */
+  public static hasPlayableCard(battle: IBattle): boolean {
+    return battle.hand.some((id) => BattleTesterService.canAfford(battle, id));
+  }
+
   /**
    * Whether the card can be played on this target. Targeted cards need a living
    * enemy. Untargeted cards are played on the hero (or with no target at all).
