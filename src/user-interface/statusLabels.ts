@@ -13,8 +13,19 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.POISON]: 'poison',
 };
 
-export const STATUS_HELP: {[status in StatusType]: string} = {
-  [StatusType.VULNERABLE]: 'Takes 50% more damage from attacks.',
-  [StatusType.WEAK]: 'Deals 25% less damage with attacks.',
-  [StatusType.POISON]: 'Loses this much health at the start of its turn, then poison goes down by 1.',
-};
+const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
+
+/**
+ * What a status does at a given amount, in one place, so a status chip on a
+ * character and a card that applies the status always explain it the same way.
+ */
+export function statusHelp(status: StatusType, amount: number): string {
+  switch (status) {
+    case StatusType.VULNERABLE:
+      return `Takes 50% more damage from attacks. Lasts ${turns(amount)} of its own.`;
+    case StatusType.WEAK:
+      return `Deals 25% less damage with attacks. Lasts ${turns(amount)} of its own.`;
+    case StatusType.POISON:
+      return `Loses ${amount} health at the start of its turn, then Poison goes down by 1.`;
+  }
+}

@@ -10,7 +10,7 @@ import Icon from './icon.component';
 import {IconName} from './icons';
 import Nightmare from './Nightmare.png';
 import Phoenix from './Phoenix.png';
-import {STATUS_HELP, STATUS_ICON, STATUS_LABEL} from './statusLabels';
+import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
 import {tip} from './tooltip';
 
@@ -98,7 +98,7 @@ function renderTags(character: IdentifiedCharacter) {
         <span
           key={status}
           className={`tag status status-${status.toLowerCase()}`}
-          {...tip(STATUS_HELP[status], `${STATUS_LABEL[status]} ${amount}`)}
+          {...tip(statusHelp(status, amount), `${STATUS_LABEL[status]} ${amount}`)}
         >
           <Icon name={STATUS_ICON[status]}/> {amount}
         </span>
