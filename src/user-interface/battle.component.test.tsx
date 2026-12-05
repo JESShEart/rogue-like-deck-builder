@@ -149,7 +149,7 @@ describe('BattleComponent targeting', () => {
     expect(screen.getByText('Release to play')).toBeTruthy();
     up(defend, 1);
     expect(screen.queryByText('Defend')).toBeNull();
-    expect(screen.getByText('🛡 5')).toBeTruthy();
+    expect(screen.getByText('5', {selector: '.tag-block'})).toBeTruthy();
   });
 
   it('does not play a card dropped back on the hand', () => {

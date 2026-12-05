@@ -1,0 +1,123 @@
+/* eslint-disable max-len -- SVG path data */
+/*
+ * Icon shapes from Lucide (https://lucide.dev), ISC License,
+ * Copyright (c) Lucide Icons and Contributors. See src/user-interface/icons-LICENSE.txt.
+ *
+ * Each icon is a list of SVG elements drawn in a 24x24 box with a 2px round stroke.
+ * Bundled here instead of using emoji, so every platform shows the same shape at the same size.
+ */
+export type IconNode = readonly (readonly [string, Readonly<Record<string, string>>])[];
+
+export const ICONS = {
+  // lucide: swords
+  attack: [
+    ['path', {d: 'm13 19 6-6'}],
+    ['path', {d: 'M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5'}],
+    ['path', {d: 'm14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586'}],
+    ['path', {d: 'm16 16 4 4'}],
+    ['path', {d: 'm19 21 2-2'}],
+    ['path', {d: 'm5 14 4 4'}],
+    ['path', {d: 'm5 21-2-2'}],
+    ['path', {d: 'M7.5 16.5 4 20'}],
+  ],
+  // lucide: shield
+  block: [
+    ['path', {d: 'M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z'}],
+  ],
+  // lucide: heart-plus
+  heal: [
+    ['path', {d: 'm14.479 19.374-.971.939a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5a5.2 5.2 0 0 1-.219 1.49'}],
+    ['path', {d: 'M15 15h6'}],
+    ['path', {d: 'M18 12v6'}],
+  ],
+  // lucide: heart
+  health: [
+    ['path', {d: 'M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5'}],
+  ],
+  // lucide: layers
+  draw: [
+    ['path', {d: 'M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z'}],
+    ['path', {d: 'M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12'}],
+    ['path', {d: 'M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17'}],
+  ],
+  // lucide: recycle
+  discard: [
+    ['path', {d: 'M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.79 1.79 0 0 1-.004-1.784L7.196 9.5'}],
+    ['path', {d: 'M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.78 1.78 0 0 0 0-1.775l-1.226-2.12'}],
+    ['path', {d: 'm14 16-3 3 3 3'}],
+    ['path', {d: 'M8.293 13.596 7.196 9.5 3.1 10.598'}],
+    ['path', {d: 'm9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.78 1.78 0 0 1 1.546.888l3.943 6.843'}],
+    ['path', {d: 'm13.378 9.633 4.096 1.098 1.097-4.096'}],
+  ],
+  // lucide: heart-crack
+  vulnerable: [
+    ['path', {d: 'M12.409 5.824c-.702.792-1.15 1.496-1.415 2.166l2.153 2.156a.5.5 0 0 1 0 .707l-2.293 2.293a.5.5 0 0 0 0 .707L12 15'}],
+    ['path', {d: 'M13.508 20.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.677.6.6 0 0 0 .818.001A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5z'}],
+  ],
+  // lucide: feather
+  weak: [
+    ['path', {d: 'M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z'}],
+    ['path', {d: 'M16 8 2 22'}],
+    ['path', {d: 'M17.488 15H9'}],
+  ],
+  // lucide: flask-round
+  poison: [
+    ['path', {d: 'M10 2v6.292a7 7 0 1 0 4 0V2'}],
+    ['path', {d: 'M5 15h14'}],
+    ['path', {d: 'M8.5 2h7'}],
+  ],
+  // lucide: hourglass
+  timeTravel: [
+    ['path', {d: 'M5 22h14'}],
+    ['path', {d: 'M5 2h14'}],
+    ['path', {d: 'M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22'}],
+    ['path', {d: 'M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2'}],
+  ],
+  // lucide: chevron-left
+  back: [
+    ['path', {d: 'm15 18-6-6 6-6'}],
+  ],
+  // lucide: chevron-right
+  forward: [
+    ['path', {d: 'm9 18 6-6-6-6'}],
+  ],
+  // lucide: rewind
+  rewind: [
+    ['path', {d: 'M12 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 12 18z'}],
+    ['path', {d: 'M22 6a2 2 0 0 0-3.414-1.414l-6 6a2 2 0 0 0 0 2.828l6 6A2 2 0 0 0 22 18z'}],
+  ],
+  // lucide: check
+  done: [
+    ['path', {d: 'M20 6 9 17l-5-5'}],
+  ],
+  // lucide: circle
+  dot: [
+    ['circle', {cx: '12', cy: '12', r: '10'}],
+  ],
+  // lucide: skull
+  elite: [
+    ['path', {d: 'm12.5 17-.5-1-.5 1z'}],
+    ['path', {d: 'M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z'}],
+    ['circle', {cx: '15', cy: '12', r: '1'}],
+    ['circle', {cx: '9', cy: '12', r: '1'}],
+  ],
+  // lucide: flame
+  rest: [
+    ['path', {d: 'M12 3q1 4 4 6.5t3 5.5a1 1 0 0 1-14 0 5 5 0 0 1 1-3 1 1 0 0 0 5 0c0-2-1.5-3-1.5-5q0-2 2.5-4'}],
+  ],
+  // lucide: crown
+  boss: [
+    ['path', {d: 'M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z'}],
+    ['path', {d: 'M5 21h14'}],
+  ],
+  // lucide: crosshair
+  target: [
+    ['circle', {cx: '12', cy: '12', r: '10'}],
+    ['line', {x1: '22', x2: '18', y1: '12', y2: '12'}],
+    ['line', {x1: '6', x2: '2', y1: '12', y2: '12'}],
+    ['line', {x1: '12', x2: '12', y1: '6', y2: '2'}],
+    ['line', {x1: '12', x2: '12', y1: '22', y2: '18'}],
+  ],
+} satisfies Record<string, IconNode>;
+
+export type IconName = keyof typeof ICONS;

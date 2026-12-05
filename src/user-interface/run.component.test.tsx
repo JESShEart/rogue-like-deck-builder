@@ -15,7 +15,7 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={run} newSeed={() => 1}/>);
     const enabled = screen.getAllByRole('button').filter((b) => b.className.includes('map-node') && !b.hasAttribute('disabled'));
     expect(enabled).toHaveLength(run.map.floors[0].length);
-    expect(screen.getByText('❤ 70/70 HP')).toBeTruthy();
+    expect(screen.getByText('70/70 HP')).toBeTruthy();
   });
 
   it('adds the chosen reward card to the deck and returns to the map', () => {
@@ -24,14 +24,14 @@ describe('RunComponent', () => {
     expect(screen.getByText('Choose a card to add to your deck')).toBeTruthy();
     fireEvent.click(screen.getByText(REWARD_POOL[1].name));
     expect(screen.getByText(`${REWARD_POOL[1].name} added to your deck.`)).toBeTruthy();
-    expect(screen.getByText('🂠 11 cards')).toBeTruthy();
+    expect(screen.getByText('11 cards')).toBeTruthy();
   });
 
   it('can skip the reward', () => {
     const run: IRun = {...fresh(), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
     render(<RunComponent initialRun={run} newSeed={() => 1}/>);
     fireEvent.click(screen.getByText('Skip'));
-    expect(screen.getByText('🂠 10 cards')).toBeTruthy();
+    expect(screen.getByText('10 cards')).toBeTruthy();
   });
 
   it('heals at a rest stop', () => {
@@ -42,7 +42,7 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={run} newSeed={() => 1}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, floor ${rest.floor + 1}`)})[0]);
     expect(screen.getByText('You rest and recover 21 HP.')).toBeTruthy();
-    expect(screen.getByText('❤ 41/70 HP')).toBeTruthy();
+    expect(screen.getByText('41/70 HP')).toBeTruthy();
   });
 
   it('offers a new run after losing', () => {
@@ -51,7 +51,7 @@ describe('RunComponent', () => {
     expect(screen.getByText('Your run is over')).toBeTruthy();
     fireEvent.click(screen.getByText('New run'));
     expect(screen.getByText('Choose your path')).toBeTruthy();
-    expect(screen.getByText('❤ 70/70 HP')).toBeTruthy();
+    expect(screen.getByText('70/70 HP')).toBeTruthy();
   });
 
   it('celebrates a won run', () => {

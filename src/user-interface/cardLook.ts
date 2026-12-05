@@ -1,5 +1,6 @@
 import {ICard} from '../engine/battle/ICard';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
+import {IconName} from './icons';
 import {STATUS_ICON, STATUS_LABEL} from './statusLabels';
 
 /** The broad kind of a card, used to tint it so cards in the hand are easy to tell apart. */
@@ -7,7 +8,7 @@ export type CardTheme = 'attack' | 'defend' | 'debuff' | 'skill';
 
 /** One line of a card's rules text: a big icon and number, then a short word. */
 export interface IEffectLine {
-  readonly icon: string;
+  readonly icon: IconName;
   readonly amount?: number;
   readonly label: string;
   /** The full sentence, for tooltips and screen readers. */
@@ -18,18 +19,18 @@ export interface IEffectLine {
 function effectLine(effect: IEffect): IEffectLine | undefined {
   switch (effect.effectType) {
     case EffectType.DAMAGE_TARGET:
-      return {icon: '⚔', amount: effect.amount, label: 'damage', sentence: `Deal ${effect.amount} damage.`, theme: 'attack'};
+      return {icon: 'attack', amount: effect.amount, label: 'damage', sentence: `Deal ${effect.amount} damage.`, theme: 'attack'};
     case EffectType.BLOCK_TARGET:
-      return {icon: '🛡', amount: effect.amount, label: 'block', sentence: `Gain ${effect.amount} block.`, theme: 'defend'};
+      return {icon: 'block', amount: effect.amount, label: 'block', sentence: `Gain ${effect.amount} block.`, theme: 'defend'};
     case EffectType.HEAL_TARGET:
-      return {icon: '❤', amount: effect.amount, label: 'heal', sentence: `Heal ${effect.amount}.`, theme: 'skill'};
+      return {icon: 'heal', amount: effect.amount, label: 'heal', sentence: `Heal ${effect.amount}.`, theme: 'skill'};
     case EffectType.APPLY_STATUS: {
       const label = STATUS_LABEL[effect.status];
       const sentence = `Apply ${effect.amount} ${label}.`;
       return {icon: STATUS_ICON[effect.status], amount: effect.amount, label, sentence, theme: 'debuff'};
     }
     case EffectType.DRAW_EFFECT:
-      return {icon: '🂠', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
+      return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
     default:
       return undefined;
   }

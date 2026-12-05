@@ -1,10 +1,11 @@
 import {NodeType} from '../engine/run/IRun';
+import {IconName} from './icons';
 
-export const NODE_ICON: {[type in NodeType]: string} = {
-  [NodeType.BATTLE]: '⚔',
-  [NodeType.ELITE]: '💀',
-  [NodeType.REST]: '🔥',
-  [NodeType.BOSS]: '👑',
+export const NODE_ICON: {[type in NodeType]: IconName} = {
+  [NodeType.BATTLE]: 'attack',
+  [NodeType.ELITE]: 'elite',
+  [NodeType.REST]: 'rest',
+  [NodeType.BOSS]: 'boss',
 };
 
 export const NODE_LABEL: {[type in NodeType]: string} = {

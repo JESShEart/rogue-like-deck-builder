@@ -51,6 +51,11 @@
   font-size: 34px;
 }
 
+/* each kind of stop keeps a hint of its old emoji color; the shapes alone already tell them apart */
+.node-icon-elite { color: #ff8a80; }
+.node-icon-rest { color: #ffb74d; }
+.node-icon-boss { color: #ffd54f; }
+
 @keyframes map-node-pulse {
   from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
   to { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
