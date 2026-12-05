@@ -1,5 +1,8 @@
 import IHistory from '../engine/battle/IHistory';
 import './time-travel.component.css';
+import {tip} from './tooltip';
+
+const REWIND_HELP = 'Step back through this battle, then play on from any point.';
 
 interface IProps {
   history: IHistory;
@@ -25,12 +28,14 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
       <div className='time-travel-buttons'>
         {timeTraveling ? (
           <>
-            <button onClick={goBack} disabled={index === 0} title='Back' aria-label='Back'>◀</button>
-            <button onClick={resume} title='Play on from here' className='resume'>Resume</button>
-            <button onClick={goForward} disabled={index === timeline.length - 1} title='Forward' aria-label='Forward'>▶</button>
+            <button onClick={goBack} disabled={index === 0} aria-label='Back' {...tip('Back one step')}>◀</button>
+            <button onClick={resume} className='resume' {...tip('Play on from here. Later steps are dropped.')}>Resume</button>
+            <button onClick={goForward} disabled={index === timeline.length - 1} aria-label='Forward' {...tip('Forward one step')}>
+              ▶
+            </button>
           </>
         ) : (
-          <button className='time-travel-start' onClick={timeTravel} title='Step back through this battle'>
+          <button className='time-travel-start' onClick={timeTravel} {...tip(REWIND_HELP)}>
             ⏪ Rewind
           </button>
         )}

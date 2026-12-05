@@ -11,6 +11,9 @@ import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
 import {DROP_TARGET_ATTRIBUTE, useCardDrag} from './useCardDrag';
 
+const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
+import {tip} from './tooltip';
+
 interface IProps {
   initialState: IBattleHistory;
   /** Called with the finished battle when the player leaves the victory or defeat screen. */
@@ -90,8 +93,8 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
             End Turn
           </button>
           <div className='pile-counts'>
-            <span title='Draw pile'>🂠 {battle.deck.length}</span>
-            <span title='Discard pile'>♻ {battle.discardPile.length}</span>
+            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
+            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
           </div>
           <PhaseComponent phase={battle.phase}/>
         </div>

@@ -1,4 +1,3 @@
-import React from 'react';
 import './mana-bar.component.css';
 
 interface IProps {
@@ -6,36 +5,30 @@ interface IProps {
   maxMana: number;
 }
 
-const renderMana = (key: number, available: boolean) => {
-  const availableClass = available ? 'full' : 'empty';
-  const manaContainerClass = ['mana-container', availableClass].join(' ');
-  const manaClass = ['mana', availableClass].join(' ');
+/**
+ * Energy as a row of segments: bright filled pills for energy left, dark
+ * outlined pills for energy spent, plus the count as a number.
+ */
+export default function ManaBarComponent({mana, maxMana}: IProps) {
+  const segments = Math.max(mana, maxMana);
   return (
     <div
-      key={key}
-      className={manaContainerClass}
+      className='mana-bar'
+      role='meter'
+      aria-label='Energy'
+      aria-valuemin={0}
+      aria-valuemax={segments}
+      aria-valuenow={mana}
     >
-      <div
-        className={manaClass}
-      />
+      <div className='mana-header'>
+        <span className='mana-title'>Energy</span>
+        <span className='mana-count'>{mana}<span className='mana-max'> / {maxMana}</span></span>
+      </div>
+      <div className='mana-segments'>
+        {Array.from({length: segments}, (_, i) => (
+          <div key={i} className={i < mana ? 'mana-segment full' : 'mana-segment empty'}/>
+        ))}
+      </div>
     </div>
   );
-};
-
-const renderManas = ({mana, maxMana}: IProps) =>
-  Array.from(Array(maxMana)).map((n, i) => renderMana(i, i < mana));
-
-export default class ManaBarComponent extends React.Component<IProps> {
-  public render() {
-    return (
-      <div
-        className='mana-bar'
-      >
-        Energy
-        <div>
-          {renderManas(this.props)}
-        </div>
-      </div>
-    );
-  }
 }

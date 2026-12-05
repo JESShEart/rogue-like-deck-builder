@@ -28,9 +28,10 @@
   width: 28px;
   height: 28px;
   line-height: 28px;
-  border-radius: 50%;
-  background: #fdd835;
-  border: 2px solid black;
+  /* the same energy blue as the energy bar */
+  border-radius: 8px;
+  background: linear-gradient(#b3e5fc, #4fc3f7 45%, #29b6f6);
+  border: 2px solid #01579b;
   font-weight: bold;
   font-size: 18px;
 }
