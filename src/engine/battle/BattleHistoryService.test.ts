@@ -17,7 +17,9 @@ const hero: IHeroCharacter = {
 
 const baseBattle1: IBattle = BattleBuilder.initial()
   .withHero(hero)
+  .withEnemy({characterType: CharacterType.ENEMY, health: 100, maxHealth: 100, name: 'Enemy'})
   .build();
+const ENEMY = baseBattle1.enemyList[0];
 const baseBattle2: IBattle = {...baseBattle1, mana: 1};
 
 const baseBattleHistory = {
@@ -34,7 +36,7 @@ const fiveDamageToHero: ITargetedAmountEffect = {
 const fiveDamageCard: ITargetedCard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [fiveDamageToHero],
+  effectList: [{amount: 5, effectType: EffectType.DAMAGE_TARGET}],
   name: 'Deal 5 damage',
 };
 
@@ -135,7 +137,7 @@ test('play card', () => {
       .withPhase(Phase.PLAYER_ACTION)
       .build(),
   };
-  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], testBattle.battle.hero);
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
   expect(result.battle.activeEffect).toBeTruthy();
   expect(result.battle.hand.length).toBe(0);
   expect(result.battle.discardPile.length).toBe(1);
@@ -152,7 +154,7 @@ test('playing card ends time traveling', () => {
     history: HistoryService.push(baseBattleHistory.history, battle),
   };
   testBattle = BattleHistoryService.timeTravel(testBattle);
-  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], testBattle.battle.hero);
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
   expect(result.battle.activeEffect).toBeTruthy();
   expect(result.battle.hand.length).toBe(0);
   expect(result.battle.discardPile.length).toBe(1);
@@ -170,8 +172,34 @@ test('playing card fast forwards effect queue', () => {
       .withPhase(Phase.PLAYER_ACTION)
       .build(),
   };
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
+  expect(result.battle.characterMap[result.battle.hero].health).toBe(90);
+  expect(result.battle.characterMap[ENEMY].health).toBe(95);
+});
+
+test('play targeted card fails on the hero', () => {
+  const testBattle: IBattleHistory = {
+    ...baseBattleHistory,
+    battle: BattleBuilder.from(baseBattleHistory.battle)
+      .putCardInHand(fiveDamageCard)
+      .withPhase(Phase.PLAYER_ACTION)
+      .build(),
+  };
   const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], testBattle.battle.hero);
-  expect(result.battle.characterMap[result.battle.hero].health).toBe(85);
+  expect(result).toStrictEqual(testBattle);
+});
+
+test('play targeted card fails on a defeated enemy', () => {
+  const battle = BattleBuilder.from(baseBattleHistory.battle)
+    .putCardInHand(fiveDamageCard)
+    .withPhase(Phase.PLAYER_ACTION)
+    .build();
+  const testBattle: IBattleHistory = {
+    ...baseBattleHistory,
+    battle: {...battle, characterMap: {...battle.characterMap, [ENEMY]: {...battle.characterMap[ENEMY], health: 0}}},
+  };
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
+  expect(result).toStrictEqual(testBattle);
 });
 
 test('play card fails when not player turn', () => {
@@ -182,7 +210,7 @@ test('play card fails when not player turn', () => {
       .withPhase(Phase.ENEMY_ACTION).build(),
   };
 
-  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], testBattle.battle.hero);
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
   expect(result).toStrictEqual(testBattle);
 });
 
@@ -194,7 +222,7 @@ test('play card fails when not enough mana', () => {
       .withMana(0, 5)
       .build(),
   };
-  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], testBattle.battle.hero);
+  const result = BattleHistoryService.playCard(testBattle, testBattle.battle.hand[0], ENEMY);
   expect(result).toStrictEqual(testBattle);
 });
 

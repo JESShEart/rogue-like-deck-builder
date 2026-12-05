@@ -245,9 +245,11 @@ test('Enemy Action advances to Upkeep', () => {
     .putCardInDeck(card)
     .withMana(0, 10)
     .build();
-  const {phase, deck, turn, mana} = BattleService.advanceNonPlayerPhase(battle);
+  const {phase, deck, discardPile, turn, mana} = BattleService.advanceNonPlayerPhase(battle);
   expect(phase).toBe(Phase.UPKEEP);
-  expect(deck.length).toBe(5);
+  // the discard pile is only shuffled back in when a draw finds the deck empty
+  expect(deck.length).toBe(3);
+  expect(discardPile.length).toBe(2);
   expect(turn).toBe(2);
   expect(mana).toBe(10);
 });

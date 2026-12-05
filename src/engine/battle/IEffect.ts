@@ -4,6 +4,7 @@ export enum EffectType {
   DAMAGE_TARGET,
   HEAL_TARGET,
   DRAW_EFFECT,
+  BLOCK_TARGET,
 }
 
 export interface IUnTargetedEffect {
@@ -16,9 +17,11 @@ export interface ITargetedEffect {
 }
 
 export interface ITargetedAmountEffect {
-  readonly effectType: EffectType.DAMAGE_TARGET | EffectType.HEAL_TARGET;
+  readonly effectType: EffectType.DAMAGE_TARGET | EffectType.HEAL_TARGET | EffectType.BLOCK_TARGET;
   readonly amount: number;
   readonly targetId?: number;
+  /** Who caused the effect, when it came from a character. */
+  readonly sourceId?: number;
 }
 
 export type IEffect =

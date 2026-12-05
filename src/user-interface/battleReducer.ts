@@ -10,7 +10,9 @@ export type BattleAction =
   | {readonly type: 'GO_BACK'}
   | {readonly type: 'GO_FORWARD'}
   | {readonly type: 'RESUME'}
-  | {readonly type: 'TICK'};
+  | {readonly type: 'TICK'}
+  /** Start over with a new battle. */
+  | {readonly type: 'RESTART', readonly state: IBattleHistory};
 
 /** How long each automatic step is shown before the battle moves on, in milliseconds. */
 export const DRAW_DELAY = 200;
@@ -23,6 +25,7 @@ export const PHASE_DELAY = 350;
  */
 export function tickDelay({battle, history}: IBattleHistory): number | undefined {
   if (history.timeTraveling) { return undefined; }
+  if (BattleTesterService.isOver(battle) && !battle.activeEffect) { return undefined; }
   if (battle.activeEffect) {
     return battle.activeEffect.effectType === EffectType.DRAW_EFFECT ? DRAW_DELAY : EFFECT_DELAY;
   }
@@ -65,6 +68,8 @@ export function battleReducer(state: IBattleHistory, action: BattleAction): IBat
       return BattleHistoryService.resume(state);
     case 'TICK':
       return tick(state);
+    case 'RESTART':
+      return action.state;
     default:
       return state;
   }

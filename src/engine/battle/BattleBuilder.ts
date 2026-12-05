@@ -27,6 +27,7 @@ export default class BattleBuilder {
     maxMana: 0,
     nextId: 1,
     phase: Phase.UPKEEP,
+    seed: 1,
     turn: 1,
   };
 
@@ -76,6 +77,13 @@ export default class BattleBuilder {
       ...this.battle,
       mana,
       maxMana,
+    });
+  }
+
+  public withSeed(seed: number): BattleBuilder {
+    return new BattleBuilder({
+      ...this.battle,
+      seed,
     });
   }
 

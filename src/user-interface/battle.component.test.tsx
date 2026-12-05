@@ -123,6 +123,81 @@ describe('BattleComponent card dragging', () => {
   });
 });
 
+describe('BattleComponent targeting', () => {
+  it('plays an untargeted card dropped anywhere on the battlefield', () => {
+    cleanup();
+    const withDefend = BattleBuilder.from(battle).putCardInHand({
+      cardType: CardType.UN_TARGETED,
+      cost: 1,
+      effectList: [{amount: 5, effectType: EffectType.BLOCK_TARGET}],
+      name: 'Defend',
+    }).build();
+    render(<BattleComponent initialState={{battle: withDefend, history: new InitialHistory(withDefend)}}/>);
+    const defend = cardElement('Defend');
+    down(defend, 1);
+    // over an enemy: the enemy is not a valid target, the battlefield behind it is
+    document.elementsFromPoint = () => [dropTarget(2), document.querySelector('.battlefield')!, document.body];
+    move(defend, 1);
+    expect(screen.getByText('Hero').closest('.character')!.className).toContain('drop-highlight');
+    up(defend, 1);
+    expect(screen.queryByText('Defend')).toBeNull();
+    expect(screen.getByText('🛡 5')).toBeTruthy();
+  });
+
+  it('does not play a card dropped back on the hand', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    document.elementsFromPoint = () =>
+      [jab, document.querySelector('.hand')!, document.querySelector('.battlefield')!, document.body];
+    up(jab, 1);
+    expect(screen.getAllByText('Jab').length).toBe(1);
+  });
+
+  it('does not play a card on a defeated enemy', () => {
+    cleanup();
+    const defeated = {
+      ...battle,
+      characterMap: {...battle.characterMap, 2: {...battle.characterMap[2], health: 0}},
+    };
+    render(<BattleComponent initialState={{battle: defeated, history: new InitialHistory(defeated)}}/>);
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(dropTarget(2));
+    up(jab, 1);
+    expect(screen.getAllByText('Jab').length).toBe(1);
+  });
+});
+
+describe('BattleComponent battle end', () => {
+  it('shows victory when the last enemy falls and starts over on Play again', () => {
+    cleanup();
+    const nearlyWon = {
+      ...battle,
+      characterMap: {
+        ...battle.characterMap,
+        2: {...battle.characterMap[2], health: 0},
+        3: {...battle.characterMap[3], health: 5},
+      },
+    };
+    const fresh = {battle, history: new InitialHistory(battle)};
+    render(<BattleComponent
+      initialState={{battle: nearlyWon, history: new InitialHistory(nearlyWon)}}
+      createBattle={() => fresh}
+    />);
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(dropTarget(3));
+    up(jab, 1);
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(screen.getByText('Victory!')).toBeTruthy();
+    expect(screen.getByText('End Turn').hasAttribute('disabled')).toBe(true);
+
+    fireEvent.click(screen.getByText('Play again'));
+    expect(screen.queryByText('Victory!')).toBeNull();
+    expect(healthOf('Enemy 2')).toBe('50/50 HP');
+  });
+});
+
 describe('BattleComponent turn flow', () => {
   it('runs the enemy phases on a timer and returns to the player', () => {
     fireEvent.click(screen.getByText('End Turn'));

@@ -11,3 +11,20 @@
   border-radius: 8px;
   background: rgba(229, 57, 53, 0.15);
 }
+
+.character .intent {
+  font-weight: bold;
+  color: #ffcdd2;
+  min-height: 1.2em;
+}
+
+.character .block {
+  color: #90caf9;
+  font-weight: bold;
+  min-height: 1.2em;
+}
+
+.character.defeated {
+  filter: grayscale(1);
+  opacity: 0.35;
+}

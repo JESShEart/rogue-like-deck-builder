@@ -83,7 +83,7 @@ export default class BattleHistoryService {
       battleHistory = BattleHistoryService.run(battleHistory);
     }
 
-    if (!BattleTesterService.cardWillSucceed(battleHistory.battle, cardId)) {
+    if (!BattleTesterService.cardWillSucceed(battleHistory.battle, cardId, targetId)) {
       return battleHistory;
     }
 
