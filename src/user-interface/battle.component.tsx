@@ -7,6 +7,7 @@ import './battle.component.css';
 import {battleReducer, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
+import {actionAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
 import ManaBarComponent from './mana-bar.component';
 import {playCardSound} from './sound';
@@ -65,6 +66,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     return drag.targetId === id ? 'locked' : 'available';
   };
 
+  const alreadyLunged = actionAlreadyLunged(battle.effectLog, battle.activeEffect);
   const renderCharacter = (id: number) => (
     <CharacterComponent
       key={id}
@@ -73,6 +75,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       hero={battle.characterMap[battle.hero]}
       target={targetState(id)}
       effectKey={battle.effectLog.length}
+      alreadyLunged={alreadyLunged}
     />
   );
 

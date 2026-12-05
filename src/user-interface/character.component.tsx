@@ -24,6 +24,8 @@ interface IProps {
   target?: 'available' | 'locked';
   /** Changes with every effect, so the same motion twice in a row plays twice. */
   effectKey?: number;
+  /** True when this card play or enemy move has already lunged, so it lunges only once. */
+  alreadyLunged?: boolean;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -98,14 +100,14 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, target, effectKey}: IProps) {
+export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
-  const motion = characterMotion(character, effect);
+  const motion = characterMotion(character, effect, alreadyLunged);
   return (
     <div
       className={classes.join(' ')}

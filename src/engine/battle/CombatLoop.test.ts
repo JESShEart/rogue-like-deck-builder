@@ -133,6 +133,13 @@ describe('block', () => {
     expect(result.characterMap[HERO].block).toBe(4);
   });
 
+  it('marks only the first effect of a card as starting the action', () => {
+    const battle = BattleBuilder.from(base).putCardInHand(bash).withPhase(Phase.PLAYER_ACTION).build();
+    const played = BattleService.playCard(battle, battle.hand[0], A);
+    const effects = [played.activeEffect, ...played.effectQueue].filter((effect) => effect !== undefined);
+    expect(effects.map((effect) => !!effect.startsAction)).toEqual([true, false]);
+  });
+
   it("the hero's block lasts through the enemy turn and wears off at upkeep", () => {
     const battle = withCharacter({...base, phase: Phase.ENEMY_ACTION}, HERO, {block: 5});
     expect(BattleService.advanceNonPlayerPhase(battle).characterMap[HERO].block).toBe(0);
@@ -163,8 +170,9 @@ describe('enemy turns', () => {
     expect(queued.phase).toBe(Phase.ENEMY_ACTION);
     const effects = queued.effectQueue as ITargetedAmountEffect[];
     expect(effects).toEqual([
-      {amount: 3, effectType: EffectType.BLOCK_TARGET, sourceId: A, targetId: A},
-      {amount: 2, effectType: EffectType.DAMAGE_TARGET, sourceId: B, targetId: HERO},
+      // each enemy's move starts its own action
+      {amount: 3, effectType: EffectType.BLOCK_TARGET, sourceId: A, targetId: A, startsAction: true},
+      {amount: 2, effectType: EffectType.DAMAGE_TARGET, sourceId: B, targetId: HERO, startsAction: true},
     ]);
     const done = resolveAll(queued);
     expect(done.characterMap[A].block).toBe(3);

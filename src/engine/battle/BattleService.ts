@@ -208,11 +208,11 @@ export class BattleService {
     battle = BattleService.clearBlock(battle, battle.enemyList);
     battle = StatusService.tickPoison(battle, battle.enemyList);
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
-      (enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => ({
+      BattleService.markActionStart((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => ({
         ...effect,
         sourceId: enemy.id,
         targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id,
-      })),
+      }))),
     );
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {
@@ -250,7 +250,16 @@ export class BattleService {
    * effects of a targeted card hit the chosen target; on an untargeted card they
    * apply to the hero.
    */
+  /** Flags the first effect of one action (a card or an enemy move). */
+  private static markActionStart(effects: IEffect[]): IEffect[] {
+    return effects.map((effect, i) => (i === 0 ? {...effect, startsAction: true} : effect));
+  }
+
   private static prepCardEffects(card: ICard, heroId: number, targetId?: number): IEffect[] {
+    return BattleService.markActionStart(BattleService.prepCardTargets(card, heroId, targetId));
+  }
+
+  private static prepCardTargets(card: ICard, heroId: number, targetId?: number): IEffect[] {
     return card.effectList.map((effect) => {
       if (effect.effectType === EffectType.BLOCK_TARGET) {
         return {...effect, sourceId: heroId, targetId: heroId};

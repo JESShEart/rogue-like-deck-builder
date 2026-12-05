@@ -41,8 +41,12 @@ export interface IStatusEffect {
   readonly sourceId?: number;
 }
 
-export type IEffect =
+export type IEffect = (
   IUnTargetedEffect |
   ITargetedEffect |
   ITargetedAmountEffect |
-  IStatusEffect;
+  IStatusEffect
+) & {
+  /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
+  readonly startsAction?: boolean;
+};
