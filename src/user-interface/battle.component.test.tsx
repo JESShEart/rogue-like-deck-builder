@@ -1,0 +1,137 @@
+// @vitest-environment jsdom
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
+import BattleBuilder from '../engine/battle/BattleBuilder';
+import {Phase} from '../engine/battle/IBattle';
+import {CardType, ITargetedCard} from '../engine/battle/ICard';
+import {CharacterType} from '../engine/battle/ICharacter';
+import {EffectType} from '../engine/battle/IEffect';
+import {InitialHistory} from '../engine/battle/IHistory';
+import BattleComponent from './battle.component';
+
+const card = (name: string, amount: number): ITargetedCard => ({
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [{amount, effectType: EffectType.DAMAGE_TARGET}],
+  name,
+});
+
+// hero 1, enemies 2 and 3, cards 4 (Jab, 5 damage) and 5 (Kick, 7 damage)
+const battle = BattleBuilder.initial()
+  .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 50, maxHealth: 50})
+  .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy 1', health: 50, maxHealth: 50})
+  .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy 2', health: 50, maxHealth: 50})
+  .withMana(3, 3)
+  .withPhase(Phase.PLAYER_ACTION)
+  .putCardInHand(card('Jab', 5))
+  .putCardInHand(card('Kick', 7))
+  .build();
+
+const cardElement = (name: string) => screen.getByText(name).closest('[data-card-id]') as HTMLElement;
+const dropTarget = (id: number) => document.querySelector(`[data-drop-target="${id}"]`) as HTMLElement;
+const healthOf = (name: string) =>
+  screen.getByText(name).parentElement!.querySelector('.health-text')!.textContent;
+
+/** Pretends the pointer is over the given element. jsdom has no layout. */
+const pointAt = (element?: Element) => {
+  document.elementsFromPoint = () => (element ? [element, document.body] : [document.body]);
+};
+
+const down = (el: Element, pointerId: number) =>
+  fireEvent.pointerDown(el, {pointerId, pointerType: 'touch', button: 0, clientX: 0, clientY: 0});
+const move = (el: Element, pointerId: number) =>
+  fireEvent.pointerMove(el, {pointerId, pointerType: 'touch', clientX: 5, clientY: 5});
+const up = (el: Element, pointerId: number) =>
+  fireEvent.pointerUp(el, {pointerId, pointerType: 'touch', clientX: 5, clientY: 5});
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  render(<BattleComponent initialState={{battle, history: new InitialHistory(battle)}}/>);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('BattleComponent card dragging', () => {
+  it('plays a card dropped on an enemy', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(dropTarget(2));
+    move(jab, 1);
+    expect(screen.getByText('Enemy 1').closest('.character')!.className).toContain('drop-highlight');
+    up(jab, 1);
+
+    expect(screen.queryByText('Jab')).toBeNull();
+    expect(healthOf('Enemy 1')).toBe('45/50 HP');
+  });
+
+  it('returns the card to the hand when dropped on nothing', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(undefined);
+    up(jab, 1);
+    expect(screen.getAllByText('Jab').length).toBe(1);
+    expect(healthOf('Enemy 1')).toBe('50/50 HP');
+  });
+
+  it('does not play a card dropped on the hero', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(dropTarget(1));
+    up(jab, 1);
+    expect(screen.getAllByText('Jab').length).toBe(1);
+    expect(healthOf('Hero')).toBe('50/50 HP');
+  });
+
+  it('only drags one card at a time when two fingers grab two cards', () => {
+    const jab = cardElement('Jab');
+    const kick = cardElement('Kick');
+    down(jab, 1);
+    down(kick, 2);
+    pointAt(dropTarget(2));
+    up(kick, 2);
+    up(jab, 1);
+
+    // only the first card grabbed was played
+    expect(screen.queryByText('Jab')).toBeNull();
+    expect(screen.getAllByText('Kick').length).toBe(1);
+    expect(healthOf('Enemy 1')).toBe('45/50 HP');
+  });
+
+  it('lets another card be dragged after the first is released', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    pointAt(undefined);
+    up(jab, 1);
+
+    act(() => { vi.runOnlyPendingTimers(); });
+    const kick = cardElement('Kick');
+    down(kick, 2);
+    pointAt(dropTarget(3));
+    up(kick, 2);
+    expect(healthOf('Enemy 2')).toBe('43/50 HP');
+  });
+
+  it('cancels the drag when the browser cancels the pointer', () => {
+    const jab = cardElement('Jab');
+    down(jab, 1);
+    fireEvent.pointerCancel(jab, {pointerId: 1});
+    pointAt(dropTarget(2));
+    up(jab, 1);
+    expect(healthOf('Enemy 1')).toBe('50/50 HP');
+  });
+});
+
+describe('BattleComponent turn flow', () => {
+  it('runs the enemy phases on a timer and returns to the player', () => {
+    fireEvent.click(screen.getByText('End Turn'));
+    expect(screen.getByText('End Turn').hasAttribute('disabled')).toBe(true);
+    // each step schedules the next one once React has rendered it
+    for (let i = 0; i < 30; i++) {
+      act(() => { vi.advanceTimersByTime(1000); });
+    }
+    expect(screen.getByText('End Turn').hasAttribute('disabled')).toBe(false);
+    expect(screen.getByText(/Turn 2/)).toBeTruthy();
+  });
+});

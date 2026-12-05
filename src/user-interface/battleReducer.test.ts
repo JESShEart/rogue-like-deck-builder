@@ -1,0 +1,113 @@
+import BattleBuilder from '../engine/battle/BattleBuilder';
+import {Phase} from '../engine/battle/IBattle';
+import IBattleHistory from '../engine/battle/IBattleHistory';
+import {CardType, ITargetedCard} from '../engine/battle/ICard';
+import {CharacterType} from '../engine/battle/ICharacter';
+import {EffectType} from '../engine/battle/IEffect';
+import {InitialHistory} from '../engine/battle/IHistory';
+import {battleReducer, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
+
+const fiveDamage: ITargetedCard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [{amount: 5, effectType: EffectType.DAMAGE_TARGET}],
+  name: '5 Damage',
+};
+
+// hero is id 1, enemy is id 2, cards in hand are 3 and 4
+const initial = (): IBattleHistory => {
+  const battle = BattleBuilder.initial()
+    .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 10, maxHealth: 10})
+    .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy', health: 20, maxHealth: 20})
+    .withMana(3, 3)
+    .withPhase(Phase.PLAYER_ACTION)
+    .putCardInHand(fiveDamage)
+    .putCardInHand(fiveDamage)
+    .build();
+  return {battle, history: new InitialHistory(battle)};
+};
+
+/** Applies TICK until the battle waits for the player again. */
+const settle = (state: IBattleHistory): IBattleHistory => {
+  let steps = 0;
+  while (tickDelay(state) !== undefined) {
+    state = battleReducer(state, {type: 'TICK'});
+    if (++steps > 100) { throw new Error('battle never settled'); }
+  }
+  return state;
+};
+
+describe('battleReducer', () => {
+  it('waits for the player at the start of their turn', () => {
+    expect(tickDelay(initial())).toBeUndefined();
+  });
+
+  it('plays a card and shows its effect before resolving the next step', () => {
+    const played = battleReducer(initial(), {type: 'PLAY_CARD', cardId: 3, targetId: 2});
+    expect(played.battle.hand).toEqual([4]);
+    expect(played.battle.mana).toBe(2);
+    expect(played.battle.characterMap[2].health).toBe(15);
+    expect(played.battle.activeEffect).toBeDefined();
+    expect(tickDelay(played)).toBe(EFFECT_DELAY);
+
+    const resolved = battleReducer(played, {type: 'TICK'});
+    expect(resolved.battle.activeEffect).toBeUndefined();
+    expect(tickDelay(resolved)).toBeUndefined();
+  });
+
+  it('runs the enemy phases on its own after the turn ends and comes back to the player', () => {
+    const ended = battleReducer(initial(), {type: 'END_TURN'});
+    expect(ended.battle.phase).toBe(Phase.ENEMY_ACTION);
+    expect(tickDelay(ended)).toBe(PHASE_DELAY);
+
+    const next = settle(ended);
+    expect(next.battle.phase).toBe(Phase.PLAYER_ACTION);
+    expect(next.battle.turn).toBe(2);
+    expect(next.battle.hand.sort()).toEqual([3, 4]);
+    expect(next.battle.mana).toBe(3);
+  });
+
+  it('waits briefly between cards being drawn', () => {
+    let state = battleReducer(initial(), {type: 'END_TURN'});
+    while (state.battle.phase !== Phase.DRAW) {
+      state = battleReducer(state, {type: 'TICK'});
+    }
+    expect(state.battle.activeEffect?.effectType).toBe(EffectType.DRAW_EFFECT);
+    expect(tickDelay(state)).toBe(DRAW_DELAY);
+  });
+
+  it('pauses while time traveling and continues after resuming', () => {
+    const ended = battleReducer(initial(), {type: 'END_TURN'});
+    const traveling = battleReducer(ended, {type: 'TIME_TRAVEL'});
+    expect(tickDelay(traveling)).toBeUndefined();
+    expect(battleReducer(traveling, {type: 'TICK'})).toBe(traveling);
+
+    const resumed = battleReducer(traveling, {type: 'RESUME'});
+    expect(tickDelay(resumed)).toBe(PHASE_DELAY);
+  });
+
+  it('steps back and forward through history', () => {
+    const played = settle(battleReducer(initial(), {type: 'PLAY_CARD', cardId: 3, targetId: 2}));
+    const back = battleReducer(battleReducer(played, {type: 'TIME_TRAVEL'}), {type: 'GO_BACK'});
+    expect(back.history.index).toBe(played.history.index - 1);
+    const forward = battleReducer(back, {type: 'GO_FORWARD'});
+    expect(forward.battle).toBe(played.battle);
+  });
+
+  it('ending the turn while time traveling continues from the state being viewed', () => {
+    const played = settle(battleReducer(initial(), {type: 'PLAY_CARD', cardId: 3, targetId: 2}));
+    let state = battleReducer(played, {type: 'TIME_TRAVEL'});
+    while (state.history.index > 0) {
+      state = battleReducer(state, {type: 'GO_BACK'});
+    }
+    const ended = battleReducer(state, {type: 'END_TURN'});
+    expect(ended.history.timeTraveling).toBe(false);
+    expect(ended.history.timeline).toHaveLength(2);
+    expect(ended.battle.characterMap[2].health).toBe(20);
+  });
+
+  it('ignores a TICK when nothing is pending', () => {
+    const state = initial();
+    expect(battleReducer(state, {type: 'TICK'})).toBe(state);
+  });
+});
