@@ -8,3 +8,12 @@ html, body, #root {
 button {
   font: inherit;
 }
+
+/* every enabled button shows the hand cursor, disabled ones the plain arrow */
+button:not(:disabled) {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
