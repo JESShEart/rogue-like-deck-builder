@@ -112,6 +112,12 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       {/* the whole bottom strip is below the play line, so dropping there never plays a card */}
       <div className='battle-bottom' {...{[NO_DROP_ATTRIBUTE]: ''}}>
         <div className='control-panel'>
+          {/* top to bottom: glance-only info first, then what you act on, End Turn nearest the hand */}
+          <PhaseComponent phase={battle.phase}/>
+          <div className='pile-counts'>
+            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
+            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
+          </div>
           <ManaBarComponent
             mana={battle.mana}
             maxMana={battle.maxMana}
@@ -123,11 +129,6 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           >
             End Turn
           </button>
-          <div className='pile-counts'>
-            <span {...tip('Cards left to draw.', 'Draw pile')}>🂠 {battle.deck.length}</span>
-            <span {...tip(DISCARD_HELP, 'Discard pile')}>♻ {battle.discardPile.length}</span>
-          </div>
-          <PhaseComponent phase={battle.phase}/>
         </div>
         <TimeTravelComponent
           history={history}
