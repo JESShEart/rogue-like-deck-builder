@@ -1,0 +1,114 @@
+import {useEffect, useState} from 'react';
+import {ICard} from '../engine/battle/ICard';
+import './card.component.css';
+import CardFace from './card-face.component';
+import {cardClass} from './cardLook';
+import './deck-viewer.component.css';
+import {DeckSort, groupDeck} from './deckGroups';
+import Icon from './icon.component';
+import {clickSound} from './sound';
+
+const SORTS: {sort: DeckSort, label: string}[] = [
+  {sort: 'cost', label: 'Cost'},
+  {sort: 'type', label: 'Type'},
+  {sort: 'name', label: 'Name'},
+];
+
+interface IPick {
+  /** What picking a card does, such as "Remove". */
+  readonly verb: string;
+  readonly onPick: (cardName: string) => void;
+}
+
+interface IProps {
+  readonly cards: readonly ICard[];
+  readonly title: string;
+  /** Show the deck inline, such as a preview on the new game screen, instead of over the screen. */
+  readonly inline?: boolean;
+  /** Leaves out the close button, when the screen has its own way back. */
+  readonly onClose?: () => void;
+  /** Lets the player pick a card, and asks them to confirm before it happens. */
+  readonly pick?: IPick;
+}
+
+/**
+ * Every card in a deck, with copies grouped as one card and a count, in a grid
+ * that scrolls, so it works for a deck of any size.
+ */
+export default function DeckViewer({cards, title, inline = false, onClose, pick}: IProps) {
+  const [sort, setSort] = useState<DeckSort>('cost');
+  const [chosen, setChosen] = useState<string>();
+  const groups = groupDeck(cards, sort);
+
+  useEffect(() => {
+    if (!onClose || inline) { return undefined; }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { onClose(); } };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose, inline]);
+
+  const panel = (
+    <section className={inline ? 'deck-viewer deck-viewer-inline' : 'deck-viewer'} aria-label={title}>
+      <header className='deck-viewer-header'>
+        <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
+        <div className='deck-viewer-sort' role='group' aria-label='Sort by'>
+          <span>Sort by</span>
+          {SORTS.map((s) => (
+            <button key={s.sort} aria-pressed={sort === s.sort} onClick={() => { clickSound(); setSort(s.sort); }}>
+              {s.label}
+            </button>
+          ))}
+        </div>
+        {onClose && (
+          <button className='deck-viewer-close' onClick={() => { clickSound(); onClose(); }}>
+            <Icon name='close'/> Close
+          </button>
+        )}
+      </header>
+      <ul className='deck-viewer-grid'>
+        {groups.map(({card, count}) => {
+          const face = (
+            <>
+              <div className={cardClass(card)}><CardFace card={card}/></div>
+              {count > 1 && <span className='deck-viewer-copies' aria-label={`${count} copies`}>×{count}</span>}
+            </>
+          );
+          return (
+            <li key={card.name} className={chosen === card.name ? 'chosen' : undefined}>
+              {pick
+                ? (
+                  <button
+                    className='deck-viewer-pick'
+                    aria-label={`${pick.verb} ${card.name}`}
+                    aria-pressed={chosen === card.name}
+                    onClick={() => { clickSound(); setChosen(card.name); }}
+                  >
+                    {face}
+                  </button>
+                )
+                : face}
+            </li>
+          );
+        })}
+      </ul>
+      {pick && (
+        <footer className='deck-viewer-footer'>
+          {chosen
+            ? (
+              <>
+                <span>{pick.verb} one {chosen} from your deck?</span>
+                <button className='deck-viewer-confirm' onClick={() => pick.onPick(chosen)}>
+                  <Icon name='remove'/> Yes, {pick.verb.toLowerCase()} {chosen}
+                </button>
+                <button onClick={() => { clickSound(); setChosen(undefined); }}>Cancel</button>
+              </>
+            )
+            : <span>Choose a card to {pick.verb.toLowerCase()}.</span>}
+        </footer>
+      )}
+    </section>
+  );
+
+  if (inline) { return panel; }
+  return <div className='deck-viewer-backdrop' role='dialog' aria-modal='true' aria-label={title}>{panel}</div>;
+}

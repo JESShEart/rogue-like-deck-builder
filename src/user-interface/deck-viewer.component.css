@@ -1,0 +1,164 @@
+.deck-viewer-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.deck-viewer {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 1480px;
+  height: 820px;
+  padding: 20px 24px;
+  border: 3px solid white;
+  border-radius: 12px;
+  background: #1a2228;
+  color: white;
+  text-align: left;
+}
+
+.deck-viewer-inline {
+  width: 100%;
+  height: 100%;
+  border-width: 2px;
+}
+
+.deck-viewer-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.deck-viewer-header h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 34px;
+  text-shadow: none;
+}
+
+.deck-viewer-count {
+  margin-left: 12px;
+  font-size: 24px;
+  font-weight: normal;
+  color: #e0e0e0;
+}
+
+.deck-viewer-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+}
+
+/* Buttons in the viewer: white outlines on dark, and the pressed one is solid white so it reads without color. */
+.deck-viewer button:not(.deck-viewer-pick) {
+  font-size: 20px;
+  padding: 6px 16px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: #263238;
+  color: white;
+}
+
+.deck-viewer button[aria-pressed='true']:not(.deck-viewer-pick) {
+  background: white;
+  color: black;
+  font-weight: bold;
+}
+
+.deck-viewer button:not(.deck-viewer-pick):hover:not(:disabled),
+.deck-viewer button:not(.deck-viewer-pick):focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.deck-viewer-grid {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 170px);
+  grid-auto-rows: 262px;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.deck-viewer-grid li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.deck-viewer-grid .card {
+  cursor: default;
+}
+
+.deck-viewer-pick {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* the copy count sits under the card so it never covers the name */
+.deck-viewer-copies {
+  margin-top: 6px;
+  z-index: 1;
+  min-width: 40px;
+  padding: 2px 8px;
+  border: 3px solid black;
+  border-radius: 16px;
+  background: white;
+  color: black;
+  font-size: 22px;
+  font-weight: bold;
+  text-align: center;
+}
+
+.deck-viewer-pick {
+  position: relative;
+  padding: 0;
+  border: none;
+  background: none;
+  transition: transform 120ms;
+}
+
+.deck-viewer-pick .card {
+  cursor: pointer;
+}
+
+.deck-viewer-pick:hover,
+.deck-viewer-pick:focus-visible {
+  transform: translateY(-6px);
+  outline: none;
+}
+
+/* the chosen card gets a thick yellow and black ring, so it stands out without relying on hue */
+.deck-viewer-grid li.chosen .card {
+  outline: 6px solid #fdd835;
+  box-shadow: 0 0 0 10px black;
+}
+
+.deck-viewer-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-height: 56px;
+  margin-top: 12px;
+  font-size: 24px;
+}
+
+.deck-viewer button.deck-viewer-confirm {
+  background: white;
+  color: black;
+  font-weight: bold;
+}

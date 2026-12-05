@@ -2,7 +2,7 @@
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {REWARD_POOL} from '../engine/data/Cards';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService from '../engine/run/RunService';
+import RunService, {MIN_DECK_SIZE} from '../engine/run/RunService';
 import RunComponent from './run.component';
 
 afterEach(cleanup);
@@ -34,6 +34,13 @@ describe('RunComponent', () => {
     expect(screen.getByText('10 cards')).toBeTruthy();
   });
 
+  const atRest = (deck = fresh().deck): IRun => {
+    const run = fresh();
+    const rest = run.map.floors.flat().find((n) => n.type === NodeType.REST)!;
+    const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
+    return RunService.chooseNode({...run, currentNodeId: before.id, deck, health: 20, path: [before.id]}, rest.id);
+  };
+
   it('heals at a rest stop', () => {
     let run = fresh();
     const rest = run.map.floors.flat().find((n) => n.type === NodeType.REST)!;
@@ -41,8 +48,38 @@ describe('RunComponent', () => {
     run = {...run, currentNodeId: before.id, health: 20, path: [before.id]};
     render(<RunComponent initialRun={run} newSeed={() => 1}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, floor ${rest.floor + 1}`)})[0]);
+    expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: /Recover 21 HP/}));
     expect(screen.getByText('You rest and recover 21 HP.')).toBeTruthy();
     expect(screen.getByText('41/70 HP')).toBeTruthy();
+  });
+
+  it('removes a card at a rest stop after confirming', () => {
+    render(<RunComponent initialRun={atRest([...fresh().deck, REWARD_POOL[0]])} newSeed={() => 1}/>);
+    fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
+    fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+    expect(screen.getByText('Remove one Strike from your deck?')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    expect(screen.getByText('Strike removed from your deck.')).toBeTruthy();
+    expect(screen.getByText('10 cards')).toBeTruthy();
+    expect(screen.getByText('20/70 HP')).toBeTruthy();
+  });
+
+  it(`won't remove a card from a ${MIN_DECK_SIZE} card deck`, () => {
+    render(<RunComponent initialRun={atRest()} newSeed={() => 1}/>);
+    const remove = screen.getByRole('button', {name: /Remove a card/}) as HTMLButtonElement;
+    expect(remove.disabled).toBe(true);
+    expect(screen.getByText(`Your deck can't go below ${MIN_DECK_SIZE} cards`)).toBeTruthy();
+  });
+
+  it('shows the deck from the map, grouped by card', () => {
+    render(<RunComponent initialRun={fresh()} newSeed={() => 1}/>);
+    fireEvent.click(screen.getByRole('button', {name: /View deck/}));
+    const viewer = screen.getByRole('dialog', {name: 'Your deck'});
+    expect(viewer.textContent).toContain('×5');
+    expect(screen.getByLabelText('4 copies')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: /Close/}));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('offers a new run after losing', () => {

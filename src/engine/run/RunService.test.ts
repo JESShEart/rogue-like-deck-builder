@@ -8,7 +8,7 @@ import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
 import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
 import {IRun, NodeType, RunScreen} from './IRun';
-import RunService, {encounterPool, HERO_HEALTH, nameEnemies} from './RunService';
+import RunService, {encounterPool, HERO_HEALTH, MIN_DECK_SIZE, nameEnemies} from './RunService';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {drone, raider} from '../data/Enemies';
 
@@ -95,16 +95,48 @@ describe('RunService', () => {
     expect(battle.phase).toBe(Phase.UPKEEP);
   });
 
-  it('a rest heals 30% of max health without going over', () => {
-    let run = RunService.create(1);
+  const atRest = (health: number) => {
+    const run = RunService.create(1);
     const rest = firstOfType(run, NodeType.REST);
     const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
-    run = {...standOn(run, before.id), health: 30};
-    const rested = RunService.chooseNode(run, rest.id);
+    return RunService.chooseNode({...standOn(run, before.id), health}, rest.id);
+  };
+
+  it('a rest stop offers a choice before doing anything', () => {
+    const run = atRest(30);
+    expect(run.screen).toBe(RunScreen.REST);
+    expect(run.health).toBe(30);
+    expect(run.path).toContain(run.currentNodeId);
+  });
+
+  it('resting heals 30% of max health without going over', () => {
+    const rested = RunService.rest(atRest(30));
     expect(rested.health).toBe(51);
     expect(rested.screen).toBe(RunScreen.MAP);
     expect(rested.message).toBe('You rest and recover 21 HP.');
-    expect(RunService.chooseNode({...run, health: 65}, rest.id).health).toBe(HERO_HEALTH);
+    expect(RunService.rest(atRest(65)).health).toBe(HERO_HEALTH);
+    expect(RunService.restHealAmount(atRest(65))).toBe(5);
+  });
+
+  it('removes one copy of a card at a rest stop instead of healing', () => {
+    const run = {...atRest(30), deck: [...STARTER_DECK, REWARD_POOL[0]]};
+    const removed = RunService.removeCard(run, 'Strike');
+    expect(removed.deck).toHaveLength(STARTER_DECK.length);
+    expect(removed.deck.filter((c) => c.name === 'Strike')).toHaveLength(4);
+    expect(removed.deck).toContain(REWARD_POOL[0]);
+    expect(removed.health).toBe(30);
+    expect(removed.screen).toBe(RunScreen.MAP);
+    expect(removed.message).toBe('Strike removed from your deck.');
+  });
+
+  it(`never removes a card below ${MIN_DECK_SIZE}, or away from a rest stop`, () => {
+    const run = atRest(30);
+    expect(run.deck).toHaveLength(MIN_DECK_SIZE);
+    expect(RunService.canRemoveCard(run)).toBe(false);
+    expect(RunService.removeCard(run, 'Strike')).toBe(run);
+    const bigger = {...run, deck: [...run.deck, REWARD_POOL[0]]};
+    expect(RunService.removeCard({...bigger, screen: RunScreen.MAP}, 'Strike').deck).toHaveLength(11);
+    expect(RunService.removeCard(bigger, 'Not a card')).toBe(bigger);
   });
 
   it('elite and boss nodes use their own encounters', () => {
@@ -169,6 +201,8 @@ describe('whole runs', () => {
         run = RunService.finishBattle(run, autoBattle(RunService.createBattle(run)).battle);
       } else if (run.screen === RunScreen.REWARD) {
         run = RunService.chooseReward(run, run.rewardChoices![0]);
+      } else if (run.screen === RunScreen.REST) {
+        run = RunService.rest(run);
       } else {
         return run;
       }

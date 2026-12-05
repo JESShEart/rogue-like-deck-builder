@@ -7,6 +7,8 @@ export type RunAction =
   | {readonly type: 'CHOOSE_NODE', readonly nodeId: string}
   | {readonly type: 'FINISH_BATTLE', readonly battle: IBattle}
   | {readonly type: 'CHOOSE_REWARD', readonly card?: ICard}
+  | {readonly type: 'REST'}
+  | {readonly type: 'REMOVE_CARD', readonly cardName: string}
   | {readonly type: 'NEW_RUN', readonly seed: number};
 
 export function runReducer(run: IRun, action: RunAction): IRun {
@@ -17,6 +19,10 @@ export function runReducer(run: IRun, action: RunAction): IRun {
       return RunService.finishBattle(run, action.battle);
     case 'CHOOSE_REWARD':
       return RunService.chooseReward(run, action.card);
+    case 'REST':
+      return RunService.rest(run);
+    case 'REMOVE_CARD':
+      return RunService.removeCard(run, action.cardName);
     case 'NEW_RUN':
       return RunService.create(action.seed);
     default:

@@ -5,6 +5,7 @@
 }
 
 .run-panel {
+  position: relative;
   box-sizing: border-box;
   padding: 24px;
   text-align: center;
@@ -30,6 +31,7 @@
 .run-status {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 36px;
   font-size: 26px;
   font-weight: bold;
@@ -79,4 +81,69 @@
   font-size: 26px;
   padding: 10px 40px;
   margin-top: 40px;
+}
+
+.run-deck-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  padding: 4px 14px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+}
+
+.run-deck-button-hint {
+  font-size: 18px;
+  font-weight: normal;
+  text-decoration: underline;
+}
+
+.run-deck-button:hover,
+.run-deck-button:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.rest-choices {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  margin-top: 140px;
+}
+
+.rest-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 360px;
+  padding: 32px 24px;
+  border: 3px solid white;
+  border-radius: 14px;
+  background: rgba(20, 28, 34, 0.9);
+  color: white;
+  font-size: 22px;
+}
+
+.rest-choice .icon {
+  font-size: 64px;
+}
+
+.rest-choice strong {
+  font-size: 34px;
+}
+
+.rest-choice:hover:not(:disabled),
+.rest-choice:focus-visible {
+  outline: 4px solid #fdd835;
+  outline-offset: 3px;
+  transform: translateY(-4px);
+}
+
+.rest-choice:disabled {
+  border-style: dashed;
+  color: #bdbdbd;
 }
