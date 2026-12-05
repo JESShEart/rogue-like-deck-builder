@@ -1,0 +1,22 @@
+// @vitest-environment jsdom
+import {cleanup, render, screen} from '@testing-library/react';
+import IHistory from '../engine/battle/IHistory';
+import TimeTravelComponent from './time-travel.component';
+
+afterEach(cleanup);
+
+const noop = () => undefined;
+const renderPanel = (history: Partial<IHistory>) => render(
+  <TimeTravelComponent history={history as IHistory} timeTravel={noop} goBack={noop} goForward={noop} resume={noop}/>,
+);
+
+it('keeps the same rows whether live or time traveling, so the panel does not change size', () => {
+  const live = renderPanel({index: 1, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: false});
+  const liveRows = [...live.container.querySelector('.time-travel-panel')!.children].map((e) => e.className);
+  expect(screen.getByText('Live')).toBeTruthy();
+  cleanup();
+  const traveling = renderPanel({index: 0, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: true});
+  const travelingRows = [...traveling.container.querySelector('.time-travel-panel')!.children].map((e) => e.className);
+  expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+  expect(travelingRows).toEqual(liveRows);
+});
