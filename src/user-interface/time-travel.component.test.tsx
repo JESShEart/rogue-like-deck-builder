@@ -30,3 +30,11 @@ it("shows a button's help in the status line while it is hovered, instead of a f
   expect(screen.getByText('Step 2 of 2')).toBeTruthy();
   expect(document.querySelector('[data-tip]')).toBeNull();
 });
+
+it('shows no hint for a disabled button', () => {
+  renderPanel({index: 0, timeline: [{}, {}] as IHistory['timeline'], timeTraveling: true});
+  fireEvent.pointerEnter(screen.getByLabelText('Back one step'));
+  expect(screen.getByText('Step 1 of 2')).toBeTruthy();
+  fireEvent.pointerEnter(screen.getByLabelText('Forward one step'));
+  expect(screen.getByText('Forward one step', {selector: 'span'})).toBeTruthy();
+});
