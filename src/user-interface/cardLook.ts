@@ -1,7 +1,7 @@
 import {ICard} from '../engine/battle/ICard';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {IconName} from './icons';
-import {STATUS_ICON, STATUS_LABEL} from './statusLabels';
+import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 
 /** The broad kind of a card, used to tint it so cards in the hand are easy to tell apart. */
 export type CardTheme = 'attack' | 'defend' | 'debuff' | 'skill';
@@ -13,6 +13,8 @@ export interface IEffectLine {
   readonly label: string;
   /** The full sentence, for tooltips and screen readers. */
   readonly sentence: string;
+  /** For statuses: what the status does, the same words its chip on a character uses. */
+  readonly help?: string;
   readonly theme: CardTheme;
 }
 
@@ -27,7 +29,8 @@ function effectLine(effect: IEffect): IEffectLine | undefined {
     case EffectType.APPLY_STATUS: {
       const label = STATUS_LABEL[effect.status];
       const sentence = `Apply ${effect.amount} ${label}.`;
-      return {icon: STATUS_ICON[effect.status], amount: effect.amount, label, sentence, theme: 'debuff'};
+      const help = statusHelp(effect.status, effect.amount);
+      return {icon: STATUS_ICON[effect.status], amount: effect.amount, label, sentence, help, theme: 'debuff'};
     }
     case EffectType.DRAW_EFFECT:
       return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
