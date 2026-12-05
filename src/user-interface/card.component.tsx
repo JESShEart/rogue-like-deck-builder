@@ -1,7 +1,10 @@
+import {useContext} from 'react';
+import {createPortal} from 'react-dom';
 import {IdentifiedCard} from '../engine/battle/ICard';
 import CardFace from './card-face.component';
 import './card.component.css';
 import {ICardDrag} from './cardDrag';
+import {StageScaleContext} from './stageScale';
 import {ICardDragHandlers} from './useCardDrag';
 
 interface IProps {
@@ -14,6 +17,7 @@ interface IProps {
 }
 
 export default function CardComponent({card, dragHandlers, drag, playable = true}: IProps) {
+  const scale = useContext(StageScaleContext);
   const classes = ['card'];
   if (drag) { classes.push('card-dragging'); }
   if (!playable) { classes.push('card-unplayable'); }
@@ -26,13 +30,14 @@ export default function CardComponent({card, dragHandlers, drag, playable = true
       >
         <CardFace card={card}/>
       </div>
-      {drag && (
+      {drag && createPortal(
         <div
           className={drag.targetId !== undefined ? 'card card-ghost on-target' : 'card card-ghost'}
-          style={{left: drag.x - drag.offsetX, top: drag.y - drag.offsetY}}
+          style={{left: drag.x - drag.offsetX, top: drag.y - drag.offsetY, transform: `scale(${scale})`}}
         >
           <CardFace card={card}/>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   );

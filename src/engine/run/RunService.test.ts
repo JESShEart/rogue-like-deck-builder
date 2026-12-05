@@ -8,7 +8,9 @@ import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
 import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
 import {IRun, NodeType, RunScreen} from './IRun';
-import RunService, {HERO_HEALTH} from './RunService';
+import RunService, {encounterPool, HERO_HEALTH, nameEnemies} from './RunService';
+import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {drone, raider} from '../data/Enemies';
 
 const firstOfType = (run: IRun, type: NodeType) =>
   run.map.floors.flat().find((n) => n.type === type)!;
@@ -183,5 +185,34 @@ describe('whole runs', () => {
     }
     expect(endings).toContain(RunScreen.WON);
     expect(endings).toContain(RunScreen.LOST);
+  });
+});
+
+describe('encounters', () => {
+  const all = [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS];
+
+  it('never have more enemies than the battle screen has room for', () => {
+    all.forEach((encounter) => {
+      expect(encounter.enemies.length).toBeGreaterThanOrEqual(1);
+      expect(encounter.enemies.length).toBeLessThanOrEqual(MAX_ENEMIES);
+    });
+    expect(all.some((e) => e.enemies.length === 1)).toBe(true);
+    expect(all.some((e) => e.enemies.length === MAX_ENEMIES)).toBe(true);
+  });
+
+  it('have unique names, so a run can find its fight again', () => {
+    expect(new Set(all.map((e) => e.name)).size).toBe(all.length);
+  });
+
+  it('are easy on the first floors and harder later', () => {
+    const run = RunService.create(7);
+    expect(encounterPool(run.map.floors[0][0])).toBe(EASY_ENCOUNTERS);
+    expect(encounterPool({...run.map.floors[2][0], type: NodeType.BATTLE})).toBe(NORMAL_ENCOUNTERS);
+  });
+
+  it('number enemies that share a name', () => {
+    const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Drone swarm')!.enemies);
+    expect(named.map((e) => e.name)).toEqual(['Drone 1', 'Drone 2', 'Drone 3']);
+    expect(nameEnemies([raider, drone]).map((e) => e.name)).toEqual(['Raider', 'Drone']);
   });
 });

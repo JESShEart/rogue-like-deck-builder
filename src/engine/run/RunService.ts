@@ -7,7 +7,7 @@ import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
 import {nextInt, shuffled} from '../battle/Random';
 import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
-import {BOSS_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
@@ -18,11 +18,32 @@ export const ENERGY = 3;
 export const REST_HEAL = 0.3;
 export const REWARD_CHOICES = 3;
 
-const ENCOUNTERS: {[type in NodeType]?: IEncounter[]} = {
-  [NodeType.BATTLE]: NORMAL_ENCOUNTERS,
-  [NodeType.ELITE]: ELITE_ENCOUNTERS,
-  [NodeType.BOSS]: BOSS_ENCOUNTERS,
-};
+/** Floors (counting from 0) that use the easy fights. */
+export const EASY_FLOORS = 2;
+
+/** Which fights a node can lead to. */
+export function encounterPool(node: IMapNode): IEncounter[] {
+  switch (node.type) {
+    case NodeType.ELITE:
+      return ELITE_ENCOUNTERS;
+    case NodeType.BOSS:
+      return BOSS_ENCOUNTERS;
+    case NodeType.BATTLE:
+      return node.floor < EASY_FLOORS ? EASY_ENCOUNTERS : NORMAL_ENCOUNTERS;
+    default:
+      return [];
+  }
+}
+
+/** Numbers repeated names, so three Drones become Drone 1, Drone 2 and Drone 3. */
+export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
+  return enemies.map((enemy, i) => {
+    const same = enemies.filter((e) => e.name === enemy.name);
+    if (same.length < 2) { return enemy; }
+    const position = enemies.slice(0, i + 1).filter((e) => e.name === enemy.name).length;
+    return {...enemy, name: `${enemy.name} ${position}`};
+  });
+}
 
 export default class RunService {
   public static create(seed: number): IRun {
@@ -66,7 +87,7 @@ export default class RunService {
       };
     }
 
-    const pool = ENCOUNTERS[node.type] || NORMAL_ENCOUNTERS;
+    const pool = encounterPool(node);
     const [index, afterPick] = nextInt(run.seed, pool.length);
     const [battleSeed, next] = nextInt(afterPick, 2 ** 31);
     return {
@@ -84,13 +105,13 @@ export default class RunService {
   public static encounter(run: IRun): IEncounter | undefined {
     const node = RunService.currentNode(run);
     if (!node) { return undefined; }
-    return (ENCOUNTERS[node.type] || []).find((e) => e.name === run.encounterName);
+    return encounterPool(node).find((e) => e.name === run.encounterName);
   }
 
   /** Sets up the fight for the current node, with the run's deck and the hero's current health. */
   public static createBattle(run: IRun): IBattleHistory {
     const encounter = RunService.encounter(run);
-    const enemies: IEnemyCharacter[] = encounter ? encounter.enemies : [];
+    const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : []);
     let builder = BattleBuilder.initial()
       .withSeed(run.battleSeed || 1)
       .withHero({characterType: CharacterType.HERO, name: HERO_NAME, health: run.health, maxHealth: run.maxHealth})

@@ -1,7 +1,9 @@
+import {useLayoutEffect, useRef} from 'react';
 import {IdentifiedCard} from '../engine/battle/ICard';
 import CardComponent from './card.component';
 import {CardDragState} from './cardDrag';
 import './hand.component.css';
+import {cardSpacing} from './handLayout';
 import {ICardDragHandlers, NO_DROP_ATTRIBUTE} from './useCardDrag';
 
 interface IProps {
@@ -11,14 +13,53 @@ interface IProps {
   isPlayable: (cardId: number) => boolean;
 }
 
+const SLIDE_MS = 250;
+
+/**
+ * The hand stays centered. When cards come or go, the cards that stay slide
+ * from where they were to where they now are (a FLIP animation), and new cards
+ * rise in, instead of everything snapping into place.
+ */
 export default function HandComponent({hand, drag, handlersFor, isPlayable}: IProps) {
+  const slots = useRef(new Map<number, HTMLElement>());
+  const lastLeft = useRef(new Map<number, number>());
+  const handKey = hand.map((card) => card.id).join(',');
+
+  useLayoutEffect(() => {
+    const previous = lastLeft.current;
+    const next = new Map<number, number>();
+    slots.current.forEach((element, id) => {
+      // offsetLeft is in stage pixels, so the stage's scale doesn't matter here
+      const left = element.offsetLeft;
+      next.set(id, left);
+      if (typeof element.animate !== 'function') { return; }
+      const before = previous.get(id);
+      if (before === undefined) {
+        element.animate(
+          [{opacity: 0, transform: 'translateY(60px)'}, {opacity: 1, transform: 'none'}],
+          {duration: SLIDE_MS, easing: 'ease-out'},
+        );
+      } else if (before !== left) {
+        element.animate(
+          [{transform: `translateX(${before - left}px)`}, {transform: 'none'}],
+          {duration: SLIDE_MS, easing: 'ease-out'},
+        );
+      }
+    });
+    lastLeft.current = next;
+  }, [handKey]);
+
+  const spacing = cardSpacing(hand.length);
   return (
-    <div className='hand-container'>
-      <div className='hand' {...{[NO_DROP_ATTRIBUTE]: ''}}>
+    <div className='hand-container' {...{[NO_DROP_ATTRIBUTE]: ''}}>
+      <div className='hand' style={{gap: spacing}}>
         {hand.map((card) => (
           <span
             key={card.id}
             className='card-container'
+            ref={(element) => {
+              if (element) { slots.current.set(card.id, element); } else { slots.current.delete(card.id); }
+            }}
           >
             <CardComponent
               card={card}

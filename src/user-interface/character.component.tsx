@@ -48,18 +48,23 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
   }).filter((part) => part).join('  ');
 }
 
-function renderStatuses(character: IdentifiedCharacter) {
+/** Block and statuses as compact chips, in a row whose height is always reserved. */
+function renderTags(character: IdentifiedCharacter) {
   const statuses = Object.values(StatusType)
     .map((status) => ({amount: StatusService.amount(character, status), status}))
     .filter(({amount}) => amount > 0);
   return (
-    <div className='statuses'>
+    <div className='character-tags'>
+      {!!character.block && <span className='tag tag-block' title='Block: absorbs damage first'>🛡 {character.block}</span>}
       {statuses.map(({status, amount}) => (
-        <span key={status} className={`status status-${status.toLowerCase()}`} title={STATUS_HELP[status]}>
-          {STATUS_ICON[status]} {STATUS_LABEL[status]} {amount}
+        <span
+          key={status}
+          className={`tag status status-${status.toLowerCase()}`}
+          title={`${STATUS_LABEL[status]} ${amount}: ${STATUS_HELP[status]}`}
+        >
+          {STATUS_ICON[status]} {amount}
         </span>
       ))}
-      {!statuses.length && '\u00a0'}
     </div>
   );
 }
@@ -67,7 +72,7 @@ function renderStatuses(character: IdentifiedCharacter) {
 export default function CharacterComponent({character, effect, hero, highlighted}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
-  const classes = ['character'];
+  const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (highlighted) { classes.push('drop-highlight'); }
   if (defeated) { classes.push('defeated'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
@@ -75,23 +80,21 @@ export default function CharacterComponent({character, effect, hero, highlighted
     <div
       className={classes.join(' ')}
       data-character-id={character.id}
+      {...{[DROP_TARGET_ATTRIBUTE]: character.id}}
     >
-      {renderEffect(character, effect)}
-      <div {...{[DROP_TARGET_ATTRIBUTE]: character.id}}>
+      <div className='character-info'>
         <div className='intent' title={intent ? intent.name : undefined}>
-          {intent ? describeIntent(intent, character, hero) : '\u00a0'}
+          {intent ? describeIntent(intent, character, hero) : ''}
         </div>
-        {character.name}
-        <HealthBarComponent
-          character={character}
-        />
-        <div className='block'>
-          {character.block ? `🛡 ${character.block}` : '\u00a0'}
+        <div className='vitals'>
+          <div className='character-name'>{character.name}</div>
+          <HealthBarComponent character={character}/>
         </div>
-        {renderStatuses(character)}
-        <div>
-          <img src={isEnemy ? Nightmare : Phoenix} className='App-logo' alt={character.name}/>
-        </div>
+        {renderTags(character)}
+      </div>
+      <div className='portrait'>
+        <img src={isEnemy ? Nightmare : Phoenix} alt={character.name} draggable={false}/>
+        {renderEffect(character, effect)}
       </div>
     </div>
   );

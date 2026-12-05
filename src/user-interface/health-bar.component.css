@@ -1,26 +1,29 @@
 div.health-text {
-  font-size: 12px;
+  font-size: 16px;
   color: white;
+  height: 20px;
 }
 
 progress.health-bar {
-  height: 10px;
-  width: 125px;
+  height: 14px;
+  width: 200px;
   border: 0 none;
+  border-radius: 7px;
+  overflow: hidden;
   background-color: #cccccc;
   color: red;
   transition: all 0.5s ease-out;
 }
 
 progress.health-bar::-webkit-progress-bar {
-  background-color: #cccccc;
+  background-color: #555;
 }
 
 progress.health-bar::-webkit-progress-value {
-  background-color: red;
+  background-color: #e53935;
   -webkit-transition: 0.5s ease-out;
 }
 
 progress.health-bar::-moz-progress-bar {
-  background-color: red;
+  background-color: #e53935;
 }

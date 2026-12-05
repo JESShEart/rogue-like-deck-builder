@@ -15,47 +15,52 @@ const enemy = (name: string, health: number, intents: IEnemyIntent[]): IEnemyCha
   name,
 });
 
-export const raider = enemy('Raider', 30, [
-  attack('Slash', 7),
+export const raider = enemy('Raider', 24, [
+  attack('Slash', 6),
   {name: 'Jab and Cover', effectList: [
     {amount: 3, effectType: EffectType.DAMAGE_TARGET},
     {amount: 4, effectType: EffectType.BLOCK_TARGET},
   ]},
 ]);
 
-export const brute = enemy('Brute', 44, [
-  guard('Brace', 8),
-  attack('Crush', 13),
+export const brute = enemy('Brute', 34, [
+  guard('Brace', 6),
+  attack('Crush', 10),
 ]);
 
-export const stinger = enemy('Stinger', 26, [
+export const stinger = enemy('Stinger', 18, [
   {name: 'Sting', effectList: [
-    {amount: 3, effectType: EffectType.DAMAGE_TARGET},
-    {amount: 3, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+    {amount: 2, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
   ]},
-  attack('Bite', 6),
+  attack('Bite', 5),
 ]);
 
-export const hexer = enemy('Hexer', 32, [
+export const hexer = enemy('Hexer', 26, [
   {name: 'Curse', effectList: [
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
-    {amount: 6, effectType: EffectType.BLOCK_TARGET},
+    {amount: 5, effectType: EffectType.BLOCK_TARGET},
   ]},
-  attack('Bolt', 8),
+  attack('Bolt', 7),
   {name: 'Expose', effectList: [
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
-    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
   ]},
 ]);
 
-export const warlord = enemy('Warlord', 80, [
+export const drone = enemy('Drone', 12, [
+  attack('Zap', 4),
+  guard('Shield Up', 3),
+]);
+
+export const warlord = enemy('Warlord', 70, [
   {name: 'Rally', effectList: [
-    {amount: 12, effectType: EffectType.BLOCK_TARGET},
+    {amount: 10, effectType: EffectType.BLOCK_TARGET},
     {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
   ]},
-  attack('Cleave', 16),
+  attack('Cleave', 14),
   {name: 'Hamstring', effectList: [
-    {amount: 7, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
   ]},
 ]);
