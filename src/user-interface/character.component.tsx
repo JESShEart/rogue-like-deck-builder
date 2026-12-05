@@ -9,6 +9,7 @@ import Nightmare from './Nightmare.png';
 import Phoenix from './Phoenix.png';
 import {STATUS_HELP, STATUS_ICON, STATUS_LABEL} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
+import {tip} from './tooltip';
 
 interface IProps {
   character: IdentifiedCharacter;
@@ -30,6 +31,24 @@ function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
   }
 }
 
+/** An enemy's plan in words, for its tooltip: "Attacks for 2. Applies 2 Poison." */
+function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): string {
+  return intent.effectList.map((effect) => {
+    switch (effect.effectType) {
+      case EffectType.DAMAGE_TARGET:
+        return `Attacks for ${StatusService.attackDamage(effect.amount, enemy, hero)}.`;
+      case EffectType.APPLY_STATUS:
+        return `Applies ${effect.amount} ${STATUS_LABEL[effect.status]}.`;
+      case EffectType.BLOCK_TARGET:
+        return `Gains ${effect.amount} block.`;
+      case EffectType.HEAL_TARGET:
+        return `Heals ${effect.amount}.`;
+      default:
+        return '';
+    }
+  }).filter((part) => part).join(' ');
+}
+
 /** A short summary of an enemy's plan, such as "⚔ 6  🛡 4", with Weak and Vulnerable counted in. */
 function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): string {
   return intent.effectList.map((effect) => {
@@ -48,6 +67,8 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
   }).filter((part) => part).join('  ');
 }
 
+const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
+
 /** Block and statuses as compact chips, in a row whose height is always reserved. */
 function renderTags(character: IdentifiedCharacter) {
   const statuses = Object.values(StatusType)
@@ -55,12 +76,14 @@ function renderTags(character: IdentifiedCharacter) {
     .filter(({amount}) => amount > 0);
   return (
     <div className='character-tags'>
-      {!!character.block && <span className='tag tag-block' title='Block: absorbs damage first'>🛡 {character.block}</span>}
+      {!!character.block && (
+        <span className='tag tag-block' {...tip(BLOCK_HELP, `🛡 Block ${character.block}`)}>🛡 {character.block}</span>
+      )}
       {statuses.map(({status, amount}) => (
         <span
           key={status}
           className={`tag status status-${status.toLowerCase()}`}
-          title={`${STATUS_LABEL[status]} ${amount}: ${STATUS_HELP[status]}`}
+          {...tip(STATUS_HELP[status], `${STATUS_ICON[status]} ${STATUS_LABEL[status]} ${amount}`)}
         >
           {STATUS_ICON[status]} {amount}
         </span>
@@ -83,7 +106,7 @@ export default function CharacterComponent({character, effect, hero, highlighted
       {...{[DROP_TARGET_ATTRIBUTE]: character.id}}
     >
       <div className='character-info'>
-        <div className='intent' title={intent ? intent.name : undefined}>
+        <div className='intent' {...(intent ? tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`) : {})}>
           {intent ? describeIntent(intent, character, hero) : ''}
         </div>
         <div className='vitals'>

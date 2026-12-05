@@ -1,6 +1,7 @@
 import {IMapNode, IRunMap} from '../engine/run/IRun';
 import './map.component.css';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
+import {tip} from './tooltip';
 
 interface IProps {
   map: IRunMap;
@@ -60,7 +61,7 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
             style={{left: x - NODE_SIZE / 2, top: y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE}}
             disabled={!availableIds.has(node.id)}
             onClick={() => onChoose(node.id)}
-            title={NODE_LABEL[node.type]}
+            {...tip(`Floor ${node.floor + 1}`, `${NODE_ICON[node.type]} ${NODE_LABEL[node.type]}`)}
             aria-label={`${NODE_LABEL[node.type]}, floor ${node.floor + 1}`}
           >
             {NODE_ICON[node.type]}
