@@ -25,6 +25,8 @@ export enum RunScreen {
   MAP = 'MAP',
   BATTLE = 'BATTLE',
   REWARD = 'REWARD',
+  /** At a rest stop, choosing to heal or to remove a card. */
+  REST = 'REST',
   WON = 'WON',
   LOST = 'LOST',
 }

@@ -17,6 +17,10 @@ export const ENERGY = 3;
 /** Share of max health a rest stop heals. */
 export const REST_HEAL = 0.3;
 export const REWARD_CHOICES = 3;
+/** A card can't be removed once the deck is this small. */
+export const MIN_DECK_SIZE = 10;
+/** A card can't be added once the deck is this big: the player has to remove one first. */
+export const MAX_DECK_SIZE = 40;
 
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
@@ -71,19 +75,18 @@ export default class RunService {
     return current.next.map((id) => findNode(run.map, id)).filter((n): n is IMapNode => !!n);
   }
 
-  /** Moves to a node: a rest heals straight away, anything else starts a fight. */
+  /** Moves to a node: a rest offers a choice, anything else starts a fight. */
   public static chooseNode(run: IRun, nodeId: string): IRun {
     const node = RunService.availableNodes(run).find((n) => n.id === nodeId);
     if (!node) { return run; }
 
     if (node.type === NodeType.REST) {
-      const healed = Math.min(run.maxHealth - run.health, Math.floor(run.maxHealth * REST_HEAL));
       return {
         ...run,
         currentNodeId: node.id,
-        health: run.health + healed,
+        message: undefined,
         path: [...run.path, node.id],
-        message: `You rest and recover ${healed} HP.`,
+        screen: RunScreen.REST,
       };
     }
 
@@ -100,6 +103,55 @@ export default class RunService {
       screen: RunScreen.BATTLE,
       seed: next,
     };
+  }
+
+  /** How much resting would heal right now. */
+  public static restHealAmount(run: IRun): number {
+    return Math.min(run.maxHealth - run.health, Math.floor(run.maxHealth * REST_HEAL));
+  }
+
+  /** Whether the deck is big enough to lose a card. */
+  public static canRemoveCard(run: IRun): boolean {
+    return run.deck.length > MIN_DECK_SIZE;
+  }
+
+  /** Whether a reward card would push the deck over the cap. */
+  public static deckFull(run: IRun): boolean {
+    return run.deck.length >= MAX_DECK_SIZE;
+  }
+
+  /**
+   * Where a card can be removed: at a rest stop (instead of healing), after beating
+   * the boss (as many as the player likes), and on the reward screen when the deck is full.
+   */
+  public static removalAllowed(run: IRun): boolean {
+    if (!RunService.canRemoveCard(run)) { return false; }
+    switch (run.screen) {
+      case RunScreen.REST:
+      case RunScreen.WON:
+        return true;
+      case RunScreen.REWARD:
+        return RunService.deckFull(run);
+      default:
+        return false;
+    }
+  }
+
+  /** Rest stop choice: heal, then back to the map. */
+  public static rest(run: IRun): IRun {
+    if (run.screen !== RunScreen.REST) { return run; }
+    const healed = RunService.restHealAmount(run);
+    return {...run, health: run.health + healed, message: `You rest and recover ${healed} HP.`, screen: RunScreen.MAP};
+  }
+
+  /** Removes one copy of a card. A rest stop then goes back to the map; other screens stay put. */
+  public static removeCard(run: IRun, cardName: string): IRun {
+    if (!RunService.removalAllowed(run)) { return run; }
+    const index = run.deck.map((c) => c.name).lastIndexOf(cardName);
+    if (index < 0) { return run; }
+    const deck = [...run.deck.slice(0, index), ...run.deck.slice(index + 1)];
+    const screen = run.screen === RunScreen.REST ? RunScreen.MAP : run.screen;
+    return {...run, deck, message: `${cardName} removed from your deck.`, screen};
   }
 
   public static encounter(run: IRun): IEncounter | undefined {
@@ -147,7 +199,8 @@ export default class RunService {
   /** Adds the chosen card to the deck, or none when skipped, and goes back to the map. */
   public static chooseReward(run: IRun, card?: ICard): IRun {
     if (run.screen !== RunScreen.REWARD) { return run; }
-    const valid = card && run.rewardChoices && run.rewardChoices.includes(card);
+    const valid = card && run.rewardChoices && run.rewardChoices.includes(card) && !RunService.deckFull(run);
+    if (card && !valid) { return run; }
     return {
       ...run,
       deck: valid ? [...run.deck, card] : run.deck,

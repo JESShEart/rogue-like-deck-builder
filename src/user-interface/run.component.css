@@ -5,6 +5,7 @@
 }
 
 .run-panel {
+  position: relative;
   box-sizing: border-box;
   padding: 24px;
   text-align: center;
@@ -30,6 +31,7 @@
 .run-status {
   display: flex;
   justify-content: center;
+  align-items: center;
   gap: 36px;
   font-size: 26px;
   font-weight: bold;
@@ -79,4 +81,135 @@
   font-size: 26px;
   padding: 10px 40px;
   margin-top: 40px;
+}
+
+.run-deck-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: inherit;
+  padding: 4px 14px;
+  border: 2px solid white;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.55);
+  color: white;
+}
+
+.run-deck-button-hint {
+  font-size: 18px;
+  font-weight: normal;
+  text-decoration: underline;
+}
+
+.run-deck-button:hover,
+.run-deck-button:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.rest-choices {
+  display: flex;
+  justify-content: center;
+  gap: 80px;
+  margin-top: 140px;
+}
+
+.rest-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 360px;
+  padding: 32px 24px;
+  border: 3px solid white;
+  border-radius: 14px;
+  background: rgba(20, 28, 34, 0.9);
+  color: white;
+  font-size: 22px;
+}
+
+.rest-choice .icon {
+  font-size: 64px;
+}
+
+.rest-choice strong {
+  font-size: 34px;
+}
+
+.rest-choice:hover:not(:disabled),
+.rest-choice:focus-visible {
+  outline: 4px solid #fdd835;
+  outline-offset: 3px;
+  transform: translateY(-4px);
+}
+
+.rest-choice:disabled {
+  border-style: dashed;
+  color: #bdbdbd;
+}
+
+.deck-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: fit-content;
+  margin: 0 auto;
+  padding: 12px 24px;
+  border: 3px solid white;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.run-panel .deck-full p {
+  margin: 0;
+  font-size: 24px;
+  text-align: left;
+}
+
+.deck-full button,
+.run-end-buttons button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.deck-full button {
+  padding: 8px 20px;
+  border: 2px solid black;
+  border-radius: 8px;
+  background: white;
+  color: black;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.deck-full button:hover,
+.deck-full button:focus-visible {
+  outline: 3px solid #fdd835;
+  outline-offset: 2px;
+}
+
+.reward-choices-full {
+  margin-top: 70px;
+}
+
+/* a full deck can't take a card: the rewards fade and stop lifting on hover */
+.reward-choices-full .reward-card {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.reward-choices-full .reward-card:hover {
+  transform: scale(1.4);
+}
+
+.reward-choices-full .reward-card .card {
+  cursor: default;
+}
+
+.run-end-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
 }

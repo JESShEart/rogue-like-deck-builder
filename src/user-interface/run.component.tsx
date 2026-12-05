@@ -1,9 +1,10 @@
-import {useMemo, useReducer} from 'react';
+import {useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService from '../engine/run/RunService';
+import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import './card.component.css';
 import CardFace from './card-face.component';
+import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
@@ -18,11 +19,13 @@ interface IProps {
   newSeed: () => number;
 }
 
-function RunStatus({run}: {run: IRun}) {
+function RunStatus({run, onViewDeck}: {run: IRun, onViewDeck: () => void}) {
   return (
     <div className='run-status'>
       <span><Icon name='health'/> {run.health}/{run.maxHealth} HP</span>
-      <span><Icon name='draw'/> {run.deck.length} cards</span>
+      <button className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
+        <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
+      </button>
       <span>Floor {run.path.length}/{run.map.floors.length}</span>
     </div>
   );
@@ -30,6 +33,29 @@ function RunStatus({run}: {run: IRun}) {
 
 export default function RunComponent({initialRun, newSeed}: IProps) {
   const [run, dispatch] = useReducer(runReducer, initialRun);
+  const [deckOpen, setDeckOpen] = useState(false);
+  const [removing, setRemoving] = useState(false);
+  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)}/>;
+  const deckViewer = deckOpen && (
+    <DeckViewer cards={run.deck} title='Your deck' onClose={() => setDeckOpen(false)}/>
+  );
+  /** Picks a card to remove. It stays open after beating the boss, so several can go. */
+  const remover = (title: string, stayOpen = false) => removing && (
+    <DeckViewer
+      cards={run.deck}
+      title={title}
+      onClose={() => setRemoving(false)}
+      pick={{
+        blocked: RunService.canRemoveCard(run) ? undefined : `Your deck is at the ${MIN_DECK_SIZE} card minimum.`,
+        onPick: (cardName) => {
+          pickSound();
+          if (!stayOpen) { setRemoving(false); }
+          dispatch({type: 'REMOVE_CARD', cardName});
+        },
+        verb: 'Remove',
+      }}
+    />
+  );
 
   // a new battle each time the player steps onto a fight
   const battleKey = run.screen === RunScreen.BATTLE ? `${run.currentNodeId}:${run.battleSeed}` : undefined;
@@ -54,15 +80,28 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
   }
 
   if (run.screen === RunScreen.REWARD) {
+    const full = RunService.deckFull(run);
     return (
       <div className='run run-panel'>
-        <RunStatus run={run}/>
+        {status}
         <h2>Choose a card to add to your deck</h2>
-        <div className='reward-choices'>
+        {full
+          ? (
+            <div className='deck-full'>
+              <p>
+                Your deck is full. It can hold at most {MAX_DECK_SIZE} cards.
+                Remove a card to make room, or skip this reward.
+              </p>
+              <button onClick={() => { clickSound(); setRemoving(true); }}><Icon name='remove'/> Remove a card</button>
+            </div>
+          )
+          : run.message && <p className='run-message'>{run.message}</p>}
+        <div className={full ? 'reward-choices reward-choices-full' : 'reward-choices'}>
           {(run.rewardChoices || []).map((card, i) => (
             <button
               key={i}
               className='reward-card'
+              disabled={full}
               onClick={() => { pickSound(); dispatch({type: 'CHOOSE_REWARD', card}); }}
             >
               <div className={cardClass(card)}><CardFace card={card}/></div>
@@ -70,6 +109,37 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
           ))}
         </div>
         <button className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>Skip</button>
+        {remover('Make room in your deck')}
+        {deckViewer}
+      </div>
+    );
+  }
+
+  if (run.screen === RunScreen.REST) {
+    const heal = RunService.restHealAmount(run);
+    const canRemove = RunService.canRemoveCard(run);
+    return (
+      <div className='run run-panel'>
+        {status}
+        <h2>A quiet campfire. Choose one.</h2>
+        <div className='rest-choices'>
+          <button className='rest-choice' onClick={() => { pickSound(); dispatch({type: 'REST'}); }}>
+            <Icon name='heal'/>
+            <strong>Rest</strong>
+            <span>{heal > 0 ? `Recover ${heal} HP` : 'Already at full HP'}</span>
+          </button>
+          <button
+            className='rest-choice'
+            disabled={!canRemove}
+            onClick={() => { clickSound(); setRemoving(true); }}
+          >
+            <Icon name='remove'/>
+            <strong>Remove a card</strong>
+            <span>{canRemove ? 'Take one card out of your deck' : `Your deck can't go below ${MIN_DECK_SIZE} cards`}</span>
+          </button>
+        </div>
+        {remover('Remove a card')}
+        {deckViewer}
       </div>
     );
   }
@@ -84,14 +154,23 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
             ? `You won with ${run.health}/${run.maxHealth} HP and a deck of ${run.deck.length} cards.`
             : `You fell on floor ${run.path.length} of ${run.map.floors.length}.`}
         </p>
-        <button className='new-run' onClick={() => { clickSound(); dispatch({type: 'NEW_RUN', seed: newSeed()}); }}>New run</button>
+        {won && run.message && <p className='run-message'>{run.message}</p>}
+        <div className='run-end-buttons'>
+          {won && (
+            <button className='new-run' onClick={() => { clickSound(); setRemoving(true); }}>
+              <Icon name='remove'/> Manage your deck
+            </button>
+          )}
+          <button className='new-run' onClick={() => { clickSound(); dispatch({type: 'NEW_RUN', seed: newSeed()}); }}>New run</button>
+        </div>
+        {won && remover('Manage your deck', true)}
       </div>
     );
   }
 
   return (
     <div className='run run-panel'>
-      <RunStatus run={run}/>
+      {status}
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}
       <MapComponent
@@ -105,6 +184,7 @@ export default function RunComponent({initialRun, newSeed}: IProps) {
           <span key={type}><Icon name={NODE_ICON[type]} className={`node-icon-${type.toLowerCase()}`}/> {NODE_LABEL[type]}</span>
         ))}
       </div>
+      {deckViewer}
     </div>
   );
 }
