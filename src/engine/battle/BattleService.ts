@@ -72,9 +72,15 @@ export class BattleService {
     };
   }
 
+  /**
+   * Starts the next queued effect. Effects from a character who has died since they
+   * were queued (such as an enemy killed by its own poison before its move) are
+   * dropped: the dead never act, not even for a no-op animation.
+   */
   public static activateNextEffect(battle: IBattle): IBattle {
-    const activeEffect = battle.effectQueue[0];
-    const effectQueue = battle.effectQueue.length > 1 ? battle.effectQueue.slice(1) : [];
+    const queue = battle.effectQueue.filter((effect) => !BattleService.sourceIsDead(battle, effect));
+    const activeEffect = queue[0];
+    const effectQueue = queue.slice(1);
     const effectActive = {
       ...battle,
       activeEffect,
@@ -111,6 +117,12 @@ export class BattleService {
 
   public static isAlive(character?: IdentifiedCharacter): boolean {
     return !!character && character.health > 0;
+  }
+
+  /** Whether the effect came from a character who is no longer alive. */
+  public static sourceIsDead(battle: IBattle, effect: IEffect): boolean {
+    const sourceId = 'sourceId' in effect ? effect.sourceId : undefined;
+    return sourceId !== undefined && !BattleService.isAlive(battle.characterMap[sourceId]);
   }
 
   /** Living enemies, in the order they appear. */

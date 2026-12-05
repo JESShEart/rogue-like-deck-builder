@@ -172,6 +172,59 @@ describe('poison', () => {
     expect(health(result, HERO)).toBe(50);
   });
 
+  it('an enemy killed by poison skips its whole move, while the other enemies still act', () => {
+    const two = BattleBuilder.from(base)
+      .withEnemy({characterType: CharacterType.ENEMY, name: 'Other', health: 50, maxHealth: 50})
+      .withPhase(Phase.PLAYER_ACTION)
+      .build();
+    const [poisoned, other] = two.enemyList;
+    const guardAndHit = {name: 'Guard and hit', effectList: [
+      {amount: 6, effectType: EffectType.BLOCK_TARGET as const},
+      {amount: 4, effectType: EffectType.DAMAGE_TARGET as const},
+    ]};
+    let battle = withStatus(two, poisoned, StatusType.POISON, 3);
+    battle = {
+      ...battle,
+      characterMap: {
+        ...battle.characterMap,
+        [poisoned]: {...(battle.characterMap[poisoned] as IdentifiedEnemy), health: 3, intent: guardAndHit},
+        [other]: {...(battle.characterMap[other] as IdentifiedEnemy), intent: guardAndHit},
+      },
+    };
+
+    // step through by hand to see every effect that actually becomes active
+    battle = BattleService.advanceNonPlayerPhase(battle);
+    const activated: IEffect[] = [];
+    while (battle.activeEffect || battle.effectQueue.length) {
+      battle = BattleService.completeActiveEffect(battle);
+      if (battle.effectQueue.length) {
+        battle = BattleService.activateNextEffect(battle);
+        if (battle.activeEffect) { activated.push(battle.activeEffect); }
+      }
+    }
+
+    expect(health(battle, poisoned)).toBe(0);
+    expect(activated.some((effect) => 'sourceId' in effect && effect.sourceId === poisoned)).toBe(false);
+    expect(battle.characterMap[poisoned].block || 0).toBe(0);
+    expect(battle.characterMap[other].block).toBe(6);
+    expect(health(battle, HERO)).toBe(46);
+    expect(battle.outcome).toBeUndefined();
+  });
+
+  it('drops queued effects from a source that has died', () => {
+    const dead = {...base, characterMap: {...base.characterMap, [ENEMY]: {...base.characterMap[ENEMY], health: 0}}};
+    const battle = BattleService.activateNextEffect({
+      ...dead,
+      effectQueue: [
+        hit(5, ENEMY, HERO),
+        {amount: 5, effectType: EffectType.BLOCK_TARGET, sourceId: ENEMY, targetId: ENEMY},
+        hit(2, HERO, HERO),
+      ],
+    });
+    expect(battle.activeEffect).toMatchObject({sourceId: HERO});
+    expect(battle.effectQueue).toEqual([]);
+  });
+
   it('runs out', () => {
     let battle = withStatus({...base, phase: Phase.ENEMY_ACTION}, HERO, StatusType.POISON, 1);
     battle = resolve(BattleService.advanceNonPlayerPhase(battle));
