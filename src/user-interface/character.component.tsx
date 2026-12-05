@@ -16,8 +16,11 @@ interface IProps {
   effect?: IEffect;
   /** The hero, so enemy intents can show the damage they will really do. */
   hero?: IdentifiedCharacter;
-  /** True while a dragged card is hovering over this character. */
-  highlighted?: boolean;
+  /**
+   * While a targeted card is dragged: 'available' marks every enemy it can hit,
+   * 'locked' the one under the pointer.
+   */
+  target?: 'available' | 'locked';
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -92,11 +95,11 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, highlighted}: IProps) {
+export default function CharacterComponent({character, effect, hero, target}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
-  if (highlighted) { classes.push('drop-highlight'); }
+  if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   return (
@@ -115,6 +118,15 @@ export default function CharacterComponent({character, effect, hero, highlighted
         </div>
         {renderTags(character)}
       </div>
+      {target && (
+        <div className='target-reticle' aria-hidden='true'>
+          <span className='corner top-left'/>
+          <span className='corner top-right'/>
+          <span className='corner bottom-left'/>
+          <span className='corner bottom-right'/>
+          {target === 'locked' && <span className='target-label'>Release to play</span>}
+        </div>
+      )}
       <div className='portrait'>
         <img src={isEnemy ? Nightmare : Phoenix} alt={character.name} draggable={false}/>
         {renderEffect(character, effect)}

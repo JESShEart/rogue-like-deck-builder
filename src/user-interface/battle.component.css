@@ -111,3 +111,55 @@
   font-size: 32px;
   padding: 12px 40px;
 }
+
+/*
+ * While a play-anywhere card is dragged: a line across the screen at the top of
+ * the bottom strip. Above it the card plays; the line turns solid and the area
+ * lights up once the card is over it.
+ */
+.play-zone {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  height: 590px;
+  pointer-events: none;
+  z-index: 5;
+  transition: background 0.15s;
+}
+
+.play-zone.armed {
+  background: linear-gradient(to top, rgba(128, 222, 234, 0.22), rgba(128, 222, 234, 0) 55%);
+}
+
+.play-zone-line {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 0;
+  border-top: 3px dashed rgba(255, 255, 255, 0.6);
+}
+
+.play-zone.armed .play-zone-line {
+  border-top: 3px solid #80deea;
+  box-shadow: 0 0 12px rgba(128, 222, 234, 0.8);
+}
+
+.play-zone-label {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(10, 16, 24, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: white;
+  font-size: 15px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.play-zone.armed .play-zone-label {
+  border-color: #80deea;
+}
