@@ -275,7 +275,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     return (
       <div className='run run-panel bounty-board-screen wood-buttons'>
         {status}
-        <h1>Bounty board</h1>
+        <h1 className='bounty-board-sign'>Bounty board</h1>
         {run.message && <p className='run-message'>{run.message}</p>}
         <BountyBoard run={run} onChoose={(bountyId) => dispatch({type: 'CHOOSE_BOUNTY', bountyId})}/>
         {deckViewer}
