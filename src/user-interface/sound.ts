@@ -9,6 +9,15 @@ const MASTER_VOLUME = 0.35;
 
 let context: AudioContext | undefined;
 let master: GainNode | undefined;
+const readyListeners: ((ctx: AudioContext) => void)[] = [];
+
+/**
+ * Calls back once the audio context exists, inside the first user gesture, so
+ * the background music can start there too. Calls straight away if it already exists.
+ */
+export function onAudioReady(listener: (ctx: AudioContext) => void): void {
+  if (context) { listener(context); } else { readyListeners.push(listener); }
+}
 
 function audio(): {ctx: AudioContext; out: GainNode} | undefined {
   if (!context || !master || context.state !== 'running') { return undefined; }
@@ -24,6 +33,8 @@ export function enableSoundOnFirstGesture(): void {
       master = context.createGain();
       master.gain.value = MASTER_VOLUME;
       master.connect(context.destination);
+      const ctx = context;
+      readyListeners.splice(0).forEach((listener) => listener(ctx));
     }
     void context.resume();
   };

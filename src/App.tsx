@@ -1,10 +1,12 @@
-import {useCallback, useState} from 'react';
+import {useCallback, useEffect, useState} from 'react';
 import './App.css';
 import {IHero} from './engine/data/Heroes';
 import {IRun} from './engine/run/IRun';
 import RunService from './engine/run/RunService';
 import {enableSoundOnFirstGesture} from './user-interface/sound';
 import GameStage from './user-interface/game-stage.component';
+import MusicControl from './user-interface/music-control.component';
+import {playMusic} from './user-interface/music';
 import NewGame from './user-interface/new-game.component';
 import RunComponent from './user-interface/run.component';
 import SaveSlots from './user-interface/save-slots.component';
@@ -34,6 +36,10 @@ function Screens() {
     setSlots(readSlots());
     setScreen({kind: 'slots'});
   }, []);
+  // the menus share one track; a run picks its own for the map and for battles
+  const inMenus = screen.kind !== 'run';
+  useEffect(() => { if (inMenus) { playMusic('menu'); } }, [inMenus]);
+
   const save = useCallback((run: IRun) => {
     if (slot !== undefined) { writeSlot(slot, run); }
   }, [slot]);
@@ -75,6 +81,7 @@ export default function App() {
   return (
     <GameStage>
       <Screens/>
+      <MusicControl/>
       <TooltipLayer/>
     </GameStage>
   );
