@@ -49,7 +49,7 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
   - A click elsewhere, such as on the music button, doesn't close it.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The music button and the time travel panel (so a finished battle can be rewound) are marked this way.
 - **Focus the game moves on its own** uses `focus({focusVisible: false})`, or `quiet: true` on `useModal`. Examples are the first map node on arriving at the map, and the Victory/Defeat button. The browser keeps the ring off until the player uses the keyboard.
-- **The info button is only on the title screen.** The music button is on every screen.
+- **The info button is only on the title screen.** The full screen and music buttons are on every screen, in that order in the top right corner. Full screen is left out where the browser has none, such as Safari on iPhone.
 
 ## Fonts
 
