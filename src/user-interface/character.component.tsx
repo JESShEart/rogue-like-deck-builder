@@ -7,7 +7,7 @@ import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
-import {enemyArt, enemyFlies} from './enemyArt';
+import {enemyArt, enemyFlies, enemyIsLarge} from './enemyArt';
 import {heroArt} from './heroArt';
 import {intentParts} from './intentParts';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
@@ -106,6 +106,7 @@ export default function CharacterComponent({character, effect, hero, target, eff
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
   if (isEnemy && enemyFlies(character.name)) { classes.push('character-flying'); }
+  if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
   return (
