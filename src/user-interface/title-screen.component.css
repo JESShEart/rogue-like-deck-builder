@@ -41,8 +41,16 @@
   text-shadow: 0 2px 8px rgba(60, 30, 5, 0.8);
 }
 
-/* a brass plaque that glows like the sunrise; hover and focus brighten it without moving anything around it */
+/*
+ * A brass plaque that glows like the sunrise. Every state change is a transform,
+ * filter or shadow, so nothing around it reflows:
+ * - hover/focus: it rises, brightens and a glint sweeps across it;
+ * - mouse down: it sinks into the page, its shadow tucks in and the glint dims;
+ * - release: it pops back up and a ring of light bursts out as the screen fades.
+ */
 .title-screen-start {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   gap: 12px;
@@ -51,7 +59,7 @@
   border: 3px solid #fff0c8;
   border-radius: 14px;
   background: linear-gradient(#ffd98f, #e09b3d 60%, #b8711f);
-  box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  box-shadow: 0 6px 0 #7a4512, 0 10px 20px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6);
   color: #2b170a;
   font-family: Georgia, 'Times New Roman', serif;
   font-size: 40px;
@@ -59,26 +67,142 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.18s, box-shadow 0.18s;
+}
+
+/* the breathing sunrise halo, on its own layer so the button's shadow can change freely */
+.title-screen-start::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 14px;
+  box-shadow: 0 0 32px 4px rgba(255, 210, 120, 0.9);
+  z-index: -1;
+  opacity: 0;
+  pointer-events: none;
   animation: title-start-glow 2.4s ease-in-out infinite;
-  transition: filter 0.15s, transform 0.15s;
+}
+
+/* the glint: a soft diagonal band that sweeps across on hover */
+.title-screen-start::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 11px;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.55) 50%, transparent 65%) no-repeat;
+  background-size: 250% 100%;
+  background-position: 150% 0;
+  pointer-events: none;
 }
 
 .title-screen-start:hover,
 .title-screen-start:focus-visible {
-  filter: brightness(1.12);
-  transform: translateY(-2px);
+  filter: brightness(1.1) saturate(1.1);
+  transform: translateY(-4px) scale(1.04);
+  box-shadow: 0 10px 0 #7a4512, 0 18px 28px rgba(60, 30, 5, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.7);
   outline: none;
 }
 
+.title-screen-start:hover::after,
+.title-screen-start:focus-visible::after {
+  animation: title-start-glint 0.9s ease-out;
+}
+
 .title-screen-start:focus-visible {
-  box-shadow: 0 0 0 4px #2b170a, 0 0 0 7px #fff0c8, 0 6px 18px rgba(60, 30, 5, 0.55);
+  box-shadow: 0 10px 0 #7a4512, 0 18px 28px rgba(60, 30, 5, 0.5), 0 0 0 4px #2b170a, 0 0 0 7px #fff0c8;
+}
+
+/* mouse down: press it into the page; quick in so it feels like a real button */
+.title-screen-start:active {
+  filter: brightness(0.95);
+  transform: translateY(5px) scale(0.97);
+  box-shadow: 0 1px 0 #7a4512, 0 3px 6px rgba(60, 30, 5, 0.6), inset 0 3px 8px rgba(90, 45, 5, 0.55);
+  transition-duration: 0.06s;
+}
+
+/* released: it springs back with a burst of light while the sunrise fills the screen */
+.title-screen-leaving .title-screen-start {
+  cursor: default;
+  animation: title-start-pop 0.35s cubic-bezier(0.3, 1.6, 0.5, 1) forwards;
+}
+
+.title-screen-leaving .title-screen-start::before {
+  inset: -24px;
+  border-radius: 50%;
+  box-shadow: none;
+  background: radial-gradient(closest-side, rgba(255, 245, 200, 0.95), rgba(255, 220, 140, 0.5) 60%, transparent);
+  animation: title-start-burst 0.6s ease-out forwards;
+}
+
+/* the warm flash the title screen dissolves into; the save slots fade in out of the same colour */
+.title-screen-sunrise,
+.sunrise-reveal {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 78% 72%, #fffbe8 0%, #ffe2a0 35%, #f0a04a 100%);
+  pointer-events: none;
+}
+
+.title-screen-sunrise {
+  opacity: 0;
+}
+
+.title-screen-leaving .title-screen-sunrise {
+  animation: sunrise-in 0.65s ease-in forwards;
+}
+
+.sunrise-reveal {
+  z-index: 5;
+  animation: sunrise-out 0.9s ease-in-out forwards;
+}
+
+.title-screen-leaving .title-screen-side {
+  animation: title-side-rise 0.65s ease-in forwards;
 }
 
 @keyframes title-start-glow {
-  0%, 100% { box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
-  50% { box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), 0 0 28px rgba(255, 210, 120, 0.9), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+}
+
+@keyframes title-start-glint {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@keyframes title-start-pop {
+  0% { transform: translateY(5px) scale(0.97); }
+  60% { transform: translateY(-6px) scale(1.08); filter: brightness(1.25); }
+  100% { transform: translateY(-4px) scale(1.05); filter: brightness(1.2); }
+}
+
+@keyframes title-start-burst {
+  0% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.5, 2.4); }
+}
+
+@keyframes title-side-rise {
+  to { transform: translateY(-24px); opacity: 0.4; }
+}
+
+@keyframes sunrise-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes sunrise-out {
+  from { opacity: 1; }
+  to { opacity: 0; visibility: hidden; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .title-screen-start { animation: none; transition: none; }
+  .title-screen-start,
+  .title-screen-start::before,
+  .title-screen-start::after,
+  .sunrise-reveal {
+    animation: none !important;
+    transition: none;
+  }
+
+  .sunrise-reveal { display: none; }
 }

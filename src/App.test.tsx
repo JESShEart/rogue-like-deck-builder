@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {vi} from 'vitest';
 import App from './App';
 import {readSlot} from './user-interface/saveSlots';
+import {TITLE_EXIT_MS} from './user-interface/title-screen.component';
 
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
@@ -27,6 +28,25 @@ it('opens on the title screen, whose start button leads to the save slots', () =
   expect(screen.queryByText('Choose a save slot')).toBeNull();
   fireEvent.click(screen.getByRole('button', {name: /Start/}));
   expect(screen.getByText('Choose a save slot')).toBeTruthy();
+});
+
+it('plays the sunrise flash before the save slots when motion is allowed', () => {
+  vi.useFakeTimers();
+  const matchMedia = vi.fn(() => ({matches: false}));
+  vi.stubGlobal('matchMedia', matchMedia);
+  try {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', {name: /Start/}));
+    fireEvent.click(screen.getByRole('button', {name: /Start/}));
+    expect(screen.queryByText('Choose a save slot')).toBeNull();
+    expect(document.querySelector('.title-screen-leaving')).not.toBeNull();
+    act(() => { vi.advanceTimersByTime(TITLE_EXIT_MS); });
+    expect(screen.getByText('Choose a save slot')).toBeTruthy();
+    expect(document.querySelector('.sunrise-reveal')).not.toBeNull();
+  } finally {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  }
 });
 
 it('opens on three empty save slots', () => {
