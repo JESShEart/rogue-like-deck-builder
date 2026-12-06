@@ -7,7 +7,8 @@ import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
 import {nextInt, shuffled} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
-import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
+import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
@@ -37,13 +38,13 @@ export const SKIP_GOLD = 10;
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
 
-/** Which fights a node can lead to. */
-export function encounterPool(node: IMapNode): IEncounter[] {
+/** Which fights a node on a bounty's map can lead to. Elites and the boss are the bounty's own. */
+export function encounterPool(node: IMapNode, bounty: IBounty): IEncounter[] {
   switch (node.type) {
     case NodeType.ELITE:
-      return ELITE_ENCOUNTERS;
+      return bounty.elites;
     case NodeType.BOSS:
-      return BOSS_ENCOUNTERS;
+      return [bounty.boss];
     case NodeType.BATTLE:
       return node.floor < EASY_FLOORS ? EASY_ENCOUNTERS : NORMAL_ENCOUNTERS;
     default:
@@ -62,33 +63,62 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
 }
 
 export default class RunService {
-  /** A new run for a hero. An empty name falls back to the hero's default name. */
+  /** A new run for a hero, at the bounty board. An empty name falls back to the hero's default name. */
   public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultNames[0]): IRun {
-    const [map, next] = generateMap(seed);
     return {
+      bounties: BOUNTIES.map((bounty) => ({cleared: false, id: bounty.id})),
       deck: [...hero.deck],
       gold: 0,
       health: hero.maxHealth,
       heroId: hero.id,
       heroName: cleanHeroName(name) || hero.defaultNames[0],
-      map,
       maxHealth: hero.maxHealth,
       path: [],
+      screen: RunScreen.BOARD,
+      seed,
+    };
+  }
+
+  /** The bounty being hunted. */
+  public static currentBounty(run: IRun): IBounty | undefined {
+    return findBounty(run.bountyId);
+  }
+
+  /** The bounties still to clear, in the order they hang on the board. */
+  public static openBounties(run: IRun): IBounty[] {
+    return run.bounties.filter((posting) => !posting.cleared)
+      .map((posting) => findBounty(posting.id))
+      .filter((bounty): bounty is IBounty => !!bounty);
+  }
+
+  /** Takes a bounty off the board: a new map, ending in its boss. */
+  public static chooseBounty(run: IRun, bountyId: string): IRun {
+    if (run.screen !== RunScreen.BOARD) { return run; }
+    if (!RunService.openBounties(run).some((bounty) => bounty.id === bountyId)) { return run; }
+    const [map, seed] = generateMap(run.seed);
+    return {
+      ...run,
+      bountyId,
+      currentNodeId: undefined,
+      map,
+      message: undefined,
+      path: [],
       screen: RunScreen.MAP,
-      seed: next,
+      seed,
     };
   }
 
   public static currentNode(run: IRun): IMapNode | undefined {
-    return findNode(run.map, run.currentNodeId);
+    return run.map && findNode(run.map, run.currentNodeId);
   }
 
   /** The nodes the player may pick next. */
   public static availableNodes(run: IRun): IMapNode[] {
-    if (run.screen !== RunScreen.MAP) { return []; }
+    const map = run.map;
+    if (run.screen !== RunScreen.MAP || !map) { return []; }
     const current = RunService.currentNode(run);
-    if (!current) { return run.map.floors[0]; }
-    return current.next.map((id) => findNode(run.map, id)).filter((n): n is IMapNode => !!n);
+    if (!current) { return map.floors[0]; }
+    return current.next.map((id) => findNode(map, id)).filter((n): n is IMapNode => !!n);
   }
 
   /** Moves to a node: a rest offers a choice, anything else starts a fight. */
@@ -106,7 +136,9 @@ export default class RunService {
       };
     }
 
-    const pool = encounterPool(node);
+    const bounty = RunService.currentBounty(run);
+    if (!bounty) { return run; }
+    const pool = encounterPool(node, bounty);
     const [index, afterPick] = nextInt(run.seed, pool.length);
     const [battleSeed, next] = nextInt(afterPick, 2 ** 31);
     return {
@@ -172,8 +204,9 @@ export default class RunService {
 
   public static encounter(run: IRun): IEncounter | undefined {
     const node = RunService.currentNode(run);
-    if (!node) { return undefined; }
-    return encounterPool(node).find((e) => e.name === run.encounterName);
+    const bounty = RunService.currentBounty(run);
+    if (!node || !bounty) { return undefined; }
+    return encounterPool(node, bounty).find((e) => e.name === run.encounterName);
   }
 
   /** Sets up the fight for the current node, with the run's deck and the hero's current health. */
@@ -199,7 +232,7 @@ export default class RunService {
     }
     const node = RunService.currentNode(run);
     if (node && node.type === NodeType.BOSS) {
-      return {...run, health, screen: RunScreen.WON};
+      return RunService.clearBounty({...run, health});
     }
     const elite = node?.type === NodeType.ELITE;
     const hero = findHero(run.heroId) ?? HEROES[0];
@@ -217,6 +250,30 @@ export default class RunService {
       rewardGold,
       screen: RunScreen.REWARD,
       seed,
+    };
+  }
+
+  /**
+   * Pays out the bounty whose boss just fell and crosses it off the board. The
+   * hero heals fully and heads back to the board, or wins the run if it was the last.
+   */
+  public static clearBounty(run: IRun): IRun {
+    const bounty = RunService.currentBounty(run);
+    if (!bounty) { return run; }
+    const bounties = run.bounties.map((posting) => (posting.id === bounty.id ? {...posting, cleared: true} : posting));
+    const done = bounties.every((posting) => posting.cleared);
+    return {
+      ...run,
+      bounties,
+      bountyId: undefined,
+      currentNodeId: undefined,
+      encounterName: undefined,
+      gold: run.gold + bounty.gold,
+      health: run.maxHealth,
+      map: undefined,
+      message: `${bounty.boss.name} is defeated. You collect ${bounty.gold} gold and rest to full health.`,
+      path: [],
+      screen: done ? RunScreen.WON : RunScreen.BOARD,
     };
   }
 

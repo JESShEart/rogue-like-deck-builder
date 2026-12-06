@@ -27,10 +27,13 @@ export const NORMAL_ENCOUNTERS: IEncounter[] = [
   {name: 'War band', enemies: [raider, hexer, cogwisp]},
 ];
 
-export const ELITE_ENCOUNTERS: IEncounter[] = [
-  {name: 'The Warlord', enemies: [warlord]},
-];
+/** The Overlord's elite: he guards the Overlord's road. */
+export const THE_WARLORD: IEncounter = {name: 'The Warlord', enemies: [warlord]};
 
-export const BOSS_ENCOUNTERS: IEncounter[] = [
-  {name: 'The Overlord', enemies: [overlord], hint: 'Calls Cogwisps to his side.'},
-];
+export const THE_OVERLORD: IEncounter = {name: 'The Overlord', enemies: [overlord], hint: 'Calls Cogwisps to his side.'};
+
+/** Every elite fight. Each belongs to a boss's map: see data/Bounties. */
+export const ELITE_ENCOUNTERS: IEncounter[] = [THE_WARLORD];
+
+/** Every boss fight. Each is the end of a bounty: see data/Bounties. */
+export const BOSS_ENCOUNTERS: IEncounter[] = [THE_OVERLORD];

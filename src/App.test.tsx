@@ -87,10 +87,13 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   fireEvent.change(nameField, {target: {value: '  Ada  '}});
   fireEvent.click(screen.getByRole('button', {name: /Start run/}));
 
-  expect(screen.getByText('Choose your path')).toBeTruthy();
+  // a run starts at the bounty board
+  expect(screen.getByText('Bounty board')).toBeTruthy();
   const saved = readSlot(1);
   expect(saved.kind === 'saved' && saved.run.heroName).toBe('Ada');
   expect(saved.kind === 'saved' && saved.run.heroId).toBe('rogue');
+  fireEvent.click(screen.getAllByRole('button', {name: /^Hunt: The Overlord/})[0]);
+  expect(screen.getByText('Choose your path')).toBeTruthy();
   expect(screen.getByRole('img', {name: 'Ada'})).toBeTruthy();
 
   fireEvent.click(screen.getAllByRole('button', {name: /Battle, stage 1/})[0]);
@@ -109,8 +112,10 @@ it('continues a saved run, showing its summary in the slot', () => {
   expect(within(slot).getByText('80/80 HP')).toBeTruthy();
   expect(within(slot).getByText('10 cards')).toBeTruthy();
   expect(within(slot).getByText(/Last played/)).toBeTruthy();
+  expect(within(slot).getByText('At the bounty board')).toBeTruthy();
+  expect(within(slot).getByText('0/3 bounties cleared')).toBeTruthy();
   fireEvent.click(within(slot).getByRole('button', {name: 'Continue Slot 2'}));
-  expect(screen.getByText('Choose your path')).toBeTruthy();
+  expect(screen.getByText('Bounty board')).toBeTruthy();
 });
 
 it('asks before deleting a save', () => {

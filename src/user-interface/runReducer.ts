@@ -4,6 +4,7 @@ import {IRun} from '../engine/run/IRun';
 import RunService from '../engine/run/RunService';
 
 export type RunAction =
+  | {readonly type: 'CHOOSE_BOUNTY', readonly bountyId: string}
   | {readonly type: 'CHOOSE_NODE', readonly nodeId: string}
   | {readonly type: 'FINISH_BATTLE', readonly battle: IBattle}
   | {readonly type: 'CHOOSE_REWARD', readonly card?: ICard}
@@ -12,6 +13,8 @@ export type RunAction =
 
 export function runReducer(run: IRun, action: RunAction): IRun {
   switch (action.type) {
+    case 'CHOOSE_BOUNTY':
+      return RunService.chooseBounty(run, action.bountyId);
     case 'CHOOSE_NODE':
       return RunService.chooseNode(run, action.nodeId);
     case 'FINISH_BATTLE':
