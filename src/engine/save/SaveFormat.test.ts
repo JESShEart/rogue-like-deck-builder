@@ -68,4 +68,11 @@ describe('save format', () => {
     expect(loaded.run.heroName).toBe('Phoenix');
     expect(roundTrip({...save, run: {...save.run, heroId: 'rogue'}, version: 2})!.run.heroId).toBe('rogue');
   });
+
+  it('carries a run saved in a drone swarm over to the cogwisp swarm', () => {
+    const save = toSave(RunService.create(4), 0);
+    const loaded = roundTrip({...save, run: {...save.run, encounterName: 'Drone swarm'}, version: 3})!;
+    expect(loaded.run.encounterName).toBe('Cogwisp swarm');
+    expect(roundTrip({...save, run: {...save.run, encounterName: 'Ambush'}, version: 3})!.run.encounterName).toBe('Ambush');
+  });
 });

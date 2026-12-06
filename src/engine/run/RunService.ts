@@ -45,7 +45,7 @@ export function encounterPool(node: IMapNode): IEncounter[] {
   }
 }
 
-/** Numbers repeated names, so three Drones become Drone 1, Drone 2 and Drone 3. */
+/** Numbers repeated names, so three Cogwisps become Cogwisp 1, Cogwisp 2 and Cogwisp 3. */
 export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
   return enemies.map((enemy, i) => {
     const same = enemies.filter((e) => e.name === enemy.name);
