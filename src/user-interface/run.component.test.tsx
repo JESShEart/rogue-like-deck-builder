@@ -68,8 +68,8 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={atRest([...fresh().deck, REWARD_POOL[0]])} onExit={() => {}}/>);
     fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
     fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
-    expect(screen.getByText('Remove one Strike from your deck?')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    const yes = screen.getByRole('button', {name: 'Yes, remove', description: 'Remove one Strike from your deck?'});
+    fireEvent.click(yes);
     expect(screen.getByText('Strike removed from your deck.')).toBeTruthy();
     expect(screen.getByText('10 cards')).toBeTruthy();
     expect(screen.getByText('20/80 HP')).toBeTruthy();
@@ -101,7 +101,7 @@ describe('RunComponent', () => {
     expect(reward.disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
     fireEvent.click(screen.getByRole('button', {name: 'Remove Defend'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Defend'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
     expect(screen.getByText('Defend removed from your deck.')).toBeTruthy();
     expect(screen.queryByText(/Your deck is full/)).toBeNull();
     fireEvent.click(screen.getByText(REWARD_POOL[1].name));
@@ -114,9 +114,9 @@ describe('RunComponent', () => {
     fireEvent.click(screen.getByRole('button', {name: /Manage your deck/}));
     expect(screen.getByText(`A deck holds ${MIN_DECK_SIZE} to ${MAX_DECK_SIZE} cards.`)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
     fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
+    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
     expect(screen.getByText(`Your deck is at the ${MIN_DECK_SIZE} card minimum.`)).toBeTruthy();
     expect((screen.getByRole('button', {name: 'Remove Defend'}) as HTMLButtonElement).disabled).toBe(true);
   });

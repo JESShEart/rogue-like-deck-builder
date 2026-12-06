@@ -130,9 +130,14 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
           {!pick.blocked && chosen
             ? (
               <>
-                <span>{pick.verb} one {chosen} from your deck?</span>
-                <GameButton variant='danger' onClick={() => { setChosen(undefined); pick.onPick(chosen); }}>
-                  <Icon name='remove'/> Yes, {pick.verb.toLowerCase()} {chosen}
+                <span id='deck-viewer-confirm'>{pick.verb} one <strong>{chosen}</strong> from your deck?</span>
+                {/* the question names the card, so the button doesn't repeat it; screen readers hear the question as its description */}
+                <GameButton
+                  variant='danger'
+                  aria-describedby='deck-viewer-confirm'
+                  onClick={() => { setChosen(undefined); pick.onPick(chosen); }}
+                >
+                  <Icon name='remove'/> Yes, {pick.verb.toLowerCase()}
                 </GameButton>
                 <GameButton onClick={() => { clickSound(); setChosen(undefined); }}>Cancel</GameButton>
               </>
