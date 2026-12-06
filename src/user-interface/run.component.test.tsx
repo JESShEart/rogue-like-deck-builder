@@ -47,7 +47,7 @@ describe('RunComponent', () => {
     const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
     run = {...run, currentNodeId: before.id, health: 20, path: [before.id]};
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
-    fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, floor ${rest.floor + 1}`)})[0]);
+    fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, stage ${rest.floor + 1}`)})[0]);
     expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', {name: /Recover 21 HP/}));
     expect(screen.getByText('You rest and recover 21 HP.')).toBeTruthy();
@@ -126,7 +126,7 @@ describe('RunComponent', () => {
     const run = fresh();
     render(<RunComponent initialRun={run} onChange={onChange} onExit={onExit}/>);
     expect(onChange).toHaveBeenLastCalledWith(run);
-    fireEvent.click(screen.getAllByRole('button', {name: /Battle, floor 1/})[0]);
+    fireEvent.click(screen.getAllByRole('button', {name: /Battle, stage 1/})[0]);
     expect(onChange.mock.lastCall![0].screen).toBe(RunScreen.BATTLE);
     cleanup();
     render(<RunComponent initialRun={run} onExit={onExit}/>);

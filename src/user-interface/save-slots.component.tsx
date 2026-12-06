@@ -20,8 +20,8 @@ function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
   const s = summarize(slot.run);
   const progress = s.screen === RunScreen.WON
     ? 'Defeated the Overlord'
-    : s.screen === RunScreen.LOST ? `Fell on floor ${s.floor} of ${s.floors}`
-      : s.floor === 0 ? 'Starting out' : `Floor ${s.floor} of ${s.floors}`;
+    : s.screen === RunScreen.LOST ? `Fell at stage ${s.floor} of ${s.floors}`
+      : s.floor === 0 ? 'Starting out' : `Stage ${s.floor} of ${s.floors}`;
   return (
     <>
       <h2 className='save-slot-name'>{s.heroName}</h2>

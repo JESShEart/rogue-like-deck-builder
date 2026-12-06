@@ -30,7 +30,7 @@ function RunStatus({run, onViewDeck, onExit}: {run: IRun, onViewDeck: () => void
       <button className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </button>
-      <span>Floor {run.path.length}/{run.map.floors.length}</span>
+      <span>Stage {run.path.length}/{run.map.floors.length}</span>
       <button className='run-exit-button' onClick={() => { clickSound(); onExit(); }}>Save &amp; quit</button>
     </div>
   );
@@ -163,7 +163,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         <p>
           {won
             ? `You won with ${run.health}/${run.maxHealth} HP and a deck of ${run.deck.length} cards.`
-            : `You fell on floor ${run.path.length} of ${run.map.floors.length}.`}
+            : `You fell at stage ${run.path.length} of ${run.map.floors.length}.`}
         </p>
         {won && run.message && <p className='run-message'>{run.message}</p>}
         <div className='run-end-buttons'>

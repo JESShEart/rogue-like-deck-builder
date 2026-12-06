@@ -54,7 +54,7 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   expect(saved.kind === 'saved' && saved.run.heroId).toBe('rogue');
   expect(screen.getByRole('img', {name: 'Ada'})).toBeTruthy();
 
-  fireEvent.click(screen.getAllByRole('button', {name: /Battle, floor 1/})[0]);
+  fireEvent.click(screen.getAllByRole('button', {name: /Battle, stage 1/})[0]);
   expect(screen.getByText('End Turn')).toBeTruthy();
   expect(screen.getAllByText('Ada').length).toBeGreaterThan(0);
   const atFight = readSlot(1);

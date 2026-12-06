@@ -63,8 +63,8 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
             style={{left: x - NODE_SIZE / 2, top: y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE}}
             disabled={!availableIds.has(node.id)}
             onClick={() => { clickSound(); onChoose(node.id); }}
-            {...tip(`Floor ${node.floor + 1}`, NODE_LABEL[node.type])}
-            aria-label={`${NODE_LABEL[node.type]}, floor ${node.floor + 1}`}
+            {...tip(`Stage ${node.floor + 1}`, NODE_LABEL[node.type])}
+            aria-label={`${NODE_LABEL[node.type]}, stage ${node.floor + 1}`}
           >
             <Icon name={NODE_ICON[node.type]} className={`node-icon-${node.type.toLowerCase()}`}/>
           </button>
