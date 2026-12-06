@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {ReactNode, RefObject, useRef, useState} from 'react';
 import {ICard} from '../engine/battle/ICard';
 import {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import './card.component.css';
@@ -11,6 +11,7 @@ import {classAccent} from './heroArt';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {clickSound} from './sound';
+import {useModal} from './useModal';
 
 const SORTS: {sort: DeckSort, label: string}[] = [
   {sort: 'cost', label: 'Cost'},
@@ -55,12 +56,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
   const [chosen, setChosen] = useState<string>();
   const groups = groupDeck(cards, sort);
 
-  useEffect(() => {
-    if (!onClose || inline) { return undefined; }
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { onClose(); } };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose, inline]);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
   const panel = (
     <section
@@ -90,19 +86,22 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
           ))}
         </div>
         {onClose && (
-          <GameButton variant='icon' className='deck-viewer-close' aria-label='Close' onClick={() => { clickSound(); onClose(); }}>
+          <GameButton
+            ref={closeRef}
+            variant='icon'
+            className='deck-viewer-close'
+            aria-label='Close'
+            onClick={() => { clickSound(); onClose(); }}
+          >
             <Icon name='close'/>
           </GameButton>
         )}
       </header>
       <ul className='deck-viewer-grid'>
         {groups.map(({card, count}) => {
-          const face = (
-            <>
-              <div className={cardClass(card)}><CardFace card={card}/></div>
-              {count > 1 && <span className='deck-viewer-copies' aria-label={`${count} copies`}>×{count}</span>}
-            </>
-          );
+          const face = <div className={cardClass(card)}><CardFace card={card}/></div>;
+          // the copies pill sits outside a pick button, so its ring wraps the one card you remove, not the stack
+          const copies = count > 1 && <span className='deck-viewer-copies' aria-label={`${count} copies`}>×{count}</span>;
           return (
             <li key={card.name} className={chosen === card.name ? 'chosen' : undefined}>
               {pick
@@ -119,6 +118,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
                   </button>
                 )
                 : face}
+              {copies}
             </li>
           );
         })}
@@ -143,5 +143,22 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
   );
 
   if (inline) { return panel; }
-  return <div className='deck-viewer-backdrop' role='dialog' aria-modal='true' aria-label={title}>{panel}</div>;
+  return <DeckViewerDialog title={title} onClose={onClose} initialFocus={closeRef}>{panel}</DeckViewerDialog>;
+}
+
+interface IDialogProps {
+  readonly title: string;
+  readonly onClose?: () => void;
+  readonly initialFocus: RefObject<HTMLButtonElement | null>;
+  readonly children: ReactNode;
+}
+
+/**
+ * The viewer as a modal over the screen: focus moves to its close button (or
+ * its first button, when it has none), and Escape or Tab leaving it closes it.
+ */
+function DeckViewerDialog({title, onClose, initialFocus, children}: IDialogProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, {onClose, initialFocus});
+  return <div ref={ref} className='deck-viewer-backdrop' role='dialog' aria-modal='true' aria-label={title}>{children}</div>;
 }

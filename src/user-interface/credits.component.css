@@ -1,8 +1,8 @@
 /*
- * The credits button sits just left of the music button, in the stage's top
- * right corner on every screen, and in battle both sit on the top bar's line
- * right after the turn counter. Like the music button it sits under full-screen overlays (z-index 50
- * and up), and its hover, focus and press come from .game-button.
+ * The credits button sits just left of the music button, in the title screen's
+ * top right corner. It's only on the title screen; once a game starts, the
+ * corner is the music button's alone. Its round shape, hover, press and focus
+ * come from GameButton's icon variant.
  */
 .credits-control {
   position: absolute;
@@ -11,20 +11,7 @@
   z-index: 40;
 }
 
-.stage:has(.battlefield) .credits-control {
-  top: 2px;
-  right: 68px;
-}
-
-.stage:has(.battlefield) .credits-toggle {
-  width: 40px;
-  height: 40px;
-  font-size: 20px;
-}
-
-/* the round shape, hover, press and focus come from GameButton's icon variant */
-
-/* Above every other overlay, since it can be opened from any screen. */
+/* Above the title screen, with everything behind it inert while it's open (useModal). */
 .credits-backdrop {
   position: absolute;
   inset: 0;

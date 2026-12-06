@@ -48,7 +48,13 @@ function Screens() {
 
   switch (screen.kind) {
     case 'title':
-      return <TitleScreen onStart={() => { setSunrise(!reducedMotion()); toSlots(); }}/>;
+      return (
+        <>
+          <TitleScreen onStart={() => { setSunrise(!reducedMotion()); toSlots(); }}/>
+          {/* only on the title screen, after Start so Tab reaches it after the game's own button */}
+          <CreditsControl/>
+        </>
+      );
     case 'new-game':
       return (
         <NewGame
@@ -83,8 +89,7 @@ export default function App() {
   return (
     <GameStage>
       <Screens/>
-      {/* in the order they sit on screen, so Tab reaches the info button before the music button and its slider */}
-      <CreditsControl/>
+      {/* after every screen, so Tab reaches it last, and above every overlay, so it always works */}
       <MusicControl/>
       <TooltipLayer/>
     </GameStage>

@@ -5,6 +5,7 @@ import './music-control.component.css';
 import {setMusicMuted, setMusicVolume, useMusicSettings} from './music';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
+import {ABOVE_OVERLAY_ATTRIBUTE} from './useModal';
 
 /**
  * The music button in the stage's top right corner, on every screen. Pressing
@@ -14,7 +15,7 @@ import {tip} from './tooltip';
 export default function MusicControl() {
   const {muted, volume} = useMusicSettings();
   return (
-    <div className={`music-control${muted ? ' music-control-muted' : ''}`}>
+    <div className={`music-control${muted ? ' music-control-muted' : ''}`} {...{[ABOVE_OVERLAY_ATTRIBUTE]: ''}}>
       <GameButton
         variant='icon'
         className='music-toggle'

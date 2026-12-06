@@ -67,8 +67,9 @@
   grid-auto-rows: 262px;
   justify-content: center;
   gap: 16px;
-  margin: 0;
-  padding: 8px;
+  /* room inside the scrolling grid for the chosen card's focus ring (21px out), which it would clip */
+  margin: -14px;
+  padding: 22px;
   overflow-y: auto;
   list-style: none;
 }
@@ -109,8 +110,15 @@
   position: relative;
   padding: 0;
   border: none;
+  /* the button is just the card, so the focus ring follows the card's rounded corners */
+  border-radius: 8px;
   background: none;
   transition: transform 120ms;
+}
+
+/* the chosen card's thick ring reaches 16px out, so a focus ring on it sits outside that */
+.deck-viewer-grid li.chosen .deck-viewer-pick {
+  --focus-ring-offset: 18px;
 }
 
 .deck-viewer-pick .card {
