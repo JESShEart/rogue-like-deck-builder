@@ -7,6 +7,7 @@ import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
 import {heroArt} from './heroArt';
+import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
@@ -40,19 +41,21 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [run, dispatch] = useReducer(runReducer, initialRun);
   const [deckOpen, setDeckOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
+  const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
   const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,
   // so reloading during a battle restarts that battle
   useEffect(() => { onChange?.(run); }, [run, onChange]);
   const deckViewer = deckOpen && (
-    <DeckViewer cards={run.deck} title='Your deck' onClose={() => setDeckOpen(false)}/>
+    <DeckViewer cards={run.deck} title='Your deck' owner={owner} onClose={() => setDeckOpen(false)}/>
   );
   /** Picks a card to remove. It stays open after beating the boss, so several can go. */
   const remover = (title: string, stayOpen = false) => removing && (
     <DeckViewer
       cards={run.deck}
       title={title}
+      owner={owner}
       onClose={() => setRemoving(false)}
       pick={{
         blocked: RunService.canRemoveCard(run) ? undefined : `Your deck is at the ${MIN_DECK_SIZE} card minimum.`,
