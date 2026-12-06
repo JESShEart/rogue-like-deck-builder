@@ -323,10 +323,10 @@
 /* the chosen hero stands on the desk, over the left end of the scroll */
 .run-map-hero {
   position: absolute;
-  left: 4px;
-  bottom: 6px;
-  width: 270px;
-  height: 800px;
+  left: 0;
+  bottom: 4px;
+  width: 360px;
+  height: 860px;
   margin: 0;
   display: flex;
   align-items: flex-end;
