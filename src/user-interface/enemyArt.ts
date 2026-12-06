@@ -34,7 +34,7 @@ export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name
 /** Art that needs tuning; see IArtFit. */
 const FIT: {[id: string]: Partial<IArtFit>} = {
   // standing tall with his feet apart, the front boot to the right
-  raider: {shadowX: 60, shadowY: 14},
+  raider: {shadowX: 45, shadowY: 30},
   // his back foot is planted well above the front one, so the shadow rises to sit under both
   brute: {shadowX: 90, shadowY: 30, shadowWidth: 1.25},
   // the robe's hem flares out above the art's bottom edge
