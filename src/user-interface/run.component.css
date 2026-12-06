@@ -326,13 +326,17 @@
   z-index: 1;
 }
 
-/* the chosen hero stands on the desk, over the left end of the scroll */
+/*
+ * The chosen hero stands on the desk, over the left end of the scroll. Every hero's
+ * art is cropped to their full height, so all of them are drawn at the same height
+ * and their width follows, centered on the column.
+ */
 .run-map-hero {
   position: absolute;
   left: 0;
   bottom: 4px;
   width: 360px;
-  height: 860px;
+  height: 720px;
   margin: 0;
   display: flex;
   align-items: flex-end;
@@ -341,9 +345,7 @@
 }
 
 .run-map-hero img {
-  max-width: 100%;
-  max-height: 100%;
-  object-fit: contain;
+  height: 100%;
   filter: drop-shadow(6px 10px 12px rgba(0, 0, 0, 0.6));
   user-select: none;
 }
