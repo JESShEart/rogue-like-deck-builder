@@ -28,7 +28,8 @@
  */
 .run-panel.bounty-board-screen h1.bounty-board-sign {
   position: absolute;
-  top: 0;
+  /* the chains run off the top of the screen, which lifts the plank clear of a hovered poster */
+  top: -16px;
   left: 50%;
   margin: 0;
   transform: translateX(-50%);
@@ -59,7 +60,7 @@
   justify-content: center;
   gap: 56px;
   /* clear of the hanging sign */
-  margin: 186px 0 0;
+  margin: 196px 0 0;
   padding: 0;
   list-style: none;
 }
