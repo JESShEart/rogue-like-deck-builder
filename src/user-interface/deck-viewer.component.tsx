@@ -115,6 +115,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
                     onClick={() => { clickSound(); setChosen(card.name); }}
                   >
                     {face}
+                    {chosen === card.name && <span className='deck-viewer-chosen-mark'><Icon name='done'/></span>}
                   </button>
                 )
                 : face}

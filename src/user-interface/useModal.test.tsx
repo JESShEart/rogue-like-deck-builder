@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import {act, cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {useRef, useState} from 'react';
-import {ABOVE_OVERLAY_ATTRIBUTE, focusQuietly, useModal} from './useModal';
+import {ABOVE_OVERLAY_ATTRIBUTE, useModal} from './useModal';
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 function Dialog({onClose, quiet}: {onClose?: () => void, quiet?: boolean}) {
   const ref = useRef<HTMLDivElement>(null);
@@ -52,19 +52,24 @@ it('moves focus in, makes everything behind inert except kept elements, and undo
   expect(document.activeElement).toBe(button('Open'));
 });
 
-it('closes when keyboard focus leaves it, but not after a click', () => {
+it('closes when keyboard focus lands outside it', () => {
   render(<Screen/>);
   fireEvent.click(button('Open'));
-  fireEvent.pointerDown(button('Kept'));
-  fireEvent.focusOut(button('Inside'), {relatedTarget: button('Kept')});
-  expect(screen.queryByRole('dialog')).not.toBeNull();
+  // jsdom matches :focus-visible for any focus, as a browser does for Tab
+  act(() => button('Kept').focus());
+  expect(screen.queryByRole('dialog')).toBeNull();
 });
 
-it('closes when Tab moves focus out of it', () => {
+it('stays open when a click focuses something outside it', () => {
   render(<Screen/>);
   fireEvent.click(button('Open'));
-  fireEvent.focusOut(button('Inside'), {relatedTarget: button('Kept')});
-  expect(screen.queryByRole('dialog')).toBeNull();
+  // a browser doesn't match :focus-visible for focus from a click
+  const matches = Element.prototype.matches;
+  vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, selector: string) {
+    return selector === ':focus-visible' ? false : matches.call(this, selector);
+  });
+  act(() => button('Kept').focus());
+  expect(screen.queryByRole('dialog')).not.toBeNull();
 });
 
 it('stays open on Escape when it has no way to close', () => {
@@ -74,15 +79,10 @@ it('stays open on Escape when it has no way to close', () => {
   expect(screen.queryByRole('dialog')).not.toBeNull();
 });
 
-it('can move focus in quietly, without the ring, until a key is pressed', () => {
+it('can move focus in quietly, without the ring', () => {
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
   render(<Screen quiet/>);
   fireEvent.click(button('Open'));
   expect(document.activeElement).toBe(button('Inside'));
-  expect(button('Inside').hasAttribute('data-quiet-focus')).toBe(true);
-  fireEvent.keyDown(document, {key: 'ArrowDown'});
-  expect(button('Inside').hasAttribute('data-quiet-focus')).toBe(false);
-});
-
-it('focusQuietly ignores a missing element', () => {
-  expect(() => focusQuietly(null)).not.toThrow();
+  expect(focus).toHaveBeenLastCalledWith({preventScroll: true, focusVisible: false});
 });

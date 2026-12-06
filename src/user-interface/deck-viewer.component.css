@@ -67,9 +67,9 @@
   grid-auto-rows: 262px;
   justify-content: center;
   gap: 16px;
-  /* room inside the scrolling grid for the chosen card's focus ring (21px out), which it would clip */
-  margin: -14px;
-  padding: 22px;
+  /* room inside the scrolling grid for the focus ring (6px out) on a lifted card (6px), which it would clip */
+  margin: -4px;
+  padding: 12px;
   overflow-y: auto;
   list-style: none;
 }
@@ -116,11 +116,6 @@
   transition: transform 120ms;
 }
 
-/* the chosen card's thick ring reaches 16px out, so a focus ring on it sits outside that */
-.deck-viewer-grid li.chosen .deck-viewer-pick {
-  --focus-ring-offset: 18px;
-}
-
 .deck-viewer-pick .card {
   cursor: pointer;
 }
@@ -129,10 +124,25 @@
   transform: translateY(-6px);
 }
 
-/* the chosen card gets a thick yellow and black ring, so it stands out without relying on hue */
+/* the chosen card is marked like a chosen toggle: a yellow edge, and a check mark so it doesn't rely on hue */
 .deck-viewer-grid li.chosen .card {
-  outline: 6px solid #fdd835;
-  box-shadow: 0 0 0 10px black;
+  border-color: #fdd835;
+}
+
+.deck-viewer-chosen-mark {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid black;
+  background: #fdd835;
+  color: black;
+  font-size: 22px;
 }
 
 .deck-viewer-footer {
