@@ -77,11 +77,14 @@
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  align-items: center;
+  /* everyone stands on the same ground line, at the bottom of the portrait */
+  align-items: flex-end;
   justify-content: center;
 }
 
 .portrait img {
+  position: relative;
+  z-index: 1;
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
@@ -220,10 +223,52 @@
   30% { filter: drop-shadow(0 0 18px rgba(128, 222, 234, 0.95)); transform: scale(1.02); }
 }
 
+/*
+ * A soft oval shadow on the ground under each character, old-console style, so
+ * the cutouts stand in the scene. It slides along with a lunge and shrinks a
+ * little while a hit lifts the character, but never leaves the ground.
+ */
+.ground-shadow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -16px;
+  margin: 0 auto;
+  width: 240px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0) 100%);
+  pointer-events: none;
+}
+
+.character-hero .ground-shadow {
+  width: 190px;
+}
+
+.ground-shadow.motion-lunge-right {
+  animation: lunge-right 0.45s ease-in-out;
+}
+
+.ground-shadow.motion-lunge-left {
+  animation: lunge-left 0.45s ease-in-out;
+}
+
+.ground-shadow.motion-hit {
+  animation: shadow-hit 0.4s ease-out 0.12s;
+}
+
+@keyframes shadow-hit {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  20% { transform: scale(0.88); opacity: 0.8; }
+  40% { transform: scale(1.04); opacity: 1; }
+  60% { transform: scale(0.93); opacity: 0.9; }
+}
+
 /* no movement for reduced motion; the glows still say what happened */
 @media (prefers-reduced-motion: reduce) {
   .portrait img.motion-lunge-right,
-  .portrait img.motion-lunge-left {
+  .portrait img.motion-lunge-left,
+  .ground-shadow[class*='motion-'] {
     animation: none;
   }
 
