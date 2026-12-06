@@ -304,7 +304,7 @@
 
 /*
  * Each character's art is tuned in enemyArt.ts and heroArt.ts: --art-scale sizes it from its feet,
- * and the shadow moves to where its feet meet the ground (--shadow-x, in pixels
+ * and the shadow moves to where its feet meet the ground (--shadow-x and --shadow-y, in pixels
  * of the 880-tall art, which the 432px portrait draws at about half size) and
  * grows with it. The scale and translate properties compose with the lunge and
  * hit animations, which use transform.
@@ -315,7 +315,9 @@
 }
 
 .ground-shadow {
-  translate: calc(var(--shadow-x, 0) * var(--art-scale, 1) * 432px / 880);
+  translate:
+    calc(var(--shadow-x, 0) * var(--art-scale, 1) * 432px / 880)
+    calc(var(--shadow-y, 0) * var(--art-scale, 1) * -432px / 880);
   scale: calc(var(--art-scale, 1) * var(--shadow-width, 1)) var(--art-scale, 1);
 }
 
