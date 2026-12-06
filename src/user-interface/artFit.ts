@@ -6,17 +6,19 @@ import {CSSProperties} from 'react';
  * shadowX: where the feet meet the ground, in pixels of the 880-tall art from its middle (right is positive).
  * shadowY: how far to raise the shadow, in the same pixels, for feet planted above the art's bottom edge.
  * shadowWidth: the shadow's width against the usual one.
+ * lift: how much higher a flier hovers, in the same pixels; its shadow stays on the ground.
  */
 export interface IArtFit {
   scale: number;
   shadowX: number;
   shadowY: number;
   shadowWidth: number;
+  lift: number;
 }
 
-export const NO_FIT: IArtFit = {scale: 1, shadowX: 0, shadowY: 0, shadowWidth: 1};
+export const NO_FIT: IArtFit = {scale: 1, shadowX: 0, shadowY: 0, shadowWidth: 1, lift: 0};
 
 /** The CSS variables character.component.css reads to size the art and place its shadow. */
-export const fitStyle = ({scale, shadowX, shadowY, shadowWidth}: IArtFit): CSSProperties => (
-  {'--art-scale': scale, '--shadow-x': shadowX, '--shadow-y': shadowY, '--shadow-width': shadowWidth} as CSSProperties
+export const fitStyle = ({scale, shadowX, shadowY, shadowWidth, lift}: IArtFit): CSSProperties => (
+  {'--art-scale': scale, '--shadow-x': shadowX, '--shadow-y': shadowY, '--shadow-width': shadowWidth, '--lift': lift} as CSSProperties
 );

@@ -311,6 +311,7 @@
  */
 .portrait img {
   scale: var(--art-scale, 1);
+  translate: 0 calc(var(--lift, 0) * -432px / 880);
   transform-origin: 50% 100%;
 }
 

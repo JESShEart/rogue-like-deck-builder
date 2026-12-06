@@ -39,8 +39,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   brute: {shadowX: 90, shadowY: 30, shadowWidth: 1.25},
   // the robe's hem flares out above the art's bottom edge
   hexer: {shadowY: 18},
-  // a tiny swarm machine, hovering well under the others' height
-  cogwisp: {scale: 0.65},
+  // a small swarm machine, flying at about the hero's chest height
+  cogwisp: {scale: 0.72, lift: 240},
   // a wide stance: the shadow reaches from the back boot to the front one
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
