@@ -9,6 +9,7 @@ import {cardClass} from './cardLook';
 import {heroArt} from './heroArt';
 import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
+import {useMusic} from './music';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
 import './run.component.css';
@@ -42,6 +43,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [deckOpen, setDeckOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
+  useMusic(run.screen === RunScreen.BATTLE ? 'battle' : 'map');
   const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,

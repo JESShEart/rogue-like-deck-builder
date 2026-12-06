@@ -140,6 +140,19 @@ export const ICONS = {
   play: [
     ['path', {d: 'M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z'}],
   ],
+  // lucide: music
+  music: [
+    ['path', {d: 'M9 18V5l12-2v13'}],
+    ['circle', {cx: '6', cy: '18', r: '3'}],
+    ['circle', {cx: '18', cy: '16', r: '3'}],
+  ],
+  // lucide: music, with a slash across it
+  musicOff: [
+    ['path', {d: 'M9 18V5l12-2v13'}],
+    ['circle', {cx: '6', cy: '18', r: '3'}],
+    ['circle', {cx: '18', cy: '16', r: '3'}],
+    ['path', {d: 'm2 2 20 20'}],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
