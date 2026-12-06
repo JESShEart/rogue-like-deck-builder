@@ -34,7 +34,7 @@ export default function TitleScreen({onStart}: IProps) {
         {/* placeholder for the title logo image */}
         <h1 className='title-screen-logo'>{GAME_TITLE}</h1>
         <p className='title-screen-tagline'>A roguelike deck builder</p>
-        <button className='title-screen-start' autoFocus aria-disabled={leaving} onClick={start}>
+        <button className='title-screen-start' aria-disabled={leaving} onClick={start}>
           <Icon name='play'/> Start
         </button>
       </div>

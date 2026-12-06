@@ -26,6 +26,8 @@ it('opens on the title screen, whose start button leads to the save slots', () =
   render(<App />);
   expect(screen.getByRole('heading', {level: 1}).textContent).toBe('Dawnward');
   expect(screen.queryByText('Choose a save slot')).toBeNull();
+  // not focused on load, so the first hover or tab still plays the button's lift
+  expect(document.activeElement).not.toBe(screen.getByRole('button', {name: /Start/}));
   fireEvent.click(screen.getByRole('button', {name: /Start/}));
   expect(screen.getByText('Choose a save slot')).toBeTruthy();
 });
