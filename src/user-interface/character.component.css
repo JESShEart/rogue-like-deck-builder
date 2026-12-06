@@ -19,6 +19,9 @@
 }
 
 .character-info {
+  position: relative;
+  /* above a large enemy's art, which can rise into this space */
+  z-index: 3;
   flex: 0 0 158px;
   display: flex;
   flex-direction: column;
@@ -292,6 +295,21 @@
 
 .character-hero .ground-shadow {
   width: 190px;
+}
+
+/*
+ * Elites and bosses stand bigger than the rest, growing up from their feet into
+ * the space under their name. The scale property composes with the lunge and
+ * hit animations (which use transform), and changes nothing around them.
+ */
+.character-large .portrait img {
+  scale: 1.3;
+  transform-origin: 50% 100%;
+}
+
+.character-large .ground-shadow {
+  width: 290px;
+  height: 50px;
 }
 
 /* a flier hovers well above the ground, so its shadow is smaller and fainter */

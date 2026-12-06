@@ -1,5 +1,5 @@
 import {brute, cogwisp, hexer, overlord, raider, stinger, warlord} from '../engine/data/Enemies';
-import {ENEMY_ART, enemyArt, enemyArtId, enemyFlies} from './enemyArt';
+import {ENEMY_ART, enemyArt, enemyArtId, enemyFlies, enemyIsLarge} from './enemyArt';
 
 describe('enemy art', () => {
   it('finds art by the enemy name, ignoring the number a repeat gets', () => {
@@ -22,5 +22,11 @@ describe('enemy art', () => {
   it('knows which enemies fly', () => {
     expect(enemyFlies('Stinger 2')).toBe(true);
     expect(enemyFlies('Brute')).toBe(false);
+  });
+
+  it('draws the elite and the boss larger', () => {
+    expect(enemyIsLarge('Warlord')).toBe(true);
+    expect(enemyIsLarge('Overlord')).toBe(true);
+    expect(enemyIsLarge('Raider')).toBe(false);
   });
 });

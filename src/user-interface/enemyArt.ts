@@ -17,6 +17,11 @@ export const enemyArtId = (name: string): string => name.replace(/\s+\d+$/, '').
 /** Art for an enemy, by its name, or the placeholder. */
 export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? placeholder;
 
+/** Elites and bosses, who fight alone: drawn larger than everyone else, rising into the space above them. */
+const LARGE = new Set(['warlord', 'overlord']);
+
+export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
+
 /** Enemies drawn in the air: they hover above the ground, over a smaller, fainter shadow. */
 const FLYING = new Set(['stinger', 'cogwisp']);
 
