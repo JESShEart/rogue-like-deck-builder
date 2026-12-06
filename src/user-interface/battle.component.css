@@ -33,6 +33,8 @@
   /* hero and enemies face off as one group in the middle; three enemies spread it to the edges */
   justify-content: center;
   gap: 72px;
+  /* its own layer, so the hero's feet and shadow pass behind the controls in the bottom strip */
+  z-index: 0;
 }
 
 .hero-zone {

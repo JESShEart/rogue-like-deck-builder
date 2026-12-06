@@ -7,8 +7,9 @@ import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
-import {enemyArt, enemyFlies, enemyIsLarge} from './enemyArt';
-import {heroArt} from './heroArt';
+import {enemyArt, enemyFit, enemyFlies, enemyIsLarge} from './enemyArt';
+import {fitStyle} from './artFit';
+import {heroArt, heroFit} from './heroArt';
 import {intentParts} from './intentParts';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
@@ -109,9 +110,11 @@ export default function CharacterComponent({character, effect, hero, target, eff
   if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
+  const src = isEnemy ? enemyArt(character.name) : art ?? heroArt(undefined);
   return (
     <div
       className={classes.join(' ')}
+      style={fitStyle(isEnemy ? enemyFit(character.name) : heroFit(src))}
       data-character-id={character.id}
       {...{[DROP_TARGET_ATTRIBUTE]: character.id}}
     >
@@ -151,7 +154,7 @@ export default function CharacterComponent({character, effect, hero, target, eff
         <img
           key={motion ? `${effectKey}-${motion}` : 'still'}
           className={motion ? `motion-${motion}` : undefined}
-          src={isEnemy ? enemyArt(character.name) : art ?? heroArt(undefined)}
+          src={src}
           alt={character.name}
           draggable={false}
         />

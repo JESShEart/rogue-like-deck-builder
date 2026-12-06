@@ -1,4 +1,5 @@
 import {CSSProperties} from 'react';
+import {IArtFit, NO_FIT} from './artFit';
 import fighter from './hero-fighter.webp';
 import rogue from './hero-rogue.webp';
 import sorceress from './hero-sorceress.webp';
@@ -12,6 +13,18 @@ export const HERO_ART: {[heroId: string]: string} = {
 
 /** Art for a hero id, falling back to the fighter for an id with no art. */
 export const heroArt = (heroId: string | undefined): string => (heroId && HERO_ART[heroId]) || fighter;
+
+/** Art that needs tuning, by hero id; see IArtFit. */
+const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
+  // her feet are left of the picture's middle
+  rogue: {shadowX: -40},
+};
+
+/** How to draw a hero's art, found by the art itself, which is what a battle is given. */
+export const heroFit = (art: string): IArtFit => {
+  const heroId = Object.keys(HERO_ART).find((id) => HERO_ART[id] === art);
+  return {...NO_FIT, ...(heroId && HERO_FIT[heroId])};
+};
 
 /** How a hero's class is branded: an accent color and where their face sits for a round crest. */
 export interface IHeroLook {

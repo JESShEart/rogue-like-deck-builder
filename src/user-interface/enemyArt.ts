@@ -1,3 +1,4 @@
+import {IArtFit, NO_FIT} from './artFit';
 import placeholder from './Nightmare.png';
 
 const files = import.meta.glob<string>('./enemies/*.webp', {eager: true, import: 'default', query: '?url'});
@@ -21,6 +22,21 @@ export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ??
 const LARGE = new Set(['warlord', 'overlord']);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
+
+/** Art that needs tuning; see IArtFit. */
+const FIT: {[id: string]: Partial<IArtFit>} = {
+  // crouched and broad, so at full height he towers over the hero; his feet are spread to the right
+  raider: {scale: 0.8, shadowX: 55},
+  brute: {shadowX: 60},
+  warlord: {shadowX: 26},
+};
+
+/** How to draw an enemy's art: its size and where its shadow falls. */
+export const enemyFit = (name: string): IArtFit => ({
+  ...NO_FIT,
+  scale: enemyIsLarge(name) ? 1.3 : 1,
+  ...FIT[enemyArtId(name)],
+});
 
 /** Enemies drawn in the air: they hover above the ground, over a smaller, fainter shadow. */
 const FLYING = new Set(['stinger', 'cogwisp']);

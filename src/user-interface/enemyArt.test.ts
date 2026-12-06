@@ -1,5 +1,5 @@
 import {brute, cogwisp, hexer, overlord, raider, stinger, warlord} from '../engine/data/Enemies';
-import {ENEMY_ART, enemyArt, enemyArtId, enemyFlies, enemyIsLarge} from './enemyArt';
+import {ENEMY_ART, enemyArt, enemyArtId, enemyFit, enemyFlies, enemyIsLarge} from './enemyArt';
 
 describe('enemy art', () => {
   it('finds art by the enemy name, ignoring the number a repeat gets', () => {
@@ -28,5 +28,12 @@ describe('enemy art', () => {
     expect(enemyIsLarge('Warlord')).toBe(true);
     expect(enemyIsLarge('Overlord')).toBe(true);
     expect(enemyIsLarge('Raider')).toBe(false);
+  });
+
+  it('tunes the size and shadow of art that needs it, and leaves the rest alone', () => {
+    expect(enemyFit('Raider 2')).toEqual({scale: 0.8, shadowX: 55, shadowWidth: 1});
+    expect(enemyFit('Hexer')).toEqual({scale: 1, shadowX: 0, shadowWidth: 1});
+    expect(enemyFit('Warlord').scale).toBe(1.3);
+    expect(enemyFit('Overlord').scale).toBe(1.3);
   });
 });
