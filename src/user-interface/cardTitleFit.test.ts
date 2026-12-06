@@ -9,17 +9,18 @@ describe('fitTitle', () => {
   });
 
   it('shrinks a longer name until it fits on one line', () => {
-    const fit = fitTitle(width('Foresight'), width('Foresight'), 80);
+    const fit = fitTitle(width('Foresight'), width('Foresight'), 85);
     expect(fit.wrap).toBe(false);
     expect(fit.size).toBeLessThan(TITLE_MAX_SIZE);
     expect(fit.size).toBeGreaterThanOrEqual(TITLE_MIN_SIZE);
-    expect(width('Foresight')(fit.size)).toBeLessThanOrEqual(80);
+    expect(width('Foresight')(fit.size)).toBeLessThanOrEqual(85);
   });
 
   it('wraps only when even the smallest size is too wide, as large as its longest word allows', () => {
-    const fit = fitTitle(width('Chain Lightning'), width('Lightning'), 80);
+    const fit = fitTitle(width('Chain Lightning'), width('Lightning'), 90);
     expect(fit.wrap).toBe(true);
-    expect(width('Lightning')(fit.size)).toBeLessThanOrEqual(80);
+    expect(fit.size).toBeGreaterThan(TITLE_MIN_SIZE);
+    expect(width('Lightning')(fit.size)).toBeLessThanOrEqual(90);
     expect(fitTitle(width('Supercalifragilistic'), width('Supercalifragilistic'), 40)).toEqual({size: TITLE_MIN_SIZE, wrap: true});
   });
 });
