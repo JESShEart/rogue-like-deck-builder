@@ -170,12 +170,13 @@ export default class RunService {
 
   /**
    * Where a card can be removed: at a rest stop (instead of healing), after beating
-   * the boss (as many as the player likes), and on the reward screen when the deck is full.
+   * a boss or the last one (as many as the player likes), and on the reward screen when the deck is full.
    */
   public static removalAllowed(run: IRun): boolean {
     if (!RunService.canRemoveCard(run)) { return false; }
     switch (run.screen) {
       case RunScreen.REST:
+      case RunScreen.BOUNTY:
       case RunScreen.WON:
         return true;
       case RunScreen.REWARD:
@@ -231,11 +232,22 @@ export default class RunService {
       return {...run, health: 0, screen: RunScreen.LOST};
     }
     const node = RunService.currentNode(run);
-    if (node && node.type === NodeType.BOSS) {
-      return RunService.clearBounty({...run, health});
+    const hero = findHero(run.heroId) ?? HEROES[0];
+    const bounty = RunService.currentBounty(run);
+    if (node && node.type === NodeType.BOSS && bounty) {
+      const [rewardChoices, seed] = RunService.rareCards(hero, run.seed);
+      return {
+        ...run,
+        encounterName: undefined,
+        gold: run.gold + bounty.gold,
+        health,
+        rewardChoices,
+        rewardGold: bounty.gold,
+        screen: RunScreen.BOUNTY,
+        seed,
+      };
     }
     const elite = node?.type === NodeType.ELITE;
-    const hero = findHero(run.heroId) ?? HEROES[0];
     const [rewardChoices, afterCards] = RunService.rewardCards(hero, elite, run.seed);
     // rolled after the cards, so a seed still offers the same cards it did before gold
     const [min, max] = elite ? ELITE_GOLD : BATTLE_GOLD;
@@ -253,26 +265,37 @@ export default class RunService {
     };
   }
 
+  /** A bounty's payout offers a choice of rare cards, all different. */
+  public static rareCards(hero: IHero, seed: number): [ICard[], number] {
+    const [order, next] = shuffled(heroRarePool(hero), seed);
+    return [order.slice(0, REWARD_CHOICES), next];
+  }
+
   /**
-   * Pays out the bounty whose boss just fell and crosses it off the board. The
-   * hero heals fully and heads back to the board, or wins the run if it was the last.
+   * Takes the chosen rare card, or none, and crosses the bounty off the board.
+   * Its gold was paid when the boss fell. The hero heals fully and heads back to
+   * the board, or wins the run if it was the last bounty.
    */
-  public static clearBounty(run: IRun): IRun {
+  public static collectBounty(run: IRun, card?: ICard): IRun {
     const bounty = RunService.currentBounty(run);
-    if (!bounty) { return run; }
+    if (run.screen !== RunScreen.BOUNTY || !bounty) { return run; }
+    const valid = card && run.rewardChoices && run.rewardChoices.includes(card) && !RunService.deckFull(run);
+    if (card && !valid) { return run; }
     const bounties = run.bounties.map((posting) => (posting.id === bounty.id ? {...posting, cleared: true} : posting));
     const done = bounties.every((posting) => posting.cleared);
+    const taken = valid ? ` and ${card.name}` : '';
     return {
       ...run,
       bounties,
       bountyId: undefined,
       currentNodeId: undefined,
-      encounterName: undefined,
-      gold: run.gold + bounty.gold,
+      deck: valid ? [...run.deck, card] : run.deck,
       health: run.maxHealth,
       map: undefined,
-      message: `${bounty.boss.name} is defeated. You collect ${bounty.gold} gold and rest to full health.`,
+      message: `You collected ${run.rewardGold ?? bounty.gold} gold${taken} for ${bounty.boss.name}, and rested to full health.`,
       path: [],
+      rewardChoices: undefined,
+      rewardGold: undefined,
       screen: done ? RunScreen.WON : RunScreen.BOARD,
     };
   }

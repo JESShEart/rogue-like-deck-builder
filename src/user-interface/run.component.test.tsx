@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import {huntingRun} from '../engine/run/testRuns';
-import {cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {FIGHTER_DECK as STARTER_DECK} from '../engine/data/Cards';
+import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {bulwark, FIGHTER_DECK as STARTER_DECK, keenEdge, quake} from '../engine/data/Cards';
 import {fighter, heroRewardPool} from '../engine/data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
+import {CROSS_OUT_MS} from './bounty-payout.component';
 import RunComponent from './run.component';
 
 afterEach(cleanup);
@@ -196,5 +197,50 @@ describe('RunComponent', () => {
     expect(cleared.querySelector('.boss-portrait-cross')).toBeTruthy();
     expect(container.querySelectorAll('.boss-portrait-cross')).toHaveLength(1);
     expect(screen.getByText('Bounties 1/3')).toBeTruthy();
+  });
+
+  describe('a cleared bounty', () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    const paidOut = (): IRun => {
+      const run = fresh();
+      const boss = run.map!.floors[run.map!.floors.length - 1][0];
+      return {
+        ...run, currentNodeId: boss.id, gold: 140, health: 20, path: [boss.id],
+        rewardChoices: [quake, keenEdge, bulwark], rewardGold: 100, screen: RunScreen.BOUNTY,
+      };
+    };
+
+    it('crosses out the boss in his arena, then pays out', () => {
+      const run = paidOut();
+      const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+      expect(screen.getByText('The Overlord is defeated!')).toBeTruthy();
+      expect(container.querySelector('.bounty-cleared-portrait .boss-portrait-cross')).toBeTruthy();
+      const arena = run.map!.floors[run.map!.floors.length - 1][0].background!;
+      expect(container.querySelector<HTMLElement>('.boss-portrait-window')!.style.backgroundImage).toContain(arena);
+      expect(screen.queryByRole('dialog')).toBeNull();
+      act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
+      const payout = screen.getByRole('dialog', {name: 'Bounty collected'});
+      expect(within(payout).getByLabelText('100 gold')).toBeTruthy();
+    });
+
+    it('takes the rare card picked, and goes back to the board rested', () => {
+      render(<RunComponent initialRun={paidOut()} onExit={() => {}}/>);
+      act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
+      fireEvent.click(screen.getByText(keenEdge.name));
+      expect(screen.getByText('Bounty board')).toBeTruthy();
+      expect(screen.getByText('80/80 HP')).toBeTruthy();
+      expect(screen.getByText('11 cards')).toBeTruthy();
+      expect(screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'})).toBeTruthy();
+    });
+
+    it('can pass on the card', () => {
+      render(<RunComponent initialRun={paidOut()} onExit={() => {}}/>);
+      act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
+      fireEvent.click(screen.getByRole('button', {name: 'Pass on the card'}));
+      expect(screen.getByText('Bounty board')).toBeTruthy();
+      expect(screen.getByText('10 cards')).toBeTruthy();
+    });
   });
 });
