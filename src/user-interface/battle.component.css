@@ -13,7 +13,8 @@
   left: 0;
   right: 0;
   height: 44px;
-  padding: 0 24px;
+  /* the right padding leaves room for the info and music buttons after the turn counter */
+  padding: 0 140px 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
