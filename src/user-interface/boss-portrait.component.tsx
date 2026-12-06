@@ -29,8 +29,8 @@ export default function BossPortrait({boss, background, plain = false, crossed =
       </span>
       {crossed && (
         <svg className='boss-portrait-cross' viewBox='0 0 100 100' aria-hidden='true'>
-          <path d='M18 16 L84 86'/>
-          <path d='M82 14 L16 84'/>
+          <path d='M18 16 L84 86' pathLength={100}/>
+          <path d='M82 14 L16 84' pathLength={100}/>
         </svg>
       )}
       <span className='boss-portrait-crown' aria-hidden='true'><Icon name='boss'/></span>

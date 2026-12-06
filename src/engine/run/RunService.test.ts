@@ -272,25 +272,53 @@ describe('RunService', () => {
     expect(RunService.finishBattle(run, lost).screen).toBe(RunScreen.LOST);
   });
 
-  it('beating the boss wins the run', () => {
-    const run = huntingRun(1);
+  const atTheBoss = (seed: number): IRun => {
+    const run = huntingRun(seed);
     const boss = run.map!.floors[run.map!.floors.length - 1][0];
     const lastRest = run.map!.floors[run.map!.floors.length - 2][0];
-    const atBoss = RunService.chooseNode(standOn(run, lastRest.id), boss.id);
-    const {battle} = RunService.createBattle(atBoss);
-    const won = {...battle, outcome: BattleOutcome.WON};
-    const cleared = RunService.finishBattle({...atBoss, gold: 20, health: 9}, won);
+    return RunService.chooseNode(standOn(run, lastRest.id), boss.id);
+  };
+  const beatBoss = (run: IRun): IRun => {
+    const {battle} = RunService.createBattle(run);
+    return RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON});
+  };
+
+  it('beating a bounty\'s boss pays its gold and offers a choice of rare cards', () => {
+    const paid = beatBoss({...atTheBoss(1), gold: 20, health: 9});
+    expect(paid.screen).toBe(RunScreen.BOUNTY);
+    expect(paid.gold).toBe(20 + BOUNTIES[0].gold);
+    expect(paid.rewardGold).toBe(BOUNTIES[0].gold);
+    expect(paid.health).toBeLessThanOrEqual(9);
+    expect(paid.rewardChoices).toHaveLength(3);
+    expect(new Set(paid.rewardChoices).size).toBe(3);
+    paid.rewardChoices!.forEach((card) => expect(card.rarity).toBe('rare'));
+    expect(RunService.removalAllowed({...paid, deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)]})).toBe(true);
+  });
+
+  it('collecting a bounty crosses it off, heals fully and goes back to the board', () => {
+    const paid = beatBoss({...atTheBoss(1), health: 9});
+    const rare = paid.rewardChoices![2];
+    const cleared = RunService.collectBounty(paid, rare);
     expect(cleared.screen).toBe(RunScreen.BOARD);
-    expect(cleared.gold).toBe(20 + BOUNTIES[0].gold);
+    expect(cleared.deck[cleared.deck.length - 1]).toBe(rare);
+    expect(cleared.gold).toBe(paid.gold);
     expect(cleared.health).toBe(cleared.maxHealth);
     expect(cleared.map).toBeUndefined();
     expect(cleared.bountyId).toBeUndefined();
+    expect(cleared.rewardChoices).toBeUndefined();
     expect(cleared.bounties.map((b) => b.cleared)).toEqual([true, false, false]);
     expect(RunService.chooseBounty(cleared, BOUNTIES[0].id)).toBe(cleared);
+    expect(RunService.collectBounty(cleared)).toBe(cleared);
 
-    // the last bounty on the board wins the run
-    const lastOne = {...atBoss, bounties: atBoss.bounties.map((b, i) => ({...b, cleared: i > 0}))};
-    expect(RunService.finishBattle(lastOne, won).screen).toBe(RunScreen.WON);
+    // passing on the card, or offering one that wasn't on offer
+    expect(RunService.collectBounty(paid).deck).toEqual(paid.deck);
+    expect(RunService.collectBounty(paid, REWARD_POOL[0])).toBe(paid);
+  });
+
+  it('collecting the last bounty on the board wins the run', () => {
+    const run = atTheBoss(1);
+    const lastOne = {...run, bounties: run.bounties.map((b, i) => ({...b, cleared: i > 0}))};
+    expect(RunService.collectBounty(beatBoss(lastOne)).screen).toBe(RunScreen.WON);
   });
 
   it('starts at the bounty board, and taking a bounty draws its map', () => {
@@ -333,6 +361,8 @@ describe('whole runs', () => {
         run = RunService.chooseReward(run, run.rewardChoices![0]);
       } else if (run.screen === RunScreen.REST) {
         run = RunService.rest(run);
+      } else if (run.screen === RunScreen.BOUNTY) {
+        run = RunService.collectBounty(run, run.rewardChoices![0]);
       } else {
         return run;
       }

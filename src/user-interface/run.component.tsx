@@ -4,6 +4,7 @@ import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run
 import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
 import BountyBoard from './bounty-board.component';
+import BountyCleared from './bounty-payout.component';
 import {backdropStyle} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
@@ -212,6 +213,27 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     );
   }
 
+  const bounty = RunService.currentBounty(run);
+  if (run.screen === RunScreen.BOUNTY && bounty) {
+    const arena = RunService.currentNode(run)?.background;
+    return (
+      <div className='run run-panel run-backdrop bounty-cleared' style={backdropStyle(arena)}>
+        {status}
+        <BountyCleared
+          bounty={bounty}
+          background={arena}
+          gold={run.rewardGold ?? bounty.gold}
+          cards={run.rewardChoices ?? []}
+          deckFull={RunService.deckFull(run)}
+          onCollect={(card) => dispatch({type: 'COLLECT_BOUNTY', card})}
+          onManageDeck={() => setRemoving(true)}
+        />
+        {remover('Manage your deck', true)}
+        {deckViewer}
+      </div>
+    );
+  }
+
   if (run.screen === RunScreen.REST) {
     const heal = RunService.restHealAmount(run);
     const canRemove = RunService.canRemoveCard(run);
@@ -270,7 +292,6 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     );
   }
 
-  const bounty = RunService.currentBounty(run);
   if (run.screen === RunScreen.BOARD || !run.map || !bounty) {
     return (
       <div className='run run-panel bounty-board-screen wood-buttons'>
