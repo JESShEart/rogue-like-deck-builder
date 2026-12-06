@@ -37,6 +37,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   raider: {scale: 0.8, shadowX: 55},
   // his back foot is planted well above the front one, so the shadow rises to sit under both
   brute: {shadowX: 90, shadowY: 30, shadowWidth: 1.25},
+  // the robe's hem flares out above the art's bottom edge
+  hexer: {shadowY: 18},
   // a wide stance: the shadow reaches from the back boot to the front one
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
