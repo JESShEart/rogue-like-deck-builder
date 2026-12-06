@@ -57,13 +57,13 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
 
 export default class RunService {
   /** A new run for a hero. An empty name falls back to the hero's default name. */
-  public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultName): IRun {
+  public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultNames[0]): IRun {
     const [map, next] = generateMap(seed);
     return {
       deck: [...hero.deck],
       health: hero.maxHealth,
       heroId: hero.id,
-      heroName: cleanHeroName(name) || hero.defaultName,
+      heroName: cleanHeroName(name) || hero.defaultNames[0],
       map,
       maxHealth: hero.maxHealth,
       path: [],

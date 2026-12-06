@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {HEROES, IHero} from '../engine/data/Heroes';
+import {HEROES, IHero, randomDefaultName} from '../engine/data/Heroes';
 import {cleanHeroName, HERO_NAME_MAX_LENGTH} from '../engine/run/RunService';
 import DeckViewer from './deck-viewer.component';
 import {HERO_ART} from './heroArt';
@@ -16,13 +16,13 @@ interface IProps {
 /** Pick a hero, see their starting deck, and name them. */
 export default function NewGame({slot, onStart, onBack}: IProps) {
   const [hero, setHero] = useState(HEROES[0]);
-  const [name, setName] = useState(HEROES[0].defaultName);
+  const [name, setName] = useState(() => randomDefaultName(HEROES[0]));
   const cleaned = cleanHeroName(name);
 
   const chooseHero = (next: IHero) => {
     clickSound();
-    // keep a name the player typed, but swap a default name for the new hero's
-    if (name === hero.defaultName) { setName(next.defaultName); }
+    // keep a name the player typed; swap a default (or an emptied field) for one of the new hero's names
+    if (!cleaned || hero.defaultNames.includes(name)) { setName(randomDefaultName(next, name)); }
     setHero(next);
   };
 
