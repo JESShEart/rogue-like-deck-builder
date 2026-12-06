@@ -29,7 +29,7 @@ interface IProps {
   finishLabel?: string;
   /** Shown in the top bar, such as the encounter's name. */
   title?: React.ReactNode;
-  /** Background id from the map node (see data/Backgrounds). Without one the battle shows the star art. */
+  /** Background id from the map node (see data/Backgrounds). Without one the battle shows the field. */
   background?: string;
   /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
