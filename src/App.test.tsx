@@ -25,8 +25,11 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
   expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×5');
   const nameField = screen.getByRole('textbox', {name: /Hero name/}) as HTMLInputElement;
-  expect(nameField.value).toBe('Phoenix');
+  expect(nameField.value).toBe('Fiona');
   expect(nameField.maxLength).toBe(16);
+  // picking another hero swaps in their default name
+  fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
+  expect(nameField.value).toBe('Rowan');
   fireEvent.change(nameField, {target: {value: '   '}});
   expect((screen.getByRole('button', {name: /Start run/}) as HTMLButtonElement).disabled).toBe(true);
   fireEvent.change(nameField, {target: {value: '  Ada  '}});
@@ -35,6 +38,8 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   expect(screen.getByText('Choose your path')).toBeTruthy();
   const saved = readSlot(1);
   expect(saved.kind === 'saved' && saved.run.heroName).toBe('Ada');
+  expect(saved.kind === 'saved' && saved.run.heroId).toBe('rogue');
+  expect(screen.getByRole('img', {name: 'Ada'})).toBeTruthy();
 
   fireEvent.click(screen.getAllByRole('button', {name: /Battle, floor 1/})[0]);
   expect(screen.getByText('End Turn')).toBeTruthy();
