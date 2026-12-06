@@ -35,8 +35,10 @@ export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name
 const FIT: {[id: string]: Partial<IArtFit>} = {
   // crouched and broad, so at full height he towers over the hero; his feet are spread to the right
   raider: {scale: 0.8, shadowX: 55},
-  brute: {shadowX: 60},
-  warlord: {shadowX: 26},
+  // his back foot is planted well above the front one, so the shadow rises to sit under both
+  brute: {shadowX: 90, shadowY: 30, shadowWidth: 1.25},
+  // a wide stance: the shadow reaches from the back boot to the front one
+  warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
   overlord: {scale: 1.12, shadowX: 18, shadowWidth: 1.1},
 };
