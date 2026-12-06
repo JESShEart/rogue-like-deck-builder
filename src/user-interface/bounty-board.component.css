@@ -22,8 +22,8 @@
   color: #fbe9c6;
 }
 
-/* the title is carved into the board's top rail */
-.run-panel.bounty-board-screen h1 {
+/* the screen's title, on the board's top rail; a painted sign can take its place here */
+.run-panel.bounty-board-screen h1.bounty-board-sign {
   margin: 66px 0 0;
   font-size: 44px;
   color: #f6e7c4;

@@ -82,7 +82,7 @@
 }
 
 .run-panel .reward-gold {
-  margin: 8px 0 0;
+  margin: 28px 0 0;
   font-weight: bold;
   text-shadow: 0 2px 4px black;
 }
@@ -404,4 +404,9 @@
     0%, 100% { opacity: 0; }
     15%, 75% { opacity: 1; }
   }
+}
+
+/* the reward screen's header lines get room to breathe: what the fight paid, then the choice */
+.run-panel.run-reward-screen h2 {
+  margin-top: 20px;
 }
