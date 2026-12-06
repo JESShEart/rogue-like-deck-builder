@@ -3,6 +3,9 @@ import {IArtFit, NO_FIT} from './artFit';
 import fighter from './hero-fighter.webp';
 import rogue from './hero-rogue.webp';
 import sorceress from './hero-sorceress.webp';
+import fighterDamaged from './hero-fighter-damaged.webp';
+import rogueDamaged from './hero-rogue-damaged.webp';
+import sorceressDamaged from './hero-sorceress-damaged.webp';
 
 /** Full-body art for each hero id, used on hero select, the map and in battle. */
 export const HERO_ART: {[heroId: string]: string} = {
@@ -11,8 +14,38 @@ export const HERO_ART: {[heroId: string]: string} = {
   sorceress,
 };
 
+/**
+ * Each hero's most beaten-up look, drawn to line up with their usual art (same size and
+ * framing), shown in battle and on the map once their health is low.
+ */
+export const HERO_DAMAGED_ART: {[heroId: string]: string} = {
+  fighter: fighterDamaged,
+  rogue: rogueDamaged,
+  sorceress: sorceressDamaged,
+};
+
+/** At or below this share of max health a hero shows their damaged art. */
+export const LOW_HEALTH_FRACTION = 0.3;
+
+export const isLowHealth = (health: number, maxHealth: number): boolean =>
+  maxHealth > 0 && health <= maxHealth * LOW_HEALTH_FRACTION;
+
 /** Art for a hero id, falling back to the fighter for an id with no art. */
 export const heroArt = (heroId: string | undefined): string => (heroId && HERO_ART[heroId]) || fighter;
+
+/** The hero id an art file belongs to, clean or damaged. */
+const heroIdOf = (art: string): string | undefined =>
+  Object.keys(HERO_ART).find((id) => HERO_ART[id] === art || HERO_DAMAGED_ART[id] === art);
+
+/**
+ * A hero's art as their health stands: the damaged look at low health, otherwise their usual art.
+ * Takes either of the hero's arts, such as the usual art a battle is given; art of no hero is returned as it is.
+ */
+export const artAtHealth = (art: string, health: number, maxHealth: number): string => {
+  const heroId = heroIdOf(art);
+  if (!heroId) { return art; }
+  return isLowHealth(health, maxHealth) ? HERO_DAMAGED_ART[heroId] : HERO_ART[heroId];
+};
 
 /** Art that needs tuning, by hero id; see IArtFit. */
 const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
@@ -22,7 +55,7 @@ const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
 
 /** How to draw a hero's art, found by the art itself, which is what a battle is given. */
 export const heroFit = (art: string): IArtFit => {
-  const heroId = Object.keys(HERO_ART).find((id) => HERO_ART[id] === art);
+  const heroId = heroIdOf(art);
   return {...NO_FIT, ...(heroId && HERO_FIT[heroId])};
 };
 

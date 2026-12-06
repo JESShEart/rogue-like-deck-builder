@@ -9,7 +9,9 @@ import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
 import {enemyArt, enemyFit, enemyFlies, enemyIsLarge} from './enemyArt';
 import {fitStyle} from './artFit';
-import {heroArt, heroFit} from './heroArt';
+import {artAtHealth, heroArt, heroFit} from './heroArt';
+import {useArtFade} from './artFade';
+import './art-fade.css';
 import {intentParts} from './intentParts';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
@@ -114,7 +116,9 @@ export default function CharacterComponent(
   if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
-  const src = isEnemy ? enemyArt(character.name) : art ?? heroArt(undefined);
+  // a hero at low health shows their damaged art
+  const src = isEnemy ? enemyArt(character.name) : artAtHealth(art ?? heroArt(undefined), character.health, character.maxHealth);
+  const fade = useArtFade(src);
   return (
     <div
       className={classes.join(' ')}
@@ -171,6 +175,18 @@ export default function CharacterComponent(
           alt={character.name}
           draggable={false}
         />
+        {fade && (
+          // the art shown before, fading out over the new one; it moves with the same motion
+          <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
+            <img
+              key={motion ? `${effectKey}-${motion}` : 'still'}
+              className={motion ? `motion-${motion}` : undefined}
+              src={fade.from}
+              alt=''
+              draggable={false}
+            />
+          </span>
+        )}
         {renderEffect(character, effect)}
       </div>
     </div>
