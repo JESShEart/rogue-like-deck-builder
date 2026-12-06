@@ -161,8 +161,18 @@
   filter: grayscale(1) brightness(0.8);
 }
 
+/*
+ * Without motion the panel still waits a moment before it hides. Tabbing from
+ * the button to the slider blurs the button a frame before the slider takes
+ * focus, and a panel that hid at once in between would take the slider's
+ * focus with it, dropping keyboard focus back to the page.
+ */
 @media (prefers-reduced-motion: reduce) {
-  .music-volume-panel,
+  .music-volume-panel {
+    transform: translate(-50%, 0);
+    transition: visibility 0s linear 150ms;
+  }
+
   .music-control:hover .music-volume-panel,
   .music-control:has(:focus-visible) .music-volume-panel {
     transform: translate(-50%, 0);
