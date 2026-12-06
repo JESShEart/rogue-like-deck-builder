@@ -1,4 +1,4 @@
-import {IEffect} from './IEffect';
+import {ICardEffect} from './IEffect';
 import IIdentified from './IIdentified';
 
 export enum CardType {
@@ -11,7 +11,7 @@ export interface ITargetedCard {
   readonly name: string;
   readonly cost: number;
   readonly cardType: CardType.TARGETED;
-  readonly effectList: IEffect[];
+  readonly effectList: ICardEffect[];
 }
 
 /** A card played without choosing a target. Its effects that need a target apply to the hero. */
@@ -19,7 +19,7 @@ export interface IUnTargetedCard {
   readonly name: string;
   readonly cost: number;
   readonly cardType: CardType.UN_TARGETED;
-  readonly effectList: IEffect[];
+  readonly effectList: ICardEffect[];
 }
 
 /** How hard a card is to come by. Common cards leave it out. */

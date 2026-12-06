@@ -14,4 +14,12 @@ describe('intent parts', () => {
     const sting = stinger.intents![0];
     expect(intentParts(sting, as(stinger)).map((p) => p.kind)).toEqual(['attack', 'status-poison']);
   });
+
+  it('shows a summon as how many come', () => {
+    const callTheSwarm = overlord.intents!.find((i) => i.name === 'Call the Swarm')!;
+    expect(intentParts(callTheSwarm, as(overlord))).toEqual([
+      {icon: 'summon', amount: 2, kind: 'summon', times: 1},
+      {icon: 'block', amount: 8, kind: 'block', times: 1},
+    ]);
+  });
 });

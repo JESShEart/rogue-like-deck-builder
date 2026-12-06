@@ -6,7 +6,9 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  width: 340px;
+  /* the slot's width, as a token so an enemy can slide in or out from it */
+  --slot-width: 340px;
+  width: var(--slot-width);
   height: 590px;
   text-align: center;
   color: white;
@@ -15,12 +17,17 @@
 }
 
 .character-hero {
-  width: 360px;
+  --slot-width: 360px;
 }
 
-/* an elite or boss fights alone, so it has room for wide art */
+/* an elite or boss has room for wide art */
 .character-large {
-  width: 480px;
+  --slot-width: 480px;
+}
+
+/* beside a large enemy, a small one takes a narrower slot, so a boss and two of them fit like three enemies */
+.enemy-zone:has(.character-large) .character-small {
+  --slot-width: 270px;
 }
 
 .character-info {
@@ -79,6 +86,7 @@
 .intent-attack { color: #ff8a80; }
 .intent-block { color: #90caf9; }
 .intent-heal { color: #a5d6a7; }
+.intent-summon { color: #ffd180; }
 .intent-status-weak { color: #cfd8dc; }
 .intent-status-vulnerable { color: #ffab91; }
 .intent-status-poison { color: #c5e1a5; }
@@ -132,6 +140,7 @@
 .status-poison { color: #aed581; }
 .status-blast { color: #ffb74d; }
 .status-sharpen { color: #e0e0e0; }
+.tag-tethered { color: #ffd180; }
 
 .portrait {
   position: relative;
@@ -220,6 +229,35 @@
 .character.defeated {
   filter: grayscale(1);
   opacity: 0.35;
+}
+
+/*
+ * A defeated enemy greys out, then fades away while its slot closes, so the
+ * others glide together. A summoned enemy's slot opens as it fades in. Neither
+ * holds up the fight. The negative margin takes back the row's gap beside it.
+ */
+.character-enemy.arriving {
+  animation: enemy-arrive 0.6s ease-out;
+}
+
+/* after .arriving, so a summoned enemy that falls leaves too */
+.character-enemy.leaving {
+  pointer-events: none;
+  animation: enemy-leave 0.6s ease-in-out 0.6s forwards;
+}
+
+@keyframes enemy-leave {
+  to { width: 0; margin-right: -16px; opacity: 0; visibility: hidden; }
+}
+
+@keyframes enemy-arrive {
+  from { width: 0; margin-right: -16px; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* no sliding: the defeated are simply gone once they have greyed out */
+  .character-enemy.arriving { animation: none; }
+  .character-enemy.leaving { animation: enemy-leave 1ms 0.6s forwards; }
 }
 
 /*

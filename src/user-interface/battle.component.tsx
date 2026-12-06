@@ -117,6 +117,10 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     ? sourceOf(battle.effectQueue.find((effect) => effect.startsAction && sourceOf(effect) !== actingId))
     : undefined;
   const planCue = (id: number) => (id === actingId ? 'acting' : id === nextId ? 'next' : undefined);
+  const summonerOf = (id: number) => {
+    const character = battle.characterMap[id];
+    return 'boundTo' in character && character.boundTo !== undefined ? battle.characterMap[character.boundTo] : undefined;
+  };
   const renderCharacter = (id: number) => (
     <CharacterComponent
       key={id}
@@ -130,6 +134,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       incoming={id === battle.hero ? incoming : undefined}
       planCue={id === battle.hero ? undefined : planCue(id)}
       nextIntent={battle.foresight && id !== battle.hero ? BattleService.nextIntent(battle, battle.characterMap[id]) : undefined}
+      summoner={summonerOf(id)}
     />
   );
 

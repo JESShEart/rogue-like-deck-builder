@@ -31,6 +31,11 @@ const LARGE = new Set(['warlord', 'overlord']);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
+/** Small enemies, such as the boss's summoned Cogwisps: beside a large enemy they take a narrower slot, so the row still fits. */
+const SMALL = new Set(['cogwisp']);
+
+export const enemyIsSmall = (name: string): boolean => SMALL.has(enemyArtId(name));
+
 /** Art that needs tuning; see IArtFit. */
 const FIT: {[id: string]: Partial<IArtFit>} = {
   // standing tall with his feet apart, the front boot to the right

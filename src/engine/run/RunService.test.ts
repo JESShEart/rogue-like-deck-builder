@@ -15,7 +15,8 @@ import RunService, {
   cleanHeroName, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies,
 } from './RunService';
 import {findHero, HEROES} from '../data/Heroes';
-import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {MAX_ENEMIES} from '../battle/BattleService';
 import {cogwisp, raider} from '../data/Enemies';
 
 const firstOfType = (run: IRun, type: NodeType) =>
@@ -59,7 +60,12 @@ export const autoBattle = (state: IBattleHistory): IBattleHistory => {
         state = BattleHistoryService.endTurn(state);
         continue;
       }
+      // bound minions leave with their summoner, so go for the summoner
       const enemies = battle.enemyList.filter((id) => battle.characterMap[id].health > 0)
+        .filter((id, _, alive) => {
+          const c = battle.characterMap[id];
+          return !('boundTo' in c && c.boundTo !== undefined && alive.includes(c.boundTo));
+        })
         .sort((a, b) => battle.characterMap[a].health - battle.characterMap[b].health);
       const targetId = battle.cardMap[cardId].cardType === CardType.TARGETED ? enemies[0] : battle.hero;
       state = BattleHistoryService.playCard(state, cardId, targetId);

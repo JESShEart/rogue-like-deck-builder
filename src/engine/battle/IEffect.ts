@@ -1,3 +1,4 @@
+import {IEnemyCharacter} from './ICharacter';
 import {StatusType} from './IStatus';
 
 export enum EffectType {
@@ -10,6 +11,8 @@ export enum EffectType {
   APPLY_STATUS,
   /** Reveals each enemy's plan for the turn after this one, for the rest of the fight. */
   FORESIGHT,
+  /** An enemy calls more enemies into the fight. */
+  SUMMON,
 }
 
 /** Damage that grows with something in the fight, worked out when the card is played. */
@@ -61,12 +64,32 @@ export interface IStatusEffect {
   readonly allEnemies?: boolean;
 }
 
+/**
+ * An enemy move that brings more enemies into the fight, as many as there is
+ * room for (see MAX_ENEMIES). The newcomers act from the next turn on.
+ */
+export interface ISummonEffect {
+  readonly effectType: EffectType.SUMMON;
+  /** Who is called in. */
+  readonly enemy: IEnemyCharacter;
+  /** How many at most. */
+  readonly amount: number;
+  /** Set when queued: the enemy doing the summoning. */
+  readonly sourceId?: number;
+  /** The newcomers are bound to their summoner: they leave the fight when it falls, instead of fighting on. */
+  readonly boundToSummoner?: boolean;
+}
+
 export type IEffect = (
   IUnTargetedEffect |
   ITargetedEffect |
   ITargetedAmountEffect |
-  IStatusEffect
+  IStatusEffect |
+  ISummonEffect
 ) & {
   /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
   readonly startsAction?: boolean;
 };
+
+/** What a card can do: anything but summon, which only enemies do. */
+export type ICardEffect = Exclude<IEffect, {readonly effectType: EffectType.SUMMON}>;
