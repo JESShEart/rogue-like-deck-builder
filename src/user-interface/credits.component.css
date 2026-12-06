@@ -1,7 +1,7 @@
 /*
- * The credits button sits just left of the music button, in the title screen's
- * top right corner. It's only on the title screen; once a game starts, the
- * corner is the music button's alone. Its round shape, hover, press and focus
+ * The credits button sits left of the full screen and music buttons, in the
+ * title screen's top right corner. It's only on the title screen; once a game
+ * starts, the corner is theirs alone. Its round shape, hover, press and focus
  * come from GameButton's icon variant.
  */
 .credits-control {
@@ -9,6 +9,11 @@
   top: 16px;
   right: 72px;
   z-index: 40;
+}
+
+/* the full screen button is left out where the browser has none, so only then does credits move over for it */
+.stage:has(.fullscreen-control) .credits-control {
+  right: 128px;
 }
 
 /* Above the title screen, with everything behind it inert while it's open (useModal). */

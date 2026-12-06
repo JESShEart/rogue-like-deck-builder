@@ -6,6 +6,7 @@ import {IRun} from './engine/run/IRun';
 import RunService from './engine/run/RunService';
 import {enableSoundOnFirstGesture} from './user-interface/sound';
 import CreditsControl from './user-interface/credits.component';
+import FullscreenControl from './user-interface/fullscreen-control.component';
 import GameStage from './user-interface/game-stage.component';
 import MusicControl from './user-interface/music-control.component';
 import {playMusic} from './user-interface/music';
@@ -89,7 +90,8 @@ export default function App() {
   return (
     <GameStage>
       <Screens/>
-      {/* after every screen, so Tab reaches it last, and above every overlay, so it always works */}
+      {/* after every screen, so Tab reaches the corner last, left to right, and above every overlay, so they always work */}
+      <FullscreenControl/>
       <MusicControl/>
       <TooltipLayer/>
     </GameStage>
