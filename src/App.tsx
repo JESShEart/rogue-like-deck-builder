@@ -4,6 +4,7 @@ import {IHero} from './engine/data/Heroes';
 import {IRun} from './engine/run/IRun';
 import RunService from './engine/run/RunService';
 import {enableSoundOnFirstGesture} from './user-interface/sound';
+import CreditsControl from './user-interface/credits.component';
 import GameStage from './user-interface/game-stage.component';
 import MusicControl from './user-interface/music-control.component';
 import {playMusic} from './user-interface/music';
@@ -82,6 +83,7 @@ export default function App() {
     <GameStage>
       <Screens/>
       <MusicControl/>
+      <CreditsControl/>
       <TooltipLayer/>
     </GameStage>
   );
