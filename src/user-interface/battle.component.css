@@ -93,14 +93,32 @@
   color: #888;
 }
 
+/*
+ * The draw and discard piles each hold a half of the plate, and each count sits
+ * in a slot two digits wide (a deck holds at most 40 cards) with digits all one
+ * width, so neither the icons nor the numbers move as the counts change.
+ */
 .pile-counts {
-  display: flex;
-  justify-content: space-around;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  justify-items: center;
   padding: 6px 12px;
   border-radius: 12px;
   background: rgba(10, 16, 24, 0.82);
   border: 1px solid rgba(255, 255, 255, 0.25);
   font-size: 20px;
+}
+
+.pile-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pile-count-number {
+  min-width: 2ch;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
 }
 
 .outcome {
