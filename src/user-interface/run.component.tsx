@@ -3,6 +3,7 @@ import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
+import BountyBoard from './bounty-board.component';
 import {backdropStyle} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
@@ -102,7 +103,9 @@ function RunStatus({run, onViewDeck, onExit, healPop}: IStatusProps) {
       <GameButton size='small' className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </GameButton>
-      <span>Stage {run.path.length}/{run.map.floors.length}</span>
+      {run.map
+        ? <span>Stage {run.path.length}/{run.map.floors.length}</span>
+        : <span>Bounties {run.bounties.filter((b) => b.cleared).length}/{run.bounties.length}</span>}
       <GameButton size='small' className='run-exit-button' onClick={() => { clickSound(); onExit(); }}>Save &amp; quit</GameButton>
     </div>
   );
@@ -247,11 +250,11 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         className={`run run-panel run-backdrop ${won ? 'run-won' : 'run-lost'}`}
         style={won ? undefined : backdropStyle(RunService.currentNode(run)?.background)}
       >
-        <h1>{won ? 'You defeated the Overlord!' : 'Your run is over'}</h1>
+        <h1>{won ? 'Every bounty is cleared!' : 'Your run is over'}</h1>
         <p>
           {won
-            ? `You won with ${run.health}/${run.maxHealth} HP and a deck of ${run.deck.length} cards.`
-            : `You fell at stage ${run.path.length} of ${run.map.floors.length}.`}
+            ? `You won with ${run.gold} gold and a deck of ${run.deck.length} cards.`
+            : `You fell at stage ${run.path.length} of ${run.map?.floors.length ?? 0}.`}
         </p>
         {won && run.message && <p className='run-message'>{run.message}</p>}
         <div className='run-end-buttons'>
@@ -267,15 +270,29 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     );
   }
 
+  const bounty = RunService.currentBounty(run);
+  if (run.screen === RunScreen.BOARD || !run.map || !bounty) {
+    return (
+      <div className='run run-panel bounty-board-screen wood-buttons'>
+        {status}
+        <h1>Bounty board</h1>
+        {run.message && <p className='run-message'>{run.message}</p>}
+        <BountyBoard run={run} onChoose={(bountyId) => dispatch({type: 'CHOOSE_BOUNTY', bountyId})}/>
+        {deckViewer}
+      </div>
+    );
+  }
+
+  const map = run.map;
   return (
     <div className='run run-panel run-map-screen'>
       <MapHero run={run} healPop={healPop}/>
       {status}
-      <BossPortrait background={run.map.floors[run.map.floors.length - 1][0]?.background}/>
+      <BossPortrait boss={bounty.boss} background={map.floors[map.floors.length - 1][0]?.background}/>
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}
       <MapComponent
-        map={run.map}
+        map={map}
         path={run.path}
         available={RunService.availableNodes(run)}
         onChoose={(nodeId) => dispatch({type: 'CHOOSE_NODE', nodeId})}

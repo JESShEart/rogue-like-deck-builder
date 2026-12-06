@@ -1,4 +1,6 @@
+import {huntingRun} from '../run/testRuns';
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, strike} from '../data/Cards';
+import {BOUNTIES} from '../data/Bounties';
 import {HEROES} from '../data/Heroes';
 import {NodeType, RunScreen} from '../run/IRun';
 import RunService from '../run/RunService';
@@ -12,7 +14,7 @@ describe('save format', () => {
   });
 
   it('round-trips a run through JSON', () => {
-    const run = {...RunService.create(7, HEROES[0], 'Ada'), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
+    const run = {...huntingRun(7, HEROES[0], 'Ada'), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
     const loaded = roundTrip(toSave(run, 1234))!;
     expect(loaded.savedAt).toBe(1234);
     expect(loaded.run).toEqual(run);
@@ -21,19 +23,19 @@ describe('save format', () => {
   });
 
   it('stores cards by name and the version number', () => {
-    const save = toSave(RunService.create(1), 0);
+    const save = toSave(huntingRun(1), 0);
     expect(save.version).toBe(SAVE_VERSION);
     expect(save.run.deck).toContain('Strike');
   });
 
   it('drops cards that no longer exist', () => {
-    const save = toSave(RunService.create(1), 0);
+    const save = toSave(huntingRun(1), 0);
     const loaded = roundTrip({...save, run: {...save.run, deck: [...save.run.deck, 'Retired Card']}})!;
     expect(loaded.run.deck).toHaveLength(10);
   });
 
   it('refuses broken data and saves from a newer game version', () => {
-    const save = toSave(RunService.create(1), 0);
+    const save = toSave(huntingRun(1), 0);
     expect(fromSave(undefined)).toBeUndefined();
     expect(fromSave('nonsense')).toBeUndefined();
     expect(roundTrip({...save, version: SAVE_VERSION + 1})).toBeUndefined();
@@ -44,25 +46,26 @@ describe('save format', () => {
   });
 
   it('summarizes a run for its save slot', () => {
-    const run = {...RunService.create(1, HEROES[0], 'Ada'), gold: 35, health: 40, path: ['0-0', '1-1']};
+    const run = {...huntingRun(1, HEROES[0], 'Ada'), gold: 35, health: 40, path: ['0-0', '1-1']};
     expect(summarize(run)).toEqual({
-      deckSize: 10, floor: 2, floors: run.map.floors.length, gold: 35, health: 40,
+      bounties: 3, bountiesCleared: 0, bountyBoss: 'The Overlord',
+      deckSize: 10, floor: 2, floors: run.map!.floors.length, gold: 35, health: 40,
       heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 80, screen: RunScreen.MAP,
     });
   });
 
   it('gives a version 1 save backgrounds for its fights, the same each time it loads', () => {
-    const save = toSave(RunService.create(4), 0);
-    const floors = save.run.map.floors.map((floor) => floor.map((node) => ({...node, background: undefined})));
+    const save = toSave(huntingRun(4), 0);
+    const floors = save.run.map!.floors.map((floor) => floor.map((node) => ({...node, background: undefined})));
     const v1 = {...save, run: {...save.run, map: {floors}}, version: 1};
     const loaded = roundTrip(v1)!;
-    const fights = loaded.run.map.floors.flat().filter((n) => n.type !== NodeType.REST);
+    const fights = loaded.run.map!.floors.flat().filter((n) => n.type !== NodeType.REST);
     expect(fights.every((n) => n.background)).toBe(true);
-    expect(roundTrip(v1)!.run.map).toEqual(loaded.run.map);
+    expect(roundTrip(v1)!.run.map!).toEqual(loaded.run.map!);
   });
 
   it('moves a battle robot run from an older save to the fighter, keeping its name', () => {
-    const save = toSave(RunService.create(4, HEROES[0], 'Phoenix'), 0);
+    const save = toSave(huntingRun(4, HEROES[0], 'Phoenix'), 0);
     const loaded = roundTrip({...save, run: {...save.run, heroId: 'phoenix'}, version: 2})!;
     expect(loaded.run.heroId).toBe('fighter');
     expect(loaded.run.heroName).toBe('Phoenix');
@@ -70,16 +73,54 @@ describe('save format', () => {
   });
 
   it('carries a run saved in a drone swarm over to the cogwisp swarm', () => {
-    const save = toSave(RunService.create(4), 0);
+    const save = toSave(huntingRun(4), 0);
     const loaded = roundTrip({...save, run: {...save.run, encounterName: 'Drone swarm'}, version: 3})!;
     expect(loaded.run.encounterName).toBe('Cogwisp swarm');
     expect(roundTrip({...save, run: {...save.run, encounterName: 'Ambush'}, version: 3})!.run.encounterName).toBe('Ambush');
   });
 
   it('gives a run from before gold an empty purse', () => {
-    const save = toSave(RunService.create(4), 0);
+    const save = toSave(huntingRun(4), 0);
     const before = {...save.run, gold: undefined};
     expect(roundTrip({...save, run: before, version: 4})!.run.gold).toBe(0);
     expect(roundTrip({...save, run: before})).toBeUndefined();
+  });
+
+  it('sums up a run at the board', () => {
+    const run = RunService.create(1);
+    const bounties = run.bounties.map((b, i) => ({...b, cleared: i < 2}));
+    expect(summarize({...run, bounties})).toMatchObject({bounties: 3, bountiesCleared: 2, bountyBoss: undefined, floors: 0});
+  });
+
+  it('round-trips a run at the board, which has no map', () => {
+    const run = RunService.create(3, HEROES[1], 'Rowan');
+    expect(roundTrip(toSave(run, 0))!.run).toEqual(run);
+  });
+
+  it('refuses a run away from the board without a bounty or a map', () => {
+    const save = toSave(huntingRun(3), 0);
+    expect(roundTrip({...save, run: {...save.run, bountyId: 'nowhere'}})).toBeUndefined();
+    expect(roundTrip({...save, run: {...save.run, map: undefined}})).toBeUndefined();
+    expect(roundTrip({...save, run: {...save.run, bounties: [{id: 'nowhere', cleared: false}]}})).toBeUndefined();
+  });
+
+  it('puts a run from before the bounty board on the first bounty', () => {
+    const save = toSave(huntingRun(4), 0);
+    const v5 = {...save.run, bounties: undefined, bountyId: undefined};
+    const loaded = roundTrip({...save, run: v5, version: 5})!.run;
+    expect(loaded.bountyId).toBe(BOUNTIES[0].id);
+    expect(loaded.bounties.map((b) => b.cleared)).toEqual([false, false, false]);
+    expect(loaded.map).toEqual(save.run.map);
+    expect(loaded.screen).toBe(RunScreen.MAP);
+  });
+
+  it('brings a run that beat the Overlord before the board back to it, rested, with one bounty cleared', () => {
+    const save = toSave({...huntingRun(4), health: 12}, 0);
+    const v5 = {...save.run, bounties: undefined, bountyId: undefined};
+    const loaded = roundTrip({...save, run: {...v5, screen: RunScreen.WON}, version: 5})!.run;
+    expect(loaded.screen).toBe(RunScreen.BOARD);
+    expect(loaded.bounties.map((b) => b.cleared)).toEqual([true, false, false]);
+    expect(loaded.health).toBe(loaded.maxHealth);
+    expect(loaded.map).toBeUndefined();
   });
 });

@@ -1,3 +1,5 @@
+import {BOUNTIES} from '../data/Bounties';
+import {huntingRun} from './testRuns';
 import BattleHistoryService from '../battle/BattleHistoryService';
 import BattleTesterService from '../battle/BattleTesterService';
 import {BattleOutcome, Phase} from '../battle/IBattle';
@@ -21,7 +23,7 @@ import {MAX_ENEMIES} from '../battle/BattleService';
 import {cogwisp, raider} from '../data/Enemies';
 
 const firstOfType = (run: IRun, type: NodeType) =>
-  run.map.floors.flat().find((n) => n.type === type)!;
+  run.map!.floors.flat().find((n) => n.type === type)!;
 
 /** Puts the player on a node directly, for setting up tests. */
 const standOn = (run: IRun, nodeId: string): IRun => ({...run, currentNodeId: nodeId, screen: RunScreen.MAP});
@@ -77,22 +79,22 @@ export const autoBattle = (state: IBattleHistory): IBattleHistory => {
 
 describe('RunService', () => {
   it('starts on the map with the starter deck and full health', () => {
-    const run = RunService.create(1);
+    const run = huntingRun(1);
     expect(run.screen).toBe(RunScreen.MAP);
     expect(run.deck).toEqual(STARTER_DECK);
     expect(run.health).toBe(HERO_HEALTH);
-    expect(RunService.availableNodes(run)).toEqual(run.map.floors[0]);
+    expect(RunService.availableNodes(run)).toEqual(run.map!.floors[0]);
   });
 
   it('only lets the player move along a path', () => {
-    const run = RunService.create(1);
-    const farAway = run.map.floors[3][0].id;
+    const run = huntingRun(1);
+    const farAway = run.map!.floors[3][0].id;
     expect(RunService.chooseNode(run, farAway)).toBe(run);
   });
 
   it('starts a fight on a battle node, with the run deck and health', () => {
-    const run = {...RunService.create(1), health: 50};
-    const node = run.map.floors[0][0];
+    const run = {...huntingRun(1), health: 50};
+    const node = run.map!.floors[0][0];
     const fighting = RunService.chooseNode(run, node.id);
     expect(fighting.screen).toBe(RunScreen.BATTLE);
     expect(fighting.currentNodeId).toBe(node.id);
@@ -109,9 +111,9 @@ describe('RunService', () => {
   });
 
   const atRest = (health: number) => {
-    const run = RunService.create(1);
+    const run = huntingRun(1);
     const rest = firstOfType(run, NodeType.REST);
-    const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
+    const before = run.map!.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
     return RunService.chooseNode({...standOn(run, before.id), health}, rest.id);
   };
 
@@ -153,7 +155,7 @@ describe('RunService', () => {
   });
 
   it('after beating the boss, removes as many cards as the player likes, down to the minimum', () => {
-    let run = {...RunService.create(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
+    let run = {...huntingRun(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
     run = RunService.removeCard(run, 'Strike');
     expect(run.screen).toBe(RunScreen.WON);
     run = RunService.removeCard(run, 'Defend');
@@ -163,7 +165,7 @@ describe('RunService', () => {
 
   it(`won't take a reward into a ${MAX_DECK_SIZE} card deck until a card is removed`, () => {
     const full = Array.from({length: MAX_DECK_SIZE}, (_, i) => STARTER_DECK[i % STARTER_DECK.length]);
-    const run = {...RunService.create(1), deck: full, rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
+    const run = {...huntingRun(1), deck: full, rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
     expect(RunService.deckFull(run)).toBe(true);
     expect(RunService.chooseReward(run, REWARD_POOL[0])).toBe(run);
     const trimmed = RunService.removeCard(run, 'Strike');
@@ -175,15 +177,15 @@ describe('RunService', () => {
   });
 
   it('elite and boss nodes use their own encounters', () => {
-    const run = RunService.create(3);
-    const boss = run.map.floors[run.map.floors.length - 1][0];
-    const lastRest = run.map.floors[run.map.floors.length - 2][0];
+    const run = huntingRun(3);
+    const boss = run.map!.floors[run.map!.floors.length - 1][0];
+    const lastRest = run.map!.floors[run.map!.floors.length - 2][0];
     const atBoss = RunService.chooseNode(standOn(run, lastRest.id), boss.id);
     expect(atBoss.encounterName).toBe('The Overlord');
   });
 
   it('after a won fight the hero keeps their health and picks one of three cards', () => {
-    let run = RunService.chooseNode(RunService.create(2), RunService.create(2).map.floors[0][0].id);
+    let run = RunService.chooseNode(huntingRun(2), huntingRun(2).map!.floors[0][0].id);
     const end = autoBattle(RunService.createBattle(run));
     expect(end.battle.outcome).toBe(BattleOutcome.WON);
     run = RunService.finishBattle(run, end.battle);
@@ -220,8 +222,8 @@ describe('RunService', () => {
   });
 
   it('gives each hero their own starting deck and health', () => {
-    expect(HEROES.map((hero) => RunService.create(1, hero).maxHealth)).toEqual([80, 70, 65]);
-    const names = (heroId: string) => new Set(RunService.create(1, findHero(heroId)!).deck.map((card) => card.name));
+    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65]);
+    const names = (heroId: string) => new Set(huntingRun(1, findHero(heroId)!).deck.map((card) => card.name));
     expect(names('fighter')).toEqual(new Set(['Strike', 'Defend', 'Sunder', 'Shield Slam']));
     expect(names('rogue')).toEqual(new Set(['Shoot', 'Evade', 'Twin Shot', 'Poison Arrow']));
     expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
@@ -229,7 +231,7 @@ describe('RunService', () => {
 
   it('a reward can be skipped for a little gold, and a card that was not offered is refused', () => {
     const run: IRun = {
-      ...RunService.create(1), gold: 40, rewardChoices: [REWARD_POOL[0]], rewardGold: 12, screen: RunScreen.REWARD,
+      ...huntingRun(1), gold: 40, rewardChoices: [REWARD_POOL[0]], rewardGold: 12, screen: RunScreen.REWARD,
     };
     const skipped = RunService.chooseReward(run);
     expect(skipped.deck).toHaveLength(STARTER_DECK.length);
@@ -240,12 +242,12 @@ describe('RunService', () => {
   });
 
   it('starts with an empty purse, and every won fight pays gold, elites more', () => {
-    expect(RunService.create(1).gold).toBe(0);
+    expect(huntingRun(1).gold).toBe(0);
     const paid = (type: NodeType, seed: number) => {
-      const run = RunService.create(seed);
-      const node = run.map.floors.flat().find((n) => n.type === type);
+      const run = huntingRun(seed);
+      const node = run.map!.floors.flat().find((n) => n.type === type);
       if (!node) { return undefined; }
-      const encounterName = encounterPool(node)[0].name;
+      const encounterName = encounterPool(node, BOUNTIES[0])[0].name;
       const fighting: IRun = {...run, battleSeed: 1, currentNodeId: node.id, encounterName, screen: RunScreen.BATTLE};
       const {battle} = RunService.createBattle(fighting);
       const won = RunService.finishBattle({...fighting, gold: 5}, {...battle, outcome: BattleOutcome.WON});
@@ -264,27 +266,62 @@ describe('RunService', () => {
   });
 
   it('losing a fight ends the run', () => {
-    const run = RunService.chooseNode(RunService.create(1), RunService.create(1).map.floors[0][0].id);
+    const run = RunService.chooseNode(huntingRun(1), huntingRun(1).map!.floors[0][0].id);
     const {battle} = RunService.createBattle(run);
     const lost = {...battle, outcome: BattleOutcome.LOST};
     expect(RunService.finishBattle(run, lost).screen).toBe(RunScreen.LOST);
   });
 
   it('beating the boss wins the run', () => {
-    const run = RunService.create(1);
-    const boss = run.map.floors[run.map.floors.length - 1][0];
-    const lastRest = run.map.floors[run.map.floors.length - 2][0];
+    const run = huntingRun(1);
+    const boss = run.map!.floors[run.map!.floors.length - 1][0];
+    const lastRest = run.map!.floors[run.map!.floors.length - 2][0];
     const atBoss = RunService.chooseNode(standOn(run, lastRest.id), boss.id);
     const {battle} = RunService.createBattle(atBoss);
-    expect(RunService.finishBattle(atBoss, {...battle, outcome: BattleOutcome.WON}).screen).toBe(RunScreen.WON);
+    const won = {...battle, outcome: BattleOutcome.WON};
+    const cleared = RunService.finishBattle({...atBoss, gold: 20, health: 9}, won);
+    expect(cleared.screen).toBe(RunScreen.BOARD);
+    expect(cleared.gold).toBe(20 + BOUNTIES[0].gold);
+    expect(cleared.health).toBe(cleared.maxHealth);
+    expect(cleared.map).toBeUndefined();
+    expect(cleared.bountyId).toBeUndefined();
+    expect(cleared.bounties.map((b) => b.cleared)).toEqual([true, false, false]);
+    expect(RunService.chooseBounty(cleared, BOUNTIES[0].id)).toBe(cleared);
+
+    // the last bounty on the board wins the run
+    const lastOne = {...atBoss, bounties: atBoss.bounties.map((b, i) => ({...b, cleared: i > 0}))};
+    expect(RunService.finishBattle(lastOne, won).screen).toBe(RunScreen.WON);
+  });
+
+  it('starts at the bounty board, and taking a bounty draws its map', () => {
+    const run = RunService.create(5);
+    expect(run.screen).toBe(RunScreen.BOARD);
+    expect(run.map).toBeUndefined();
+    expect(run.bounties).toEqual(BOUNTIES.map((b) => ({cleared: false, id: b.id})));
+    expect(RunService.availableNodes(run)).toEqual([]);
+    expect(RunService.chooseBounty(run, 'nowhere')).toBe(run);
+    const hunting = RunService.chooseBounty(run, BOUNTIES[2].id);
+    expect(hunting.screen).toBe(RunScreen.MAP);
+    expect(hunting.bountyId).toBe(BOUNTIES[2].id);
+    expect(hunting.map!.floors.length).toBeGreaterThan(1);
+    expect(RunService.chooseBounty(hunting, BOUNTIES[1].id)).toBe(hunting);
+  });
+
+  it('fights the bounty\'s own boss and elites', () => {
+    const bounty = {...BOUNTIES[0], boss: {name: 'Test boss', enemies: [raider]}, elites: [{name: 'Test elite', enemies: [cogwisp]}]};
+    const node = (type: NodeType) => ({column: 0, floor: 3, id: 'x', next: [], type});
+    expect(encounterPool(node(NodeType.BOSS), bounty)).toEqual([bounty.boss]);
+    expect(encounterPool(node(NodeType.ELITE), bounty)).toEqual(bounty.elites);
   });
 });
 
 describe('whole runs', () => {
   const playRun = (seed: number): IRun => {
     let run = RunService.create(seed);
-    for (let steps = 0; steps < 50; steps++) {
-      if (run.screen === RunScreen.MAP) {
+    for (let steps = 0; steps < 150; steps++) {
+      if (run.screen === RunScreen.BOARD) {
+        run = RunService.chooseBounty(run, RunService.openBounties(run)[0].id);
+      } else if (run.screen === RunScreen.MAP) {
         const options = RunService.availableNodes(run);
         // prefer rests when hurt, avoid elites
         const rest = options.find((n) => n.type === NodeType.REST);
@@ -303,7 +340,7 @@ describe('whole runs', () => {
     return run;
   };
 
-  it('always ends in a win or a loss, and a simple strategy can sometimes win', () => {
+  it('always ends in clearing every bounty or a loss, and a simple strategy can sometimes win', () => {
     const endings: RunScreen[] = [];
     for (let seed = 1; seed <= 30; seed++) {
       const end = playRun(seed);
@@ -332,9 +369,9 @@ describe('encounters', () => {
   });
 
   it('are easy on the first floors and harder later', () => {
-    const run = RunService.create(7);
-    expect(encounterPool(run.map.floors[0][0])).toBe(EASY_ENCOUNTERS);
-    expect(encounterPool({...run.map.floors[2][0], type: NodeType.BATTLE})).toBe(NORMAL_ENCOUNTERS);
+    const run = huntingRun(7);
+    expect(encounterPool(run.map!.floors[0][0], BOUNTIES[0])).toBe(EASY_ENCOUNTERS);
+    expect(encounterPool({...run.map!.floors[2][0], type: NodeType.BATTLE}, BOUNTIES[0])).toBe(NORMAL_ENCOUNTERS);
   });
 
   it('number enemies that share a name', () => {
@@ -346,10 +383,10 @@ describe('encounters', () => {
 
 describe('hero names', () => {
   it('a new run uses the hero, and its default name unless given one', () => {
-    expect(RunService.create(1).heroName).toBe(HEROES[0].defaultNames[0]);
-    expect(RunService.create(1).heroId).toBe(HEROES[0].id);
-    expect(RunService.create(1, HEROES[0], '  Ada  ').heroName).toBe('Ada');
-    expect(RunService.create(1, HEROES[0], '   ').heroName).toBe(HEROES[0].defaultNames[0]);
+    expect(huntingRun(1).heroName).toBe(HEROES[0].defaultNames[0]);
+    expect(huntingRun(1).heroId).toBe(HEROES[0].id);
+    expect(huntingRun(1, HEROES[0], '  Ada  ').heroName).toBe('Ada');
+    expect(huntingRun(1, HEROES[0], '   ').heroName).toBe(HEROES[0].defaultNames[0]);
   });
 
   it('cleans typed names', () => {
@@ -359,8 +396,8 @@ describe('hero names', () => {
   });
 
   it('the hero fights under their name', () => {
-    let run = RunService.create(1, HEROES[0], 'Ada');
-    run = RunService.chooseNode(run, run.map.floors[0][0].id);
+    let run = huntingRun(1, HEROES[0], 'Ada');
+    run = RunService.chooseNode(run, run.map!.floors[0][0].id);
     const {battle} = RunService.createBattle(run);
     expect(battle.characterMap[battle.hero].name).toBe('Ada');
   });

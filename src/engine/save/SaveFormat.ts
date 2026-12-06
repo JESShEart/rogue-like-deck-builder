@@ -1,5 +1,6 @@
 import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
+import {BOUNTIES, findBounty} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
 import {IRun, IRunMap, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
@@ -8,7 +9,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -30,10 +31,15 @@ export interface ISaveSummary {
   readonly heroId: string;
   /** The hero's class, such as "Fighter". */
   readonly heroClass: string;
+  /** The boss of the bounty being hunted, if any. */
+  readonly bountyBoss?: string;
+  readonly bountiesCleared: number;
+  readonly bounties: number;
   readonly health: number;
   readonly maxHealth: number;
-  /** Floors cleared or entered so far, counting from 1. */
+  /** Floors of the current map cleared or entered so far, counting from 1. */
   readonly floor: number;
+  /** Floors on the current map, or 0 at the board. */
   readonly floors: number;
   readonly deckSize: number;
   readonly gold: number;
@@ -74,6 +80,19 @@ const MIGRATIONS: {[from: number]: Migration} = {
     if (!isObject(run)) { return save; }
     return {...save, run: {...run, gold: 0}, version: 5};
   },
+  // version 6 puts runs on the bounty board: a run from before it was hunting the first bounty,
+  // and one that had beaten the Overlord has cleared it and is back at the board, rested
+  5: (save) => {
+    const run = save.run;
+    if (!isObject(run)) { return save; }
+    const won = run.screen === RunScreen.WON;
+    const bounties = BOUNTIES.map((bounty, i) => ({cleared: won && i === 0, id: bounty.id}));
+    const hunting = {...run, bounties, bountyId: BOUNTIES[0].id};
+    const atBoard = {
+      ...run, bounties, currentNodeId: undefined, health: run.maxHealth, map: undefined, path: [], screen: RunScreen.BOARD,
+    };
+    return {...save, run: won ? atBoard : hunting, version: 6};
+  },
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -109,6 +128,7 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
   const run = save.run;
   if (!isObject(run)) { return undefined; }
   const map = run.map;
+  const atBoard = run.screen === RunScreen.BOARD;
   const valid = typeof run.seed === 'number'
     && typeof run.health === 'number'
     && typeof run.gold === 'number'
@@ -118,7 +138,10 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
     && Object.values(RunScreen).includes(run.screen as RunScreen)
     && Array.isArray(run.path)
     && Array.isArray(run.deck)
-    && isObject(map) && Array.isArray(map.floors) && map.floors.length > 0;
+    && Array.isArray(run.bounties) && run.bounties.length > 0
+    && run.bounties.every((posting) => isObject(posting) && findBounty(posting.id as string) && typeof posting.cleared === 'boolean')
+    // away from the board, the run is out on a bounty's map
+    && (atBoard || (!!findBounty(run.bountyId as string) && isObject(map) && Array.isArray(map.floors) && map.floors.length > 0));
   if (!valid) { return undefined; }
 
   const rewardChoices = run.rewardChoices === undefined ? undefined : toCards(run.rewardChoices);
@@ -130,9 +153,12 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
 
 export function summarize(run: IRun): ISaveSummary {
   return {
+    bounties: run.bounties.length,
+    bountiesCleared: run.bounties.filter((posting) => posting.cleared).length,
+    bountyBoss: findBounty(run.bountyId)?.boss.name,
     deckSize: run.deck.length,
     floor: run.path.length,
-    floors: run.map.floors.length,
+    floors: run.map?.floors.length ?? 0,
     gold: run.gold,
     health: run.health,
     heroClass: findHero(run.heroId)?.title ?? 'Hero',

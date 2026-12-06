@@ -23,9 +23,10 @@ const lastPlayed = (savedAt: number) =>
 function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
   const s = summarize(slot.run);
   const progress = s.screen === RunScreen.WON
-    ? 'Defeated the Overlord'
+    ? 'Cleared every bounty'
     : s.screen === RunScreen.LOST ? `Fell at stage ${s.floor} of ${s.floors}`
-      : s.floor === 0 ? 'Starting out' : `Stage ${s.floor} of ${s.floors}`;
+      : s.screen === RunScreen.BOARD || !s.bountyBoss ? 'At the bounty board'
+        : `${s.bountyBoss}, stage ${s.floor} of ${s.floors}`;
   return (
     <>
       <div className='save-slot-hero' style={classAccent(s.heroId)}>
@@ -37,9 +38,12 @@ function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
       </div>
       <ul className='save-slot-stats'>
         <li><Icon name='health'/> {s.health}/{s.maxHealth} HP</li>
-        <li><Icon name={s.screen === RunScreen.WON ? 'boss' : 'rest'}/> {progress}</li>
-        <li><Icon name='draw'/> {s.deckSize} cards</li>
-        <li><Purse gold={s.gold} unit/></li>
+        <li><Icon name='rest'/> {progress}</li>
+        <li><Icon name='boss'/> {s.bountiesCleared}/{s.bounties} bounties cleared</li>
+        <li className='save-slot-stats-pair'>
+          <span><Icon name='draw'/> {s.deckSize} cards</span>
+          <Purse gold={s.gold} unit/>
+        </li>
       </ul>
       <p className='save-slot-time'>Last played {lastPlayed(slot.savedAt)}</p>
     </>

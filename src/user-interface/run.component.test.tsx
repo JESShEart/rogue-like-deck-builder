@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import {huntingRun} from '../engine/run/testRuns';
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
 import {FIGHTER_DECK as STARTER_DECK} from '../engine/data/Cards';
 import {fighter, heroRewardPool} from '../engine/data/Heroes';
@@ -10,14 +11,14 @@ import RunComponent from './run.component';
 
 afterEach(cleanup);
 
-const fresh = () => RunService.create(4);
+const fresh = () => huntingRun(4);
 
 describe('RunComponent', () => {
   it('shows the map with only the first floor open', () => {
     const run = fresh();
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
     const enabled = screen.getAllByRole('button').filter((b) => b.className.includes('map-node') && !b.hasAttribute('disabled'));
-    expect(enabled).toHaveLength(run.map.floors[0].length);
+    expect(enabled).toHaveLength(run.map!.floors[0].length);
     expect(screen.getByText('80/80 HP')).toBeTruthy();
   });
 
@@ -27,14 +28,14 @@ describe('RunComponent', () => {
     const portrait = screen.getByText('The Overlord').closest('figure')!;
     expect(portrait.getAttribute('data-tip-title')).toBe('Bounty');
     expect(portrait.getAttribute('data-tip')).toBe('Defeat The Overlord at the end of the road. Calls Cogwisps to his side.');
-    const boss = run.map.floors[run.map.floors.length - 1][0];
+    const boss = run.map!.floors[run.map!.floors.length - 1][0];
     const window = container.querySelector<HTMLElement>('.boss-portrait-window')!;
     expect(window.style.backgroundImage).toContain(boss.background);
   });
 
   it('keeps places covered until you can go there, and uncovers the ones you\'ve cleared', () => {
     const run = fresh();
-    const [first] = run.map.floors[0];
+    const [first] = run.map!.floors[0];
     const moved: IRun = {...run, currentNodeId: first.id, path: [first.id]};
     const {container} = render(<RunComponent initialRun={moved} onExit={() => {}}/>);
     container.querySelectorAll('.map-node').forEach((node) => {
@@ -65,15 +66,15 @@ describe('RunComponent', () => {
 
   const atRest = (deck = fresh().deck): IRun => {
     const run = fresh();
-    const rest = run.map.floors.flat().find((n) => n.type === NodeType.REST)!;
-    const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
+    const rest = run.map!.floors.flat().find((n) => n.type === NodeType.REST)!;
+    const before = run.map!.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
     return RunService.chooseNode({...run, currentNodeId: before.id, deck, health: 20, path: [before.id]}, rest.id);
   };
 
   it('heals at a rest stop', () => {
     let run = fresh();
-    const rest = run.map.floors.flat().find((n) => n.type === NodeType.REST)!;
-    const before = run.map.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
+    const rest = run.map!.floors.flat().find((n) => n.type === NodeType.REST)!;
+    const before = run.map!.floors[rest.floor - 1].find((n) => n.next.includes(rest.id))!;
     run = {...run, currentNodeId: before.id, health: 20, path: [before.id]};
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, stage ${rest.floor + 1}`)})[0]);
@@ -172,6 +173,28 @@ describe('RunComponent', () => {
 
   it('celebrates a won run', () => {
     render(<RunComponent initialRun={{...fresh(), screen: RunScreen.WON}} onExit={() => {}}/>);
-    expect(screen.getByText('You defeated the Overlord!')).toBeTruthy();
+    expect(screen.getByText('Every bounty is cleared!')).toBeTruthy();
+  });
+
+  it('starts at the bounty board, and a poster takes you to its map', () => {
+    render(<RunComponent initialRun={RunService.create(4)} onExit={() => {}}/>);
+    expect(screen.getByText('Bounties 0/3')).toBeTruthy();
+    const posters = screen.getAllByRole('button', {name: /^Hunt: The Overlord/});
+    expect(posters).toHaveLength(3);
+    expect(posters[1].getAttribute('aria-label')).toBe('Hunt: The Overlord, 125 gold');
+    fireEvent.click(posters[1]);
+    expect(screen.getByText('Choose your path')).toBeTruthy();
+    expect(screen.getByText('Stage 0/7')).toBeTruthy();
+  });
+
+  it('keeps cleared bounties on the board, crossed out', () => {
+    const run = RunService.create(4);
+    const bounties = run.bounties.map((b, i) => ({...b, cleared: i === 0}));
+    const {container} = render(<RunComponent initialRun={{...run, bounties}} onExit={() => {}}/>);
+    const cleared = screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'}) as HTMLButtonElement;
+    expect(cleared.disabled).toBe(true);
+    expect(cleared.querySelector('.boss-portrait-cross')).toBeTruthy();
+    expect(container.querySelectorAll('.boss-portrait-cross')).toHaveLength(1);
+    expect(screen.getByText('Bounties 1/3')).toBeTruthy();
   });
 });

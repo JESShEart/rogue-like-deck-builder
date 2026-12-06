@@ -65,3 +65,27 @@
   font-size: 18px;
   white-space: nowrap;
 }
+
+/*
+ * A cleared bounty's boss, crossed out in red ink: two thick brush strokes over
+ * the portrait. Each stroke is drawn in with its dash, one after the other.
+ */
+.boss-portrait-cross {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  width: calc(var(--portrait-size) + 16px);
+  height: calc(var(--portrait-size) + 16px);
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.55));
+}
+
+.boss-portrait-cross path {
+  fill: none;
+  stroke: #c62828;
+  stroke-width: 11;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 0;
+}
