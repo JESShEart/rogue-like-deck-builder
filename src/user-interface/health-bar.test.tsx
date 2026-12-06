@@ -1,0 +1,27 @@
+// @vitest-environment jsdom
+import {cleanup, render, screen} from '@testing-library/react';
+import {CharacterType} from '../engine/battle/ICharacter';
+import HealthBarComponent from './health-bar.component';
+
+afterEach(cleanup);
+
+const hero = {characterType: CharacterType.HERO, name: 'Hero', health: 20, maxHealth: 40} as const;
+
+describe('health bar', () => {
+  it('stripes the health about to be lost and says how much', () => {
+    const {container} = render(<HealthBarComponent character={hero} incoming={6}/>);
+    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('35%');
+    const stripe = container.querySelector('.health-incoming-bar') as HTMLElement;
+    expect(stripe.style.left).toBe('35%');
+    expect(stripe.style.width).toBe('15%');
+    expect(screen.getByText('−6')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, about to lose 6');
+  });
+
+  it('marks a lethal turn and shows nothing when no damage is coming', () => {
+    const {container, rerender} = render(<HealthBarComponent character={hero} incoming={25}/>);
+    expect(container.querySelector('.health-bar-lethal')).not.toBeNull();
+    rerender(<HealthBarComponent character={hero} incoming={0}/>);
+    expect(container.querySelector('.health-incoming-bar')).toBeNull();
+  });
+});

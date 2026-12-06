@@ -30,6 +30,10 @@ interface IProps {
   alreadyLunged?: boolean;
   /** Art for the hero; enemies ignore it. */
   art?: string;
+  /** Hero only: health the enemies' plans will take this turn. */
+  incoming?: number;
+  /** Enemy only: its plan is up next, or firing now. */
+  planCue?: 'next' | 'acting';
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -95,7 +99,7 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged, art}: IProps) {
+export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
@@ -112,14 +116,17 @@ export default function CharacterComponent({character, effect, hero, target, eff
       <div className='character-info'>
         <div className='intent-row'>
           {intent && (
-            <div className='intent' {...tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`)}>
+            <div
+              className={planCue ? `intent intent-${planCue}` : 'intent'}
+              {...tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`)}
+            >
               {describeIntent(intent, character, hero)}
             </div>
           )}
         </div>
         <div className='vitals'>
           <div className='character-name'>{character.name}</div>
-          <HealthBarComponent character={character}/>
+          <HealthBarComponent character={character} incoming={incoming}/>
         </div>
         {renderTags(character)}
       </div>

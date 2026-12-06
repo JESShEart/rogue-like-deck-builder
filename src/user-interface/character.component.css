@@ -334,3 +334,35 @@
     30% { filter: drop-shadow(0 0 18px rgba(128, 222, 234, 0.95)); }
   }
 }
+
+/*
+ * On the enemies' turn the plan that fires next breathes, and the one firing
+ * now flares, so it's clear whose move is coming and whose is landing.
+ * Transforms and shadows only: nothing around it moves.
+ */
+.character .intent-next {
+  animation: intent-ready 0.8s ease-in-out infinite;
+}
+
+.character .intent-acting {
+  border-color: #ffe0a3;
+  box-shadow: 0 0 0 2px rgba(255, 224, 163, 0.55), 0 0 18px rgba(255, 170, 90, 0.85);
+  animation: intent-fire 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
+  transform: scale(1.1);
+}
+
+@keyframes intent-ready {
+  0%, 100% { transform: scale(1); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+  50% { transform: scale(1.06); box-shadow: 0 0 14px rgba(255, 200, 120, 0.6); }
+}
+
+@keyframes intent-fire {
+  0% { transform: scale(1); }
+  60% { transform: scale(1.22); }
+  100% { transform: scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character .intent-next,
+  .character .intent-acting { animation: none; }
+}

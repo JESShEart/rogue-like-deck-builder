@@ -32,3 +32,36 @@ div.health-text {
   height: 20px;
   margin-top: 2px;
 }
+
+/*
+ * Health the enemies' plans will take: a striped stretch at the end of the
+ * fill that breathes, so it reads as "about to go" rather than "gone".
+ */
+.health-incoming-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(-45deg, #ff8a80 0 4px, #8e1b1b 4px 8px);
+  animation: health-incoming-breathe 1.4s ease-in-out infinite;
+  transition: left 0.5s ease-out, width 0.5s ease-out;
+}
+
+.health-bar-lethal {
+  border-color: #ff5252;
+  box-shadow: 0 0 8px rgba(255, 82, 82, 0.8), 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+.health-incoming {
+  margin-left: 8px;
+  color: #ff8a80;
+  font-weight: bold;
+}
+
+@keyframes health-incoming-breathe {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .health-incoming-bar { animation: none; }
+}
