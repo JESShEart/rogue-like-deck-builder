@@ -6,6 +6,7 @@ import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
+import {heroArt} from './heroArt';
 import MapComponent from './map.component';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
@@ -82,6 +83,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
           title={<>{node && <Icon name={NODE_ICON[node.type]}/>} {run.encounterName || ''}</>}
           initialState={battle}
           background={node?.background}
+          heroArt={heroArt(run.heroId)}
           onFinish={(finished) => dispatch({type: 'FINISH_BATTLE', battle: finished.battle})}
         />
       </div>
@@ -178,7 +180,10 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   }
 
   return (
-    <div className='run run-panel'>
+    <div className='run run-panel run-map-screen'>
+      <figure className='run-map-hero'>
+        <img src={heroArt(run.heroId)} alt={run.heroName} draggable={false}/>
+      </figure>
       {status}
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}

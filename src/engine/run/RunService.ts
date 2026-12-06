@@ -6,8 +6,7 @@ import {ICard} from '../battle/ICard';
 import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
 import {nextInt, shuffled} from '../battle/Random';
-import {REWARD_POOL} from '../data/Cards';
-import {HEROES, IHero} from '../data/Heroes';
+import {findHero, HEROES, heroRewardPool, IHero} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
@@ -195,7 +194,8 @@ export default class RunService {
     if (node && node.type === NodeType.BOSS) {
       return {...run, health, screen: RunScreen.WON};
     }
-    const [pool, seed] = shuffled(REWARD_POOL, run.seed);
+    const hero = findHero(run.heroId) ?? HEROES[0];
+    const [pool, seed] = shuffled(heroRewardPool(hero), run.seed);
     return {
       ...run,
       encounterName: undefined,

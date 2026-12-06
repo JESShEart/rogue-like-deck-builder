@@ -30,17 +30,19 @@
   right: 0;
   height: 590px;
   display: flex;
+  /* hero and enemies face off as one group in the middle; three enemies spread it to the edges */
+  justify-content: center;
+  gap: 72px;
 }
 
 .hero-zone {
-  flex: 0 0 460px;
+  flex: 0 0 auto;
   display: flex;
   justify-content: center;
 }
 
-/* room for three enemies side by side; fewer are centered */
 .enemy-zone {
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   display: flex;
   justify-content: center;
   gap: 16px;

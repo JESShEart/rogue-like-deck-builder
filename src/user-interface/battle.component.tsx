@@ -31,9 +31,11 @@ interface IProps {
   title?: React.ReactNode;
   /** Background id from the map node (see data/Backgrounds). Without one the battle shows the star art. */
   background?: string;
+  /** Art for the hero. Without one the battle shows the robot. */
+  heroArt?: string;
 }
 
-export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background}: IProps) {
+export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background, heroArt}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -85,6 +87,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       target={targetState(id)}
       effectKey={battle.effectLog.length}
       alreadyLunged={alreadyLunged}
+      art={id === battle.hero ? heroArt : undefined}
     />
   );
 

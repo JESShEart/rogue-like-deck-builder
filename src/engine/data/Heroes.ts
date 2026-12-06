@@ -1,5 +1,5 @@
 import {ICard} from '../battle/ICard';
-import {STARTER_DECK} from './Cards';
+import {REWARD_POOL, STARTER_DECK} from './Cards';
 
 /** A hero the player can start a run with. */
 export interface IHero {
@@ -11,18 +11,75 @@ export interface IHero {
   readonly defaultName: string;
   readonly description: string;
   readonly maxHealth: number;
+  /** The deck a run starts with. */
   readonly deck: readonly ICard[];
+  /** Cards this hero can be offered after a won fight from the start. */
+  readonly cardPool: readonly ICard[];
+  /**
+   * Cards that join the hero's reward pool once unlocked. Nothing unlocks them yet;
+   * this is where class cards go when they are added.
+   */
+  readonly unlockableCards: readonly ICard[];
 }
 
+/*
+ * For now every hero shares one starter deck and one reward pool. Give a hero its
+ * own deck or cards by pointing these fields at new lists. Any new card must also
+ * be added to ALL_CARDS in Cards.ts so saves can find it again.
+ */
+
+export const fighter: IHero = {
+  cardPool: REWARD_POOL,
+  deck: STARTER_DECK,
+  defaultName: 'Fiona',
+  description: 'A sword fighter who meets every blow head on.',
+  id: 'fighter',
+  maxHealth: 70,
+  title: 'Fighter',
+  unlockableCards: [],
+};
+
+export const rogue: IHero = {
+  cardPool: REWARD_POOL,
+  deck: STARTER_DECK,
+  defaultName: 'Rowan',
+  description: 'A quick archer who strikes from the shadows.',
+  id: 'rogue',
+  maxHealth: 70,
+  title: 'Rogue',
+  unlockableCards: [],
+};
+
+export const sorceress: IHero = {
+  cardPool: REWARD_POOL,
+  deck: STARTER_DECK,
+  defaultName: 'Seraphina',
+  description: 'A spellcaster who bends battle to her will.',
+  id: 'sorceress',
+  maxHealth: 70,
+  title: 'Sorceress',
+  unlockableCards: [],
+};
+
 export const phoenix: IHero = {
+  cardPool: REWARD_POOL,
   deck: STARTER_DECK,
   defaultName: 'Phoenix',
   description: 'A sturdy battle robot with a simple, balanced deck of strikes and defends.',
   id: 'phoenix',
   maxHealth: 70,
   title: 'Battle robot',
+  unlockableCards: [],
 };
 
-export const HEROES: readonly IHero[] = [phoenix];
+export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, phoenix];
 
 export const findHero = (id: string | undefined): IHero | undefined => HEROES.find((h) => h.id === id);
+
+/**
+ * The cards a hero can be offered after a fight: their pool plus whichever of
+ * their unlockable cards (by name) the player has unlocked.
+ */
+export function heroRewardPool(hero: IHero, unlocked: readonly string[] = []): ICard[] {
+  return [...hero.cardPool, ...hero.unlockableCards.filter((card) => unlocked.includes(card.name))];
+}

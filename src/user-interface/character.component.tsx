@@ -9,7 +9,7 @@ import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
 import {IconName} from './icons';
 import Nightmare from './Nightmare.png';
-import Phoenix from './Phoenix.png';
+import {heroArt} from './heroArt';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
 import {tip} from './tooltip';
@@ -28,6 +28,8 @@ interface IProps {
   effectKey?: number;
   /** True when this card play or enemy move has already lunged, so it lunges only once. */
   alreadyLunged?: boolean;
+  /** Art for the hero; enemies ignore it. */
+  art?: string;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -107,7 +109,7 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged}: IProps) {
+export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged, art}: IProps) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
@@ -145,7 +147,7 @@ export default function CharacterComponent({character, effect, hero, target, eff
         <img
           key={motion ? `${effectKey}-${motion}` : 'still'}
           className={motion ? `motion-${motion}` : undefined}
-          src={isEnemy ? Nightmare : Phoenix}
+          src={isEnemy ? Nightmare : art ?? heroArt(undefined)}
           alt={character.name}
           draggable={false}
         />

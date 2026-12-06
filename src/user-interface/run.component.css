@@ -235,3 +235,25 @@
   outline: 3px solid #fdd835;
   outline-offset: 2px;
 }
+
+/* the chosen hero stands in the open space left of the map */
+.run-map-hero {
+  position: absolute;
+  left: 40px;
+  bottom: 24px;
+  width: 300px;
+  height: 760px;
+  margin: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.run-map-hero img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+  user-select: none;
+}
