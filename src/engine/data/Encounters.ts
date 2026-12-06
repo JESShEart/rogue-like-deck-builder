@@ -7,6 +7,8 @@ export const MAX_ENEMIES = 3;
 export interface IEncounter {
   readonly name: string;
   readonly enemies: IEnemyCharacter[];
+  /** A short warning about how the fight goes, for a boss's bounty on the map. */
+  readonly hint?: string;
 }
 
 /** Fights on the first two floors: one strong enemy or two weak ones. */
@@ -30,5 +32,5 @@ export const ELITE_ENCOUNTERS: IEncounter[] = [
 ];
 
 export const BOSS_ENCOUNTERS: IEncounter[] = [
-  {name: 'The Overlord', enemies: [overlord]},
+  {name: 'The Overlord', enemies: [overlord], hint: 'Calls Cogwisps to his side.'},
 ];

@@ -24,7 +24,9 @@ describe('RunComponent', () => {
   it('shows the boss as the run\'s goal, in the place you\'ll fight him', () => {
     const run = fresh();
     const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
-    expect(screen.getByText('The Overlord')).toBeTruthy();
+    const portrait = screen.getByText('The Overlord').closest('figure')!;
+    expect(portrait.getAttribute('data-tip-title')).toBe('Bounty');
+    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Overlord at the end of the road. Calls Cogwisps to his side.');
     const boss = run.map.floors[run.map.floors.length - 1][0];
     const window = container.querySelector<HTMLElement>('.boss-portrait-window')!;
     expect(window.style.backgroundImage).toContain(boss.background);
