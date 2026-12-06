@@ -31,8 +31,11 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   expect(nameField.value).toBe('Fiona');
   expect(nameField.maxLength).toBe(16);
   // picking another hero swaps in one of their default names
+  expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('Fighter deck');
   fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
   expect(nameField.value).toBe('Rowan');
+  // the deck preview follows the chosen hero's class
+  expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('Rogue deck');
   // picking the same hero again offers a different one
   fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
   expect(nameField.value).toBe('Wren');

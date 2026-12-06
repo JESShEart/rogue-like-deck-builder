@@ -72,7 +72,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
           </div>
         </div>
         <div className='new-game-deck'>
-          <DeckViewer cards={hero.deck} title='Starting deck' inline/>
+          <DeckViewer cards={hero.deck} title='Starting deck' owner={{heroClass: hero.title, heroId: hero.id}} inline/>
         </div>
       </div>
     </div>

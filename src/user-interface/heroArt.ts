@@ -11,3 +11,18 @@ export const HERO_ART: {[heroId: string]: string} = {
 
 /** Art for a hero id, falling back to the fighter for an id with no art. */
 export const heroArt = (heroId: string | undefined): string => (heroId && HERO_ART[heroId]) || fighter;
+
+/** How a hero's class is branded: an accent color and where their face sits for a round crest. */
+export interface IHeroLook {
+  readonly accent: string;
+  /** Background offset, in px, that centers the face in a 72px crest when the art is 720px tall. */
+  readonly crest: readonly [number, number];
+}
+
+export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
+  fighter: {accent: '#d9534f', crest: [-160, -46]},
+  rogue: {accent: '#5cb85c', crest: [-111, -16]},
+  sorceress: {accent: '#a77bd6', crest: [-82, -43]},
+};
+
+export const heroLook = (heroId: string | undefined): IHeroLook => (heroId && HERO_LOOK[heroId]) || HERO_LOOK.fighter;

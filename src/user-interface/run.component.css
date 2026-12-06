@@ -287,7 +287,7 @@
 .run-map-screen .map-legend .node-icon-rest { color: #ffb74d; }
 .run-map-screen .map-legend .node-icon-boss { color: #ffd54f; }
 
-.run-map-screen h2 {
+.run-map-screen > h2 {
   position: absolute;
   top: 70px;
   left: var(--parchment-center);
@@ -300,7 +300,7 @@
   text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6);
 }
 
-.run-map-screen .run-message {
+.run-map-screen > .run-message {
   position: absolute;
   top: 114px;
   left: var(--parchment-center);

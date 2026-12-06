@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react';
+import {CSSProperties, useEffect, useState} from 'react';
 import {ICard} from '../engine/battle/ICard';
 import {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import './card.component.css';
@@ -6,6 +6,7 @@ import CardFace from './card-face.component';
 import {cardClass} from './cardLook';
 import './deck-viewer.component.css';
 import {DeckSort, groupDeck} from './deckGroups';
+import {heroArt, heroLook} from './heroArt';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 
@@ -23,6 +24,13 @@ interface IPick {
   readonly blocked?: string;
 }
 
+/** The hero whose deck this is, so the viewer can show their class. */
+export interface IDeckOwner {
+  readonly heroId: string;
+  /** Their class, such as "Fighter". */
+  readonly heroClass: string;
+}
+
 interface IProps {
   readonly cards: readonly ICard[];
   readonly title: string;
@@ -32,13 +40,15 @@ interface IProps {
   readonly onClose?: () => void;
   /** Lets the player pick a card, and asks them to confirm before it happens. */
   readonly pick?: IPick;
+  /** Brands the viewer with the hero's class: a crest of their face, a class tag and an accent color. */
+  readonly owner?: IDeckOwner;
 }
 
 /**
  * Every card in a deck, with copies grouped as one card and a count, in a grid
  * that scrolls, so it works for a deck of any size.
  */
-export default function DeckViewer({cards, title, inline = false, onClose, pick}: IProps) {
+export default function DeckViewer({cards, title, inline = false, onClose, pick, owner}: IProps) {
   const [sort, setSort] = useState<DeckSort>('cost');
   const [chosen, setChosen] = useState<string>();
   const groups = groupDeck(cards, sort);
@@ -51,9 +61,24 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick}
   }, [onClose, inline]);
 
   const panel = (
-    <section className={inline ? 'deck-viewer deck-viewer-inline' : 'deck-viewer'} aria-label={title}>
+    <section
+      className={['deck-viewer', inline && 'deck-viewer-inline', owner && 'deck-viewer-branded'].filter(Boolean).join(' ')}
+      aria-label={title}
+      style={owner ? {'--class-accent': heroLook(owner.heroId).accent} as CSSProperties : undefined}
+    >
       <header className='deck-viewer-header'>
+        {owner && (
+          <span
+            className='deck-viewer-crest'
+            aria-hidden='true'
+            style={{
+              backgroundImage: `url(${heroArt(owner.heroId)})`,
+              backgroundPosition: heroLook(owner.heroId).crest.map((v) => `${v}px`).join(' '),
+            }}
+          />
+        )}
         <div className='deck-viewer-title'>
+          {owner && <span className='deck-viewer-class'>{owner.heroClass} deck</span>}
           <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
           <p className='deck-viewer-limits'>A deck holds {MIN_DECK_SIZE} to {MAX_DECK_SIZE} cards.</p>
         </div>

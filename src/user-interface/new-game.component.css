@@ -226,3 +226,8 @@
   background: rgba(18, 10, 5, 0.78);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55);
 }
+
+/* the class accent still marks the top of the deck panel */
+.new-game .deck-viewer-branded {
+  border-top: 6px solid var(--class-accent);
+}
