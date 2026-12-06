@@ -1,9 +1,9 @@
 import {ALL_CARDS, REWARD_POOL} from './Cards';
-import {findHero, HEROES, heroRewardPool, IHero} from './Heroes';
+import {findHero, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
 
 it('has the fighter, rogue and sorceress', () => {
   expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress']);
-  expect(HEROES.map((h) => h.defaultName)).toEqual(['Fiona', 'Rowan', 'Seraphina']);
+  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });
@@ -19,4 +19,21 @@ it('adds only the unlocked cards to a hero reward pool', () => {
   const hero: IHero = {...HEROES[0], cardPool: REWARD_POOL.slice(2), unlockableCards: [extra, other]};
   expect(heroRewardPool(hero)).toEqual(REWARD_POOL.slice(2));
   expect(heroRewardPool(hero, [extra.name])).toEqual([...REWARD_POOL.slice(2), extra]);
+});
+
+it('gives every hero five different short default names', () => {
+  HEROES.forEach((h) => {
+    expect(new Set(h.defaultNames).size).toBe(5);
+    h.defaultNames.forEach((n) => expect(n.length).toBeLessThanOrEqual(16));
+  });
+  // the sorceress's names start with neither F nor R, unlike Fiona and Rowan
+  findHero('sorceress')!.defaultNames.forEach((n) => expect(n[0]).not.toMatch(/[FR]/));
+});
+
+it('offers a random default name, never the one already shown', () => {
+  const hero = HEROES[1];
+  expect(randomDefaultName(hero, '', () => 0)).toBe('Rowan');
+  expect(randomDefaultName(hero, '', () => 0.999)).toBe('Finn');
+  expect(randomDefaultName(hero, 'Rowan', () => 0)).toBe('Wren');
+  for (let i = 0; i < 20; i++) { expect(randomDefaultName(hero, 'Jace')).not.toBe('Jace'); }
 });

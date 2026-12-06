@@ -278,10 +278,10 @@ describe('encounters', () => {
 
 describe('hero names', () => {
   it('a new run uses the hero, and its default name unless given one', () => {
-    expect(RunService.create(1).heroName).toBe(HEROES[0].defaultName);
+    expect(RunService.create(1).heroName).toBe(HEROES[0].defaultNames[0]);
     expect(RunService.create(1).heroId).toBe(HEROES[0].id);
     expect(RunService.create(1, HEROES[0], '  Ada  ').heroName).toBe('Ada');
-    expect(RunService.create(1, HEROES[0], '   ').heroName).toBe(HEROES[0].defaultName);
+    expect(RunService.create(1, HEROES[0], '   ').heroName).toBe(HEROES[0].defaultNames[0]);
   });
 
   it('cleans typed names', () => {

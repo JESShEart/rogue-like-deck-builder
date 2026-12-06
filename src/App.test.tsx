@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen, within} from '@testing-library/react';
+import {vi} from 'vitest';
 import App from './App';
 import {readSlot} from './user-interface/saveSlots';
 
 beforeEach(() => localStorage.clear());
-afterEach(cleanup);
+afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 const startNewGame = (name?: string) => {
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
@@ -21,17 +22,29 @@ it('opens on three empty save slots', () => {
 });
 
 it('starts a named hero in a slot, previews their deck, and saves on arriving at a fight', () => {
+  // the first name left to choose from each time
+  vi.spyOn(Math, 'random').mockReturnValue(0);
   render(<App />);
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
   expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×5');
   const nameField = screen.getByRole('textbox', {name: /Hero name/}) as HTMLInputElement;
   expect(nameField.value).toBe('Fiona');
   expect(nameField.maxLength).toBe(16);
-  // picking another hero swaps in their default name
+  // picking another hero swaps in one of their default names
   fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
   expect(nameField.value).toBe('Rowan');
+  // picking the same hero again offers a different one
+  fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
+  expect(nameField.value).toBe('Wren');
+  // a typed name stays when the hero changes
+  fireEvent.change(nameField, {target: {value: 'Pip'}});
+  fireEvent.click(screen.getByRole('button', {name: /Sorceress/}));
+  expect(nameField.value).toBe('Pip');
+  // an emptied field gets a default name again on the next pick
   fireEvent.change(nameField, {target: {value: '   '}});
   expect((screen.getByRole('button', {name: /Start run/}) as HTMLButtonElement).disabled).toBe(true);
+  fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
+  expect(nameField.value).toBe('Rowan');
   fireEvent.change(nameField, {target: {value: '  Ada  '}});
   fireEvent.click(screen.getByRole('button', {name: /Start run/}));
 

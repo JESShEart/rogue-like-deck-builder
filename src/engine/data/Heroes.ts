@@ -7,8 +7,11 @@ export interface IHero {
   readonly id: string;
   /** What kind of hero this is, shown when choosing. */
   readonly title: string;
-  /** The name a new run starts with; the player can change it. */
-  readonly defaultName: string;
+  /**
+   * Names offered when this hero is picked, one at random; the player can change it.
+   * The first is the fallback when a run is started without a name.
+   */
+  readonly defaultNames: readonly string[];
   readonly description: string;
   readonly maxHealth: number;
   /** The deck a run starts with. */
@@ -31,7 +34,7 @@ export interface IHero {
 export const fighter: IHero = {
   cardPool: REWARD_POOL,
   deck: STARTER_DECK,
-  defaultName: 'Fiona',
+  defaultNames: ['Fiona', 'Greta', 'Brynn', 'Hilde', 'Kara'],
   description: 'A sword fighter who meets every blow head on.',
   id: 'fighter',
   maxHealth: 70,
@@ -42,7 +45,7 @@ export const fighter: IHero = {
 export const rogue: IHero = {
   cardPool: REWARD_POOL,
   deck: STARTER_DECK,
-  defaultName: 'Rowan',
+  defaultNames: ['Rowan', 'Wren', 'Jace', 'Corin', 'Finn'],
   description: 'A quick archer who strikes from the shadows.',
   id: 'rogue',
   maxHealth: 70,
@@ -53,7 +56,7 @@ export const rogue: IHero = {
 export const sorceress: IHero = {
   cardPool: REWARD_POOL,
   deck: STARTER_DECK,
-  defaultName: 'Seraphina',
+  defaultNames: ['Seraphina', 'Sable', 'Lyra', 'Mira', 'Nyssa'],
   description: 'A spellcaster who bends battle to her will.',
   id: 'sorceress',
   maxHealth: 70,
@@ -62,6 +65,16 @@ export const sorceress: IHero = {
 };
 
 export const HEROES: readonly IHero[] = [fighter, rogue, sorceress];
+
+/**
+ * One of the hero's default names, chosen at random. Never the name the field already
+ * shows, so picking the same hero again offers a new one.
+ */
+export function randomDefaultName(hero: IHero, current = '', random: () => number = Math.random): string {
+  const names = hero.defaultNames.filter((n) => n !== current);
+  const pool = names.length ? names : hero.defaultNames;
+  return pool[Math.min(pool.length - 1, Math.floor(random() * pool.length))];
+}
 
 export const findHero = (id: string | undefined): IHero | undefined => HEROES.find((h) => h.id === id);
 
