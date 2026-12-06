@@ -54,10 +54,14 @@ export const cogwisp = enemy('Cogwisp', 12, [
   guard('Brass Plating', 3),
 ]);
 
+/** Calls in Raiders, who fight on even if the Warlord falls. Only once a fight. */
 export const warlord = enemy('Warlord', 70, [
   {name: 'Rally', effectList: [
     {amount: 10, effectType: EffectType.BLOCK_TARGET},
     {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+  {name: 'Call to Arms', once: true, effectList: [
+    {amount: 1, effectType: EffectType.SUMMON, enemy: raider},
   ]},
   attack('Cleave', 14),
   {name: 'Hamstring', effectList: [
@@ -66,7 +70,12 @@ export const warlord = enemy('Warlord', 70, [
   ]},
 ]);
 
+/** Opens every round of his moves by calling Cogwisps, who flee when he falls. */
 export const overlord = enemy('Overlord', 100, [
+  {name: 'Call the Swarm', effectList: [
+    {amount: 2, effectType: EffectType.SUMMON, enemy: cogwisp, boundToSummoner: true},
+    {amount: 8, effectType: EffectType.BLOCK_TARGET},
+  ]},
   {name: 'Fortify', effectList: [
     {amount: 12, effectType: EffectType.BLOCK_TARGET},
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},

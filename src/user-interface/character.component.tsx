@@ -1,3 +1,4 @@
+import {BattleService, MAX_ENEMIES} from '../engine/battle/BattleService';
 import {CharacterType, IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
@@ -7,7 +8,7 @@ import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
-import {enemyArt, enemyFit, enemyFlies, enemyIsLarge} from './enemyArt';
+import {enemyArt, enemyFit, enemyFlies, enemyIsLarge, enemyIsSmall} from './enemyArt';
 import {fitStyle} from './artFit';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
 import {useArtFade} from './artFade';
@@ -39,6 +40,8 @@ interface IProps {
   planCue?: 'next' | 'acting';
   /** Enemy only, once Foresight is played: its plan for the turn after this one. */
   nextIntent?: IEnemyIntent;
+  /** Enemy only: the summoner it is tethered to, if any. */
+  summoner?: IdentifiedCharacter;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -64,6 +67,10 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
         return `Gains ${effect.amount} block.`;
       case EffectType.HEAL_TARGET:
         return `Heals ${effect.amount}.`;
+      case EffectType.SUMMON:
+        return effect.amount === 1
+          ? `Calls in a ${effect.enemy.name}.`
+          : `Calls in up to ${effect.amount} ${effect.enemy.name}s, with no more than ${MAX_ENEMIES} enemies at once.`;
       default:
         return '';
     }
@@ -82,12 +89,20 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
 const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
 
 /** Block and statuses as compact chips, in a row whose height is always reserved. */
-function renderTags(character: IdentifiedCharacter) {
+function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharacter) {
   const statuses = Object.values(StatusType)
     .map((status) => ({amount: StatusService.amount(character, status), status}))
     .filter(({amount}) => amount > 0);
   return (
     <div className='character-tags'>
+      {summoner && (
+        <span
+          className='tag tag-tethered'
+          {...tip(`Powered by the ${summoner.name}. Powers down when the ${summoner.name} falls.`, 'Tethered')}
+        >
+          <Icon name='bound'/> Tethered
+        </span>
+      )}
       {!!character.block && (
         <span className='tag tag-block' {...tip(BLOCK_HELP, `Block ${character.block}`)}><Icon name='block'/> {character.block}</span>
       )}
@@ -105,15 +120,21 @@ function renderTags(character: IdentifiedCharacter) {
 }
 
 export default function CharacterComponent(
-  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent}: IProps,
+  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner}: IProps,
 ) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
-  const defeated = character.health <= 0;
+  // a tethered enemy powers down when its summoner falls: it greys out and leaves like the defeated
+  const poweredDown = !!summoner && !BattleService.isAlive(summoner);
+  const defeated = character.health <= 0 || poweredDown;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
+  // the defeated fade away and the others slide together; a summoned enemy slides in
+  if (isEnemy && defeated) { classes.push('leaving'); }
+  if (isEnemy && character.arrivedOnTurn !== undefined) { classes.push('arriving'); }
   if (isEnemy && enemyFlies(character.name)) { classes.push('character-flying'); }
   if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
+  if (isEnemy && enemyIsSmall(character.name)) { classes.push('character-small'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
   // a hero at low health shows their damaged art
@@ -150,7 +171,7 @@ export default function CharacterComponent(
           <div className='character-name'>{character.name}</div>
           <HealthBarComponent character={character} incoming={incoming}/>
         </div>
-        {renderTags(character)}
+        {renderTags(character, summoner)}
       </div>
       {target && (
         <div className='target-reticle' aria-hidden='true'>

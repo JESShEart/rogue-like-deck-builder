@@ -1,7 +1,7 @@
-import {BattleService} from './BattleService';
+import {BattleService, MAX_ENEMIES} from './BattleService';
 import IBattle from './IBattle';
-import {IdentifiedCharacter} from './ICharacter';
-import {EffectType, IStatusEffect, ITargetedAmountEffect} from './IEffect';
+import {IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
+import {EffectType, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
 import {nextInt} from './Random';
 import StatusService from './StatusService';
 
@@ -31,6 +31,9 @@ export default class EffectService {
 
       case EffectType.FORESIGHT:
         return {...battle, foresight: true};
+
+      case EffectType.SUMMON:
+        return EffectService.summon(battle, battle.activeEffect);
 
       // these are dummy testing effects that do nothing
       case EffectType.UN_TARGETED:
@@ -131,6 +134,38 @@ export default class EffectService {
     }
 
     return this.updateCharacter(battle, StatusService.add(target, effect.status, effect.amount));
+  }
+
+  /**
+   * Calls in as many of the summoned enemy as there is room for, at the end of
+   * the row. They act from the next turn. A group, or a newcomer joining others
+   * of its kind, is numbered after every one of that kind already in the fight
+   * (Cogwisp 3 after Cogwisps 1 and 2), so names never repeat.
+   */
+  private static summon(battle: IBattle, effect: ISummonEffect): IBattle {
+    const room = MAX_ENEMIES - BattleService.livingEnemies(battle).length;
+    const count = Math.min(effect.amount, room);
+    if (count <= 0) { return battle; }
+    const kind = effect.enemy.name;
+    const sameKind = new RegExp(`^${kind}( \\d+)?$`);
+    const already = battle.enemyList.filter((id) => sameKind.test(battle.characterMap[id].name)).length;
+    const numbered = already + count > 1;
+    const characterMap = {...battle.characterMap};
+    const enemyList = [...battle.enemyList];
+    let nextId = battle.nextId;
+    for (let i = 0; i < count; i++) {
+      const enemy: IdentifiedEnemy = {
+        ...effect.enemy,
+        arrivedOnTurn: battle.turn + 1,
+        boundTo: effect.boundToSummoner ? effect.sourceId : undefined,
+        id: nextId,
+        name: numbered ? `${kind} ${already + i + 1}` : kind,
+      };
+      characterMap[enemy.id] = enemy;
+      enemyList.push(enemy.id);
+      nextId++;
+    }
+    return {...battle, characterMap, enemyList, nextId};
   }
 
   private static updateCharacter(battle: IBattle, character: IdentifiedCharacter): IBattle {

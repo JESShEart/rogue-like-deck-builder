@@ -8,6 +8,9 @@ import StatusService from './StatusService';
 
 export const HAND_SIZE = 5;
 
+/** The battle screen has room for this many enemies, so summons stop there. */
+export const MAX_ENEMIES = 3;
+
 export class BattleService {
 
   /** Shuffles the starting deck and gets the battle ready for its first upkeep. */
@@ -110,7 +113,7 @@ export class BattleService {
     let outcome: BattleOutcome | undefined;
     if (battle.characterMap[battle.hero].health <= 0) {
       outcome = BattleOutcome.LOST;
-    } else if (battle.enemyList.every((id) => battle.characterMap[id].health <= 0)) {
+    } else if (!BattleService.livingEnemies(battle).some((enemy) => !BattleService.summonerFell(battle, enemy))) {
       outcome = BattleOutcome.WON;
     }
     return outcome ? {...battle, outcome} : battle;
@@ -124,6 +127,11 @@ export class BattleService {
   public static sourceIsDead(battle: IBattle, effect: IEffect): boolean {
     const sourceId = 'sourceId' in effect ? effect.sourceId : undefined;
     return sourceId !== undefined && !BattleService.isAlive(battle.characterMap[sourceId]);
+  }
+
+  /** A summoned enemy bound to a summoner who has fallen. It has left the fight, so it needn't be beaten. */
+  public static summonerFell(battle: IBattle, enemy: IEnemyCharacter): boolean {
+    return enemy.boundTo !== undefined && !BattleService.isAlive(battle.characterMap[enemy.boundTo]);
   }
 
   /** Living enemies, in the order they appear. */
@@ -183,10 +191,18 @@ export class BattleService {
     };
   }
 
-  /** The move an enemy makes on a given turn (counting from 1): its moves in order, repeating. */
+  /**
+   * The move an enemy makes on a given turn (counting from 1): its moves in order,
+   * repeating. Moves marked once are skipped after the first time through. A
+   * summoned enemy starts from its first move on the turn it arrives.
+   */
   public static intentFor(enemy: IEnemyCharacter, turn: number): IEnemyIntent | undefined {
     const intents = enemy.intents || [];
-    return intents.length ? intents[(turn - 1) % intents.length] : undefined;
+    const step = turn - (enemy.arrivedOnTurn ?? 1);
+    if (step < 0) { return undefined; }
+    if (step < intents.length) { return intents[step]; }
+    const repeating = intents.filter((intent) => !intent.once);
+    return repeating.length ? repeating[(step - intents.length) % repeating.length] : undefined;
   }
 
   /**
@@ -237,11 +253,11 @@ export class BattleService {
     battle = BattleService.clearBlock(battle, battle.enemyList);
     battle = StatusService.tickPoison(battle, battle.enemyList);
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
-      BattleService.markActionStart((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => ({
-        ...effect,
-        sourceId: enemy.id,
-        targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id,
-      }))),
+      BattleService.markActionStart((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => (
+        effect.effectType === EffectType.SUMMON
+          ? {...effect, sourceId: enemy.id}
+          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id}
+      ))),
     );
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {

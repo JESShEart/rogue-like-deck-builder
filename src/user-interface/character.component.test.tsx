@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {cleanup, render, screen} from '@testing-library/react';
-import {CharacterType, IdentifiedHero} from '../engine/battle/ICharacter';
+import {CharacterType, IdentifiedEnemy, IdentifiedHero} from '../engine/battle/ICharacter';
+import {cogwisp, overlord} from '../engine/data/Enemies';
 import CharacterComponent from './character.component';
 import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
 
@@ -34,5 +35,30 @@ describe('hero art at low health', () => {
     rerender(<CharacterComponent character={hero(20)} art={HERO_ART.rogue}/>);
     expect(artSrc()).toBe(HERO_ART.rogue);
     expect(fadingSrc()).toBe(HERO_DAMAGED_ART.rogue);
+  });
+});
+
+describe('summoned and defeated enemies', () => {
+  const boss = (health: number): IdentifiedEnemy => ({...overlord, id: 2, health});
+  const wisp: IdentifiedEnemy = {...cogwisp, arrivedOnTurn: 2, boundTo: 2, id: 3, name: 'Cogwisp 1'};
+  const classes = () => document.querySelector('.character')!.classList;
+
+  it('a tethered summon shows a Tethered chip and slides in', () => {
+    render(<CharacterComponent character={wisp} summoner={boss(100)}/>);
+    expect(screen.getByText('Tethered')).toBeTruthy();
+    expect(classes()).toContain('arriving');
+    expect(classes()).not.toContain('leaving');
+  });
+
+  it('a tethered summon powers down and leaves when its summoner falls', () => {
+    render(<CharacterComponent character={wisp} summoner={boss(0)}/>);
+    expect(classes()).toContain('defeated');
+    expect(classes()).toContain('leaving');
+  });
+
+  it('a defeated enemy leaves the row', () => {
+    render(<CharacterComponent character={boss(0)}/>);
+    expect(classes()).toContain('leaving');
+    expect(classes()).not.toContain('arriving');
   });
 });

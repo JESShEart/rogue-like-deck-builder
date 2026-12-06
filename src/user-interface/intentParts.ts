@@ -5,7 +5,7 @@ import {IconName} from './icons';
 import {STATUS_ICON} from './statusLabels';
 
 /** What kind of move an intent part is, which sets its colour. */
-export type IntentKind = 'attack' | 'block' | 'heal' | `status-${string}`;
+export type IntentKind = 'attack' | 'block' | 'heal' | 'summon' | `status-${string}`;
 
 export interface IIntentPart {
   readonly icon: IconName;
@@ -25,6 +25,8 @@ function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: Identifi
       return {icon: 'block', amount: effect.amount, kind: 'block', times: 1};
     case EffectType.HEAL_TARGET:
       return {icon: 'heal', amount: effect.amount, kind: 'heal', times: 1};
+    case EffectType.SUMMON:
+      return {icon: 'summon', amount: effect.amount, kind: 'summon', times: 1};
     default:
       return undefined;
   }

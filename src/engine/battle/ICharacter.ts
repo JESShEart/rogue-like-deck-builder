@@ -1,4 +1,4 @@
-import {IStatusEffect, ITargetedAmountEffect} from './IEffect';
+import {IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
 import IIdentified from './IIdentified';
 import {IStatusMap} from './IStatus';
 
@@ -13,7 +13,9 @@ export enum CharacterType {
  */
 export interface IEnemyIntent {
   readonly name: string;
-  readonly effectList: (ITargetedAmountEffect | IStatusEffect)[];
+  readonly effectList: (ITargetedAmountEffect | IStatusEffect | ISummonEffect)[];
+  /** Used the first time through the enemy's moves only, then skipped. */
+  readonly once?: boolean;
 }
 
 export interface IHeroCharacter {
@@ -37,6 +39,10 @@ export interface IEnemyCharacter {
   readonly intents?: IEnemyIntent[];
   /** What the enemy will do this turn, shown to the player. */
   readonly intent?: IEnemyIntent;
+  /** For a summoned enemy: the turn it first acts, so its moves start from the first. Missing means turn 1. */
+  readonly arrivedOnTurn?: number;
+  /** For a summoned enemy bound to its summoner: the summoner's id. It leaves the fight when the summoner falls. */
+  readonly boundTo?: number;
 }
 
 export type ICharacter = IHeroCharacter | IEnemyCharacter;
