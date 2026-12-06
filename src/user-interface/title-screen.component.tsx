@@ -2,7 +2,7 @@ import {useEffect, useRef, useState} from 'react';
 import Icon from './icon.component';
 import {reducedMotion} from './motion';
 import './title-screen.component.css';
-import {pickSound} from './sound';
+import {startSound} from './sound';
 
 /** The game's name until the logo art arrives. */
 export const GAME_TITLE = 'Dawnward';
@@ -22,7 +22,7 @@ export default function TitleScreen({onStart}: IProps) {
 
   const start = () => {
     if (leaving) { return; }
-    pickSound();
+    startSound();
     if (reducedMotion()) { onStart(); return; }
     setLeaving(true);
     timer.current = window.setTimeout(onStart, TITLE_EXIT_MS);
