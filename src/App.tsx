@@ -82,8 +82,9 @@ export default function App() {
   return (
     <GameStage>
       <Screens/>
-      <MusicControl/>
+      {/* in the order they sit on screen, so Tab reaches the info button before the music button and its slider */}
       <CreditsControl/>
+      <MusicControl/>
       <TooltipLayer/>
     </GameStage>
   );
