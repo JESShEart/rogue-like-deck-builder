@@ -1,0 +1,45 @@
+import {IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
+import {EffectType, IEffect} from '../engine/battle/IEffect';
+import StatusService from '../engine/battle/StatusService';
+import {IconName} from './icons';
+import {STATUS_ICON} from './statusLabels';
+
+/** What kind of move an intent part is, which sets its colour. */
+export type IntentKind = 'attack' | 'block' | 'heal' | `status-${string}`;
+
+export interface IIntentPart {
+  readonly icon: IconName;
+  readonly amount: number;
+  readonly kind: IntentKind;
+  /** How many times in a row it hits: 7 twice shows as 7×2. */
+  readonly times: number;
+}
+
+function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): IIntentPart | undefined {
+  switch (effect.effectType) {
+    case EffectType.DAMAGE_TARGET:
+      return {icon: 'attack', amount: StatusService.attackDamage(effect.amount, enemy, hero), kind: 'attack', times: 1};
+    case EffectType.APPLY_STATUS:
+      return {icon: STATUS_ICON[effect.status], amount: effect.amount, kind: `status-${effect.status.toLowerCase()}`, times: 1};
+    case EffectType.BLOCK_TARGET:
+      return {icon: 'block', amount: effect.amount, kind: 'block', times: 1};
+    case EffectType.HEAL_TARGET:
+      return {icon: 'heal', amount: effect.amount, kind: 'heal', times: 1};
+    default:
+      return undefined;
+  }
+}
+
+/** The parts of an intent, with repeated hits of the same size folded into one (7, 7 → 7×2). */
+export function intentParts(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): IIntentPart[] {
+  return intent.effectList
+    .map((effect) => intentPart(effect, enemy, hero))
+    .filter((part): part is IIntentPart => part !== undefined)
+    .reduce<IIntentPart[]>((parts, part) => {
+      const last = parts[parts.length - 1];
+      if (last && part.kind === 'attack' && last.kind === 'attack' && last.amount === part.amount) {
+        return [...parts.slice(0, -1), {...last, times: last.times + 1}];
+      }
+      return [...parts, part];
+    }, []);
+}
