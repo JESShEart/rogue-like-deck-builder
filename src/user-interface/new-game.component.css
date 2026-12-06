@@ -77,7 +77,7 @@
   color: var(--parchment);
   text-align: left;
   cursor: pointer;
-  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s, transform 0.15s;
 }
 
 /* hovering only brightens the wood a little */
@@ -85,11 +85,13 @@
   background: var(--wood-light);
 }
 
-/* the chosen hero is lit by the lamps: brass edge, warm glow and a check mark. Nothing changes size or moves. */
+/* the chosen hero is lit by the lamps and lifts slightly: brass edge, warm glow and a check mark */
 .new-game-hero[aria-pressed='true'] {
   border-color: var(--lamp);
   background: linear-gradient(90deg, rgba(120, 74, 28, 0.95), var(--wood-light) 70%);
-  box-shadow: 0 0 12px rgba(255, 176, 70, 0.5);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), 0 0 12px rgba(255, 176, 70, 0.5);
+  /* a small lift; a transform never reflows the cards around it */
+  transform: translateY(-3px);
 }
 
 .new-game-hero-check {
