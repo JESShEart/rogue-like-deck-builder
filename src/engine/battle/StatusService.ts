@@ -11,9 +11,9 @@ export default class StatusService {
     return (character && character.statuses && character.statuses[status]) || 0;
   }
 
-  /** Attack damage after the attacker's Weak and the defender's Vulnerable. */
+  /** Attack damage after the attacker's Sharpen and Weak and the defender's Vulnerable. */
   public static attackDamage(base: number, attacker?: ICharacter, defender?: ICharacter): number {
-    let damage = base;
+    let damage = base + StatusService.amount(attacker, StatusType.SHARPEN);
     if (StatusService.amount(attacker, StatusType.WEAK) > 0) {
       damage = Math.floor(damage * WEAK_MULTIPLIER);
     }
@@ -28,7 +28,7 @@ export default class StatusService {
     return {...character, statuses: {...character.statuses, [status]: Math.max(0, total)}};
   }
 
-  /** Counts Weak and Vulnerable down by one for these characters, at the end of their turn. */
+  /** Counts Weak and Vulnerable down by one for these characters, at the end of their turn. Sharpen wears off. */
   public static tickDurations(battle: IBattle, ids: number[]): IBattle {
     const characterMap = {...battle.characterMap};
     ids.forEach((id) => {
@@ -39,6 +39,8 @@ export default class StatusService {
           character = StatusService.add(character, status, -1);
         }
       });
+      const sharpen = StatusService.amount(character, StatusType.SHARPEN);
+      if (sharpen > 0) { character = StatusService.add(character, StatusType.SHARPEN, -sharpen); }
       characterMap[id] = character;
     });
     return {...battle, characterMap};

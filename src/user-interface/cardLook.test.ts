@@ -1,9 +1,9 @@
 import {StatusType} from '../engine/battle/IStatus';
 import {
-  arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, shieldBash, shieldSlam, shoot,
-  strike, sunder, toxicDart, ward,
+  arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
+  shoot, strike, sunder, toxicDart, twinShot, ward,
 } from '../engine/data/Cards';
-import {cardClass, cardTheme, effectLines, hitsEveryEnemy} from './cardLook';
+import {cardClass, cardTheme, effectLines, hitsEveryEnemy, hitsRandomEnemies} from './cardLook';
 import {statusHelp} from './statusLabels';
 
 describe('cardLook', () => {
@@ -46,9 +46,22 @@ describe('class flavor', () => {
     expect(line(strike)).toMatchObject({icon: 'attack', sentence: 'Deal 6 damage.'});
   });
 
-  it('folds repeated hits into one row', () => {
-    expect(effectLines(arrowStorm)).toHaveLength(1);
+  it('folds repeated hits into one row, with the status each hit applies under it', () => {
+    expect(effectLines(arrowStorm)).toHaveLength(2);
     expect(line(arrowStorm)).toMatchObject({amount: 3, icon: 'attack', times: 4});
+    expect(effectLines(arrowStorm)[1]).toMatchObject({amount: 1, icon: 'poison', label: 'Poison per hit'});
+    expect(effectLines(twinShot).map((l) => [l.amount, l.label, l.times])).toEqual([[4, 'damage', 2], [1, 'Poison per hit', undefined]]);
+    expect(effectLines(arrowStorm, {block: 0, cardsPlayed: 0})[0].sentence).toBe('Deal 3 damage to a random enemy, 4 times.');
+    expect(hitsRandomEnemies(arrowStorm)).toBe(true);
+    expect(hitsRandomEnemies(twinShot)).toBe(false);
+  });
+
+  it('shows Sharpen, and adds it to every hit in a fight', () => {
+    expect(effectLines(sharpen)[0]).toMatchObject({
+      amount: 2, icon: 'sharpen', label: 'per hit', sentence: 'This turn, each hit deals 2 more damage.',
+    });
+    expect(line(twinShot, {block: 0, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 6, times: 2});
+    expect(line(shieldSlam, {block: 5, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 7});
   });
 
   it('shows the rule for scaling damage, and the real number in a fight', () => {

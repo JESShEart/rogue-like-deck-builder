@@ -2,6 +2,7 @@ import {BattleService} from './BattleService';
 import IBattle from './IBattle';
 import {IdentifiedCharacter} from './ICharacter';
 import {EffectType, IStatusEffect, ITargetedAmountEffect} from './IEffect';
+import {nextInt} from './Random';
 import StatusService from './StatusService';
 
 export default class EffectService {
@@ -11,8 +12,10 @@ export default class EffectService {
     if (!battle.activeEffect) { return battle; }
     switch (battle.activeEffect.effectType) {
 
-      case EffectType.DAMAGE_TARGET:
-        return EffectService.damage(battle, battle.activeEffect);
+      case EffectType.DAMAGE_TARGET: {
+        const aimed = EffectService.pickRandomTarget(battle, battle.activeEffect);
+        return EffectService.damage(aimed, aimed.activeEffect as ITargetedAmountEffect);
+      }
 
       case EffectType.HEAL_TARGET:
         return EffectService.heal(battle, battle.activeEffect);
@@ -35,6 +38,19 @@ export default class EffectService {
       default:
         return battle;
     }
+  }
+
+  /**
+   * A hit marked for a random enemy picks one of the living enemies now, as it
+   * lands, using the battle's seed so history replays the same way. The same
+   * enemy can be picked by several hits.
+   */
+  private static pickRandomTarget(battle: IBattle, effect: ITargetedAmountEffect): IBattle {
+    if (!effect.randomTarget || effect.targetId !== undefined) { return battle; }
+    const enemies = BattleService.livingEnemies(battle);
+    if (!enemies.length) { return battle; }
+    const [index, seed] = nextInt(battle.seed, enemies.length);
+    return {...battle, activeEffect: {...effect, targetId: enemies[index].id}, seed};
   }
 
   /**
@@ -66,7 +82,11 @@ export default class EffectService {
       health: target.health - damage,
     };
 
-    const resolved = {...this.updateCharacter(battle, newCharacter), activeEffect: {...effect, blocked, dealt: damage}};
+    // a status the hit carries, such as an arrow's poison, lands with it
+    const hitCharacter = effect.onHit && newCharacter.health > 0
+      ? StatusService.add(newCharacter, effect.onHit.status, effect.onHit.amount)
+      : newCharacter;
+    const resolved = {...this.updateCharacter(battle, hitCharacter), activeEffect: {...effect, blocked, dealt: damage}};
     return BattleService.checkOutcome(resolved);
   }
 

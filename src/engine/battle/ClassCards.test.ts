@@ -1,4 +1,5 @@
 import {
+  arrowStorm, sharpen, twinShot,
   chainLightning, delayedBlast, quake, flurry, foresight, quickJab, shieldSlam,
 } from '../data/Cards';
 import BattleBuilder from './BattleBuilder';
@@ -91,5 +92,40 @@ describe('class card mechanics', () => {
     expect(BattleService.nextIntent(battle, battle.characterMap[battle.hero])).toBeUndefined();
     battle = resolve(BattleService.endTurn(battle));
     expect(battle.foresight).toBe(true);
+  });
+
+  it('Twin Shot leaves 1 Poison per arrow on its target', () => {
+    const battle = play(withHand(twinShot), twinShot, A);
+    expect(health(battle, A)).toBe(32);
+    expect(StatusService.amount(battle.characterMap[A], StatusType.POISON)).toBe(2);
+  });
+
+  it('Arrow Storm sends each arrow at a random living enemy, the same one possibly more than once', () => {
+    const results = [1, 2, 3, 4, 5, 6, 7, 8].map((seed) => play({...withHand(arrowStorm), seed}, arrowStorm));
+    results.forEach((battle) => {
+      // four hits of 3, each with 1 Poison, spread over the two enemies
+      expect((40 - health(battle, A)) + (40 - health(battle, B))).toBe(12);
+      const poison = [A, B].map((id) => StatusService.amount(battle.characterMap[id], StatusType.POISON));
+      expect(poison[0] + poison[1]).toBe(4);
+    });
+    // different seeds spread the arrows differently, and some send several at one enemy
+    expect(new Set(results.map((battle) => health(battle, A))).size).toBeGreaterThan(1);
+    expect(results.some((battle) => health(battle, A) <= 34 || health(battle, B) <= 34)).toBe(true);
+  });
+
+  it('Arrow Storm never aims at an enemy that has already died', () => {
+    let battle = withHand(arrowStorm);
+    battle = {...battle, characterMap: {...battle.characterMap, [B]: {...battle.characterMap[B], health: 0}}};
+    battle = play(battle, arrowStorm);
+    expect(health(battle, A)).toBe(28);
+  });
+
+  it('Sharpen adds 2 to every hit this turn, then wears off', () => {
+    let battle = play(withHand(sharpen, twinShot), sharpen);
+    expect(StatusService.amount(battle.characterMap[battle.hero], StatusType.SHARPEN)).toBe(2);
+    battle = play(battle, twinShot, A);
+    expect(health(battle, A)).toBe(28);
+    battle = resolve(BattleService.endTurn(battle));
+    expect(StatusService.amount(battle.characterMap[battle.hero], StatusType.SHARPEN)).toBe(0);
   });
 });

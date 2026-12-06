@@ -108,11 +108,14 @@ export const evade: ICard = {
   name: 'Evade',
 };
 
+/** An arrow that also leaves poison behind: multi-hit cards get more out of it with every hit. */
+const poisonedArrow = (amount: number) => ({...damage(amount), onHit: {amount: 1, status: StatusType.POISON}});
+
 export const twinShot: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [damage(4), damage(4)],
-  flavor: 'Loose two arrows for 4 damage each.',
+  effectList: [poisonedArrow(4), poisonedArrow(4)],
+  flavor: 'Loose two poisoned arrows: 4 damage and 1 Poison each.',
   heroClass: 'rogue',
   name: 'Twin Shot',
 };
@@ -152,11 +155,23 @@ export const flurry: ICard = {
   name: 'Flurry',
 };
 
+/** Before a multi-hit card: every hit gains the bonus. */
+export const sharpen: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 0,
+  effectList: [status(StatusType.SHARPEN, 2)],
+  heroClass: 'rogue',
+  name: 'Sharpen',
+};
+
+/** Four poisoned arrows, each at a random enemy; the same enemy can be hit more than once. */
+const stormArrow = {...poisonedArrow(3), randomTarget: true};
+
 export const arrowStorm: ICard = {
-  cardType: CardType.TARGETED,
+  cardType: CardType.UN_TARGETED,
   cost: 1,
-  effectList: [damage(3), damage(3), damage(3), damage(3)],
-  flavor: 'Loose four arrows for 3 damage each.',
+  effectList: [stormArrow, stormArrow, stormArrow, stormArrow],
+  flavor: 'Loose four poisoned arrows at random enemies: 3 damage and 1 Poison each.',
   heroClass: 'rogue',
   name: 'Arrow Storm',
   rarity: 'rare',
@@ -296,7 +311,7 @@ export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
 
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
-export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry];
+export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry, sharpen];
 export const SORCERESS_CARDS = [delayedBlast, hobble, hex, chainLightning];
 
 /** Cards any hero can win. */

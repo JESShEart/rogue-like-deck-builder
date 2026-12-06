@@ -41,6 +41,10 @@ export interface ITargetedAmountEffect {
   readonly scaling?: IScaling;
   /** On an untargeted card: hits every living enemy instead of one. */
   readonly allEnemies?: boolean;
+  /** On an untargeted card: hits one living enemy picked at random as it lands. */
+  readonly randomTarget?: boolean;
+  /** A status the hit also applies to whoever it hits, such as 1 Poison per arrow. */
+  readonly onHit?: {readonly status: StatusType; readonly amount: number};
   /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */
   readonly dealt?: number;
   /** Filled in once damage resolves: how much of it block absorbed. */
