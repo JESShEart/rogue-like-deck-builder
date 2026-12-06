@@ -91,6 +91,9 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     />
   );
 
+  // The run only hears about the result when the player presses Continue, so until then
+  // the time travel panel (drawn above this screen) can rewind a won or lost battle
+  // without touching the save or handing out a reward.
   const showOutcome = battle.outcome && !battle.activeEffect && !history.timeTraveling;
   useBattleSounds(battle, !!showOutcome, history.timeTraveling);
 
