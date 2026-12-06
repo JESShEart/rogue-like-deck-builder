@@ -23,20 +23,13 @@ interface IProps {
 
 /**
  * The printed side of a card: cost, name, and one icon row per effect. A class
- * card wears a gem in its hero's color, and a rare card a gold "Rare" mark.
+ * card wears a small gem in its hero's color beside its play hint, and a rare card a gold "Rare" mark.
  */
 export default function CardFace({card, context}: IProps) {
   const hero = findHero(card.heroClass);
   return (
     <>
       <div className='card-cost'>{card.cost}</div>
-      {hero && (
-        <span
-          className='card-class-gem'
-          style={classAccent(hero.id)}
-          {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
-        />
-      )}
       <CardTitle name={card.name}/>
       <div className='card-text'>
         {effectLines(card, context).map((line, i) => (
@@ -62,7 +55,16 @@ export default function CardFace({card, context}: IProps) {
           <Icon name='rare'/> Rare
         </div>
       )}
-      <div className='card-kind'>{cardKind(card)}</div>
+      <div className='card-kind'>
+        {hero && (
+          <span
+            className='card-class-gem'
+            style={classAccent(hero.id)}
+            {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
+          />
+        )}
+        {cardKind(card)}
+      </div>
     </>
   );
 }
