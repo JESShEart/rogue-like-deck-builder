@@ -1,9 +1,14 @@
-/* The music button, in the stage's top right corner above every screen. */
+/*
+ * The music button, in the stage's top right corner above every screen.
+ * Full-screen overlays such as the deck viewer and the battle's victory and
+ * defeat screen sit at z-index 50 and up, so they cover it and it dims with the
+ * rest of the screen behind them, instead of perching on the overlay's corner.
+ */
 .music-control {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 50;
+  z-index: 40;
   display: flex;
   align-items: center;
   gap: 10px;
