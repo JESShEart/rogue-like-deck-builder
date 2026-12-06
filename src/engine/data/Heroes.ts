@@ -61,18 +61,7 @@ export const sorceress: IHero = {
   unlockableCards: [],
 };
 
-export const phoenix: IHero = {
-  cardPool: REWARD_POOL,
-  deck: STARTER_DECK,
-  defaultName: 'Phoenix',
-  description: 'A sturdy battle robot with a simple, balanced deck of strikes and defends.',
-  id: 'phoenix',
-  maxHealth: 70,
-  title: 'Battle robot',
-  unlockableCards: [],
-};
-
-export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, phoenix];
+export const HEROES: readonly IHero[] = [fighter, rogue, sorceress];
 
 export const findHero = (id: string | undefined): IHero | undefined => HEROES.find((h) => h.id === id);
 
