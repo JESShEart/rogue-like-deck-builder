@@ -12,6 +12,8 @@ it('opens the credits from the info button', () => {
   open();
   const dialog = screen.getByRole('dialog', {name: 'Dawnward'});
   expect(dialog.textContent).toContain('Jesse Hart');
+  expect(dialog.textContent).not.toContain('foundation');
+  expect(screen.getByRole('link', {name: /@JESShEart/}).getAttribute('href')).toBe('https://github.com/JESShEart');
   expect(dialog.textContent).toContain('Flux 3 Klein 5.6B');
   expect(screen.getByRole('link', {name: /Source code/}).getAttribute('href'))
     .toBe('https://github.com/JESShEart/rogue-like-deck-builder');
