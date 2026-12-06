@@ -2,6 +2,7 @@ import {useEffect, useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
+import {backdropStyle} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
@@ -97,8 +98,9 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
 
   if (run.screen === RunScreen.REWARD) {
     const full = RunService.deckFull(run);
+    // the spoils of the fight just won, over the place it was fought
     return (
-      <div className='run run-panel'>
+      <div className='run run-panel run-backdrop run-reward-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
         {status}
         <h2>Choose a card to add to your deck</h2>
         {full
@@ -135,7 +137,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     const heal = RunService.restHealAmount(run);
     const canRemove = RunService.canRemoveCard(run);
     return (
-      <div className='run run-panel'>
+      <div className='run run-panel run-backdrop run-rest-screen'>
         {status}
         <h2>A quiet campfire. Choose one.</h2>
         <div className='rest-choices'>
@@ -163,7 +165,10 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   if (run.screen === RunScreen.WON || run.screen === RunScreen.LOST) {
     const won = run.screen === RunScreen.WON;
     return (
-      <div className='run run-panel'>
+      <div
+        className={`run run-panel run-backdrop ${won ? 'run-won' : 'run-lost'}`}
+        style={won ? undefined : backdropStyle(RunService.currentNode(run)?.background)}
+      >
         <h1>{won ? 'You defeated the Overlord!' : 'Your run is over'}</h1>
         <p>
           {won
