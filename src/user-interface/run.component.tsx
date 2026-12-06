@@ -7,7 +7,9 @@ import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
-import {heroArt} from './heroArt';
+import {artAtHealth, heroArt} from './heroArt';
+import {useArtFade} from './artFade';
+import './art-fade.css';
 import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {useMusic} from './music';
@@ -47,6 +49,36 @@ function useHealPop(run: IRun): IHealPop | undefined {
     }
   }
   return pop;
+}
+
+/**
+ * The hero standing by the map, beaten up at low health. A rest that heals them past
+ * the threshold fades the damaged art out over the healed one.
+ */
+function MapHero({run, healPop}: {run: IRun; healPop?: IHealPop}) {
+  const art = artAtHealth(heroArt(run.heroId), run.health, run.maxHealth);
+  const fade = useArtFade(art);
+  return (
+    <figure className='run-map-hero'>
+      <img
+        key={healPop?.id ?? 'hero'}
+        className={healPop ? 'run-map-hero-healed' : undefined}
+        src={art}
+        alt={run.heroName}
+        draggable={false}
+      />
+      {fade && (
+        <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
+          <img src={fade.from} alt='' draggable={false}/>
+        </span>
+      )}
+      {healPop && (
+        <div key={healPop.id} className='effect-amount heal map-heal-pop' role='status'>
+          <span className='effect-icon'><Icon name='heal'/></span>+{healPop.amount}
+        </div>
+      )}
+    </figure>
+  );
 }
 
 interface IStatusProps {
@@ -225,20 +257,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
 
   return (
     <div className='run run-panel run-map-screen'>
-      <figure className='run-map-hero'>
-        <img
-          key={healPop?.id ?? 'hero'}
-          className={healPop ? 'run-map-hero-healed' : undefined}
-          src={heroArt(run.heroId)}
-          alt={run.heroName}
-          draggable={false}
-        />
-        {healPop && (
-          <div key={healPop.id} className='effect-amount heal map-heal-pop' role='status'>
-            <span className='effect-icon'><Icon name='heal'/></span>+{healPop.amount}
-          </div>
-        )}
-      </figure>
+      <MapHero run={run} healPop={healPop}/>
       {status}
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}
