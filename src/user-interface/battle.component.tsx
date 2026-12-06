@@ -6,6 +6,7 @@ import {CardType} from '../engine/battle/ICard';
 import {IEffect} from '../engine/battle/IEffect';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
+import './game-button.css';
 import './time-travel-overlay.css';
 import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
@@ -156,7 +157,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
             maxMana={battle.maxMana}
           />
           <button
-            className='end-turn'
+            className='end-turn game-button'
             onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}
             disabled={!BattleTesterService.isPlayerTurn(battle) || resolving}
           >

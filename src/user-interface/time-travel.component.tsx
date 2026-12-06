@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import IHistory from '../engine/battle/IHistory';
 import {clickSound} from './sound';
+import './game-button.css';
 import './time-travel.component.css';
 import Icon from './icon.component';
 
@@ -54,6 +55,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
         {timeTraveling ? (
           <>
             <button
+              className='game-button'
               onClick={goBack}
               disabled={atStart}
               aria-label='Back one step'
@@ -61,8 +63,9 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
             >
               <Icon name='back'/>
             </button>
-            <button onClick={resume} className='resume' {...hintFor('Play on from here')}>Resume</button>
+            <button onClick={resume} className='resume game-button' {...hintFor('Play on from here')}>Resume</button>
             <button
+              className='game-button'
               onClick={goForward}
               disabled={atEnd}
               aria-label='Forward one step'
@@ -72,7 +75,7 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
             </button>
           </>
         ) : (
-          <button className='time-travel-start' onClick={timeTravel} {...hintFor('Step back in time')}>
+          <button className='time-travel-start game-button' onClick={timeTravel} {...hintFor('Step back in time')}>
             <Icon name='rewind'/> Rewind
           </button>
         )}
