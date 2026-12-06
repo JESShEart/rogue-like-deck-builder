@@ -50,6 +50,12 @@
   --backdrop-dim: 0.35;
 }
 
+/* screen titles are in the display font, like the title screen and the map */
+.run-panel > h1,
+.run-panel > h2 {
+  font-family: var(--font-display);
+}
+
 .run-panel h1 {
   font-size: 64px;
   margin: 200px 0 24px;
@@ -283,7 +289,7 @@
   transform: translateX(-50%);
   margin: 0;
   white-space: nowrap;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-size: 34px;
   color: #3b2210;
   text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6);

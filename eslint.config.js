@@ -27,4 +27,16 @@ export default defineConfig([
       '@typescript-eslint/no-explicit-any': 'off',
     },
   },
+  {
+    // Every button is a <GameButton>, so it gets the shared look, hover and focus ring. See "Buttons" in CLAUDE.md.
+    files: ['src/**/*.tsx'],
+    ignores: ['src/user-interface/game-button.component.tsx', '**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': ['error', {
+        selector: "JSXOpeningElement[name.name='button']",
+        message: 'Use <GameButton> for buttons (see "Buttons" in CLAUDE.md). '
+          + 'For an accepted one-off, add: eslint-disable-next-line no-restricted-syntax -- one-off: <why>',
+      }],
+    },
+  },
 ]);

@@ -5,6 +5,8 @@ A roguelike deck builder battle game written in TypeScript and React.
 The battle engine lives in `src/engine` and is pure, immutable and unit tested.
 The React UI lives in `src/user-interface`.
 
+Conventions for buttons, focus and fonts are in [CLAUDE.md](CLAUDE.md).
+
 ## Requirements
 
 Node.js 20.19 or newer (22 LTS recommended).

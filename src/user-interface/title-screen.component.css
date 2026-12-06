@@ -20,7 +20,7 @@
 
 .title-screen-logo {
   margin: 0;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-size: 112px;
   font-weight: bold;
   letter-spacing: 0.02em;
@@ -62,7 +62,7 @@
   background: linear-gradient(#ffd98f, #e09b3d 60%, #b8711f);
   box-shadow: 0 6px 0 #7a4512, 0 10px 20px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6);
   color: #2b170a;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: var(--font-display);
   font-size: 40px;
   font-weight: bold;
   letter-spacing: 0.08em;

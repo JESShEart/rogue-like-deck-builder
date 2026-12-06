@@ -57,6 +57,7 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
         if (visited.has(node.id)) { classes.push('visited'); }
         if (node.id === current) { classes.push('current'); }
         return (
+          // eslint-disable-next-line no-restricted-syntax -- one-off: a map node
           <button
             key={node.id}
             className={classes.join(' ')}

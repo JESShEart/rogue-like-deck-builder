@@ -1,0 +1,49 @@
+# Dawnward
+
+A roguelike deck builder in TypeScript and React. The battle engine is in `src/engine` and the React UI is in `src/user-interface`. See README.md for the scripts. Run `npm run lint`, `npm run typecheck` and `npm run test:run` before you open a PR.
+
+## Buttons
+
+Every button shares one language. `npm run lint` and `buttonStyles.test.ts` enforce it.
+
+- **Use `<GameButton>`** (`src/user-interface/game-button.component.tsx`) for every button. Don't write a raw `<button>`. Its look comes from the variant and size, and its `className` is only for placing or sizing it.
+
+| Variant | Use it for | Examples |
+| --- | --- | --- |
+| `primary` | The one gold call to action on a screen | Continue, Start run, the battle-over button |
+| `standard` (default) | Everything else | Back, Cancel, Delete, Skip, View deck, End Turn |
+| `danger` | Confirming something that can't be undone | Yes, delete. Yes, remove a card. |
+| `icon` | A round button with one icon and an `aria-label` | Music, info, every dialog's close |
+| `toggle` | One choice of a set, with `pressed` | Sort by |
+
+Sizes are `small` (status bars and headers), `medium` (the default) and `large` (a screen's main action).
+
+- **States:**
+  - Hover lightens the button and glows, and may lift it a little.
+  - Pressing darkens it and nudges it down.
+  - A selected toggle shows a check mark and a yellow edge.
+  - Disabled shows the plain cursor. Dashed edges mean "not available" or "empty", so don't use dashes for anything else.
+- **Keyboard focus is one ring.** `focus-ring.css` draws it on `:focus-visible` for every button, link and input. It is never drawn on hover.
+  - Don't write `:focus` or `outline` rules. To suit a screen, set `--focus-ring-color`, `--focus-ring-width` or `--focus-ring-offset` instead. The map uses its ink red and the tavern uses lamplight.
+  - Never give `:hover` and `:focus-visible` the same rule.
+- **Skins:** a screen can reskin all its buttons with the `--btn-*` tokens, as `.wood-buttons` does for the tavern screens.
+- **Accepted one-offs** keep their own look but still get the shared focus ring:
+  - the title screen's Start plaque
+  - hero cards
+  - empty save slot tiles
+  - map nodes
+  - campfire choices
+  - reward cards
+  - deck viewer pick cards
+
+  A new one-off needs a good reason. Mark it with `// eslint-disable-next-line no-restricted-syntax -- one-off: <why>`.
+- **Cascade layers:** `App.css` declares `@layer reset, buttons`. The shared button look sits in the `buttons` layer, so any component rule outside a layer wins over it without a specificity fight.
+
+## Fonts
+
+There are two tokens in `src/index.css`:
+
+- `--font-ui` (system sans) is for everything you read or press, buttons included.
+- `--font-display` (Georgia) is for screen titles, the game's name and the Start plaque.
+
+Don't add other fonts.
