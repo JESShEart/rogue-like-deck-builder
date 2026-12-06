@@ -1,0 +1,84 @@
+/*
+ * The title screen: the heroes stand on the left of the art; the title and the
+ * start button sit in the open sky and mountains on the right.
+ */
+.title-screen {
+  position: relative;
+  background: url('./backgrounds/title.webp') no-repeat center / cover;
+}
+
+.title-screen-side {
+  position: absolute;
+  top: 150px;
+  right: 70px;
+  width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.title-screen-logo {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 112px;
+  font-weight: bold;
+  letter-spacing: 0.02em;
+  color: #fff4d6;
+  text-shadow:
+    0 3px 0 #8a5a1c,
+    0 6px 14px rgba(60, 30, 5, 0.65),
+    0 0 40px rgba(255, 200, 110, 0.55);
+}
+
+.title-screen-tagline {
+  margin: 6px 0 0;
+  font-size: 26px;
+  font-weight: bold;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #fff4d6;
+  text-shadow: 0 2px 8px rgba(60, 30, 5, 0.8);
+}
+
+/* a brass plaque that glows like the sunrise; hover and focus brighten it without moving anything around it */
+.title-screen-start {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 260px;
+  padding: 14px 64px;
+  border: 3px solid #fff0c8;
+  border-radius: 14px;
+  background: linear-gradient(#ffd98f, #e09b3d 60%, #b8711f);
+  box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6);
+  color: #2b170a;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 40px;
+  font-weight: bold;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  animation: title-start-glow 2.4s ease-in-out infinite;
+  transition: filter 0.15s, transform 0.15s;
+}
+
+.title-screen-start:hover,
+.title-screen-start:focus-visible {
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+  outline: none;
+}
+
+.title-screen-start:focus-visible {
+  box-shadow: 0 0 0 4px #2b170a, 0 0 0 7px #fff0c8, 0 6px 18px rgba(60, 30, 5, 0.55);
+}
+
+@keyframes title-start-glow {
+  0%, 100% { box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+  50% { box-shadow: 0 6px 18px rgba(60, 30, 5, 0.55), 0 0 28px rgba(255, 210, 120, 0.9), inset 0 2px 0 rgba(255, 255, 255, 0.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .title-screen-start { animation: none; transition: none; }
+}
