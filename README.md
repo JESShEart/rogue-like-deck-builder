@@ -24,6 +24,10 @@ Node.js 20.19 or newer (22 LTS recommended).
 
 ## Credits
 
+The same credits are in the game, behind the info button next to the music button (`src/user-interface/credits.component.tsx`).
+
+- Created by [Jesse Hart](https://github.com/JESShEart), who built the original foundation. Built with Claude, by Anthropic.
+- Art: hero and enemy art and backgrounds generated from text-only prompts with Flux 3 Klein 5.6B.
 - Music: three CC0 tracks from OpenGameArt by Destin715, Doge and request. See [src/user-interface/music/CREDITS.md](src/user-interface/music/CREDITS.md).
 - Icons: [Lucide](https://lucide.dev), ISC License. See [src/user-interface/icons-LICENSE.txt](src/user-interface/icons-LICENSE.txt).
 - Sound effects are synthesized in code (`src/user-interface/sound.ts`), so they have no license to track.

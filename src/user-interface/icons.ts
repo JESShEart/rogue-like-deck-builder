@@ -118,6 +118,18 @@ export const ICONS = {
     ['line', {x1: '12', x2: '12', y1: '6', y2: '2'}],
     ['line', {x1: '12', x2: '12', y1: '22', y2: '18'}],
   ],
+  // lucide: info
+  info: [
+    ['circle', {cx: '12', cy: '12', r: '10'}],
+    ['path', {d: 'M12 16v-4'}],
+    ['path', {d: 'M12 8h.01'}],
+  ],
+  // lucide: external-link
+  external: [
+    ['path', {d: 'M15 3h6v6'}],
+    ['path', {d: 'M10 14 21 3'}],
+    ['path', {d: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'}],
+  ],
   // lucide: x
   close: [
     ['path', {d: 'M18 6 6 18'}],
