@@ -153,39 +153,6 @@ export const ICONS = {
     ['circle', {cx: '18', cy: '16', r: '3'}],
     ['path', {d: 'm2 2 20 20'}],
   ],
-  // lucide: bow-arrow
-  shoot: [
-    ['path', {d: 'M17 3h4v4'}],
-    ['path', {d: 'M18.575 11.082a13 13 0 0 1 1.048 9.027 1.17 1.17 0 0 1-1.914.597L14 17'}],
-    ['path', {d: 'M7 10 3.29 6.29a1.17 1.17 0 0 1 .6-1.91 13 13 0 0 1 9.03 1.05'}],
-    ['path', {d: 'M7 14a1.7 1.7 0 0 0-1.207.5l-2.646 2.646A.5.5 0 0 0 3.5 18H5a1 1 0 0 1 1 1v1.5a.5.5 0 0 0 .854.354L9.5 18.207A1.7 1.7 0 0 0 10 17v-2a1 1 0 0 0-1-1z'}],
-    ['path', {d: 'M9.707 14.293 21 3'}],
-  ],
-  // lucide: wind
-  evade: [
-    ['path', {d: 'M12.8 19.6A2 2 0 1 0 14 16H2'}],
-    ['path', {d: 'M17.5 8a2.5 2.5 0 1 1 2 4H2'}],
-    ['path', {d: 'M9.8 4.4A2 2 0 1 1 11 8H2'}],
-  ],
-  // lucide: wand-sparkles
-  arcane: [
-    ['path', {d: 'm21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72'}],
-    ['path', {d: 'm14 7 3 3'}],
-    ['path', {d: 'M5 6v4'}],
-    ['path', {d: 'M19 14v4'}],
-    ['path', {d: 'M10 2v2'}],
-    ['path', {d: 'M7 8H3'}],
-    ['path', {d: 'M21 16h-4'}],
-    ['path', {d: 'M11 3H9'}],
-  ],
-  // lucide: orbit
-  ward: [
-    ['path', {d: 'M20.341 6.484A10 10 0 0 1 10.266 21.85'}],
-    ['path', {d: 'M3.659 17.516A10 10 0 0 1 13.74 2.152'}],
-    ['circle', {cx: '12', cy: '12', r: '3'}],
-    ['circle', {cx: '19', cy: '5', r: '2'}],
-    ['circle', {cx: '5', cy: '19', r: '2'}],
-  ],
   // lucide: hourglass
   blast: [
     ['path', {d: 'M5 22h14'}],
@@ -198,10 +165,6 @@ export const ICONS = {
     ['path', {d: 'M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0'}],
     ['circle', {cx: '12', cy: '12', r: '3'}],
   ],
-  // lucide: zap
-  lightning: [
-    ['path', {d: 'M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z'}],
-  ],
   // lucide: sparkles
   rare: [
     ['path', {d: 'M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z'}],
@@ -212,6 +175,3 @@ export const ICONS = {
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
-
-/** Whether a name from game data (such as a card's glyph) is a real icon. */
-export const isIconName = (name: string | undefined): name is IconName => !!name && name in ICONS;

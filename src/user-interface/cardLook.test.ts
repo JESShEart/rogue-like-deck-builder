@@ -40,15 +40,15 @@ describe('class flavor', () => {
     return {amount, icon, label, sentence, times};
   };
 
-  it('gives the flavored basics their own glyph and words, with the same numbers', () => {
-    expect(line(shoot)).toEqual({amount: 6, icon: 'shoot', label: 'damage', sentence: 'Loose an arrow for 6 damage.', times: undefined});
-    expect(line(ward)).toMatchObject({amount: 5, icon: 'ward', label: 'block'});
+  it('gives the flavored basics their own words, with the same numbers and the standard icons', () => {
+    expect(line(shoot)).toEqual({amount: 6, icon: 'attack', label: 'damage', sentence: 'Loose an arrow for 6 damage.', times: undefined});
+    expect(line(ward)).toMatchObject({amount: 5, icon: 'block', label: 'block'});
     expect(line(strike)).toMatchObject({icon: 'attack', sentence: 'Deal 6 damage.'});
   });
 
   it('folds repeated hits into one row', () => {
     expect(effectLines(arrowStorm)).toHaveLength(1);
-    expect(line(arrowStorm)).toMatchObject({amount: 3, icon: 'shoot', times: 4});
+    expect(line(arrowStorm)).toMatchObject({amount: 3, icon: 'attack', times: 4});
   });
 
   it('shows the rule for scaling damage, and the real number in a fight', () => {
@@ -58,7 +58,7 @@ describe('class flavor', () => {
   });
 
   it('describes hit-all, Delayed Blast and Foresight', () => {
-    expect(line(chainLightning)).toMatchObject({amount: 7, icon: 'lightning', label: 'damage'});
+    expect(line(chainLightning)).toMatchObject({amount: 7, icon: 'attack', label: 'damage'});
     expect(effectLines(chainLightning, {block: 0, cardsPlayed: 0})[0].sentence).toBe('Deal 7 damage to every enemy.');
     expect(hitsEveryEnemy(chainLightning)).toBe(true);
     expect(hitsEveryEnemy(shoot)).toBe(false);

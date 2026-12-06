@@ -7,7 +7,8 @@ import {StatusType} from '../battle/IStatus';
  * Any new card must also be added to ALL_CARDS below so saves can find it again.
  *
  * Each hero has its own basic attack and block. They work the same; only the
- * name, glyph and wording differ, to suit the hero.
+ * name and wording differ, to suit the hero. Effects always show the same icons
+ * (a sword for damage, a shield for block), so one symbol means one thing.
  */
 
 const damage = (amount: number) => ({amount, effectType: EffectType.DAMAGE_TARGET} as const);
@@ -94,7 +95,6 @@ export const shoot: ICard = {
   cost: 1,
   effectList: [damage(6)],
   flavor: 'Loose an arrow for 6 damage.',
-  glyph: 'shoot',
   heroClass: 'rogue',
   name: 'Shoot',
 };
@@ -104,7 +104,6 @@ export const evade: ICard = {
   cost: 1,
   effectList: [block(5)],
   flavor: 'Slip out of harm\'s way. Gain 5 block.',
-  glyph: 'evade',
   heroClass: 'rogue',
   name: 'Evade',
 };
@@ -114,7 +113,6 @@ export const twinShot: ICard = {
   cost: 1,
   effectList: [damage(4), damage(4)],
   flavor: 'Loose two arrows for 4 damage each.',
-  glyph: 'shoot',
   heroClass: 'rogue',
   name: 'Twin Shot',
 };
@@ -124,7 +122,6 @@ export const poisonArrow: ICard = {
   cost: 1,
   effectList: [damage(3), status(StatusType.POISON, 3)],
   flavor: 'Loose a poisoned arrow for 3 damage.',
-  glyph: 'shoot',
   heroClass: 'rogue',
   name: 'Poison Arrow',
 };
@@ -160,7 +157,6 @@ export const arrowStorm: ICard = {
   cost: 1,
   effectList: [damage(3), damage(3), damage(3), damage(3)],
   flavor: 'Loose four arrows for 3 damage each.',
-  glyph: 'shoot',
   heroClass: 'rogue',
   name: 'Arrow Storm',
   rarity: 'rare',
@@ -173,7 +169,6 @@ export const arcaneBolt: ICard = {
   cost: 1,
   effectList: [damage(6)],
   flavor: 'Hurl a bolt of arcane force for 6 damage.',
-  glyph: 'arcane',
   heroClass: 'sorceress',
   name: 'Arcane Bolt',
 };
@@ -183,7 +178,6 @@ export const ward: ICard = {
   cost: 1,
   effectList: [block(5)],
   flavor: 'Raise a shimmering ward. Gain 5 block.',
-  glyph: 'ward',
   heroClass: 'sorceress',
   name: 'Ward',
 };
@@ -227,7 +221,6 @@ export const chainLightning: ICard = {
   cost: 2,
   effectList: [{...damage(7), allEnemies: true}],
   flavor: 'Lightning leaps between foes. Deal 7 damage to every enemy.',
-  glyph: 'lightning',
   heroClass: 'sorceress',
   name: 'Chain Lightning',
 };

@@ -2,7 +2,7 @@ import {BattleService} from '../engine/battle/BattleService';
 import {ICard} from '../engine/battle/ICard';
 import {EffectType, IEffect, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
-import {IconName, isIconName} from './icons';
+import {IconName} from './icons';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 
 /** The broad kind of a card, used to tint it so cards in the hand are easy to tell apart. */
@@ -88,7 +88,7 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
 
 /**
  * One line per effect, with repeated hits of the same size folded into one
- * (Twin Shot's 4 and 4 show as 4×2). A card's glyph and flavor words replace
+ * (Twin Shot's 4 and 4 show as 4×2). A card's flavor words replace
  * the first line's icon and tooltip, so Shoot shows a bow and reads like a shot.
  */
 export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] {
@@ -105,9 +105,8 @@ export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] 
     }, []);
   if (!lines.length) { return lines; }
   const [first, ...rest] = lines;
-  const icon = isIconName(card.glyph) ? card.glyph : first.icon;
   const sentence = card.flavor && !context ? card.flavor : first.sentence;
-  return [{...first, icon, sentence}, ...rest];
+  return [{...first, sentence}, ...rest];
 }
 
 /** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */

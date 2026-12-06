@@ -31,8 +31,6 @@ interface ICardLook {
   readonly heroClass?: string;
   /** Rare cards are stronger, come from elite fights, and get a gold frame. */
   readonly rarity?: Rarity;
-  /** Icon name shown for the card's first effect instead of the usual one, such as an arrow for Shoot. */
-  readonly glyph?: string;
   /** The first effect's tooltip in the card's own words, such as "Loose an arrow for 6 damage." */
   readonly flavor?: string;
 }
