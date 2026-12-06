@@ -1,5 +1,6 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
+import CardTitle from './card-title.component';
 import {effectLines, hitsEveryEnemy, ICardContext} from './cardLook';
 import {classAccent} from './heroArt';
 import Icon from './icon.component';
@@ -36,7 +37,7 @@ export default function CardFace({card, context}: IProps) {
           {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
         />
       )}
-      <div className='card-name'>{card.name}</div>
+      <CardTitle name={card.name}/>
       <div className='card-text'>
         {effectLines(card, context).map((line, i) => (
           <div
