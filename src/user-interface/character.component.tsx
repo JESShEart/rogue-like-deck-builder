@@ -35,6 +35,8 @@ interface IProps {
   incoming?: number;
   /** Enemy only: its plan is up next, or firing now. */
   planCue?: 'next' | 'acting';
+  /** Enemy only, once Foresight is played: its plan for the turn after this one. */
+  nextIntent?: IEnemyIntent;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -100,7 +102,9 @@ function renderTags(character: IdentifiedCharacter) {
   );
 }
 
-export default function CharacterComponent({character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue}: IProps) {
+export default function CharacterComponent(
+  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent}: IProps,
+) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   const defeated = character.health <= 0;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
@@ -126,6 +130,15 @@ export default function CharacterComponent({character, effect, hero, target, eff
               {...tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`)}
             >
               {describeIntent(intent, character, hero)}
+            </div>
+          )}
+          {intent && nextIntent && (
+            <div
+              className='intent intent-later'
+              {...tip(explainIntent(nextIntent, character, hero), `Foresight, the turn after: ${nextIntent.name}`)}
+            >
+              <span className='intent-then' aria-hidden='true'>then</span>
+              {describeIntent(nextIntent, character, hero)}
             </div>
           )}
         </div>

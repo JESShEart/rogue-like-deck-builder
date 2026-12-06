@@ -62,7 +62,7 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   vi.spyOn(Math, 'random').mockReturnValue(0);
   renderAtSlots();
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
-  expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×5');
+  expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×4');
   const nameField = screen.getByRole('textbox', {name: /Hero name/}) as HTMLInputElement;
   expect(nameField.value).toBe('Fiona');
   expect(nameField.maxLength).toBe(16);
@@ -106,7 +106,7 @@ it('continues a saved run, showing its summary in the slot', () => {
   fireEvent.click(screen.getByText('Save & quit'));
   const slot = screen.getByText('Slot 2').closest('li')!;
   expect(within(slot).getByText('Ada')).toBeTruthy();
-  expect(within(slot).getByText('70/70 HP')).toBeTruthy();
+  expect(within(slot).getByText('80/80 HP')).toBeTruthy();
   expect(within(slot).getByText('10 cards')).toBeTruthy();
   expect(within(slot).getByText(/Last played/)).toBeTruthy();
   fireEvent.click(within(slot).getByRole('button', {name: 'Continue Slot 2'}));

@@ -5,6 +5,8 @@ export enum StatusType {
   WEAK = 'WEAK',
   /** Loses this much health at the start of its owner's turn, ignoring block, then goes down by 1. */
   POISON = 'POISON',
+  /** Takes this much damage at the start of the hero's next turn, then it is gone. From Delayed Blast. */
+  BLAST = 'BLAST',
 }
 
 export type IStatusMap = {

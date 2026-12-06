@@ -6,12 +6,15 @@ import {CardType, ICard} from '../battle/ICard';
 import {CharacterType, IdentifiedEnemy} from '../battle/ICharacter';
 import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
-import {REWARD_POOL, STARTER_DECK} from '../data/Cards';
+import {FIGHTER_DECK as STARTER_DECK} from '../data/Cards';
+import {fighter, heroRewardPool} from '../data/Heroes';
+
+const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   cleanHeroName, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies,
 } from './RunService';
-import {HEROES} from '../data/Heroes';
+import {findHero, HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {cogwisp, raider} from '../data/Enemies';
 
@@ -114,18 +117,18 @@ describe('RunService', () => {
 
   it('resting heals 30% of max health without going over', () => {
     const rested = RunService.rest(atRest(30));
-    expect(rested.health).toBe(51);
+    expect(rested.health).toBe(54);
     expect(rested.screen).toBe(RunScreen.MAP);
-    expect(rested.message).toBe('You rest and recover 21 HP.');
-    expect(RunService.rest(atRest(65)).health).toBe(HERO_HEALTH);
-    expect(RunService.restHealAmount(atRest(65))).toBe(5);
+    expect(rested.message).toBe('You rest and recover 24 HP.');
+    expect(RunService.rest(atRest(75)).health).toBe(HERO_HEALTH);
+    expect(RunService.restHealAmount(atRest(75))).toBe(5);
   });
 
   it('removes one copy of a card at a rest stop instead of healing', () => {
     const run = {...atRest(30), deck: [...STARTER_DECK, REWARD_POOL[0]]};
     const removed = RunService.removeCard(run, 'Strike');
     expect(removed.deck).toHaveLength(STARTER_DECK.length);
-    expect(removed.deck.filter((c) => c.name === 'Strike')).toHaveLength(4);
+    expect(removed.deck.filter((c) => c.name === 'Strike')).toHaveLength(3);
     expect(removed.deck).toContain(REWARD_POOL[0]);
     expect(removed.health).toBe(30);
     expect(removed.screen).toBe(RunScreen.MAP);
@@ -182,11 +185,39 @@ describe('RunService', () => {
     expect(run.rewardChoices).toHaveLength(3);
     expect(new Set(run.rewardChoices).size).toBe(3);
     run.rewardChoices!.forEach((card) => expect(REWARD_POOL).toContain(card));
+    expect(run.rewardChoices!.some((card) => card.heroClass === 'fighter')).toBe(true);
 
     const picked = RunService.chooseReward(run, run.rewardChoices![1]);
     expect(picked.screen).toBe(RunScreen.MAP);
     expect(picked.deck).toHaveLength(STARTER_DECK.length + 1);
     expect(picked.deck[picked.deck.length - 1]).toBe(run.rewardChoices![1]);
+  });
+
+  it('always offers a class card, and an elite fight a rare card too', () => {
+    HEROES.forEach((hero) => {
+      for (let seed = 1; seed < 40; seed++) {
+        const [normal] = RunService.rewardCards(hero, false, seed);
+        expect(normal).toHaveLength(3);
+        expect(new Set(normal).size).toBe(3);
+        expect(normal.some((card) => card.heroClass === hero.id && card.rarity !== 'rare')).toBe(true);
+        expect(normal.every((card) => !card.heroClass || card.heroClass === hero.id)).toBe(true);
+        expect(normal.some((card) => card.rarity === 'rare')).toBe(false);
+
+        const [elite] = RunService.rewardCards(hero, true, seed);
+        expect(elite).toHaveLength(3);
+        expect(new Set(elite).size).toBe(3);
+        expect(elite.filter((card) => card.rarity === 'rare')).toHaveLength(1);
+        expect(elite.some((card) => card.heroClass === hero.id && card.rarity !== 'rare')).toBe(true);
+      }
+    });
+  });
+
+  it('gives each hero their own starting deck and health', () => {
+    expect(HEROES.map((hero) => RunService.create(1, hero).maxHealth)).toEqual([80, 70, 65]);
+    const names = (heroId: string) => new Set(RunService.create(1, findHero(heroId)!).deck.map((card) => card.name));
+    expect(names('fighter')).toEqual(new Set(['Strike', 'Defend', 'Sunder', 'Shield Slam']));
+    expect(names('rogue')).toEqual(new Set(['Shoot', 'Evade', 'Twin Shot', 'Poison Arrow']));
+    expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
   });
 
   it('a reward can be skipped, and a card that was not offered is refused', () => {

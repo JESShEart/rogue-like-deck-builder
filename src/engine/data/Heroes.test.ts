@@ -1,5 +1,5 @@
-import {ALL_CARDS, REWARD_POOL} from './Cards';
-import {findHero, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
+import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, NEUTRAL_CARDS} from './Cards';
+import {findHero, heroClassPool, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
 
 it('has the fighter, rogue and sorceress', () => {
   expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress']);
@@ -17,8 +17,9 @@ it('keeps every hero card findable by saves', () => {
 it('adds only the unlocked cards to a hero reward pool', () => {
   const [extra, other] = REWARD_POOL;
   const hero: IHero = {...HEROES[0], cardPool: REWARD_POOL.slice(2), unlockableCards: [extra, other]};
-  expect(heroRewardPool(hero)).toEqual(REWARD_POOL.slice(2));
-  expect(heroRewardPool(hero, [extra.name])).toEqual([...REWARD_POOL.slice(2), extra]);
+  expect(heroClassPool(hero)).toEqual(REWARD_POOL.slice(2));
+  expect(heroClassPool(hero, [extra.name])).toEqual([...REWARD_POOL.slice(2), extra]);
+  expect(heroRewardPool(hero, [extra.name])).toEqual([...REWARD_POOL.slice(2), extra, ...NEUTRAL_CARDS]);
 });
 
 it('gives every hero five different short default names', () => {

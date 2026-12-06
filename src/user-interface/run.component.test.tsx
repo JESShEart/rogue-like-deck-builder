@@ -1,6 +1,9 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
-import {REWARD_POOL, STARTER_DECK} from '../engine/data/Cards';
+import {FIGHTER_DECK as STARTER_DECK} from '../engine/data/Cards';
+import {fighter, heroRewardPool} from '../engine/data/Heroes';
+
+const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import RunComponent from './run.component';
@@ -15,7 +18,7 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
     const enabled = screen.getAllByRole('button').filter((b) => b.className.includes('map-node') && !b.hasAttribute('disabled'));
     expect(enabled).toHaveLength(run.map.floors[0].length);
-    expect(screen.getByText('70/70 HP')).toBeTruthy();
+    expect(screen.getByText('80/80 HP')).toBeTruthy();
   });
 
   it('adds the chosen reward card to the deck and returns to the map', () => {
@@ -49,11 +52,11 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, stage ${rest.floor + 1}`)})[0]);
     expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: /Recover 21 HP/}));
-    expect(screen.getByText('You rest and recover 21 HP.')).toBeTruthy();
-    expect(screen.getByText('41/70 HP')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: /Recover 24 HP/}));
+    expect(screen.getByText('You rest and recover 24 HP.')).toBeTruthy();
+    expect(screen.getByText('44/80 HP')).toBeTruthy();
     // the heal floats over the hero on the map, like a heal in battle
-    expect(screen.getByRole('status').textContent).toBe('+21');
+    expect(screen.getByRole('status').textContent).toBe('+24');
   });
 
   it('shows no heal on arriving at the map', () => {
@@ -69,7 +72,7 @@ describe('RunComponent', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Yes, remove Strike'}));
     expect(screen.getByText('Strike removed from your deck.')).toBeTruthy();
     expect(screen.getByText('10 cards')).toBeTruthy();
-    expect(screen.getByText('20/70 HP')).toBeTruthy();
+    expect(screen.getByText('20/80 HP')).toBeTruthy();
   });
 
   it(`won't remove a card from a ${MIN_DECK_SIZE} card deck`, () => {
@@ -83,8 +86,8 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={fresh()} onExit={() => {}}/>);
     fireEvent.click(screen.getByRole('button', {name: /View deck/}));
     const viewer = screen.getByRole('dialog', {name: 'Your deck'});
-    expect(viewer.textContent).toContain('×5');
-    expect(screen.getByLabelText('4 copies')).toBeTruthy();
+    expect(viewer.textContent).toContain('×4');
+    expect(screen.getAllByLabelText('4 copies')).toHaveLength(2);
     fireEvent.click(screen.getByRole('button', {name: /Close/}));
     expect(screen.queryByRole('dialog')).toBeNull();
   });

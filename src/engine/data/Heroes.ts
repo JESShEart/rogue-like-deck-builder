@@ -1,5 +1,8 @@
 import {ICard} from '../battle/ICard';
-import {REWARD_POOL, STARTER_DECK} from './Cards';
+import {
+  FIGHTER_CARDS, FIGHTER_DECK, FIGHTER_RARES, NEUTRAL_CARDS, NEUTRAL_RARES, ROGUE_CARDS, ROGUE_DECK, ROGUE_RARES,
+  SORCERESS_CARDS, SORCERESS_DECK, SORCERESS_RARES,
+} from './Cards';
 
 /** A hero the player can start a run with. */
 export interface IHero {
@@ -16,8 +19,10 @@ export interface IHero {
   readonly maxHealth: number;
   /** The deck a run starts with. */
   readonly deck: readonly ICard[];
-  /** Cards this hero can be offered after a won fight from the start. */
+  /** The hero's own class cards that a won fight can offer. Cards any hero can win are added to these. */
   readonly cardPool: readonly ICard[];
+  /** The hero's own rare cards, offered by elite fights along with the rares any hero can win. */
+  readonly rareCards: readonly ICard[];
   /**
    * Cards that join the hero's reward pool once unlocked. Nothing unlocks them yet;
    * this is where class cards go when they are added.
@@ -26,40 +31,43 @@ export interface IHero {
 }
 
 /*
- * For now every hero shares one starter deck and one reward pool. Give a hero its
- * own deck or cards by pointing these fields at new lists. Any new card must also
- * be added to ALL_CARDS in Cards.ts so saves can find it again.
+ * Each hero starts with their own flavored basics and two signature cards, and
+ * wins their own class cards. Any new card must also be added to ALL_CARDS in
+ * Cards.ts so saves can find it again. Starting health is a first guess, to tune.
  */
 
 export const fighter: IHero = {
-  cardPool: REWARD_POOL,
-  deck: STARTER_DECK,
+  cardPool: FIGHTER_CARDS,
+  deck: FIGHTER_DECK,
   defaultNames: ['Fiona', 'Greta', 'Brynn', 'Hilde', 'Kara'],
   description: 'A sword fighter who meets every blow head on.',
   id: 'fighter',
-  maxHealth: 70,
+  maxHealth: 80,
+  rareCards: FIGHTER_RARES,
   title: 'Fighter',
   unlockableCards: [],
 };
 
 export const rogue: IHero = {
-  cardPool: REWARD_POOL,
-  deck: STARTER_DECK,
+  cardPool: ROGUE_CARDS,
+  deck: ROGUE_DECK,
   defaultNames: ['Rowan', 'Wren', 'Jace', 'Corin', 'Finn'],
   description: 'A quick archer who strikes from the shadows.',
   id: 'rogue',
   maxHealth: 70,
+  rareCards: ROGUE_RARES,
   title: 'Rogue',
   unlockableCards: [],
 };
 
 export const sorceress: IHero = {
-  cardPool: REWARD_POOL,
-  deck: STARTER_DECK,
+  cardPool: SORCERESS_CARDS,
+  deck: SORCERESS_DECK,
   defaultNames: ['Seraphina', 'Sable', 'Lyra', 'Mira', 'Nyssa'],
   description: 'A spellcaster who bends battle to her will.',
   id: 'sorceress',
-  maxHealth: 70,
+  maxHealth: 65,
+  rareCards: SORCERESS_RARES,
   title: 'Sorceress',
   unlockableCards: [],
 };
@@ -79,9 +87,19 @@ export function randomDefaultName(hero: IHero, current = '', random: () => numbe
 export const findHero = (id: string | undefined): IHero | undefined => HEROES.find((h) => h.id === id);
 
 /**
- * The cards a hero can be offered after a fight: their pool plus whichever of
+ * The hero's class cards that a fight can offer: their pool plus whichever of
  * their unlockable cards (by name) the player has unlocked.
  */
-export function heroRewardPool(hero: IHero, unlocked: readonly string[] = []): ICard[] {
+export function heroClassPool(hero: IHero, unlocked: readonly string[] = []): ICard[] {
   return [...hero.cardPool, ...hero.unlockableCards.filter((card) => unlocked.includes(card.name))];
+}
+
+/** Every common card a fight can offer this hero: their class cards and the cards any hero can win. */
+export function heroRewardPool(hero: IHero, unlocked: readonly string[] = []): ICard[] {
+  return [...heroClassPool(hero, unlocked), ...NEUTRAL_CARDS];
+}
+
+/** The rare cards an elite fight can offer this hero: their own and the ones any hero can win. */
+export function heroRarePool(hero: IHero): ICard[] {
+  return [...hero.rareCards, ...NEUTRAL_RARES];
 }

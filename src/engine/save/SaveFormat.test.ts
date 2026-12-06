@@ -1,4 +1,4 @@
-import {ALL_CARDS, REWARD_POOL, strike} from '../data/Cards';
+import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, strike} from '../data/Cards';
 import {HEROES} from '../data/Heroes';
 import {NodeType, RunScreen} from '../run/IRun';
 import RunService from '../run/RunService';
@@ -47,7 +47,7 @@ describe('save format', () => {
     const run = {...RunService.create(1, HEROES[0], 'Ada'), health: 40, path: ['0-0', '1-1']};
     expect(summarize(run)).toEqual({
       deckSize: 10, floor: 2, floors: run.map.floors.length, health: 40,
-      heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 70, screen: RunScreen.MAP,
+      heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 80, screen: RunScreen.MAP,
     });
   });
 
