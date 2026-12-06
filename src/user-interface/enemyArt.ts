@@ -39,6 +39,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   brute: {shadowX: 90, shadowY: 30, shadowWidth: 1.25},
   // the robe's hem flares out above the art's bottom edge
   hexer: {shadowY: 18},
+  // a touch smaller so it can fly higher with its wings clear of its name
+  stinger: {scale: 0.85, lift: 110},
   // a small swarm machine, flying at about the hero's chest height
   cogwisp: {scale: 0.72, lift: 240},
   // a wide stance: the shadow reaches from the back boot to the front one
