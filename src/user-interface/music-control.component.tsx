@@ -1,3 +1,4 @@
+import {CSSProperties} from 'react';
 import Icon from './icon.component';
 import './music-control.component.css';
 import {setMusicMuted, setMusicVolume, useMusicSettings} from './music';
@@ -27,19 +28,22 @@ export default function MusicControl() {
         <Icon name={muted ? 'musicOff' : 'music'}/>
       </button>
       <div className='music-volume-panel'>
-        <input
-          className='music-volume'
-          type='range'
-          min={0}
-          max={100}
-          value={Math.round(volume * 100)}
-          aria-label='Music volume'
-          aria-orientation='vertical'
-          onChange={(e) => {
-            setMusicVolume(Number(e.target.value) / 100);
-            if (muted) { setMusicMuted(false); }
-          }}
-        />
+        <div className='music-volume-plate'>
+          <input
+            className='music-volume'
+            type='range'
+            min={0}
+            max={100}
+            value={Math.round(volume * 100)}
+            aria-label='Music volume'
+            aria-orientation='vertical'
+            style={{'--level': volume} as CSSProperties}
+            onChange={(e) => {
+              setMusicVolume(Number(e.target.value) / 100);
+              if (muted) { setMusicMuted(false); }
+            }}
+          />
+        </div>
       </div>
     </div>
   );
