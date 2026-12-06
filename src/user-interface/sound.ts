@@ -49,27 +49,33 @@ function noiseBuffer(ctx: BaseAudioContext, seconds: number): AudioBuffer {
   return buffer;
 }
 
+/** A gain that rises to volume over attack seconds, then fades out exponentially by start + length. */
+function envelope(ctx: BaseAudioContext, start: number, attack: number, length: number, volume: number): GainNode {
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + attack);
+  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
+  return gain;
+}
+
 /** A tone with a quick attack and an exponential fade. */
 function tone(
   ctx: BaseAudioContext, out: AudioNode, type: OscillatorType, frequency: number, start: number, length: number, volume: number,
   endFrequency?: number,
 ): void {
   const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
   osc.type = type;
   osc.frequency.setValueAtTime(frequency, start);
   if (endFrequency) { osc.frequency.exponentialRampToValueAtTime(endFrequency, start + length); }
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.01);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  osc.connect(gain).connect(out);
+  osc.connect(envelope(ctx, start, 0.01, length, volume)).connect(out);
   osc.start(start);
   osc.stop(start + length + 0.02);
 }
 
-/** Filtered noise, for swishes and impacts. */
+/** Filtered noise, for swishes and impacts. A longer attack makes it swell in, like a rushing wind. */
 function noise(
   ctx: BaseAudioContext, out: AudioNode, filter: BiquadFilterType, from: number, to: number, start: number, length: number, volume: number,
+  attack = 0.008,
 ): void {
   const source = ctx.createBufferSource();
   source.buffer = noiseBuffer(ctx, length);
@@ -78,15 +84,28 @@ function noise(
   biquad.Q.value = 1.2;
   biquad.frequency.setValueAtTime(from, start);
   biquad.frequency.exponentialRampToValueAtTime(to, start + length);
-  const gain = ctx.createGain();
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(volume, start + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + length);
-  source.connect(biquad).connect(gain).connect(out);
+  source.connect(biquad).connect(envelope(ctx, start, attack, length, volume)).connect(out);
   source.start(start);
 }
 
 const note = (semitonesFromA4: number) => 440 * 2 ** (semitonesFromA4 / 12);
+
+/** A sustained, slightly chorused note that swells in: two sines a few cents apart, so it shimmers. */
+function swell(
+  ctx: BaseAudioContext, out: AudioNode, frequency: number, start: number, attack: number, length: number, volume: number,
+): void {
+  const gain = envelope(ctx, start, attack, length, volume);
+  gain.connect(out);
+  [-6, 6].forEach((cents) => {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = frequency;
+    osc.detune.value = cents;
+    osc.connect(gain);
+    osc.start(start);
+    osc.stop(start + length + 0.02);
+  });
+}
 
 type Recipe = (ctx: BaseAudioContext, out: AudioNode, t: number) => void;
 
@@ -110,6 +129,25 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
   click: (ctx, out, t) => {
     tone(ctx, out, 'sine', 1100, t, 0.05, 0.35, 650);
     noise(ctx, out, 'highpass', 3000, 5000, t, 0.015, 0.15);
+  },
+  /**
+   * The title screen's Start: a magical entrance, about 1.4 seconds. A soft whoosh swells up
+   * under a rising sparkle of bell notes, which lands on a shimmering chord with glints on top.
+   */
+  start: (ctx, out, t) => {
+    // the whoosh: wind rising in pitch, swelling in, then rushing away
+    noise(ctx, out, 'bandpass', 350, 5000, t, 0.75, 0.8, 0.4);
+    // the sparkle: C major climbing from G4 to C7, each note a bell with a faint octave on top
+    [-2, 3, 7, 10, 15, 19, 22, 27].forEach((n, i) => {
+      const at = t + 0.06 + i * 0.05;
+      tone(ctx, out, 'triangle', note(n), at, 0.35, 0.24);
+      tone(ctx, out, 'sine', note(n + 12), at, 0.2, 0.07);
+    });
+    // the chord it lands on: C major add 9, swelling in and ringing out
+    [3, 10, 14, 15, 17, 19].forEach((n) => swell(ctx, out, note(n), t + 0.42, 0.18, 1.0, 0.09));
+    tone(ctx, out, 'triangle', note(-9), t + 0.42, 0.9, 0.18);
+    // the glints: a few high, quiet pings scattered over the chord
+    [[31, 0.55], [34, 0.68], [29, 0.8], [39, 0.92], [34, 1.05]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.25, 0.07));
   },
   /** Choosing a card reward: a bright two-note chime. */
   pick: (ctx, out, t) => {
@@ -147,6 +185,7 @@ export const hitSound = (delay = 0.12): void => play('hit', delay);
 export const blockSound = (delay = 0): void => play('block', delay);
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
+export const startSound = (): void => play('start');
 export const drawSound = (): void => play('draw');
 export const victorySound = (): void => play('victory');
 export const defeatSound = (): void => play('defeat');
