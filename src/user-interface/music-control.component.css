@@ -11,9 +11,18 @@
   z-index: 40;
 }
 
-/* In battle the turn counter has the corner, so the button sits just below it. */
+/*
+ * In battle the button lines up with the turn counter on the 44px top bar,
+ * which leaves it room on its right, so it stays clear of the enemies' status.
+ */
 .stage:has(.battlefield) .music-control {
-  top: 58px;
+  top: 2px;
+}
+
+.stage:has(.battlefield) .music-toggle {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
 }
 
 .music-toggle {
