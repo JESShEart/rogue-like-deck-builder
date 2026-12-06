@@ -229,7 +229,7 @@ describe('RunComponent', () => {
       render(<RunComponent initialRun={paidOut()} onExit={() => {}}/>);
       act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
       fireEvent.click(screen.getByText(keenEdge.name));
-      expect(screen.getByText('Bounty board')).toBeTruthy();
+      expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
       expect(screen.getByText('80/80 HP')).toBeTruthy();
       expect(screen.getByText('11 cards')).toBeTruthy();
       expect(screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'})).toBeTruthy();
@@ -239,7 +239,7 @@ describe('RunComponent', () => {
       render(<RunComponent initialRun={paidOut()} onExit={() => {}}/>);
       act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
       fireEvent.click(screen.getByRole('button', {name: 'Pass on the card'}));
-      expect(screen.getByText('Bounty board')).toBeTruthy();
+      expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
       expect(screen.getByText('10 cards')).toBeTruthy();
     });
   });

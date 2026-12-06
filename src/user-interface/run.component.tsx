@@ -3,7 +3,7 @@ import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
-import BountyBoard from './bounty-board.component';
+import BountyBoard, {BountiesSign} from './bounty-board.component';
 import BountyCleared from './bounty-payout.component';
 import {backdropStyle} from './battleBackgrounds';
 import './card.component.css';
@@ -296,9 +296,9 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     return (
       <div className='run run-panel bounty-board-screen wood-buttons'>
         {status}
-        <h1 className='bounty-board-sign'>Bounty board</h1>
-        {run.message && <p className='run-message'>{run.message}</p>}
+        <BountiesSign/>
         <BountyBoard run={run} onChoose={(bountyId) => dispatch({type: 'CHOOSE_BOUNTY', bountyId})}/>
+        {run.message && <p className='run-message'>{run.message}</p>}
         {deckViewer}
       </div>
     );

@@ -4,7 +4,13 @@ import BossPortrait from './boss-portrait.component';
 import Icon from './icon.component';
 import {GoldAmount} from './purse.component';
 import './bounty-board.component.css';
+import bountiesSign from './signs/bounties.webp';
 import {pickSound} from './sound';
+
+/** The board's title: a wooden BOUNTIES sign hanging on chains from the top of the screen. */
+export function BountiesSign() {
+  return <h1 className='bounty-board-sign'><img src={bountiesSign} alt='Bounties' draggable={false}/></h1>;
+}
 
 interface IProps {
   readonly run: IRun;
