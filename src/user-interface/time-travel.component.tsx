@@ -4,6 +4,7 @@ import {clickSound} from './sound';
 import './time-travel.component.css';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
+import {ABOVE_OVERLAY_ATTRIBUTE} from './useModal';
 
 interface IProps {
   history: IHistory;
@@ -44,7 +45,8 @@ export default function TimeTravelComponent({history, timeTravel, goBack, goForw
   const status = timeTraveling ? `Step ${index + 1} of ${timeline.length}` : 'Live';
   const statusClass = hint ? 'time-travel-hint' : timeTraveling ? '' : 'time-travel-live';
   return (
-    <div className={timeTraveling ? 'time-travel-panel active' : 'time-travel-panel'}>
+    // stays usable above the victory and defeat screen, so a finished battle can still be rewound
+    <div className={timeTraveling ? 'time-travel-panel active' : 'time-travel-panel'} {...{[ABOVE_OVERLAY_ATTRIBUTE]: ''}}>
       <div className='time-travel-title'><Icon name='timeTravel'/> Time travel</div>
       {/* both states use the same three rows, so the panel never changes size */}
       <div className='time-travel-status' aria-live='polite'>

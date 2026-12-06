@@ -1,14 +1,14 @@
 /*
  * The music button, in the stage's top right corner above every screen.
- * Full-screen overlays such as the deck viewer and the battle's victory and
- * defeat screen sit at z-index 50 and up, so they cover it and it dims with the
- * rest of the screen behind them, instead of perching on the overlay's corner.
+ * It sits above every overlay too (the deck viewer, the credits, the battle's
+ * victory and defeat screen, all at z-index 50 to 70), and useModal keeps it
+ * out of what an overlay makes inert, so the music can always be changed.
  */
 .music-control {
   position: absolute;
   top: 16px;
   right: 16px;
-  z-index: 40;
+  z-index: 80;
 }
 
 /*

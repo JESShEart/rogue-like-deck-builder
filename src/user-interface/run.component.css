@@ -104,6 +104,8 @@
 .reward-card {
   background: none;
   border: none;
+  /* the button is just the card, so the focus ring follows the card's rounded corners */
+  border-radius: 8px;
   padding: 0;
   cursor: pointer;
   color: black;

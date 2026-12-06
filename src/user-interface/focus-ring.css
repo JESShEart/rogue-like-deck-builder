@@ -25,8 +25,12 @@
   --hover-glow: 0 0 12px rgba(253, 216, 53, 0.55);
 }
 
-/* :where keeps this at the specificity of a lone :focus-visible, so a screen's tokens win */
-:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+/*
+ * :where keeps this at the specificity of a lone :focus-visible, so a screen's tokens win.
+ * data-quiet-focus marks focus the game moved on its own (focusQuietly in useModal.ts):
+ * no ring until the player next presses a key.
+ */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible:where(:not([data-quiet-focus])) {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }

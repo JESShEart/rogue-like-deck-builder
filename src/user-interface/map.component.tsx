@@ -1,9 +1,11 @@
+import {useEffect, useRef} from 'react';
 import {IMapNode, IRunMap} from '../engine/run/IRun';
 import './map.component.css';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
+import {focusQuietly} from './useModal';
 
 interface IProps {
   map: IRunMap;
@@ -33,8 +35,15 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
   const current = path[path.length - 1];
   const walked = new Set(path.slice(1).map((id, i) => `${path[i]}>${id}`));
 
+  // arriving on the map puts focus on the first place you can go, so Enter or Tab picks up from there;
+  // the game moved it, so the ring stays off until the player presses a key
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    focusQuietly(ref.current?.querySelector<HTMLElement>('.map-node.available'));
+  }, []);
+
   return (
-    <div className='run-map' style={{width: WIDTH, height}}>
+    <div ref={ref} className='run-map' style={{width: WIDTH, height}}>
       <svg className='run-map-paths' width={WIDTH} height={height}>
         {nodes.flatMap((node) => node.next.map((nextId) => {
           const from = position(node);

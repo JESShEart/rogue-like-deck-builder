@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useReducer} from 'react';
+import {useCallback, useEffect, useMemo, useReducer, useRef} from 'react';
 import BattleTesterService from '../engine/battle/BattleTesterService';
 import {BattleService} from '../engine/battle/BattleService';
 import {incomingDamage} from '../engine/battle/Forecast';
@@ -25,6 +25,7 @@ import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDr
 
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
+import {useModal} from './useModal';
 import {backgroundStyle} from './battleBackgrounds';
 
 /** The character an effect came from, if any. */
@@ -42,6 +43,27 @@ interface IProps {
   background?: string;
   /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
+}
+
+/**
+ * The victory or defeat screen over a finished battle. It's a modal: the battle
+ * behind it is inert, apart from the time travel panel (to rewind) and the
+ * music button, and its button takes focus without showing the ring.
+ * Defeat's button is the standard slate one; gold would look like a win.
+ */
+function Outcome({won, finishLabel, onFinish}: {won: boolean, finishLabel: string, onFinish?: () => void}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useModal(ref, {quiet: true});
+  return (
+    <div ref={ref} className='outcome' role='dialog' aria-modal='true' aria-label='Battle over'>
+      <div className='outcome-title'>{won ? 'Victory!' : 'Defeat'}</div>
+      {onFinish && (
+        <GameButton variant={won ? 'primary' : 'standard'} size='large' onClick={onFinish}>
+          {finishLabel}
+        </GameButton>
+      )}
+    </div>
+  );
 }
 
 export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background, heroArt}: IProps) {
@@ -189,14 +211,11 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
         />
       </div>
       {showOutcome && (
-        <div className='outcome' role='dialog' aria-label='Battle over'>
-          <div className='outcome-title'>{battle.outcome === BattleOutcome.WON ? 'Victory!' : 'Defeat'}</div>
-          {onFinish && (
-            <GameButton variant='primary' size='large' onClick={() => { clickSound(); onFinish(state); }}>
-              {finishLabel}
-            </GameButton>
-          )}
-        </div>
+        <Outcome
+          won={battle.outcome === BattleOutcome.WON}
+          finishLabel={finishLabel}
+          onFinish={onFinish && (() => { clickSound(); onFinish(state); })}
+        />
       )}
     </div>
   );

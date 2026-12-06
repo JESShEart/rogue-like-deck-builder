@@ -10,7 +10,7 @@ Every button shares one language. `npm run lint` and `buttonStyles.test.ts` enfo
 
 | Variant | Use it for | Examples |
 | --- | --- | --- |
-| `primary` | The one gold call to action on a screen | Continue, Start run, the battle-over button |
+| `primary` | The one gold call to action on a screen | Continue, Start run, Victory's button (Defeat's is standard: gold reads as a win) |
 | `standard` (default) | Everything else | Back, Cancel, Delete, Skip, View deck, End Turn |
 | `danger` | Confirming something that can't be undone | Yes, delete. Yes, remove a card. |
 | `icon` | A round button with one icon and an `aria-label` | Music, info, every dialog's close |
@@ -39,6 +39,17 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
 
   A new one-off needs a good reason. Mark it with `// eslint-disable-next-line no-restricted-syntax -- one-off: <why>`.
 - **Cascade layers:** `App.css` declares `@layer reset, buttons`. The shared button look sits in the `buttons` layer, so any component rule outside a layer wins over it without a specificity fight.
+
+## Overlays and focus
+
+- **Every overlay uses `useModal`** (`src/user-interface/useModal.ts`). That includes dialogs and full-screen screens on top of another, like the deck viewer, the credits and Victory/Defeat. It does four things:
+  - It makes everything behind the overlay inert.
+  - It moves focus in when the overlay opens, and back where it was when it closes.
+  - If the overlay can be closed, Escape closes it, and so does Tab moving focus out of it.
+  - A click elsewhere, such as on the music button, doesn't close it.
+- **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The music button and the time travel panel (so a finished battle can be rewound) are marked this way.
+- **Focus the game moves on its own** uses `focusQuietly`, or `quiet: true` on `useModal`. Examples are the first map node on arriving at the map, and the Victory/Defeat button. The ring stays off until the player presses a key.
+- **The info button is only on the title screen.** The music button is on every screen.
 
 ## Fonts
 

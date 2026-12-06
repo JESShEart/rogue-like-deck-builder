@@ -1,9 +1,10 @@
-import {ReactNode, useCallback, useEffect, useRef, useState} from 'react';
+import {ReactNode, RefObject, useCallback, useRef, useState} from 'react';
 import './credits.component.css';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
+import {useModal} from './useModal';
 
 const REPO_URL = 'https://github.com/JESShEart/rogue-like-deck-builder';
 const AUTHOR_URL = 'https://github.com/JESShEart';
@@ -25,20 +26,18 @@ function Link({href, children}: {href: string, children: ReactNode}) {
 
 /**
  * The credits: who made the game, and where its art, music, sounds and icons
- * came from. Closes with its close button, Escape, or a click outside it.
+ * came from. Closes with its close button, Escape, a click outside it, or Tab
+ * moving focus out of it.
  */
-export function CreditsPanel({onClose}: {onClose: () => void}) {
+export function CreditsPanel({onClose, returnFocus}: {onClose: () => void, returnFocus?: RefObject<HTMLElement | null>}) {
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { onClose(); } };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useModal(dialogRef, {onClose, initialFocus: closeRef, returnFocus});
 
   return (
     <div
+      ref={dialogRef}
       className='credits-backdrop'
       role='dialog'
       aria-modal='true'
@@ -100,17 +99,13 @@ export function CreditsPanel({onClose}: {onClose: () => void}) {
 }
 
 /**
- * The info button beside the music button, on every screen. Pressing it opens
- * the credits.
+ * The info button beside the music button, on the title screen. Pressing it
+ * opens the credits.
  */
 export default function CreditsControl() {
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
-
-  const close = useCallback(() => {
-    setOpen(false);
-    buttonRef.current?.focus();
-  }, []);
+  const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
@@ -127,7 +122,7 @@ export default function CreditsControl() {
           <Icon name='info'/>
         </GameButton>
       </div>
-      {open && <CreditsPanel onClose={close}/>}
+      {open && <CreditsPanel onClose={close} returnFocus={buttonRef}/>}
     </>
   );
 }
