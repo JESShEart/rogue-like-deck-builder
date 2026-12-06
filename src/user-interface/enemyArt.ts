@@ -46,7 +46,7 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   // a wide stance: the shadow reaches from the back boot to the front one
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
-  overlord: {scale: 1.12, shadowX: 18, shadowWidth: 1.1},
+  overlord: {scale: 1.12, shadowX: 0, shadowY: 46, shadowWidth: 1.2},
 };
 
 /** How to draw an enemy's art: its size and where its shadow falls. */
