@@ -37,11 +37,23 @@
 }
 
 .card-name {
-  font-weight: bold;
+  /* the box keeps its height whatever the title's size, so the rules below never move */
+  box-sizing: border-box;
+  height: 41px;
   margin: 4px 0 10px;
-  padding-left: 30px;
-  min-height: 2.4em;
-  line-height: 1.2em;
+  /* clear of the cost badge on the left */
+  padding: 0 4px 0 34px;
+  font-size: 17px;
+  font-weight: bold;
+  line-height: 20px;
+  /* one line, shrunk to fit (see card-title.component); wraps only as a last resort */
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.card-name.card-name-wrap {
+  white-space: normal;
+  line-height: 1.2;
 }
 
 .card-text {
@@ -137,16 +149,19 @@
 
 /* room for the class gem, so a long name wraps instead of running under it */
 .card-class .card-name {
-  padding-right: 20px;
+  padding-right: 12px;
 }
 
-/* a class card's gem, in its hero's color, opposite the cost */
+/*
+ * A class card's gem, in its hero's color, set into the frame's top right
+ * corner so it leaves the title as much room as it can.
+ */
 .card-class-gem {
   position: absolute;
-  top: 9px;
-  right: 9px;
-  width: 14px;
-  height: 14px;
+  top: -1px;
+  right: -1px;
+  width: 13px;
+  height: 13px;
   transform: rotate(45deg);
   border-radius: 3px;
   border: 2px solid rgba(0, 0, 0, 0.7);

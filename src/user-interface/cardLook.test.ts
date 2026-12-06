@@ -65,6 +65,7 @@ describe('class flavor', () => {
       amount: 13, icon: 'blast', label: 'next turn', sentence: 'At the start of your next turn, deal 13 damage.',
     });
     expect(effectLines(foresight).map((l) => l.icon)).toEqual(['foresight', 'draw']);
+    expect(effectLines(foresight)[0].label).toBe('See next plans');
   });
 });
 

@@ -77,7 +77,7 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
     case EffectType.FORESIGHT:
       return {
         icon: 'foresight',
-        label: 'foresight',
+        label: 'See next plans',
         sentence: 'See what each enemy plans for the turn after this one, for the rest of the fight.',
         theme: 'skill',
       };
