@@ -52,12 +52,16 @@
   color: var(--parchment);
 }
 
-/* three heroes fit as they are; a fourth or more scrolls inside the list, never pushing the name and buttons off */
+/*
+ * three heroes fit as they are; a fourth or more scrolls inside the list, never pushing the name and buttons off.
+ * A scrolling list clips whatever pokes out of it, so the padding leaves room for the chosen card's 3px lift
+ * plus the 6px focus ring, and the negative margin keeps the cards where they were.
+ */
 .new-game-heroes {
   flex: 1 1 auto;
   min-height: 0;
-  margin: 0 -14px;
-  padding: 6px 14px;
+  margin: -4px -14px;
+  padding: 10px 14px;
   list-style: none;
   overflow-y: auto;
   display: flex;

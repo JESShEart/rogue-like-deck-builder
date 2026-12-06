@@ -26,6 +26,7 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
 - **Keyboard focus is one ring.** `focus-ring.css` draws it on `:focus-visible` for every button, link and input. It is never drawn on hover.
   - Don't write `:focus` or `outline` rules. To suit a screen, set `--focus-ring-color`, `--focus-ring-width` or `--focus-ring-offset` instead. The map uses its ink red and the tavern uses lamplight.
   - Never give `:hover` and `:focus-visible` the same rule.
+  - The ring reaches 6px outside a button. Inside a scrolling container (`overflow: auto`), pad the container by at least that much, plus any lift, or the ring gets clipped. A matching negative margin keeps the layout where it was.
 - **Skins:** a screen can reskin all its buttons with the `--btn-*` tokens, as `.wood-buttons` does for the tavern screens.
 - **Accepted one-offs** keep their own look but still get the shared focus ring:
   - the title screen's Start plaque
