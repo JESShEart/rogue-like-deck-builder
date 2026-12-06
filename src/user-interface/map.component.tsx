@@ -16,11 +16,13 @@ interface IProps {
 
 const WIDTH = 900;
 const FLOOR_HEIGHT = 96;
-const NODE_SIZE = 84;
+const NODE_SIZE = 72;
 
 /**
  * The run's map, drawn bottom (start) to top (boss), with the paths between floors.
- * Each node is a small round window onto the place you'll fight there.
+ * Places stay covered until you can go there: an open stop previews its place
+ * on hover or keyboard focus, and the places you've cleared stay uncovered, so
+ * the road you've taken is revealed as you climb.
  */
 export default function MapComponent({map, path, available, onChoose}: IProps) {
   const height = map.floors.length * FLOOR_HEIGHT;
@@ -64,24 +66,28 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
       </svg>
       {nodes.map((node) => {
         const {x, y} = position(node);
+        const isOpen = availableIds.has(node.id);
+        const isVisited = visited.has(node.id);
+        // a place is uncovered once you can go there (shown on hover or focus) or have been
+        const art = isOpen || isVisited ? nodeArt(node) : undefined;
         const classes = ['map-node', `map-node-${node.type.toLowerCase()}`];
-        if (availableIds.has(node.id)) { classes.push('available'); }
-        if (visited.has(node.id)) { classes.push('visited'); }
+        if (isOpen) { classes.push('available'); }
+        if (isVisited) { classes.push('visited'); }
         if (node.id === current) { classes.push('current'); }
-        const art = nodeArt(node);
         return (
           // eslint-disable-next-line no-restricted-syntax -- one-off: a map node
           <button
             key={node.id}
             className={classes.join(' ')}
             style={{left: x - NODE_SIZE / 2, top: y - NODE_SIZE / 2, width: NODE_SIZE, height: NODE_SIZE}}
-            disabled={!availableIds.has(node.id)}
+            disabled={!isOpen}
             onClick={() => { clickSound(); onChoose(node.id); }}
             {...tip(`Stage ${node.floor + 1}`, NODE_LABEL[node.type])}
-            aria-label={`${NODE_LABEL[node.type]}, stage ${node.floor + 1}`}
+            aria-label={`${NODE_LABEL[node.type]}, stage ${node.floor + 1}${isVisited ? ', cleared' : ''}`}
           >
             {art && <span className='map-node-window' style={{backgroundImage: `url('${art}')`}} aria-hidden='true'/>}
             <Icon name={NODE_ICON[node.type]} className={`node-icon-${node.type.toLowerCase()}`}/>
+            {isVisited && <span className='map-node-cleared' aria-hidden='true'><Icon name='done'/></span>}
           </button>
         );
       })}
