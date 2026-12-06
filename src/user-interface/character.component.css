@@ -294,6 +294,19 @@
   width: 190px;
 }
 
+/* a flier hovers well above the ground, so its shadow is smaller and fainter */
+.character-flying .portrait img {
+  margin-bottom: 70px;
+  max-height: calc(100% - 70px);
+}
+
+.character-flying .ground-shadow {
+  width: 150px;
+  height: 30px;
+  bottom: -8px;
+  opacity: 0.5;
+}
+
 .ground-shadow.motion-lunge-right {
   animation: lunge-right 0.45s ease-in-out;
 }
