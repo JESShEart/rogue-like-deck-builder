@@ -52,6 +52,13 @@ describe('RunComponent', () => {
     fireEvent.click(screen.getByRole('button', {name: /Recover 21 HP/}));
     expect(screen.getByText('You rest and recover 21 HP.')).toBeTruthy();
     expect(screen.getByText('41/70 HP')).toBeTruthy();
+    // the heal floats over the hero on the map, like a heal in battle
+    expect(screen.getByRole('status').textContent).toBe('+21');
+  });
+
+  it('shows no heal on arriving at the map', () => {
+    render(<RunComponent initialRun={fresh()} onExit={() => {}}/>);
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('removes a card at a rest stop after confirming', () => {

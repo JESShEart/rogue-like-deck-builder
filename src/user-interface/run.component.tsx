@@ -13,6 +13,7 @@ import MapComponent from './map.component';
 import {useMusic} from './music';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
+import './character-effect.component.css';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
 import {runReducer} from './runReducer';
@@ -25,11 +26,43 @@ interface IProps {
   readonly onExit: () => void;
 }
 
-function RunStatus({run, onViewDeck, onExit}: {run: IRun, onViewDeck: () => void, onExit: () => void}) {
+interface IHealPop {
+  readonly amount: number;
+  /** Changes with every heal, so a second heal in a row plays again. */
+  readonly id: number;
+}
+
+/**
+ * The last heal the hero got on the map, such as from resting: health that went up
+ * while the map is showing. Health a battle changes is never counted, since it
+ * reaches the run on the reward screen.
+ */
+function useHealPop(run: IRun): IHealPop | undefined {
+  const [seen, setSeen] = useState(run.health);
+  const [pop, setPop] = useState<IHealPop>();
+  if (run.health !== seen) {
+    setSeen(run.health);
+    if (run.health > seen && run.screen === RunScreen.MAP) {
+      setPop({amount: run.health - seen, id: (pop?.id ?? 0) + 1});
+    }
+  }
+  return pop;
+}
+
+interface IStatusProps {
+  run: IRun;
+  onViewDeck: () => void;
+  onExit: () => void;
+  healPop?: IHealPop;
+}
+
+function RunStatus({run, onViewDeck, onExit, healPop}: IStatusProps) {
   return (
     <div className='run-status'>
       <span className='run-hero-name'>{run.heroName}</span>
-      <span><Icon name='health'/> {run.health}/{run.maxHealth} HP</span>
+      <span key={healPop?.id ?? 'hp'} className={healPop ? 'run-hp run-hp-healed' : 'run-hp'}>
+        <Icon name='health'/> {run.health}/{run.maxHealth} HP
+      </span>
       <button className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </button>
@@ -45,7 +78,8 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [removing, setRemoving] = useState(false);
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
   useMusic(run.screen === RunScreen.BATTLE ? 'battle' : 'map');
-  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit}/>;
+  const healPop = useHealPop(run);
+  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healPop={healPop}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,
   // so reloading during a battle restarts that battle
@@ -192,7 +226,18 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   return (
     <div className='run run-panel run-map-screen'>
       <figure className='run-map-hero'>
-        <img src={heroArt(run.heroId)} alt={run.heroName} draggable={false}/>
+        <img
+          key={healPop?.id ?? 'hero'}
+          className={healPop ? 'run-map-hero-healed' : undefined}
+          src={heroArt(run.heroId)}
+          alt={run.heroName}
+          draggable={false}
+        />
+        {healPop && (
+          <div key={healPop.id} className='effect-amount heal map-heal-pop' role='status'>
+            <span className='effect-icon'><Icon name='heal'/></span>+{healPop.amount}
+          </div>
+        )}
       </figure>
       {status}
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
