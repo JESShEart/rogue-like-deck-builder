@@ -39,33 +39,17 @@
 .time-travel-panel button {
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 8px;
-  background: #263238;
-  color: white;
   font-size: 16px;
   height: 32px;
   padding: 0 10px;
-  cursor: pointer;
-}
-
-.time-travel-panel button:not(:disabled):hover,
-.time-travel-panel button:not(:disabled):focus-visible {
-  background: #37474f;
-  border-color: #80deea;
-  box-shadow: 0 0 8px rgba(128, 222, 234, 0.5);
-}
-
-.time-travel-panel button:not(:disabled):active {
-  background: #1c262b;
-  transform: translateY(1px);
-}
-
-.time-travel-panel button {
-  transition: background 0.12s, border-color 0.12s, box-shadow 0.12s;
+  /* hover, focus and press come from .game-button, with a time travel cyan glow */
+  --glow-border: #80deea;
+  --glow-color: rgba(128, 222, 234, 0.5);
+  --glow-size: 8px;
 }
 
 .time-travel-panel button:disabled {
   opacity: 0.35;
-  cursor: default;
 }
 
 .time-travel-buttons {

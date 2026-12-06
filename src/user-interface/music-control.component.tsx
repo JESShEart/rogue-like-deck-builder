@@ -1,4 +1,5 @@
 import {CSSProperties} from 'react';
+import './game-button.css';
 import Icon from './icon.component';
 import './music-control.component.css';
 import {setMusicMuted, setMusicVolume, useMusicSettings} from './music';
@@ -15,7 +16,7 @@ export default function MusicControl() {
   return (
     <div className={`music-control${muted ? ' music-control-muted' : ''}`}>
       <button
-        className='music-toggle'
+        className='music-toggle game-button'
         aria-pressed={muted}
         aria-label={muted ? 'Unmute music' : 'Mute music'}
         {...tip(
