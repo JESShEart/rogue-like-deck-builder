@@ -22,16 +22,33 @@
   color: #fbe9c6;
 }
 
-/* the screen's title, on the board's top rail; a painted sign can take its place here */
+/*
+ * The screen's title is a wooden sign hanging on chains from the top of the
+ * screen, behind the status bar, over the board's top rail.
+ */
 .run-panel.bounty-board-screen h1.bounty-board-sign {
-  margin: 66px 0 0;
-  font-size: 44px;
-  color: #f6e7c4;
-  text-shadow: 0 2px 6px black, 0 0 20px rgba(255, 170, 70, 0.3);
+  position: absolute;
+  top: 0;
+  left: 50%;
+  margin: 0;
+  transform: translateX(-50%);
+  line-height: 0;
 }
 
+.bounty-board-sign img {
+  width: 340px;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55));
+  user-select: none;
+}
+
+/* the status bar stays in front of the sign's chains */
+.bounty-board-screen .run-status {
+  z-index: 1;
+}
+
+/* a note under the posters, such as what the last bounty paid */
 .run-panel.bounty-board-screen .run-message {
-  margin: 4px auto 0;
+  margin: 26px auto 0;
   max-width: 1000px;
   font-size: 22px;
   text-shadow: 0 2px 4px black;
@@ -41,7 +58,8 @@
   display: flex;
   justify-content: center;
   gap: 56px;
-  margin: 28px 0 0;
+  /* clear of the hanging sign */
+  margin: 186px 0 0;
   padding: 0;
   list-style: none;
 }

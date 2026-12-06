@@ -88,7 +88,7 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   fireEvent.click(screen.getByRole('button', {name: /Start run/}));
 
   // a run starts at the bounty board
-  expect(screen.getByText('Bounty board')).toBeTruthy();
+  expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
   const saved = readSlot(1);
   expect(saved.kind === 'saved' && saved.run.heroName).toBe('Ada');
   expect(saved.kind === 'saved' && saved.run.heroId).toBe('rogue');
@@ -115,7 +115,7 @@ it('continues a saved run, showing its summary in the slot', () => {
   expect(within(slot).getByText('At the bounty board')).toBeTruthy();
   expect(within(slot).getByText('0/3 bounties cleared')).toBeTruthy();
   fireEvent.click(within(slot).getByRole('button', {name: 'Continue Slot 2'}));
-  expect(screen.getByText('Bounty board')).toBeTruthy();
+  expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
 });
 
 it('asks before deleting a save', () => {
