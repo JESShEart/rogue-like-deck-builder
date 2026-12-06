@@ -1,5 +1,8 @@
 import {BATTLE_BACKGROUNDS} from '../engine/data/Backgrounds';
-import {BACKGROUND_ART, backdropStyle, backgroundStyle} from './battleBackgrounds';
+import {IMapNode, NodeType} from '../engine/run/IRun';
+import {BACKGROUND_ART, backdropStyle, backgroundStyle, nodeArt} from './battleBackgrounds';
+
+const node = (type: NodeType, background?: string): IMapNode => ({id: 'n', floor: 0, column: 0, type, next: [], background});
 
 describe('battle backgrounds', () => {
   it('has a picture for every background id', () => {
@@ -16,5 +19,11 @@ describe('battle backgrounds', () => {
     expect((backdropStyle('swamp') as Record<string, string>)['--backdrop']).toContain('swamp');
     expect(backdropStyle(undefined)).toBeUndefined();
     expect(backdropStyle('nowhere')).toBeUndefined();
+  });
+
+  it('previews each map node with its fight\'s background, and the tavern for a rest stop', () => {
+    expect(nodeArt(node(NodeType.BATTLE, 'swamp'))).toBe(BACKGROUND_ART.swamp);
+    expect(nodeArt(node(NodeType.BOSS, 'throneroom'))).toBe(BACKGROUND_ART.throneroom);
+    expect(nodeArt(node(NodeType.REST))).toContain('tavern');
   });
 });

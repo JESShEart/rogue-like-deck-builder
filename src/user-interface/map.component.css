@@ -28,36 +28,78 @@
   stroke-dasharray: none;
 }
 
+/*
+ * Each node is a small round window onto the place you'll fight there, its edge
+ * feathered into the parchment, with the kind of stop inked on top.
+ */
 .map-node {
   position: absolute;
   /* the game's yellow ring is faint on parchment, so the map's ring is in its red ink */
   --focus-ring-color: #8e2318;
   border-radius: 50%;
-  border: 3px solid rgba(74, 46, 24, 0.6);
-  background: #ead7ad;
-  color: #4a2e18;
+  border: none;
+  background: none;
+  color: #3b2210;
   font-size: 28px;
   padding: 0;
-  opacity: 0.6;
+  display: grid;
+  place-items: center;
+}
+
+.map-node-window {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: center / cover no-repeat;
+  -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 70%, transparent 100%);
+  /* places you can't reach yet are faded, like an old print on the parchment */
+  filter: sepia(0.6) saturate(0.7);
+  opacity: 0.75;
+  transition: filter 0.2s, opacity 0.2s;
+}
+
+/* the kind of stop, on a small parchment seal so it reads over any picture */
+.map-node .icon {
+  position: relative;
+  box-sizing: content-box;
+  /* low in the window, so the place itself stays in view */
+  top: 22px;
+  padding: 4px;
+  border-radius: 50%;
+  background: rgba(246, 231, 196, 0.92);
+  font-size: 18px;
+  opacity: 0.8;
 }
 
 .map-node.available {
-  opacity: 1;
-  border-color: #2b170a;
-  background: #f6e7c4;
   cursor: pointer;
   animation: map-node-pulse 1.2s ease-in-out infinite alternate;
 }
 
-.map-node.available:hover {
-  background: #fff4d6;
-  box-shadow: 0 0 12px rgba(142, 35, 24, 0.6);
+.map-node.available .map-node-window,
+.map-node.visited .map-node-window {
+  filter: none;
+  opacity: 1;
 }
 
-.map-node.visited {
+.map-node.available .icon,
+.map-node.visited .icon {
   opacity: 1;
-  border-color: #8e2318;
-  background: #c9a46a;
+}
+
+.map-node.available:hover .map-node-window {
+  filter: brightness(1.2);
+}
+
+.map-node.available:hover {
+  box-shadow: 0 0 14px rgba(142, 35, 24, 0.6);
+}
+
+/* the road already travelled is in red ink, and so is the seal of each place on it */
+.map-node.visited .icon {
+  background: #8e2318;
+  color: #fbe9c6;
 }
 
 .map-node-boss {
