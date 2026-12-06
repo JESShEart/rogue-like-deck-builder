@@ -1,6 +1,6 @@
 import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
-import {HEROES} from '../data/Heroes';
+import {findHero, HEROES} from '../data/Heroes';
 import {IRun, IRunMap, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
 
@@ -26,6 +26,10 @@ export interface ISaveFile {
 /** What a save slot shows without opening the run. */
 export interface ISaveSummary {
   readonly heroName: string;
+  /** Which hero the run uses, for their crest and class color. */
+  readonly heroId: string;
+  /** The hero's class, such as "Fighter". */
+  readonly heroClass: string;
   readonly health: number;
   readonly maxHealth: number;
   /** Floors cleared or entered so far, counting from 1. */
@@ -116,6 +120,8 @@ export function summarize(run: IRun): ISaveSummary {
     floor: run.path.length,
     floors: run.map.floors.length,
     health: run.health,
+    heroClass: findHero(run.heroId)?.title ?? 'Hero',
+    heroId: run.heroId,
     heroName: run.heroName,
     maxHealth: run.maxHealth,
     screen: run.screen,

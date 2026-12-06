@@ -1,4 +1,4 @@
-import {CSSProperties, useEffect, useState} from 'react';
+import {useEffect, useState} from 'react';
 import {ICard} from '../engine/battle/ICard';
 import {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import './card.component.css';
@@ -6,7 +6,8 @@ import CardFace from './card-face.component';
 import {cardClass} from './cardLook';
 import './deck-viewer.component.css';
 import {DeckSort, groupDeck} from './deckGroups';
-import {heroArt, heroLook} from './heroArt';
+import HeroCrest from './hero-crest.component';
+import {classAccent} from './heroArt';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 
@@ -64,21 +65,12 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
     <section
       className={['deck-viewer', inline && 'deck-viewer-inline', owner && 'deck-viewer-branded'].filter(Boolean).join(' ')}
       aria-label={title}
-      style={owner ? {'--class-accent': heroLook(owner.heroId).accent} as CSSProperties : undefined}
+      style={owner ? classAccent(owner.heroId) : undefined}
     >
       <header className='deck-viewer-header'>
-        {owner && (
-          <span
-            className='deck-viewer-crest'
-            aria-hidden='true'
-            style={{
-              backgroundImage: `url(${heroArt(owner.heroId)})`,
-              backgroundPosition: heroLook(owner.heroId).crest.map((v) => `${v}px`).join(' '),
-            }}
-          />
-        )}
+        {owner && <HeroCrest heroId={owner.heroId}/>}
         <div className='deck-viewer-title'>
-          {owner && <span className='deck-viewer-class'>{owner.heroClass} deck</span>}
+          {owner && <span className='class-tag deck-viewer-class'>{owner.heroClass} deck</span>}
           <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
           <p className='deck-viewer-limits'>A deck holds {MIN_DECK_SIZE} to {MAX_DECK_SIZE} cards.</p>
         </div>

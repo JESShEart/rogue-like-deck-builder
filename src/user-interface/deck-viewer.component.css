@@ -176,32 +176,11 @@
   cursor: default;
 }
 
-/* Class branding: a round crest of the hero's face, a class tag and the class's accent color. */
+/* Class branding: the class's accent color along the top (crest and tag in hero-crest.component.css). */
 .deck-viewer-branded {
   border-top: 6px solid var(--class-accent);
 }
 
-.deck-viewer-crest {
-  flex: 0 0 auto;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  border: 3px solid var(--class-accent);
-  background-color: rgba(0, 0, 0, 0.35);
-  background-repeat: no-repeat;
-  background-size: auto 720px;
-  box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
-}
-
 .deck-viewer-class {
-  display: inline-block;
   margin-bottom: 4px;
-  padding: 1px 10px;
-  border-radius: 999px;
-  background: var(--class-accent);
-  color: #160c05;
-  font-size: 15px;
-  font-weight: bold;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
