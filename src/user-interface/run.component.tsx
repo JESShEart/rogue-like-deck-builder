@@ -183,6 +183,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
           : run.message && <p className='run-message'>{run.message}</p>}
         <div className={full ? 'reward-choices reward-choices-full' : 'reward-choices'}>
           {(run.rewardChoices || []).map((card, i) => (
+            // eslint-disable-next-line no-restricted-syntax -- one-off: a reward card
             <button
               key={i}
               className='reward-card'
@@ -208,11 +209,13 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         {status}
         <h2>A quiet campfire. Choose one.</h2>
         <div className='rest-choices'>
+          {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
           <button className='rest-choice' onClick={() => { pickSound(); dispatch({type: 'REST'}); }}>
             <Icon name='heal'/>
             <strong>Rest</strong>
             <span>{heal > 0 ? `Recover ${heal} HP` : 'Already at full HP'}</span>
           </button>
+          {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
           <button
             className='rest-choice'
             disabled={!canRemove}

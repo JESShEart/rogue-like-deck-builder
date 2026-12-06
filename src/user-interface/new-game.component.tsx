@@ -36,6 +36,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
           <ul className='new-game-heroes'>
             {HEROES.map((h) => (
               <li key={h.id}>
+                {/* eslint-disable-next-line no-restricted-syntax -- one-off: a hero card */}
                 <button className='new-game-hero' aria-pressed={h === hero} onClick={() => chooseHero(h)}>
                   <img src={HERO_ART[h.id]} alt=''/>
                   <span className='new-game-hero-text'>

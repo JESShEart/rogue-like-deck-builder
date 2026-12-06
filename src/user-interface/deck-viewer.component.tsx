@@ -107,6 +107,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
             <li key={card.name} className={chosen === card.name ? 'chosen' : undefined}>
               {pick
                 ? (
+                  // eslint-disable-next-line no-restricted-syntax -- one-off: a card to pick
                   <button
                     className='deck-viewer-pick'
                     aria-label={`${pick.verb} ${card.name}`}

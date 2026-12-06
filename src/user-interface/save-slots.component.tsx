@@ -59,6 +59,7 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
             return (
               <li key={i} className='save-slot save-slot-empty'>
                 <span className='save-slot-label'>{label}</span>
+                {/* eslint-disable-next-line no-restricted-syntax -- one-off: an empty save slot tile */}
                 <button className='save-slot-new' onClick={play(onNewGame, i)} aria-label={`New game in ${label}`}>
                   <Icon name='add'/>
                   <span>New game</span>

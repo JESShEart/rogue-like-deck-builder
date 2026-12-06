@@ -117,6 +117,7 @@
 }
 
 .outcome-title {
+  font-family: var(--font-display);
   font-size: 96px;
   font-weight: bold;
 }

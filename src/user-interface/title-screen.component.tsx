@@ -34,6 +34,7 @@ export default function TitleScreen({onStart}: IProps) {
         {/* placeholder for the title logo image */}
         <h1 className='title-screen-logo'>{GAME_TITLE}</h1>
         <p className='title-screen-tagline'>A roguelike deck builder</p>
+        {/* eslint-disable-next-line no-restricted-syntax -- one-off: the title screen's Start plaque */}
         <button className='title-screen-start' aria-disabled={leaving} onClick={start}>
           <Icon name='play'/> Start
         </button>
