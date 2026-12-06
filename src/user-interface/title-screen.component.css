@@ -44,7 +44,8 @@
 /*
  * A brass plaque that glows like the sunrise. Every state change is a transform,
  * filter or shadow, so nothing around it reflows:
- * - hover/focus: it rises, brightens and a glint sweeps across it;
+ * - hover: it rises, brightens and a glint sweeps across it;
+ * - keyboard focus: the shared ring, set wide enough to clear the plaque's edge;
  * - mouse down: it sinks into the page, its shadow tucks in and the glint dims;
  * - release: it pops back up and a ring of light bursts out as the screen fades.
  */
@@ -67,6 +68,8 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   cursor: pointer;
+  /* the ring sits below the plaque's 6px 3D edge instead of behind it */
+  --focus-ring-offset: 10px;
   transition: transform 0.18s cubic-bezier(0.3, 1.6, 0.5, 1), filter 0.18s, box-shadow 0.18s;
 }
 
@@ -95,21 +98,14 @@
   pointer-events: none;
 }
 
-.title-screen-start:hover,
-.title-screen-start:focus-visible {
+.title-screen-start:hover {
   filter: brightness(1.1) saturate(1.1);
   transform: translateY(-4px) scale(1.04);
   box-shadow: 0 10px 0 #7a4512, 0 18px 28px rgba(60, 30, 5, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.7);
-  outline: none;
 }
 
-.title-screen-start:hover::after,
-.title-screen-start:focus-visible::after {
+.title-screen-start:hover::after {
   animation: title-start-glint 0.9s ease-out;
-}
-
-.title-screen-start:focus-visible {
-  box-shadow: 0 10px 0 #7a4512, 0 18px 28px rgba(60, 30, 5, 0.5), 0 0 0 4px #2b170a, 0 0 0 7px #fff0c8;
 }
 
 /* mouse down: press it into the page; quick in so it feels like a real button */

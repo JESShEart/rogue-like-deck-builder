@@ -8,6 +8,8 @@
   --brass: #c9a063;
   --lamp: #ffc66b;
   --parchment: #f6e7c4;
+  /* the tavern's focus ring is lamplight rather than the game's yellow */
+  --focus-ring-color: var(--lamp);
   background: url('./backgrounds/tavern.webp') no-repeat center / cover;
 }
 
@@ -106,12 +108,6 @@
   visibility: visible;
 }
 
-/* keyboard focus: a quiet dotted line just inside the card, so it never stacks with the glow */
-.new-game-hero:focus-visible {
-  outline: 2px dotted rgba(246, 231, 196, 0.7);
-  outline-offset: -7px;
-}
-
 .new-game-hero img {
   flex: 0 0 auto;
   width: 88px;
@@ -162,10 +158,6 @@
   font-size: 30px;
 }
 
-.new-game-name input:focus-visible {
-  outline: 3px solid var(--lamp);
-  outline-offset: 2px;
-}
 
 .new-game-name-count {
   font-size: 17px;
@@ -208,10 +200,9 @@
   cursor: default;
 }
 
-.new-game-buttons button:hover:not(:disabled),
-.new-game-buttons button:focus-visible {
-  outline: 3px solid var(--lamp);
-  outline-offset: 2px;
+.new-game-buttons button:hover:not(:disabled) {
+  box-shadow: 0 0 12px rgba(255, 176, 70, 0.6);
+  filter: brightness(1.1);
 }
 
 .new-game-deck {

@@ -2,8 +2,9 @@
  * The shared hover, focus, press and disabled behaviour of the game's dark
  * slate buttons: End Turn, the time travel buttons and the music button.
  *
- * Hovering or keyboard-focusing one lightens it and makes it glow in its
- * accent colour; pressing it darkens it and nudges it down. Each button keeps
+ * Hovering one lightens it and makes it glow in its accent colour; pressing it
+ * darkens it and nudges it down. Keyboard focus is the shared ring from
+ * focus-ring.css, so it never looks like hover. Each button keeps
  * its own shape and border, and sets these to tune the glow:
  *
  *   --glow-color   the glow's colour (default: the game's yellow)
@@ -18,8 +19,7 @@
   transition: background 0.12s, border-color 0.12s, box-shadow 0.12s, transform 0.12s;
 }
 
-.game-button:not(:disabled):hover,
-.game-button:not(:disabled):focus-visible {
+.game-button:not(:disabled):hover {
   background: #37474f;
   border-color: var(--glow-border, currentColor);
   box-shadow: 0 0 var(--glow-size, 12px) var(--glow-color, rgba(253, 216, 53, 0.55));

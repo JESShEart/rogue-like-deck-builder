@@ -30,6 +30,8 @@
 
 .map-node {
   position: absolute;
+  /* the game's yellow ring is faint on parchment, so the map's ring is in its red ink */
+  --focus-ring-color: #8e2318;
   border-radius: 50%;
   border: 3px solid rgba(74, 46, 24, 0.6);
   background: #ead7ad;
@@ -47,11 +49,9 @@
   animation: map-node-pulse 1.2s ease-in-out infinite alternate;
 }
 
-.map-node.available:hover,
-.map-node.available:focus-visible {
+.map-node.available:hover {
   background: #fff4d6;
-  outline: 3px solid #8e2318;
-  outline-offset: 2px;
+  box-shadow: 0 0 12px rgba(142, 35, 24, 0.6);
 }
 
 .map-node.visited {

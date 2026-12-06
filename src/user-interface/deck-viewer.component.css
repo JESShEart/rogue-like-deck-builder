@@ -75,10 +75,9 @@
   font-weight: bold;
 }
 
-.deck-viewer button:not(.deck-viewer-pick):hover:not(:disabled),
-.deck-viewer button:not(.deck-viewer-pick):focus-visible {
-  outline: 3px solid #fdd835;
-  outline-offset: 2px;
+.deck-viewer button:not(.deck-viewer-pick):hover:not(:disabled) {
+  box-shadow: var(--hover-glow);
+  filter: brightness(1.15);
 }
 
 .deck-viewer-grid {
@@ -138,10 +137,8 @@
   cursor: pointer;
 }
 
-.deck-viewer-pick:hover,
-.deck-viewer-pick:focus-visible {
+.deck-viewer-pick:hover {
   transform: translateY(-6px);
-  outline: none;
 }
 
 /* the chosen card gets a thick yellow and black ring, so it stands out without relying on hue */
