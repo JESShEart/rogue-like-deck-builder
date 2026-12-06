@@ -18,6 +18,11 @@
   width: 360px;
 }
 
+/* an elite or boss fights alone, so it has room for wide art */
+.character-large {
+  width: 480px;
+}
+
 .character-info {
   position: relative;
   /* above a large enemy's art, which can rise into this space */
@@ -298,18 +303,20 @@
 }
 
 /*
- * Elites and bosses stand bigger than the rest, growing up from their feet into
- * the space under their name. The scale property composes with the lunge and
- * hit animations (which use transform), and changes nothing around them.
+ * Each character's art is tuned in enemyArt.ts and heroArt.ts: --art-scale sizes it from its feet,
+ * and the shadow moves to where its feet meet the ground (--shadow-x, in pixels
+ * of the 880-tall art, which the 432px portrait draws at about half size) and
+ * grows with it. The scale and translate properties compose with the lunge and
+ * hit animations, which use transform.
  */
-.character-large .portrait img {
-  scale: 1.3;
+.portrait img {
+  scale: var(--art-scale, 1);
   transform-origin: 50% 100%;
 }
 
-.character-large .ground-shadow {
-  width: 290px;
-  height: 50px;
+.ground-shadow {
+  translate: calc(var(--shadow-x, 0) * var(--art-scale, 1) * 432px / 880);
+  scale: calc(var(--art-scale, 1) * var(--shadow-width, 1)) var(--art-scale, 1);
 }
 
 /* a flier hovers well above the ground, so its shadow is smaller and fainter */
