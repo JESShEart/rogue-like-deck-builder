@@ -1,0 +1,21 @@
+import {brute, drone, hexer, overlord, raider, stinger, warlord} from '../engine/data/Enemies';
+import {ENEMY_ART, enemyArt, enemyArtId} from './enemyArt';
+
+describe('enemy art', () => {
+  it('finds art by the enemy name, ignoring the number a repeat gets', () => {
+    expect(enemyArtId('Raider')).toBe('raider');
+    expect(enemyArtId('Drone 2')).toBe('drone');
+    expect(enemyArt('Raider 1')).toBe(ENEMY_ART.raider);
+  });
+
+  it('has art for the raider and a placeholder for an enemy without any', () => {
+    expect(ENEMY_ART.raider).toEqual(expect.any(String));
+    expect(enemyArt('Nobody')).toEqual(expect.any(String));
+    expect(enemyArt('Nobody')).not.toBe(ENEMY_ART.raider);
+  });
+
+  it('only has art files named after real enemies', () => {
+    const ids = [brute, drone, hexer, overlord, raider, stinger, warlord].map((e) => enemyArtId(e.name));
+    Object.keys(ENEMY_ART).forEach((id) => expect(ids).toContain(id));
+  });
+});
