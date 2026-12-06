@@ -8,6 +8,7 @@ import GameStage from './user-interface/game-stage.component';
 import NewGame from './user-interface/new-game.component';
 import RunComponent from './user-interface/run.component';
 import SaveSlots from './user-interface/save-slots.component';
+import TitleScreen from './user-interface/title-screen.component';
 import {deleteSlot, readSlot, readSlots, writeSlot} from './user-interface/saveSlots';
 import TooltipLayer from './user-interface/tooltip.component';
 
@@ -16,14 +17,15 @@ enableSoundOnFirstGesture();
 const newSeed = (): number => Math.floor(Math.random() * 2 ** 31);
 
 type Screen =
+  | {readonly kind: 'title'}
   | {readonly kind: 'slots'}
   | {readonly kind: 'new-game', readonly slot: number}
   | {readonly kind: 'run', readonly slot: number, readonly run: IRun};
 
 function Screens() {
-  const [screen, setScreen] = useState<Screen>({kind: 'slots'});
+  const [screen, setScreen] = useState<Screen>({kind: 'title'});
   const [slots, setSlots] = useState(() => readSlots());
-  const slot = screen.kind === 'slots' ? undefined : screen.slot;
+  const slot = screen.kind === 'slots' || screen.kind === 'title' ? undefined : screen.slot;
 
   const toSlots = useCallback(() => {
     setSlots(readSlots());
@@ -34,6 +36,8 @@ function Screens() {
   }, [slot]);
 
   switch (screen.kind) {
+    case 'title':
+      return <TitleScreen onStart={toSlots}/>;
     case 'new-game':
       return (
         <NewGame

@@ -7,6 +7,12 @@ import {readSlot} from './user-interface/saveSlots';
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+/** Opens the game and goes past the title screen to the save slots. */
+const renderAtSlots = () => {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', {name: /Start/}));
+};
+
 const startNewGame = (name?: string) => {
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
   if (name !== undefined) {
@@ -15,8 +21,16 @@ const startNewGame = (name?: string) => {
   fireEvent.click(screen.getByRole('button', {name: /Start run/}));
 };
 
-it('opens on three empty save slots', () => {
+it('opens on the title screen, whose start button leads to the save slots', () => {
   render(<App />);
+  expect(screen.getByRole('heading', {level: 1}).textContent).toBe('Dawnward');
+  expect(screen.queryByText('Choose a save slot')).toBeNull();
+  fireEvent.click(screen.getByRole('button', {name: /Start/}));
+  expect(screen.getByText('Choose a save slot')).toBeTruthy();
+});
+
+it('opens on three empty save slots', () => {
+  renderAtSlots();
   expect(screen.getByText('Choose a save slot')).toBeTruthy();
   expect(screen.getAllByRole('button', {name: /New game in Slot/})).toHaveLength(3);
 });
@@ -24,7 +38,7 @@ it('opens on three empty save slots', () => {
 it('starts a named hero in a slot, previews their deck, and saves on arriving at a fight', () => {
   // the first name left to choose from each time
   vi.spyOn(Math, 'random').mockReturnValue(0);
-  render(<App />);
+  renderAtSlots();
   fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
   expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('×5');
   const nameField = screen.getByRole('textbox', {name: /Hero name/}) as HTMLInputElement;
@@ -65,7 +79,7 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
 });
 
 it('continues a saved run, showing its summary in the slot', () => {
-  render(<App />);
+  renderAtSlots();
   startNewGame('Ada');
   fireEvent.click(screen.getByText('Save & quit'));
   const slot = screen.getByText('Slot 2').closest('li')!;
@@ -78,7 +92,7 @@ it('continues a saved run, showing its summary in the slot', () => {
 });
 
 it('asks before deleting a save', () => {
-  render(<App />);
+  renderAtSlots();
   startNewGame('Ada');
   fireEvent.click(screen.getByText('Save & quit'));
   fireEvent.click(screen.getByRole('button', {name: 'Delete Slot 2'}));
