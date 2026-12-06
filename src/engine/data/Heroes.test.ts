@@ -1,9 +1,9 @@
 import {ALL_CARDS, REWARD_POOL} from './Cards';
 import {findHero, HEROES, heroRewardPool, IHero} from './Heroes';
 
-it('has the fighter, rogue and sorceress first, and keeps the robot for older saves', () => {
-  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'phoenix']);
-  expect(HEROES.map((h) => h.defaultName)).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Phoenix']);
+it('has the fighter, rogue and sorceress', () => {
+  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress']);
+  expect(HEROES.map((h) => h.defaultName)).toEqual(['Fiona', 'Rowan', 'Seraphina']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });

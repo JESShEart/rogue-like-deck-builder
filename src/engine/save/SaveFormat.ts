@@ -8,7 +8,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -50,6 +50,12 @@ const MIGRATIONS: {[from: number]: Migration} = {
       return save;
     }
     return {...save, run: {...run, map: assignBackgrounds(run.map as unknown as IRunMap, run.seed)}, version: 2};
+  },
+  // version 3 retires the battle robot: its runs carry on as the fighter, keeping the name the player gave
+  2: (save) => {
+    const run = save.run;
+    if (!isObject(run)) { return save; }
+    return {...save, run: run.heroId === 'phoenix' ? {...run, heroId: 'fighter'} : run, version: 3};
   },
 };
 

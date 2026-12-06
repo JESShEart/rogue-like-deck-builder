@@ -59,4 +59,12 @@ describe('save format', () => {
     expect(fights.every((n) => n.background)).toBe(true);
     expect(roundTrip(v1)!.run.map).toEqual(loaded.run.map);
   });
+
+  it('moves a battle robot run from an older save to the fighter, keeping its name', () => {
+    const save = toSave(RunService.create(4, HEROES[0], 'Phoenix'), 0);
+    const loaded = roundTrip({...save, run: {...save.run, heroId: 'phoenix'}, version: 2})!;
+    expect(loaded.run.heroId).toBe('fighter');
+    expect(loaded.run.heroName).toBe('Phoenix');
+    expect(roundTrip({...save, run: {...save.run, heroId: 'rogue'}, version: 2})!.run.heroId).toBe('rogue');
+  });
 });

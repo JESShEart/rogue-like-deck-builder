@@ -1,3 +1,4 @@
+/* The map is drawn in ink on the parchment of the map screen. */
 .run-map {
   position: relative;
   margin: 0 auto;
@@ -9,54 +10,66 @@
 }
 
 .run-map-paths line {
-  stroke: rgba(255, 255, 255, 0.25);
+  stroke: rgba(74, 46, 24, 0.45);
   stroke-width: 3;
   stroke-dasharray: 6 6;
+  stroke-linecap: round;
 }
 
 .run-map-paths line.open {
-  stroke: rgba(255, 255, 255, 0.8);
+  stroke: rgba(52, 30, 14, 0.95);
+  stroke-width: 4;
 }
 
+/* the road already travelled, in red ink */
 .run-map-paths line.walked {
-  stroke: #fdd835;
+  stroke: #8e2318;
+  stroke-width: 5;
   stroke-dasharray: none;
 }
 
 .map-node {
   position: absolute;
   border-radius: 50%;
-  border: 3px solid #555;
-  background: #263238;
-  color: white;
+  border: 3px solid rgba(74, 46, 24, 0.6);
+  background: #ead7ad;
+  color: #4a2e18;
   font-size: 28px;
   padding: 0;
-  opacity: 0.55;
+  opacity: 0.6;
 }
 
 .map-node.available {
   opacity: 1;
-  border-color: white;
+  border-color: #2b170a;
+  background: #f6e7c4;
   cursor: pointer;
   animation: map-node-pulse 1.2s ease-in-out infinite alternate;
 }
 
+.map-node.available:hover,
+.map-node.available:focus-visible {
+  background: #fff4d6;
+  outline: 3px solid #8e2318;
+  outline-offset: 2px;
+}
+
 .map-node.visited {
   opacity: 1;
-  border-color: #fdd835;
-  background: #5d4037;
+  border-color: #8e2318;
+  background: #c9a46a;
 }
 
 .map-node-boss {
   font-size: 34px;
 }
 
-/* each kind of stop keeps a hint of its old emoji color; the shapes alone already tell them apart */
-.node-icon-elite { color: #ff8a80; }
-.node-icon-rest { color: #ffb74d; }
-.node-icon-boss { color: #ffd54f; }
+/* each kind of stop keeps a hint of its old color, deepened to read as ink */
+.node-icon-elite { color: #9c2a1c; }
+.node-icon-rest { color: #b35f00; }
+.node-icon-boss { color: #8a6400; }
 
 @keyframes map-node-pulse {
-  from { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6); }
-  to { box-shadow: 0 0 0 8px rgba(255, 255, 255, 0); }
+  from { box-shadow: 0 0 0 0 rgba(43, 23, 10, 0.55); }
+  to { box-shadow: 0 0 0 8px rgba(43, 23, 10, 0); }
 }
