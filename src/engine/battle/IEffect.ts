@@ -8,10 +8,20 @@ export enum EffectType {
   DRAW_EFFECT,
   BLOCK_TARGET,
   APPLY_STATUS,
+  /** Reveals each enemy's plan for the turn after this one, for the rest of the fight. */
+  FORESIGHT,
+}
+
+/** Damage that grows with something in the fight, worked out when the card is played. */
+export interface IScaling {
+  /** 'block': the hero's block. 'cardPlayed': other cards played this turn before this one. */
+  readonly per: 'block' | 'cardPlayed';
+  /** Extra damage for each one. */
+  readonly amount: number;
 }
 
 export interface IUnTargetedEffect {
-  readonly effectType: EffectType.UN_TARGETED | EffectType.DRAW_EFFECT;
+  readonly effectType: EffectType.UN_TARGETED | EffectType.DRAW_EFFECT | EffectType.FORESIGHT;
 }
 
 export interface ITargetedEffect {
@@ -27,6 +37,10 @@ export interface ITargetedAmountEffect {
   readonly sourceId?: number;
   /** Damage that skips block and is not changed by Weak or Vulnerable, such as poison. */
   readonly ignoresBlock?: boolean;
+  /** On a card: damage that grows with the hero's block or the cards played this turn. */
+  readonly scaling?: IScaling;
+  /** On an untargeted card: hits every living enemy instead of one. */
+  readonly allEnemies?: boolean;
   /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */
   readonly dealt?: number;
   /** Filled in once damage resolves: how much of it block absorbed. */
@@ -39,6 +53,8 @@ export interface IStatusEffect {
   readonly amount: number;
   readonly targetId?: number;
   readonly sourceId?: number;
+  /** On an untargeted card: applies to every living enemy instead of one. */
+  readonly allEnemies?: boolean;
 }
 
 export type IEffect = (

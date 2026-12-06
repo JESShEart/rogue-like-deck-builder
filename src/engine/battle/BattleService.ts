@@ -1,8 +1,8 @@
 import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
-import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
-import {EffectType, IEffect, IUnTargetedEffect} from './IEffect';
+import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
+import {EffectType, IEffect, IScaling, IUnTargetedEffect} from './IEffect';
 import {shuffled} from './Random';
 import StatusService from './StatusService';
 
@@ -58,13 +58,14 @@ export class BattleService {
       // TODO fire an event to show a 'not enough mana' message
       return battle;
     }
-    const effectToQueueList = BattleService.prepCardEffects(card, battle.hero, targetId);
+    const effectToQueueList = BattleService.prepCardEffects(battle, card, targetId);
     const effectQueue = [...battle.effectQueue, ...effectToQueueList];
     const hand = battle.hand.filter((id) => id !== cardId);
     const discardPile = [...battle.discardPile, cardId];
     const mana = battle.mana - card.cost;
     return {
       ...battle,
+      cardsPlayed: (battle.cardsPlayed ?? 0) + 1,
       discardPile,
       effectQueue,
       hand,
@@ -171,8 +172,9 @@ export class BattleService {
     battle = StatusService.tickDurations(battle, battle.enemyList);
     // the hero's block lasts through the enemies' turn, then wears off
     battle = BattleService.clearBlock(battle, [battle.hero]);
-    // poison hurts at the start of the hero's turn
+    // poison hurts at the start of the hero's turn, and Delayed Blasts land
     battle = StatusService.tickPoison(battle, [battle.hero]);
+    battle = StatusService.detonateBlasts(battle, battle.enemyList);
     return {
       ...battle,
       mana,
@@ -181,14 +183,29 @@ export class BattleService {
     };
   }
 
+  /** The move an enemy makes on a given turn (counting from 1): its moves in order, repeating. */
+  public static intentFor(enemy: IEnemyCharacter, turn: number): IEnemyIntent | undefined {
+    const intents = enemy.intents || [];
+    return intents.length ? intents[(turn - 1) % intents.length] : undefined;
+  }
+
+  /**
+   * What an enemy will do the turn after the one it is showing now, which
+   * Foresight reveals. Moves cycle in order, so it is always known ahead.
+   */
+  public static nextIntent(battle: IBattle, enemy: IdentifiedCharacter): IEnemyIntent | undefined {
+    if (enemy.characterType !== CharacterType.ENEMY) { return undefined; }
+    // in upkeep the turn has moved on but the enemies have not picked their new move yet
+    const next = battle.phase === Phase.UPKEEP ? battle.turn : battle.turn + 1;
+    return BattleService.intentFor(enemy, next);
+  }
+
   /** Each living enemy picks its next move, in order, repeating once it runs out. */
   private static selectEnemyAction(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_CHOOSE_ACTION;
     const characterMap = {...battle.characterMap};
     BattleService.livingEnemies(battle).forEach((enemy) => {
-      const intents = enemy.intents || [];
-      const intent = intents.length ? intents[(battle.turn - 1) % intents.length] : undefined;
-      characterMap[enemy.id] = {...enemy, intent};
+      characterMap[enemy.id] = {...enemy, intent: BattleService.intentFor(enemy, battle.turn)};
     });
     return {
       ...battle,
@@ -238,6 +255,7 @@ export class BattleService {
     const phase = Phase.PLAYER_ACTION;
     return {
       ...battle,
+      cardsPlayed: 0,
       phase,
     };
   }
@@ -257,32 +275,51 @@ export class BattleService {
     return {...battle, characterMap};
   }
 
-  /**
-   * Fills in targets. Block always goes to the hero who played the card. Other
-   * effects of a targeted card hit the chosen target; on an untargeted card they
-   * apply to the hero.
-   */
   /** Flags the first effect of one action (a card or an enemy move). */
   private static markActionStart(effects: IEffect[]): IEffect[] {
     return effects.map((effect, i) => (i === 0 ? {...effect, startsAction: true} : effect));
   }
 
-  private static prepCardEffects(card: ICard, heroId: number, targetId?: number): IEffect[] {
-    return BattleService.markActionStart(BattleService.prepCardTargets(card, heroId, targetId));
+  private static prepCardEffects(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
+    return BattleService.markActionStart(BattleService.prepCardTargets(battle, card, targetId));
   }
 
-  private static prepCardTargets(card: ICard, heroId: number, targetId?: number): IEffect[] {
-    return card.effectList.map((effect) => {
+  /**
+   * Damage that grows with the hero's block or the cards played before this one
+   * this turn, worked out now, as the card is played.
+   */
+  public static scaledAmount(amount: number, scaling: IScaling | undefined, block: number, cardsPlayed: number): number {
+    if (!scaling) { return amount; }
+    const count = scaling.per === 'block' ? block : cardsPlayed;
+    return amount + scaling.amount * count;
+  }
+
+  /**
+   * Fills in targets. Block always goes to the hero who played the card. Effects
+   * marked for all enemies hit every living enemy. Other effects of a targeted
+   * card hit the chosen target; on an untargeted card they apply to the hero.
+   */
+  private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
+    const heroId = battle.hero;
+    const hero = battle.characterMap[heroId];
+    return card.effectList.flatMap((effect): IEffect[] => {
+      if (effect.effectType === EffectType.DAMAGE_TARGET && effect.scaling) {
+        const amount = BattleService.scaledAmount(effect.amount, effect.scaling, hero?.block ?? 0, battle.cardsPlayed ?? 0);
+        effect = {...effect, amount};
+      }
       if (effect.effectType === EffectType.BLOCK_TARGET) {
-        return {...effect, sourceId: heroId, targetId: heroId};
+        return [{...effect, sourceId: heroId, targetId: heroId}];
+      }
+      if ('allEnemies' in effect && effect.allEnemies) {
+        return BattleService.livingEnemies(battle).map((enemy) => ({...effect, sourceId: heroId, targetId: enemy.id}));
       }
       if (card.cardType === CardType.TARGETED) {
-        return 'amount' in effect ? {...effect, sourceId: heroId, targetId} : {...effect, targetId};
+        return ['amount' in effect ? {...effect, sourceId: heroId, targetId} : {...effect, targetId} as IEffect];
       }
       if ('amount' in effect) {
-        return {...effect, sourceId: heroId, targetId: heroId};
+        return [{...effect, sourceId: heroId, targetId: heroId}];
       }
-      return effect;
+      return [effect];
     });
   }
 }

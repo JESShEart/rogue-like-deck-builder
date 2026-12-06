@@ -1,6 +1,7 @@
 import {useLayoutEffect, useRef} from 'react';
 import {IdentifiedCard} from '../engine/battle/ICard';
 import CardComponent from './card.component';
+import {ICardContext} from './cardLook';
 import {CardDragState} from './cardDrag';
 import './hand.component.css';
 import {cardSpacing} from './handLayout';
@@ -13,6 +14,8 @@ interface IProps {
   isPlayable: (cardId: number) => boolean;
   /** True while the last card played is still resolving: the hand dims and can't be grabbed. */
   resolving?: boolean;
+  /** The hero's block and cards played this turn, so scaling cards show their real damage. */
+  context?: ICardContext;
 }
 
 const SLIDE_MS = 250;
@@ -22,7 +25,7 @@ const SLIDE_MS = 250;
  * from where they were to where they now are (a FLIP animation), and new cards
  * rise in, instead of everything snapping into place.
  */
-export default function HandComponent({hand, drag, handlersFor, isPlayable, resolving = false}: IProps) {
+export default function HandComponent({hand, drag, handlersFor, isPlayable, resolving = false, context}: IProps) {
   const slots = useRef(new Map<number, HTMLElement>());
   const lastLeft = useRef(new Map<number, number>());
   const handKey = hand.map((card) => card.id).join(',');
@@ -68,6 +71,7 @@ export default function HandComponent({hand, drag, handlersFor, isPlayable, reso
               dragHandlers={handlersFor(card.id)}
               drag={drag && drag.cardId === card.id ? drag : undefined}
               playable={isPlayable(card.id)}
+              context={context}
             />
           </span>
         ))}

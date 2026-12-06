@@ -60,4 +60,22 @@ export default class StatusService {
     });
     return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...poisonEffects]};
   }
+
+  /**
+   * At the start of the hero's turn, each Delayed Blast on these characters lands:
+   * an attack for its amount (block and Vulnerable count, as for any hit), and
+   * the Blast is used up.
+   */
+  public static detonateBlasts(battle: IBattle, ids: number[]): IBattle {
+    const characterMap = {...battle.characterMap};
+    const blasts: ITargetedAmountEffect[] = [];
+    ids.forEach((id) => {
+      const character: IdentifiedCharacter = characterMap[id];
+      const blast = StatusService.amount(character, StatusType.BLAST);
+      if (!character || character.health <= 0 || blast <= 0) { return; }
+      blasts.push({amount: blast, effectType: EffectType.DAMAGE_TARGET, targetId: id});
+      characterMap[id] = StatusService.add(character, StatusType.BLAST, -blast);
+    });
+    return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...blasts]};
+  }
 }

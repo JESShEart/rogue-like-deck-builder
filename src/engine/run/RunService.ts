@@ -6,7 +6,7 @@ import {ICard} from '../battle/ICard';
 import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
 import {nextInt, shuffled} from '../battle/Random';
-import {findHero, HEROES, heroRewardPool, IHero} from '../data/Heroes';
+import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
@@ -195,15 +195,34 @@ export default class RunService {
       return {...run, health, screen: RunScreen.WON};
     }
     const hero = findHero(run.heroId) ?? HEROES[0];
-    const [pool, seed] = shuffled(heroRewardPool(hero), run.seed);
+    const [rewardChoices, seed] = RunService.rewardCards(hero, node?.type === NodeType.ELITE, run.seed);
     return {
       ...run,
       encounterName: undefined,
       health,
-      rewardChoices: pool.slice(0, REWARD_CHOICES),
+      rewardChoices,
       screen: RunScreen.REWARD,
       seed,
     };
+  }
+
+  /**
+   * The cards a won fight offers, all different: always at least one of the hero's
+   * own class cards, and after an elite fight one rare card too. The rest come
+   * from the hero's class cards and the cards any hero can win, then the order is
+   * shuffled so the class card isn't always first.
+   */
+  public static rewardCards(hero: IHero, elite: boolean, seed: number): [ICard[], number] {
+    const picks: ICard[] = [];
+    const take = (pool: readonly ICard[], count = 1) => {
+      const [order, next] = shuffled(pool.filter((card) => !picks.includes(card)), seed);
+      seed = next;
+      picks.push(...order.slice(0, count));
+    };
+    if (elite) { take(heroRarePool(hero)); }
+    take(heroClassPool(hero));
+    take(heroRewardPool(hero), REWARD_CHOICES - picks.length);
+    return shuffled(picks, seed);
   }
 
   /** Adds the chosen card to the deck, or none when skipped, and goes back to the map. */

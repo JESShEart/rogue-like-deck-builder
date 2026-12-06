@@ -39,6 +39,11 @@ export default interface IBattle {
 
   /** Seed for the next random result. Kept in state so history replays the same. */
   readonly seed: number;
+  /** Cards played so far this turn. Missing means 0. */
+  readonly cardsPlayed?: number;
+  /** Set once Foresight is played: each enemy's plan for the turn after this one shows too. */
+  readonly foresight?: boolean;
+
   /** Set once every enemy or the hero is defeated. */
   readonly outcome?: BattleOutcome;
 }

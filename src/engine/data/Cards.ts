@@ -1,109 +1,323 @@
-import {CardType, ITargetedCard, IUnTargetedCard} from '../battle/ICard';
+import {CardType, ICard} from '../battle/ICard';
 import {EffectType} from '../battle/IEffect';
 import {StatusType} from '../battle/IStatus';
 
-export const strike: ITargetedCard = {
+/*
+ * Cards are saved by name, so a card's name must never change once released.
+ * Any new card must also be added to ALL_CARDS below so saves can find it again.
+ *
+ * Each hero has its own basic attack and block. They work the same; only the
+ * name, glyph and wording differ, to suit the hero.
+ */
+
+const damage = (amount: number) => ({amount, effectType: EffectType.DAMAGE_TARGET} as const);
+const block = (amount: number) => ({amount, effectType: EffectType.BLOCK_TARGET} as const);
+const status = (status: StatusType, amount: number) => ({amount, effectType: EffectType.APPLY_STATUS, status} as const);
+const draw = {effectType: EffectType.DRAW_EFFECT} as const;
+
+// ---------------------------------------------------------------- Fighter
+
+export const strike: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [{amount: 6, effectType: EffectType.DAMAGE_TARGET}],
+  effectList: [damage(6)],
+  heroClass: 'fighter',
   name: 'Strike',
 };
 
-export const defend: IUnTargetedCard = {
+export const defend: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 1,
-  effectList: [{amount: 5, effectType: EffectType.BLOCK_TARGET}],
+  effectList: [block(5)],
+  heroClass: 'fighter',
   name: 'Defend',
 };
 
-export const heavyBlow: ITargetedCard = {
+export const sunder: ICard = {
   cardType: CardType.TARGETED,
   cost: 2,
-  effectList: [{amount: 12, effectType: EffectType.DAMAGE_TARGET}],
-  name: 'Heavy Blow',
-};
-
-export const STARTER_DECK = [
-  strike, strike, strike, strike, strike,
-  defend, defend, defend, defend,
-  heavyBlow,
-];
-
-// Cards that can be won after a fight.
-
-export const sunder: ITargetedCard = {
-  cardType: CardType.TARGETED,
-  cost: 2,
-  effectList: [
-    {amount: 8, effectType: EffectType.DAMAGE_TARGET},
-    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
-  ],
+  effectList: [damage(8), status(StatusType.VULNERABLE, 2)],
+  heroClass: 'fighter',
   name: 'Sunder',
 };
 
-export const hobble: ITargetedCard = {
+/** Hits as hard as the fighter's block: Defend first, then slam. */
+export const shieldSlam: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [
-    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
-    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
-  ],
-  name: 'Hobble',
+  effectList: [{...damage(0), scaling: {amount: 1, per: 'block'}}],
+  flavor: 'Deal damage equal to your block.',
+  heroClass: 'fighter',
+  name: 'Shield Slam',
 };
 
-export const toxicDart: ITargetedCard = {
+export const heavyBlow: ICard = {
   cardType: CardType.TARGETED,
-  cost: 1,
-  effectList: [{amount: 5, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON}],
-  name: 'Toxic Dart',
+  cost: 2,
+  effectList: [damage(12)],
+  heroClass: 'fighter',
+  name: 'Heavy Blow',
 };
 
-export const venomStrike: ITargetedCard = {
-  cardType: CardType.TARGETED,
-  cost: 1,
-  effectList: [
-    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
-    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
-  ],
-  name: 'Venom Strike',
-};
-
-export const shieldWall: IUnTargetedCard = {
+export const shieldWall: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 2,
-  effectList: [{amount: 13, effectType: EffectType.BLOCK_TARGET}],
+  effectList: [block(13)],
+  heroClass: 'fighter',
   name: 'Shield Wall',
 };
 
-export const quickJab: ITargetedCard = {
-  cardType: CardType.TARGETED,
-  cost: 0,
-  effectList: [{amount: 4, effectType: EffectType.DAMAGE_TARGET}],
-  name: 'Quick Jab',
-};
-
-export const secondWind: IUnTargetedCard = {
-  cardType: CardType.UN_TARGETED,
-  cost: 1,
-  effectList: [
-    {amount: 4, effectType: EffectType.BLOCK_TARGET},
-    {effectType: EffectType.DRAW_EFFECT},
-  ],
-  name: 'Second Wind',
-};
-
-export const shieldBash: ITargetedCard = {
+export const shieldBash: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [
-    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
-    {amount: 5, effectType: EffectType.BLOCK_TARGET},
-  ],
+  effectList: [damage(5), block(5)],
+  heroClass: 'fighter',
   name: 'Shield Bash',
 };
 
-/** Every card a fight can offer as a reward. */
-export const REWARD_POOL = [sunder, hobble, toxicDart, venomStrike, shieldWall, quickJab, secondWind, shieldBash];
+export const quake: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [
+    {...damage(10), allEnemies: true},
+    {...status(StatusType.VULNERABLE, 2), allEnemies: true},
+  ],
+  heroClass: 'fighter',
+  name: 'Quake',
+  rarity: 'rare',
+};
+
+// ---------------------------------------------------------------- Rogue
+
+export const shoot: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(6)],
+  flavor: 'Loose an arrow for 6 damage.',
+  glyph: 'shoot',
+  heroClass: 'rogue',
+  name: 'Shoot',
+};
+
+export const evade: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(5)],
+  flavor: 'Slip out of harm\'s way. Gain 5 block.',
+  glyph: 'evade',
+  heroClass: 'rogue',
+  name: 'Evade',
+};
+
+export const twinShot: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(4), damage(4)],
+  flavor: 'Loose two arrows for 4 damage each.',
+  glyph: 'shoot',
+  heroClass: 'rogue',
+  name: 'Twin Shot',
+};
+
+export const poisonArrow: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(3), status(StatusType.POISON, 3)],
+  flavor: 'Loose a poisoned arrow for 3 damage.',
+  glyph: 'shoot',
+  heroClass: 'rogue',
+  name: 'Poison Arrow',
+};
+
+export const toxicDart: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [status(StatusType.POISON, 5)],
+  heroClass: 'rogue',
+  name: 'Toxic Dart',
+};
+
+export const venomStrike: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(5), status(StatusType.POISON, 2)],
+  heroClass: 'rogue',
+  name: 'Venom Strike',
+};
+
+/** Best played last: every card before it this turn adds 2 damage. */
+export const flurry: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [{...damage(3), scaling: {amount: 2, per: 'cardPlayed'}}],
+  flavor: 'Deal 3 damage, plus 2 for each other card played this turn.',
+  heroClass: 'rogue',
+  name: 'Flurry',
+};
+
+export const arrowStorm: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(3), damage(3), damage(3), damage(3)],
+  flavor: 'Loose four arrows for 3 damage each.',
+  glyph: 'shoot',
+  heroClass: 'rogue',
+  name: 'Arrow Storm',
+  rarity: 'rare',
+};
+
+// ---------------------------------------------------------------- Sorceress
+
+export const arcaneBolt: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(6)],
+  flavor: 'Hurl a bolt of arcane force for 6 damage.',
+  glyph: 'arcane',
+  heroClass: 'sorceress',
+  name: 'Arcane Bolt',
+};
+
+export const ward: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(5)],
+  flavor: 'Raise a shimmering ward. Gain 5 block.',
+  glyph: 'ward',
+  heroClass: 'sorceress',
+  name: 'Ward',
+};
+
+/** Time magic: big damage that lands next turn, so it rewards planning ahead. */
+export const delayedBlast: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [status(StatusType.BLAST, 13)],
+  heroClass: 'sorceress',
+  name: 'Delayed Blast',
+};
+
+/** Time magic: see two turns ahead for the rest of the fight. */
+export const foresight: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 0,
+  effectList: [{effectType: EffectType.FORESIGHT}, draw],
+  heroClass: 'sorceress',
+  name: 'Foresight',
+};
+
+export const hobble: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(4), status(StatusType.WEAK, 2)],
+  heroClass: 'sorceress',
+  name: 'Hobble',
+};
+
+export const hex: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [status(StatusType.WEAK, 2), status(StatusType.VULNERABLE, 2)],
+  heroClass: 'sorceress',
+  name: 'Hex',
+};
+
+export const chainLightning: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [{...damage(7), allEnemies: true}],
+  flavor: 'Lightning leaps between foes. Deal 7 damage to every enemy.',
+  glyph: 'lightning',
+  heroClass: 'sorceress',
+  name: 'Chain Lightning',
+};
+
+export const meteor: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 2,
+  effectList: [status(StatusType.BLAST, 30)],
+  heroClass: 'sorceress',
+  name: 'Meteor',
+  rarity: 'rare',
+};
+
+export const hexStorm: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [{...status(StatusType.WEAK, 2), allEnemies: true}, {...status(StatusType.VULNERABLE, 2), allEnemies: true}],
+  heroClass: 'sorceress',
+  name: 'Hex Storm',
+  rarity: 'rare',
+};
+
+// ---------------------------------------------------------------- Any hero
+
+export const quickJab: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 0,
+  effectList: [damage(4)],
+  name: 'Quick Jab',
+};
+
+export const secondWind: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(4), draw],
+  name: 'Second Wind',
+};
+
+export const brace: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(7)],
+  name: 'Brace',
+};
+
+export const keenEdge: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(10)],
+  name: 'Keen Edge',
+  rarity: 'rare',
+};
+
+export const bulwark: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(12)],
+  name: 'Bulwark',
+  rarity: 'rare',
+};
+
+// ---------------------------------------------------------------- Decks and pools
+
+const basics = (attack: ICard, guard: ICard, ...signatures: ICard[]): ICard[] => [
+  attack, attack, attack, attack,
+  guard, guard, guard, guard,
+  ...signatures,
+];
+
+export const FIGHTER_DECK = basics(strike, defend, sunder, shieldSlam);
+export const ROGUE_DECK = basics(shoot, evade, twinShot, poisonArrow);
+export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
+
+/** Class cards each hero can win after a fight. */
+export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
+export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry];
+export const SORCERESS_CARDS = [delayedBlast, hobble, hex, chainLightning];
+
+/** Cards any hero can win. */
+export const NEUTRAL_CARDS = [quickJab, secondWind, brace];
+
+/** Stronger cards an elite fight can offer. */
+export const NEUTRAL_RARES = [keenEdge, bulwark];
+export const FIGHTER_RARES = [quake];
+export const ROGUE_RARES = [arrowStorm];
+export const SORCERESS_RARES = [meteor, hexStorm];
 
 /** Every card in the game, so a save can store card names and find the cards again. */
-export const ALL_CARDS = [...new Set([...STARTER_DECK, ...REWARD_POOL])];
+export const ALL_CARDS = [...new Set([
+  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK,
+  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...NEUTRAL_CARDS,
+  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES,
+])];

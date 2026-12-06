@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useMemo, useReducer} from 'react';
 import BattleTesterService from '../engine/battle/BattleTesterService';
+import {BattleService} from '../engine/battle/BattleService';
 import {incomingDamage} from '../engine/battle/Forecast';
 import {BattleOutcome, Phase} from '../engine/battle/IBattle';
 import {CardType} from '../engine/battle/ICard';
@@ -104,6 +105,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       art={id === battle.hero ? heroArt : undefined}
       incoming={id === battle.hero ? incoming : undefined}
       planCue={id === battle.hero ? undefined : planCue(id)}
+      nextIntent={battle.foresight && id !== battle.hero ? BattleService.nextIntent(battle, battle.characterMap[id]) : undefined}
     />
   );
 
@@ -177,6 +179,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           handlersFor={handlersFor}
           isPlayable={isPlayable}
           resolving={resolving}
+          context={{block: battle.characterMap[battle.hero].block ?? 0, cardsPlayed: battle.cardsPlayed ?? 0}}
         />
       </div>
       {showOutcome && (

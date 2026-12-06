@@ -1,19 +1,44 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
-import {effectLines} from './cardLook';
+import {findHero} from '../engine/data/Heroes';
+import {effectLines, hitsEveryEnemy, ICardContext} from './cardLook';
+import {classAccent} from './heroArt';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
 const BESIDE_CARD = {anchor: '.card', place: 'side'} as const;
 import {tip} from './tooltip';
 
-/** The printed side of a card: cost, name, and one icon row per effect. */
-export default function CardFace({card}: {card: ICard | IdentifiedCard}) {
+/** How the card is played, at the foot of the card. */
+function cardKind(card: ICard) {
+  if (card.cardType === CardType.TARGETED) { return <><Icon name='target'/> Target an enemy</>; }
+  return hitsEveryEnemy(card) ? <strong>Hits every enemy</strong> : 'Play anywhere';
+}
+
+interface IProps {
+  card: ICard | IdentifiedCard;
+  /** In a fight: the hero's block and cards played, so scaling damage shows its real number. */
+  context?: ICardContext;
+}
+
+/**
+ * The printed side of a card: cost, name, and one icon row per effect. A class
+ * card wears a gem in its hero's color, and a rare card a gold "Rare" mark.
+ */
+export default function CardFace({card, context}: IProps) {
+  const hero = findHero(card.heroClass);
   return (
     <>
       <div className='card-cost'>{card.cost}</div>
+      {hero && (
+        <span
+          className='card-class-gem'
+          style={classAccent(hero.id)}
+          {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
+        />
+      )}
       <div className='card-name'>{card.name}</div>
       <div className='card-text'>
-        {effectLines(card).map((line, i) => (
+        {effectLines(card, context).map((line, i) => (
           <div
             key={i}
             className={`card-effect card-effect-${line.theme}`}
@@ -21,13 +46,22 @@ export default function CardFace({card}: {card: ICard | IdentifiedCard}) {
             {...(line.help ? tip(line.help, line.sentence, BESIDE_CARD) : tip(line.sentence, undefined, BESIDE_CARD))}
           >
             <span className='card-effect-icon' aria-hidden='true'><Icon name={line.icon}/></span>
-            <span className='card-effect-amount' aria-hidden='true'>{line.amount}</span>
+            {line.amount !== undefined && (
+              <span className='card-effect-amount' aria-hidden='true'>
+                {line.amount}{line.times && <span className='card-effect-times'>×{line.times}</span>}
+              </span>
+            )}
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
             <span className='visually-hidden'>{line.sentence}</span>
           </div>
         ))}
       </div>
-      <div className='card-kind'>{card.cardType === CardType.TARGETED ? <><Icon name='target'/> Target an enemy</> : 'Play anywhere'}</div>
+      {card.rarity === 'rare' && (
+        <div className='card-rarity' {...tip('Stronger than most cards. Elite fights offer one.', 'Rare card', BESIDE_CARD)}>
+          <Icon name='rare'/> Rare
+        </div>
+      )}
+      <div className='card-kind'>{cardKind(card)}</div>
     </>
   );
 }

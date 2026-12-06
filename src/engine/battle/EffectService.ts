@@ -26,6 +26,9 @@ export default class EffectService {
       case EffectType.DRAW_EFFECT:
         return BattleService.draw(battle);
 
+      case EffectType.FORESIGHT:
+        return {...battle, foresight: true};
+
       // these are dummy testing effects that do nothing
       case EffectType.UN_TARGETED:
       case EffectType.TARGETED:

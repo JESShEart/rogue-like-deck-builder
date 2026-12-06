@@ -1,6 +1,8 @@
+import {BattleService} from '../engine/battle/BattleService';
 import {ICard} from '../engine/battle/ICard';
-import {EffectType, IEffect} from '../engine/battle/IEffect';
-import {IconName} from './icons';
+import {EffectType, IEffect, ITargetedAmountEffect} from '../engine/battle/IEffect';
+import {StatusType} from '../engine/battle/IStatus';
+import {IconName, isIconName} from './icons';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 
 /** The broad kind of a card, used to tint it so cards in the hand are easy to tell apart. */
@@ -16,39 +18,110 @@ export interface IEffectLine {
   /** For statuses: what the status does, the same words its chip on a character uses. */
   readonly help?: string;
   readonly theme: CardTheme;
+  /** How many times in a row it hits: Twin Shot's two 4s show as 4×2. */
+  readonly times?: number;
 }
 
-function effectLine(effect: IEffect): IEffectLine | undefined {
+/**
+ * What a card's numbers are right now, in a fight: damage that scales with the
+ * hero's block or the cards played this turn shows its real amount. Left out
+ * (in the deck viewer or on the reward screen), the card shows its base rules.
+ */
+export interface ICardContext {
+  readonly block: number;
+  readonly cardsPlayed: number;
+}
+
+const everyEnemy = (effect: IEffect) => 'allEnemies' in effect && !!effect.allEnemies;
+
+function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEffectLine {
+  const all = everyEnemy(effect);
+  const label = 'damage';
+  const sentence = (amount: number) => (all ? `Deal ${amount} damage to every enemy.` : `Deal ${amount} damage.`);
+  const scaling = effect.scaling;
+  if (!scaling) {
+    return {icon: 'attack', amount: effect.amount, label, sentence: sentence(effect.amount), theme: 'attack'};
+  }
+  const base = scaling.per === 'block'
+    ? `Deal damage equal to your block${effect.amount ? ` plus ${effect.amount}` : ''}.`
+    : `Deal ${effect.amount} damage, plus ${scaling.amount} for each other card played this turn.`;
+  if (context) {
+    const amount = BattleService.scaledAmount(effect.amount, scaling, context.block, context.cardsPlayed);
+    return {icon: 'attack', amount, label, sentence: `${base} Now: ${amount}.`, theme: 'attack'};
+  }
+  const rule = scaling.per === 'block' ? '= block' : `${effect.amount} +${scaling.amount}/card`;
+  return {icon: 'attack', label: rule, sentence: base, theme: 'attack'};
+}
+
+function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | undefined {
   switch (effect.effectType) {
     case EffectType.DAMAGE_TARGET:
-      return {icon: 'attack', amount: effect.amount, label: 'damage', sentence: `Deal ${effect.amount} damage.`, theme: 'attack'};
+      return damageLine(effect, context);
     case EffectType.BLOCK_TARGET:
       return {icon: 'block', amount: effect.amount, label: 'block', sentence: `Gain ${effect.amount} block.`, theme: 'defend'};
     case EffectType.HEAL_TARGET:
       return {icon: 'heal', amount: effect.amount, label: 'heal', sentence: `Heal ${effect.amount}.`, theme: 'skill'};
     case EffectType.APPLY_STATUS: {
-      const label = STATUS_LABEL[effect.status];
-      const sentence = `Apply ${effect.amount} ${label}.`;
+      const icon = STATUS_ICON[effect.status];
       const help = statusHelp(effect.status, effect.amount);
-      return {icon: STATUS_ICON[effect.status], amount: effect.amount, label, sentence, help, theme: 'debuff'};
+      if (effect.status === StatusType.BLAST) {
+        const sentence = `At the start of your next turn, deal ${effect.amount} damage.`;
+        return {icon, amount: effect.amount, label: 'next turn', sentence, help, theme: 'attack'};
+      }
+      const label = STATUS_LABEL[effect.status];
+      const sentence = everyEnemy(effect) ? `Apply ${effect.amount} ${label} to every enemy.` : `Apply ${effect.amount} ${label}.`;
+      return {icon, amount: effect.amount, label, sentence, help, theme: 'debuff'};
     }
     case EffectType.DRAW_EFFECT:
       return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
+    case EffectType.FORESIGHT:
+      return {
+        icon: 'foresight',
+        label: 'foresight',
+        sentence: 'See what each enemy plans for the turn after this one, for the rest of the fight.',
+        theme: 'skill',
+      };
     default:
       return undefined;
   }
 }
 
-export function effectLines(card: ICard): IEffectLine[] {
-  return card.effectList.map(effectLine).filter((line): line is IEffectLine => line !== undefined);
+/**
+ * One line per effect, with repeated hits of the same size folded into one
+ * (Twin Shot's 4 and 4 show as 4×2). A card's glyph and flavor words replace
+ * the first line's icon and tooltip, so Shoot shows a bow and reads like a shot.
+ */
+export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] {
+  const lines = card.effectList
+    .map((effect) => effectLine(effect, context))
+    .filter((line): line is IEffectLine => line !== undefined)
+    .reduce<IEffectLine[]>((folded, line) => {
+      const last = folded[folded.length - 1];
+      if (last && line.icon === 'attack' && last.icon === 'attack' && last.amount === line.amount && last.label === line.label) {
+        const times = (last.times ?? 1) + 1;
+        return [...folded.slice(0, -1), {...last, sentence: `Deal ${last.amount} damage ${times} times.`, times}];
+      }
+      return [...folded, line];
+    }, []);
+  if (!lines.length) { return lines; }
+  const [first, ...rest] = lines;
+  const icon = isIconName(card.glyph) ? card.glyph : first.icon;
+  const sentence = card.flavor && !context ? card.flavor : first.sentence;
+  return [{...first, icon, sentence}, ...rest];
 }
+
+/** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */
+export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.some(everyEnemy);
 
 /** A card takes the look of its first effect: Shield Bash is an attack, Second Wind a defend. */
 export function cardTheme(card: ICard): CardTheme {
   return effectLines(card)[0]?.theme ?? 'skill';
 }
 
-/** The class names for a card element, including its theme tint. */
+/** The class names for a card element, including its theme tint, rarity and class. */
 export function cardClass(card: ICard, ...extra: string[]): string {
-  return ['card', `card-${cardTheme(card)}`, ...extra].join(' ');
+  const classes = ['card', `card-${cardTheme(card)}`];
+  if (card.rarity === 'rare') { classes.push('card-rare'); }
+  if (card.heroClass) { classes.push('card-class'); }
+  return [...classes, ...extra].join(' ');
 }
