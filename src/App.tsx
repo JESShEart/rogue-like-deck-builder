@@ -8,6 +8,7 @@ import GameStage from './user-interface/game-stage.component';
 import NewGame from './user-interface/new-game.component';
 import RunComponent from './user-interface/run.component';
 import SaveSlots from './user-interface/save-slots.component';
+import {reducedMotion} from './user-interface/motion';
 import TitleScreen from './user-interface/title-screen.component';
 import {deleteSlot, readSlot, readSlots, writeSlot} from './user-interface/saveSlots';
 import TooltipLayer from './user-interface/tooltip.component';
@@ -25,6 +26,8 @@ type Screen =
 function Screens() {
   const [screen, setScreen] = useState<Screen>({kind: 'title'});
   const [slots, setSlots] = useState(() => readSlots());
+  // the save slots fade in out of the title screen's sunrise flash
+  const [sunrise, setSunrise] = useState(false);
   const slot = screen.kind === 'slots' || screen.kind === 'title' ? undefined : screen.slot;
 
   const toSlots = useCallback(() => {
@@ -37,7 +40,7 @@ function Screens() {
 
   switch (screen.kind) {
     case 'title':
-      return <TitleScreen onStart={toSlots}/>;
+      return <TitleScreen onStart={() => { setSunrise(!reducedMotion()); toSlots(); }}/>;
     case 'new-game':
       return (
         <NewGame
@@ -52,15 +55,18 @@ function Screens() {
       return <RunComponent key={screen.slot} initialRun={screen.run} onChange={save} onExit={toSlots}/>;
     default:
       return (
-        <SaveSlots
-          slots={slots}
-          onNewGame={(i) => setScreen({kind: 'new-game', slot: i})}
-          onContinue={(i) => {
-            const state = readSlot(i);
-            if (state.kind === 'saved') { setScreen({kind: 'run', slot: i, run: state.run}); } else { setSlots(readSlots()); }
-          }}
-          onDelete={(i) => { deleteSlot(i); setSlots(readSlots()); }}
-        />
+        <>
+          <SaveSlots
+            slots={slots}
+            onNewGame={(i) => setScreen({kind: 'new-game', slot: i})}
+            onContinue={(i) => {
+              const state = readSlot(i);
+              if (state.kind === 'saved') { setScreen({kind: 'run', slot: i, run: state.run}); } else { setSlots(readSlots()); }
+            }}
+            onDelete={(i) => { deleteSlot(i); setSlots(readSlots()); }}
+          />
+          {sunrise && <div className='sunrise-reveal' aria-hidden onAnimationEnd={() => setSunrise(false)}/>}
+        </>
       );
   }
 }

@@ -1,9 +1,14 @@
+import {useEffect, useRef, useState} from 'react';
 import Icon from './icon.component';
+import {reducedMotion} from './motion';
 import './title-screen.component.css';
 import {pickSound} from './sound';
 
 /** The game's name until the logo art arrives. */
 export const GAME_TITLE = 'Dawnward';
+
+/** How long the sunrise flash takes to fill the screen before the save slots appear. */
+export const TITLE_EXIT_MS = 650;
 
 interface IProps {
   readonly onStart: () => void;
@@ -11,16 +16,29 @@ interface IProps {
 
 /** The first screen: the three heroes on a hilltop at sunrise, the title and a start button. */
 export default function TitleScreen({onStart}: IProps) {
+  const [leaving, setLeaving] = useState(false);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const start = () => {
+    if (leaving) { return; }
+    pickSound();
+    if (reducedMotion()) { onStart(); return; }
+    setLeaving(true);
+    timer.current = window.setTimeout(onStart, TITLE_EXIT_MS);
+  };
+
   return (
-    <div className='run title-screen'>
+    <div className={`run title-screen${leaving ? ' title-screen-leaving' : ''}`}>
       <div className='title-screen-side'>
         {/* placeholder for the title logo image */}
         <h1 className='title-screen-logo'>{GAME_TITLE}</h1>
         <p className='title-screen-tagline'>A roguelike deck builder</p>
-        <button className='title-screen-start' autoFocus onClick={() => { pickSound(); onStart(); }}>
+        <button className='title-screen-start' autoFocus aria-disabled={leaving} onClick={start}>
           <Icon name='play'/> Start
         </button>
       </div>
+      <div className='title-screen-sunrise' aria-hidden/>
     </div>
   );
 }
