@@ -45,10 +45,10 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
 - **Every overlay uses `useModal`** (`src/user-interface/useModal.ts`). That includes dialogs and full-screen screens on top of another, like the deck viewer, the credits and Victory/Defeat. It does four things:
   - It makes everything behind the overlay inert.
   - It moves focus in when the overlay opens, and back where it was when it closes.
-  - If the overlay can be closed, Escape closes it, and so does Tab moving focus out of it.
+  - If the overlay can be closed, Escape closes it, and so does keyboard focus landing outside it.
   - A click elsewhere, such as on the music button, doesn't close it.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The music button and the time travel panel (so a finished battle can be rewound) are marked this way.
-- **Focus the game moves on its own** uses `focusQuietly`, or `quiet: true` on `useModal`. Examples are the first map node on arriving at the map, and the Victory/Defeat button. The ring stays off until the player presses a key.
+- **Focus the game moves on its own** uses `focus({focusVisible: false})`, or `quiet: true` on `useModal`. Examples are the first map node on arriving at the map, and the Victory/Defeat button. The browser keeps the ring off until the player uses the keyboard.
 - **The info button is only on the title screen.** The music button is on every screen.
 
 ## Fonts

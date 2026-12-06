@@ -5,7 +5,6 @@ import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
-import {focusQuietly} from './useModal';
 
 interface IProps {
   map: IRunMap;
@@ -36,10 +35,10 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
   const walked = new Set(path.slice(1).map((id, i) => `${path[i]}>${id}`));
 
   // arriving on the map puts focus on the first place you can go, so Enter or Tab picks up from there;
-  // the game moved it, so the ring stays off until the player presses a key
+  // the game moved it, so focusVisible: false keeps the ring off until the player uses the keyboard
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    focusQuietly(ref.current?.querySelector<HTMLElement>('.map-node.available'));
+    ref.current?.querySelector<HTMLElement>('.map-node.available')?.focus({preventScroll: true, focusVisible: false});
   }, []);
 
   return (

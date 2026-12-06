@@ -2,28 +2,6 @@ import {RefObject, useEffect, useRef} from 'react';
 
 /** Marks an element that stays usable above every overlay, like the music button and the time travel panel. */
 export const ABOVE_OVERLAY_ATTRIBUTE = 'data-above-overlay';
-/** While set on the focused element, focus-ring.css leaves the ring off. */
-const QUIET_FOCUS_ATTRIBUTE = 'data-quiet-focus';
-
-/**
- * Moves focus to an element without showing the focus ring, for focus the
- * game moves on its own, such as onto the Victory button or the first map
- * node. Without it, the browser shows the ring whenever the last input was a
- * key press. The ring comes back as soon as the player uses the keyboard.
- */
-export function focusQuietly(element: HTMLElement | null | undefined) {
-  if (!element) { return; }
-  element.setAttribute(QUIET_FOCUS_ATTRIBUTE, '');
-  const speak = () => {
-    element.removeAttribute(QUIET_FOCUS_ATTRIBUTE);
-    document.removeEventListener('keydown', speak, true);
-    element.removeEventListener('blur', speak);
-  };
-  document.addEventListener('keydown', speak, true);
-  element.addEventListener('blur', speak);
-  element.focus({preventScroll: true});
-}
-
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
 /**
@@ -54,7 +32,7 @@ interface IModalOptions {
   onClose?: () => void;
   /** Where focus goes when it opens. Defaults to the first thing in it that takes focus. */
   initialFocus?: RefObject<HTMLElement | null>;
-  /** Moves focus in without showing the ring, for a dialog the game opens on its own. */
+  /** Moves focus in without showing the ring (focusVisible: false), for a dialog the game opens on its own. */
   quiet?: boolean;
   /**
    * Where focus goes when it closes, such as the button that opened it. Defaults to
@@ -68,8 +46,8 @@ interface IModalOptions {
  * - everything behind it is inert, so Tab can't reach it, except the music
  *   button and anything else marked to stay above overlays;
  * - focus moves into it when it opens, and back where it was when it closes;
- * - if it can be closed, Escape closes it, and so does Tab moving keyboard
- *   focus out of it (a click elsewhere, such as on the music button, doesn't).
+ * - if it can be closed, Escape closes it, and so does keyboard focus landing
+ *   outside it (a click elsewhere, such as on the music button, doesn't).
  */
 export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFocus, quiet = false, returnFocus}: IModalOptions = {}) {
   // read the latest without reopening the dialog when the parent passes a new function
@@ -86,25 +64,22 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
     const restoreInert = inertAllBut(stage, [dialog, ...Array.from(stage.querySelectorAll(`[${ABOVE_OVERLAY_ATTRIBUTE}]`))]);
 
     const target = initialFocus?.current ?? dialog.querySelector<HTMLElement>(FOCUSABLE);
-    if (quiet) { focusQuietly(target); } else { target?.focus({preventScroll: true}); }
+    // focusVisible: false keeps the ring off for focus the game moves on its own, until the player uses the keyboard;
+    // otherwise the browser decides, as it does for any focus
+    target?.focus(quiet ? {preventScroll: true, focusVisible: false} : {preventScroll: true});
 
-    let pointerAt = -Infinity;
-    const onPointer = () => { pointerAt = performance.now(); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable) { closeRef.current?.(); } };
-    const onFocusOut = (e: FocusEvent) => {
-      const next = e.relatedTarget;
-      // only keyboard focus moving on to something outside closes it; a click on the music button doesn't
-      if (!closable || !(next instanceof Node) || dialog.contains(next) || performance.now() - pointerAt < 500) { return; }
-      closeRef.current?.();
+    const onFocusIn = (e: FocusEvent) => {
+      const next = e.target;
+      // keyboard focus landing outside closes it; a click on the music button focuses it without :focus-visible, so it doesn't
+      if (closable && next instanceof Element && !dialog.contains(next) && next.matches(':focus-visible')) { closeRef.current?.(); }
     };
-    document.addEventListener('pointerdown', onPointer, true);
     window.addEventListener('keydown', onKey);
-    dialog.addEventListener('focusout', onFocusOut);
+    document.addEventListener('focusin', onFocusIn);
 
     return () => {
-      document.removeEventListener('pointerdown', onPointer, true);
       window.removeEventListener('keydown', onKey);
-      dialog.removeEventListener('focusout', onFocusOut);
+      document.removeEventListener('focusin', onFocusIn);
       restoreInert();
       // focus goes back where it was, unless the player already moved it somewhere else
       const active = document.activeElement;

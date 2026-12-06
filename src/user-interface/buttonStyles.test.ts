@@ -27,8 +27,6 @@ const RING_FILE = 'user-interface/focus-ring.css';
 const ALLOWED = [
   // the volume slider shows focus as a glow on its thumb, and opens on hover or while anything in it has focus
   {file: 'user-interface/music-control.component.css', selector: /music-volume|music-control/},
-  // the card chosen for removal is marked by a thick ring; that's a selection, not focus
-  {file: 'user-interface/deck-viewer.component.css', selector: /li\.chosen \.card/},
 ];
 
 interface IRule { file: string; selector: string; body: string }

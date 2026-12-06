@@ -27,10 +27,10 @@
 
 /*
  * :where keeps this at the specificity of a lone :focus-visible, so a screen's tokens win.
- * data-quiet-focus marks focus the game moved on its own (focusQuietly in useModal.ts):
- * no ring until the player next presses a key.
+ * Focus the game moves on its own uses focus({focusVisible: false}), so it shows no ring
+ * until the player uses the keyboard.
  */
-:where(button, a, input, select, textarea, [tabindex]):focus-visible:where(:not([data-quiet-focus])) {
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
