@@ -60,9 +60,9 @@ export function CreditsPanel({onClose, returnFocus}: {onClose: () => void, retur
         <dl className='credits-list'>
           <dt>Created by</dt>
           <dd>
-            Jesse Hart, who built the original foundation of the game.
+            Jesse Hart
             <span className='credits-links'>
-              <Link href={AUTHOR_URL}>GitHub <Icon name='external'/></Link>
+              <Link href={AUTHOR_URL}>@JESShEart on GitHub <Icon name='external'/></Link>
               <Link href={REPO_URL}>Source code <Icon name='external'/></Link>
             </span>
           </dd>
