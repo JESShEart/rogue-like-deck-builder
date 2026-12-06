@@ -12,7 +12,8 @@ import {fighter, heroRewardPool} from '../data/Heroes';
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
-  cleanHeroName, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies,
+  BATTLE_GOLD, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
+  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, SKIP_GOLD,
 } from './RunService';
 import {findHero, HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
@@ -226,10 +227,40 @@ describe('RunService', () => {
     expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
   });
 
-  it('a reward can be skipped, and a card that was not offered is refused', () => {
-    const run: IRun = {...RunService.create(1), rewardChoices: [REWARD_POOL[0]], screen: RunScreen.REWARD};
-    expect(RunService.chooseReward(run).deck).toHaveLength(STARTER_DECK.length);
-    expect(RunService.chooseReward(run, REWARD_POOL[5]).deck).toHaveLength(STARTER_DECK.length);
+  it('a reward can be skipped for a little gold, and a card that was not offered is refused', () => {
+    const run: IRun = {
+      ...RunService.create(1), gold: 40, rewardChoices: [REWARD_POOL[0]], rewardGold: 12, screen: RunScreen.REWARD,
+    };
+    const skipped = RunService.chooseReward(run);
+    expect(skipped.deck).toHaveLength(STARTER_DECK.length);
+    expect(skipped.gold).toBe(40 + SKIP_GOLD);
+    expect(skipped.rewardGold).toBeUndefined();
+    expect(RunService.chooseReward(run, REWARD_POOL[5])).toBe(run);
+    expect(RunService.chooseReward(run, REWARD_POOL[0]).gold).toBe(40);
+  });
+
+  it('starts with an empty purse, and every won fight pays gold, elites more', () => {
+    expect(RunService.create(1).gold).toBe(0);
+    const paid = (type: NodeType, seed: number) => {
+      const run = RunService.create(seed);
+      const node = run.map.floors.flat().find((n) => n.type === type);
+      if (!node) { return undefined; }
+      const encounterName = encounterPool(node)[0].name;
+      const fighting: IRun = {...run, battleSeed: 1, currentNodeId: node.id, encounterName, screen: RunScreen.BATTLE};
+      const {battle} = RunService.createBattle(fighting);
+      const won = RunService.finishBattle({...fighting, gold: 5}, {...battle, outcome: BattleOutcome.WON});
+      expect(won.gold).toBe(5 + won.rewardGold!);
+      return won.rewardGold!;
+    };
+    const seeds = Array.from({length: 20}, (_, i) => i + 1);
+    const battles = seeds.map((seed) => paid(NodeType.BATTLE, seed)!);
+    const elites = seeds.map((seed) => paid(NodeType.ELITE, seed)).filter((gold) => gold !== undefined);
+    expect(elites.length).toBeGreaterThan(5);
+    battles.forEach((gold) => expect(gold).toBeGreaterThanOrEqual(BATTLE_GOLD[0]));
+    battles.forEach((gold) => expect(gold).toBeLessThanOrEqual(BATTLE_GOLD[1]));
+    elites.forEach((gold) => expect(gold).toBeGreaterThanOrEqual(ELITE_GOLD[0]));
+    elites.forEach((gold) => expect(gold).toBeLessThanOrEqual(ELITE_GOLD[1]));
+    expect(new Set(battles).size).toBeGreaterThan(1);
   });
 
   it('losing a fight ends the run', () => {

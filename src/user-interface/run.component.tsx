@@ -1,6 +1,6 @@
 import {useEffect, useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
+import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
 import {backdropStyle} from './battleBackgrounds';
@@ -18,6 +18,7 @@ import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './character-effect.component.css';
+import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
 import {runReducer} from './runReducer';
@@ -97,6 +98,7 @@ function RunStatus({run, onViewDeck, onExit, healPop}: IStatusProps) {
       <span key={healPop?.id ?? 'hp'} className={healPop ? 'run-hp run-hp-healed' : 'run-hp'}>
         <Icon name='health'/> {run.health}/{run.maxHealth} HP
       </span>
+      <Purse gold={run.gold}/>
       <GameButton size='small' className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </GameButton>
@@ -170,6 +172,9 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     return (
       <div className='run run-panel run-backdrop run-reward-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
         {status}
+        {run.rewardGold !== undefined && (
+          <p className='reward-gold'>You found <GoldAmount amount={run.rewardGold}/> gold</p>
+        )}
         <h2>Choose a card to add to your deck</h2>
         {full
           ? (
@@ -195,7 +200,9 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
             </button>
           ))}
         </div>
-        <GameButton size='large' className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>Skip</GameButton>
+        <GameButton size='large' className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>
+          Skip <GoldAmount amount={SKIP_GOLD} sign/>
+        </GameButton>
         {remover('Make room in your deck')}
         {deckViewer}
       </div>
