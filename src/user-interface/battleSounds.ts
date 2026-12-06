@@ -38,9 +38,12 @@ export function useBattleSounds(battle: IBattle, showOutcome: boolean, timeTrave
   // the step count matters too: the five opening draws share one effect object
   }, [activeEffect, stepCount, timeTraveling]);
 
+  // once per showing of the outcome screen: rewinding hides it, so a replayed
+  // ending (perhaps a different one) gets its own fanfare
   const played = useRef(false);
   useEffect(() => {
-    if (!showOutcome || played.current) { return; }
+    if (!showOutcome) { played.current = false; return; }
+    if (played.current) { return; }
     played.current = true;
     if (battle.outcome === BattleOutcome.WON) { victorySound(); } else { defeatSound(); }
   }, [showOutcome, battle.outcome]);

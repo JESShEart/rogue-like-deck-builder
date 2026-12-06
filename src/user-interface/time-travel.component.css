@@ -11,6 +11,8 @@
   text-align: center;
   transition: border-color 0.2s, box-shadow 0.2s;
   font-size: 16px;
+  /* above the victory and defeat screen (z-index 50), so a finished battle can still be rewound */
+  z-index: 51;
 }
 
 .time-travel-panel.active {

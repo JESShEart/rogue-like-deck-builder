@@ -204,6 +204,47 @@ describe('BattleComponent battle end', () => {
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0][0].battle.outcome).toBe('WON');
   });
+
+  it('can rewind a won battle from the victory screen and play it out again', () => {
+    cleanup();
+    const nearlyWon = {
+      ...battle,
+      characterMap: {
+        ...battle.characterMap,
+        2: {...battle.characterMap[2], health: 0},
+        3: {...battle.characterMap[3], health: 5},
+      },
+    };
+    const onFinish = vi.fn();
+    render(<BattleComponent
+      initialState={{battle: nearlyWon, history: new InitialHistory(nearlyWon)}}
+      onFinish={onFinish}
+    />);
+    const winningBlow = () => {
+      const jab = cardElement('Jab');
+      down(jab, 1);
+      pointAt(dropTarget(3));
+      up(jab, 1);
+      act(() => { vi.advanceTimersByTime(1000); });
+    };
+    winningBlow();
+    expect(screen.getByText('Victory!')).toBeTruthy();
+
+    // the time travel panel still works under the victory screen
+    fireEvent.click(screen.getByText('Rewind'));
+    expect(screen.queryByText('Victory!')).toBeNull();
+    for (let i = 0; i < 20; i++) { fireEvent.click(screen.getByLabelText('Back one step')); }
+    fireEvent.click(screen.getByText('Resume'));
+    // back before the blow: the enemy is alive again and nothing was handed to the run
+    expect(healthOf('Enemy 2')).toBe('5/50 HP');
+    expect(screen.queryByText('Victory!')).toBeNull();
+    expect(onFinish).not.toHaveBeenCalled();
+
+    winningBlow();
+    fireEvent.click(screen.getByText('Continue'));
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish.mock.calls[0][0].battle.outcome).toBe('WON');
+  });
 });
 
 describe('BattleComponent turn flow', () => {
