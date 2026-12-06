@@ -18,6 +18,11 @@
   width: 360px;
 }
 
+/* an elite or boss fights alone, so it has room for wide art */
+.character-large {
+  width: 480px;
+}
+
 .character-info {
   position: relative;
   /* above a large enemy's art, which can rise into this space */
