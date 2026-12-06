@@ -49,6 +49,33 @@ function inertAllBut(root: Element, keep: Element[]): () => void {
   return () => changed.forEach((element) => { element.inert = false; });
 }
 
+/**
+ * Keeps Tab cycling through what's still live, the dialog and the elements
+ * kept above it, for a dialog that can't be closed. Without it, Tab from the
+ * last of them leaves the page (the browser's address bar, or an invisible stop
+ * when the game is embedded) before coming back round.
+ */
+function keepTabInside(e: KeyboardEvent, stage: Element) {
+  const live = Array.from(stage.querySelectorAll<HTMLElement>(FOCUSABLE)).filter((el) => !isInert(el));
+  if (live.length === 0) { return; }
+  const first = live[0];
+  const last = live[live.length - 1];
+  const active = document.activeElement;
+  const target = e.shiftKey
+    ? (active === first || !live.includes(active as HTMLElement) ? last : null)
+    : (active === last || !live.includes(active as HTMLElement) ? first : null);
+  if (target) {
+    e.preventDefault();
+    target.focus();
+  }
+}
+
+/** Whether an element or anything around it is inert. */
+function isInert(element: HTMLElement) {
+  for (let e: HTMLElement | null = element; e; e = e.parentElement) { if (e.inert) { return true; } }
+  return false;
+}
+
 interface IModalOptions {
   /** Closes it on Escape, or when keyboard focus leaves it. Leave out for a dialog that can't be closed. */
   onClose?: () => void;
@@ -68,6 +95,8 @@ interface IModalOptions {
  * - everything behind it is inert, so Tab can't reach it, except the music
  *   button and anything else marked to stay above overlays;
  * - focus moves into it when it opens, and back where it was when it closes;
+ * - if it can't be closed, Tab cycles through it and what's kept above it,
+ *   instead of leaving the page;
  * - if it can be closed, Escape closes it, and so does Tab moving keyboard
  *   focus out of it (a click elsewhere, such as on the music button, doesn't).
  */
@@ -90,7 +119,10 @@ export function useModal(ref: RefObject<HTMLElement | null>, {onClose, initialFo
 
     let pointerAt = -Infinity;
     const onPointer = () => { pointerAt = performance.now(); };
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && closable) { closeRef.current?.(); } };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && closable) { closeRef.current?.(); }
+      if (e.key === 'Tab' && !closable) { keepTabInside(e, stage); }
+    };
     const onFocusOut = (e: FocusEvent) => {
       const next = e.relatedTarget;
       // only keyboard focus moving on to something outside closes it; a click on the music button doesn't
