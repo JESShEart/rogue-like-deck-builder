@@ -12,6 +12,10 @@
  *   --focus-ring-color   the ring's colour (default: the game's yellow)
  *   --focus-ring-width   its thickness (default 3px)
  *   --focus-ring-offset  the gap between the button and the ring (default 3px)
+ *
+ * The ring reaches 6px outside the button. A scrolling container (overflow:
+ * auto) clips anything outside its padding box, so give it at least 6px of
+ * padding, plus any lift the button gets on hover or when chosen.
  */
 :root {
   --focus-ring-color: #fdd835;
