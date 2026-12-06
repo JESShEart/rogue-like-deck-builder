@@ -18,11 +18,16 @@
  * the card reward, the tavern by default. The picture sits on its own layer so
  * the blur doesn't touch the content, and overhangs the edges so the blur
  * doesn't fade them out.
+ *
+ * The panel must not start its own stacking context (no isolation, z-index or
+ * transform): the deck viewer opens inside it, and has to stack against the
+ * whole stage so it covers the music button in the corner. Without one, the
+ * picture's z-index of -1 puts it just above the stage's own background, and
+ * the panel has no background of its own to hide it.
  */
 .run-panel.run-backdrop {
-  isolation: isolate;
   overflow: hidden;
-  background: #1a0f08;
+  background: none;
 }
 
 .run-backdrop::before {
@@ -30,7 +35,7 @@
   position: absolute;
   inset: -24px;
   z-index: -1;
-  background: var(--backdrop, url('./backgrounds/tavern.webp')) no-repeat center / cover;
+  background: var(--backdrop, url('./backgrounds/tavern.webp')) no-repeat center / cover, #1a0f08;
   filter: blur(var(--backdrop-blur, 6px)) brightness(var(--backdrop-dim, 0.5)) saturate(0.85);
 }
 
