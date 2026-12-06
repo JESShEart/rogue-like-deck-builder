@@ -21,6 +21,20 @@ describe('RunComponent', () => {
     expect(screen.getByText('80/80 HP')).toBeTruthy();
   });
 
+  it('shows the boss as the run\'s goal, in the place you\'ll fight him', () => {
+    const run = fresh();
+    const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+    expect(screen.getByText('The Overlord')).toBeTruthy();
+    const boss = run.map.floors[run.map.floors.length - 1][0];
+    const window = container.querySelector<HTMLElement>('.boss-portrait-window')!;
+    expect(window.style.backgroundImage).toContain(boss.background);
+  });
+
+  it('gives every map node a window onto its place', () => {
+    const {container} = render(<RunComponent initialRun={fresh()} onExit={() => {}}/>);
+    container.querySelectorAll('.map-node').forEach((node) => expect(node.querySelector('.map-node-window')).toBeTruthy());
+  });
+
   it('adds the chosen reward card to the deck and returns to the map', () => {
     const run: IRun = {...fresh(), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
     render(<RunComponent initialRun={run} onExit={() => {}}/>);

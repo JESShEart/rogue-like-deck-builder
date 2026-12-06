@@ -1,5 +1,6 @@
 import {useEffect, useRef} from 'react';
 import {IMapNode, IRunMap} from '../engine/run/IRun';
+import {nodeArt} from './battleBackgrounds';
 import './map.component.css';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import Icon from './icon.component';
@@ -15,9 +16,12 @@ interface IProps {
 
 const WIDTH = 900;
 const FLOOR_HEIGHT = 96;
-const NODE_SIZE = 60;
+const NODE_SIZE = 84;
 
-/** The run's map, drawn bottom (start) to top (boss), with the paths between floors. */
+/**
+ * The run's map, drawn bottom (start) to top (boss), with the paths between floors.
+ * Each node is a small round window onto the place you'll fight there.
+ */
 export default function MapComponent({map, path, available, onChoose}: IProps) {
   const height = map.floors.length * FLOOR_HEIGHT;
   const position = (node: IMapNode) => {
@@ -64,6 +68,7 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
         if (availableIds.has(node.id)) { classes.push('available'); }
         if (visited.has(node.id)) { classes.push('visited'); }
         if (node.id === current) { classes.push('current'); }
+        const art = nodeArt(node);
         return (
           // eslint-disable-next-line no-restricted-syntax -- one-off: a map node
           <button
@@ -75,6 +80,7 @@ export default function MapComponent({map, path, available, onChoose}: IProps) {
             {...tip(`Stage ${node.floor + 1}`, NODE_LABEL[node.type])}
             aria-label={`${NODE_LABEL[node.type]}, stage ${node.floor + 1}`}
           >
+            {art && <span className='map-node-window' style={{backgroundImage: `url('${art}')`}} aria-hidden='true'/>}
             <Icon name={NODE_ICON[node.type]} className={`node-icon-${node.type.toLowerCase()}`}/>
           </button>
         );

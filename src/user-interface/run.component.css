@@ -317,6 +317,15 @@
   margin: 0;
 }
 
+/* the boss, the run's goal, waits in the top right corner of the scroll */
+.run-map-screen .boss-portrait {
+  position: absolute;
+  top: 110px;
+  right: 316px;
+  /* above the map's box, whose corner it overlaps, so its tooltip can be hovered */
+  z-index: 1;
+}
+
 /* the chosen hero stands on the desk, over the left end of the scroll */
 .run-map-hero {
   position: absolute;

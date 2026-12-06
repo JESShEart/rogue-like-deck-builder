@@ -1,4 +1,5 @@
 import {BATTLE_BACKGROUNDS} from '../engine/data/Backgrounds';
+import {IMapNode, NodeType} from '../engine/run/IRun';
 
 const files = import.meta.glob<string>('./backgrounds/*.webp', {eager: true, import: 'default', query: '?url'});
 
@@ -20,4 +21,13 @@ export function backgroundStyle(id?: string): React.CSSProperties | undefined {
 export function backdropStyle(id?: string): React.CSSProperties | undefined {
   const url = id ? BACKGROUND_ART[id] : undefined;
   return url ? {'--backdrop': `url('${url}')`} as React.CSSProperties : undefined;
+}
+
+/** Stands in for rest stops on the map until they get a place of their own, such as an inn. */
+const REST_ART = files['./backgrounds/tavern.webp'];
+
+/** The picture a map node previews: its fight's background, or the placeholder for a rest stop. */
+export function nodeArt(node: IMapNode): string | undefined {
+  if (node.background) { return BACKGROUND_ART[node.background]; }
+  return node.type === NodeType.REST ? REST_ART : undefined;
 }

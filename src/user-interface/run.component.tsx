@@ -2,6 +2,7 @@ import {useEffect, useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
+import BossPortrait from './boss-portrait.component';
 import {backdropStyle} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
@@ -263,6 +264,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     <div className='run run-panel run-map-screen'>
       <MapHero run={run} healPop={healPop}/>
       {status}
+      <BossPortrait background={run.map.floors[run.map.floors.length - 1][0]?.background}/>
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}
       <MapComponent
