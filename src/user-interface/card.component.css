@@ -148,25 +148,20 @@
 }
 
 /* room for the class gem, so a long name wraps instead of running under it */
-.card-class .card-name {
-  padding-right: 12px;
-}
-
 /*
- * A class card's gem, in its hero's color, set into the frame's top right
- * corner so it leaves the title as much room as it can.
+ * A class card's gem, in its hero's color, sits in the footer just before the
+ * play hint, so the title and the frame stay clean.
  */
 .card-class-gem {
-  position: absolute;
-  top: -1px;
-  right: -1px;
-  width: 13px;
-  height: 13px;
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 6px 1px 0;
+  vertical-align: middle;
   transform: rotate(45deg);
-  border-radius: 3px;
-  border: 2px solid rgba(0, 0, 0, 0.7);
+  border-radius: 1.5px;
+  border: 1.5px solid rgba(0, 0, 0, 0.6);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), transparent 55%), var(--class-accent);
-  box-shadow: 0 0 4px rgba(0, 0, 0, 0.35);
 }
 
 /*
