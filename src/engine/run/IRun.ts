@@ -31,6 +31,8 @@ export enum RunScreen {
   REWARD = 'REWARD',
   /** At a rest stop, choosing to heal or to remove a card. */
   REST = 'REST',
+  /** A bounty's boss has fallen: its payout, gold and a rare card to pick. */
+  BOUNTY = 'BOUNTY',
   /** Every bounty on the board is cleared. */
   WON = 'WON',
   LOST = 'LOST',
@@ -71,9 +73,9 @@ export interface IRun {
   readonly encounterName?: string;
   /** Seed the current battle starts from. */
   readonly battleSeed?: number;
-  /** Cards offered after a won fight. */
+  /** Cards offered after a won fight, or a bounty's rare cards. */
   readonly rewardChoices?: ICard[];
-  /** Gold the fight just won paid out, shown with its card choices. */
+  /** Gold the fight or bounty just won paid out, shown with its card choices. */
   readonly rewardGold?: number;
   /** A short note for the player, such as how much a rest healed. */
   readonly message?: string;
