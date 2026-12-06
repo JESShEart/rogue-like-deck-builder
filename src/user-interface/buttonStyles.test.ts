@@ -27,6 +27,8 @@ const RING_FILE = 'user-interface/focus-ring.css';
 const ALLOWED = [
   // the volume slider shows focus as a glow on its thumb, and opens on hover or while anything in it has focus
   {file: 'user-interface/music-control.component.css', selector: /music-volume|music-control/},
+  // an open map stop uncovers a preview of its place for keyboard focus, as it does on hover; the ring itself is still the shared one
+  {file: 'user-interface/map.component.css', selector: /^\.map-node\.available:focus-visible (\.map-node-window|> \.icon)$/},
 ];
 
 interface IRule { file: string; selector: string; body: string }

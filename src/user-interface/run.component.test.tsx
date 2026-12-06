@@ -30,9 +30,16 @@ describe('RunComponent', () => {
     expect(window.style.backgroundImage).toContain(boss.background);
   });
 
-  it('gives every map node a window onto its place', () => {
-    const {container} = render(<RunComponent initialRun={fresh()} onExit={() => {}}/>);
-    container.querySelectorAll('.map-node').forEach((node) => expect(node.querySelector('.map-node-window')).toBeTruthy());
+  it('keeps places covered until you can go there, and uncovers the ones you\'ve cleared', () => {
+    const run = fresh();
+    const [first] = run.map.floors[0];
+    const moved: IRun = {...run, currentNodeId: first.id, path: [first.id]};
+    const {container} = render(<RunComponent initialRun={moved} onExit={() => {}}/>);
+    container.querySelectorAll('.map-node').forEach((node) => {
+      const shown = node.classList.contains('available') || node.classList.contains('visited');
+      expect(!!node.querySelector('.map-node-window')).toBe(shown);
+    });
+    expect(screen.getByRole('button', {name: /stage 1, cleared/})).toBeTruthy();
   });
 
   it('adds the chosen reward card to the deck and returns to the map', () => {
