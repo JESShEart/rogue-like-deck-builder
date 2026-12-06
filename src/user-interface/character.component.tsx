@@ -8,7 +8,7 @@ import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
 import {IconName} from './icons';
-import Nightmare from './Nightmare.png';
+import {enemyArt} from './enemyArt';
 import {heroArt} from './heroArt';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
@@ -152,7 +152,7 @@ export default function CharacterComponent({character, effect, hero, target, eff
         <img
           key={motion ? `${effectKey}-${motion}` : 'still'}
           className={motion ? `motion-${motion}` : undefined}
-          src={isEnemy ? Nightmare : art ?? heroArt(undefined)}
+          src={isEnemy ? enemyArt(character.name) : art ?? heroArt(undefined)}
           alt={character.name}
           draggable={false}
         />

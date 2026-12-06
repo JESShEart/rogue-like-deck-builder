@@ -1,0 +1,18 @@
+import placeholder from './Nightmare.png';
+
+const files = import.meta.glob<string>('./enemies/*.webp', {eager: true, import: 'default', query: '?url'});
+
+/**
+ * Full-body art for each enemy, by id: enemies/<id>.webp, where the id is the
+ * enemy's name in lower case (raider.webp for the Raider). Drop a file in and
+ * it is used; an enemy without one shows the placeholder.
+ */
+export const ENEMY_ART: {[id: string]: string} = Object.fromEntries(
+  Object.entries(files).map(([path, url]) => [path.replace(/^.*\/(.+)\.webp$/, '$1'), url]),
+);
+
+/** The art id for an enemy name, ignoring the number a repeated enemy gets ("Drone 2" → "drone"). */
+export const enemyArtId = (name: string): string => name.replace(/\s+\d+$/, '').trim().toLowerCase().replace(/\s+/g, '-');
+
+/** Art for an enemy, by its name, or the placeholder. */
+export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? placeholder;
