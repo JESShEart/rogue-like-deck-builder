@@ -236,13 +236,97 @@
   outline-offset: 2px;
 }
 
-/* the chosen hero stands in the open space left of the map */
+/*
+ * The map screen: a parchment scroll on a desk. The map is inked onto the
+ * parchment; the run's status and the legend sit in dark plaques on the wood.
+ */
+.run-map-screen {
+  padding: 0;
+  background: url('./backgrounds/map-parchment.webp') no-repeat center / cover;
+}
+
+/* centre of the flat part of the parchment, a little right of the stage centre */
+.run-map-screen {
+  --parchment-center: 812px;
+}
+
+.run-map-screen .run-status,
+.run-map-screen .map-legend {
+  position: absolute;
+  left: var(--parchment-center);
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 4px 20px;
+  border-radius: 12px;
+  background: rgba(28, 17, 9, 0.86);
+  border: 1px solid rgba(255, 214, 150, 0.35);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.5);
+  color: #fbe9c6;
+}
+
+.run-map-screen .run-status {
+  top: 6px;
+  gap: 28px;
+  font-size: 22px;
+}
+
+.run-map-screen .run-deck-button {
+  padding: 2px 12px;
+  border-color: rgba(251, 233, 198, 0.8);
+  color: inherit;
+}
+
+.run-map-screen .map-legend {
+  bottom: 8px;
+  margin: 0;
+  font-size: 18px;
+}
+
+/* the legend's icons keep their map colours, brightened for the dark plaque */
+.run-map-screen .map-legend .node-icon-elite { color: #ff8a80; }
+.run-map-screen .map-legend .node-icon-rest { color: #ffb74d; }
+.run-map-screen .map-legend .node-icon-boss { color: #ffd54f; }
+
+.run-map-screen h2 {
+  position: absolute;
+  top: 70px;
+  left: var(--parchment-center);
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 34px;
+  color: #3b2210;
+  text-shadow: 0 1px 0 rgba(255, 244, 214, 0.6);
+}
+
+.run-map-screen .run-message {
+  position: absolute;
+  top: 114px;
+  left: var(--parchment-center);
+  transform: translateX(-50%);
+  margin: 0;
+  white-space: nowrap;
+  font-size: 20px;
+  font-weight: bold;
+  color: #7a1d12;
+}
+
+.run-map-screen .run-map {
+  position: absolute;
+  top: 146px;
+  left: var(--parchment-center);
+  transform: translateX(-50%);
+  margin: 0;
+}
+
+/* the chosen hero stands on the desk, over the left end of the scroll */
 .run-map-hero {
   position: absolute;
-  left: 40px;
-  bottom: 24px;
-  width: 300px;
-  height: 760px;
+  left: 4px;
+  bottom: 6px;
+  width: 270px;
+  height: 800px;
   margin: 0;
   display: flex;
   align-items: flex-end;
@@ -254,6 +338,6 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6));
+  filter: drop-shadow(6px 10px 12px rgba(0, 0, 0, 0.6));
   user-select: none;
 }

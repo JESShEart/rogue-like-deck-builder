@@ -31,7 +31,7 @@ interface IProps {
   title?: React.ReactNode;
   /** Background id from the map node (see data/Backgrounds). Without one the battle shows the star art. */
   background?: string;
-  /** Art for the hero. Without one the battle shows the robot. */
+  /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
 }
 
