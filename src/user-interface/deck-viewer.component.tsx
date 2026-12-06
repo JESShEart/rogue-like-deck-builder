@@ -8,6 +8,7 @@ import './deck-viewer.component.css';
 import {DeckSort, groupDeck} from './deckGroups';
 import HeroCrest from './hero-crest.component';
 import {classAccent} from './heroArt';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 
@@ -77,15 +78,21 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
         <div className='deck-viewer-sort' role='group' aria-label='Sort by'>
           <span>Sort by</span>
           {SORTS.map((s) => (
-            <button key={s.sort} aria-pressed={sort === s.sort} onClick={() => { clickSound(); setSort(s.sort); }}>
+            <GameButton
+              key={s.sort}
+              variant='toggle'
+              size='small'
+              pressed={sort === s.sort}
+              onClick={() => { clickSound(); setSort(s.sort); }}
+            >
               {s.label}
-            </button>
+            </GameButton>
           ))}
         </div>
         {onClose && (
-          <button className='deck-viewer-close' onClick={() => { clickSound(); onClose(); }}>
-            <Icon name='close'/> Close
-          </button>
+          <GameButton variant='icon' className='deck-viewer-close' aria-label='Close' onClick={() => { clickSound(); onClose(); }}>
+            <Icon name='close'/>
+          </GameButton>
         )}
       </header>
       <ul className='deck-viewer-grid'>
@@ -122,10 +129,10 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
             ? (
               <>
                 <span>{pick.verb} one {chosen} from your deck?</span>
-                <button className='deck-viewer-confirm' onClick={() => { setChosen(undefined); pick.onPick(chosen); }}>
+                <GameButton variant='danger' onClick={() => { setChosen(undefined); pick.onPick(chosen); }}>
                   <Icon name='remove'/> Yes, {pick.verb.toLowerCase()} {chosen}
-                </button>
-                <button onClick={() => { clickSound(); setChosen(undefined); }}>Cancel</button>
+                </GameButton>
+                <GameButton onClick={() => { clickSound(); setChosen(undefined); }}>Cancel</GameButton>
               </>
             )
             : !pick.blocked && <span>Choose a card to {pick.verb.toLowerCase()}.</span>}

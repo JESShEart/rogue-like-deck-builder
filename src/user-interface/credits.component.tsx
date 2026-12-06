@@ -1,6 +1,6 @@
 import {ReactNode, useCallback, useEffect, useRef, useState} from 'react';
 import './credits.component.css';
-import './game-button.css';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
@@ -46,14 +46,15 @@ export function CreditsPanel({onClose}: {onClose: () => void}) {
       onClick={(e) => { if (e.target === e.currentTarget) { onClose(); } }}
     >
       <section className='credits-panel'>
-        <button
+        <GameButton
           ref={closeRef}
-          className='credits-close game-button'
+          variant='icon'
+          className='credits-close'
           aria-label='Close credits'
           onClick={() => { clickSound(); onClose(); }}
         >
           <Icon name='close'/>
-        </button>
+        </GameButton>
         <h2 id='credits-title'>Dawnward</h2>
         <p className='credits-tagline'>A roguelike deck builder</p>
 
@@ -114,16 +115,17 @@ export default function CreditsControl() {
   return (
     <>
       <div className='credits-control'>
-        <button
+        <GameButton
           ref={buttonRef}
-          className='credits-toggle game-button'
+          variant='icon'
+          className='credits-toggle'
           aria-label='Credits'
           aria-haspopup='dialog'
           {...tip('Who made the game, and where its art and music came from.', 'Credits', {place: 'side'})}
           onClick={() => { clickSound(); setOpen(true); }}
         >
           <Icon name='info'/>
-        </button>
+        </GameButton>
       </div>
       {open && <CreditsPanel onClose={close}/>}
     </>

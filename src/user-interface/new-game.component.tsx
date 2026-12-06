@@ -3,6 +3,7 @@ import {HEROES, IHero, randomDefaultName} from '../engine/data/Heroes';
 import {cleanHeroName, HERO_NAME_MAX_LENGTH} from '../engine/run/RunService';
 import DeckViewer from './deck-viewer.component';
 import {HERO_ART} from './heroArt';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './new-game.component.css';
 import {clickSound, pickSound} from './sound';
@@ -27,7 +28,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
   };
 
   return (
-    <div className='run run-panel new-game'>
+    <div className='run run-panel new-game wood-buttons'>
       <h1>New game <span className='new-game-slot'>Slot {slot + 1}</span></h1>
       <div className='new-game-columns'>
         <div className='new-game-setup'>
@@ -65,10 +66,16 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
             </span>
           </label>
           <div className='new-game-buttons'>
-            <button onClick={() => { clickSound(); onBack(); }}><Icon name='back'/> Back</button>
-            <button className='new-game-start' disabled={!cleaned} onClick={() => { pickSound(); onStart(hero, cleaned); }}>
+            <GameButton size='large' onClick={() => { clickSound(); onBack(); }}><Icon name='back'/> Back</GameButton>
+            <GameButton
+              variant='primary'
+              size='large'
+              className='new-game-start'
+              disabled={!cleaned}
+              onClick={() => { pickSound(); onStart(hero, cleaned); }}
+            >
               <Icon name='play'/> Start run
-            </button>
+            </GameButton>
           </div>
         </div>
         <div className='new-game-deck'>
