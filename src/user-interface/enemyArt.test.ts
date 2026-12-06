@@ -1,5 +1,5 @@
 import {brute, drone, hexer, overlord, raider, stinger, warlord} from '../engine/data/Enemies';
-import {ENEMY_ART, enemyArt, enemyArtId} from './enemyArt';
+import {ENEMY_ART, enemyArt, enemyArtId, enemyFlies} from './enemyArt';
 
 describe('enemy art', () => {
   it('finds art by the enemy name, ignoring the number a repeat gets', () => {
@@ -17,5 +17,10 @@ describe('enemy art', () => {
   it('only has art files named after real enemies', () => {
     const ids = [brute, drone, hexer, overlord, raider, stinger, warlord].map((e) => enemyArtId(e.name));
     Object.keys(ENEMY_ART).forEach((id) => expect(ids).toContain(id));
+  });
+
+  it('knows which enemies fly', () => {
+    expect(enemyFlies('Stinger 2')).toBe(true);
+    expect(enemyFlies('Brute')).toBe(false);
   });
 });

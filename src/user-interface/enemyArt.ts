@@ -16,3 +16,8 @@ export const enemyArtId = (name: string): string => name.replace(/\s+\d+$/, '').
 
 /** Art for an enemy, by its name, or the placeholder. */
 export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? placeholder;
+
+/** Enemies drawn in the air: they hover above the ground, over a smaller, fainter shadow. */
+const FLYING = new Set(['stinger']);
+
+export const enemyFlies = (name: string): boolean => FLYING.has(enemyArtId(name));
