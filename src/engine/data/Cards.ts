@@ -114,8 +114,8 @@ const poisonedArrow = (amount: number) => ({...damage(amount), onHit: {amount: 1
 export const twinShot: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [poisonedArrow(4), poisonedArrow(4)],
-  flavor: 'Loose two poisoned arrows: 4 damage and 1 Poison each.',
+  effectList: [poisonedArrow(3), poisonedArrow(3)],
+  flavor: 'Loose two poisoned arrows: 3 damage and 1 Poison each.',
   heroClass: 'rogue',
   name: 'Twin Shot',
 };

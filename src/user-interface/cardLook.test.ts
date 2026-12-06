@@ -50,7 +50,7 @@ describe('class flavor', () => {
     expect(effectLines(arrowStorm)).toHaveLength(2);
     expect(line(arrowStorm)).toMatchObject({amount: 3, icon: 'attack', times: 4});
     expect(effectLines(arrowStorm)[1]).toMatchObject({amount: 1, icon: 'poison', label: 'Poison per hit'});
-    expect(effectLines(twinShot).map((l) => [l.amount, l.label, l.times])).toEqual([[4, 'damage', 2], [1, 'Poison per hit', undefined]]);
+    expect(effectLines(twinShot).map((l) => [l.amount, l.label, l.times])).toEqual([[3, 'damage', 2], [1, 'Poison per hit', undefined]]);
     expect(effectLines(arrowStorm, {block: 0, cardsPlayed: 0})[0].sentence).toBe('Deal 3 damage to a random enemy, 4 times.');
     expect(hitsRandomEnemies(arrowStorm)).toBe(true);
     expect(hitsRandomEnemies(twinShot)).toBe(false);
@@ -60,7 +60,7 @@ describe('class flavor', () => {
     expect(effectLines(sharpen)[0]).toMatchObject({
       amount: 2, icon: 'sharpen', label: 'per hit', sentence: 'This turn, each hit deals 2 more damage.',
     });
-    expect(line(twinShot, {block: 0, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 6, times: 2});
+    expect(line(twinShot, {block: 0, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 5, times: 2});
     expect(line(shieldSlam, {block: 5, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 7});
   });
 

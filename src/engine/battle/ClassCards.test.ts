@@ -96,7 +96,7 @@ describe('class card mechanics', () => {
 
   it('Twin Shot leaves 1 Poison per arrow on its target', () => {
     const battle = play(withHand(twinShot), twinShot, A);
-    expect(health(battle, A)).toBe(32);
+    expect(health(battle, A)).toBe(34);
     expect(StatusService.amount(battle.characterMap[A], StatusType.POISON)).toBe(2);
   });
 
@@ -124,7 +124,7 @@ describe('class card mechanics', () => {
     let battle = play(withHand(sharpen, twinShot), sharpen);
     expect(StatusService.amount(battle.characterMap[battle.hero], StatusType.SHARPEN)).toBe(2);
     battle = play(battle, twinShot, A);
-    expect(health(battle, A)).toBe(28);
+    expect(health(battle, A)).toBe(30);
     battle = resolve(BattleService.endTurn(battle));
     expect(StatusService.amount(battle.characterMap[battle.hero], StatusType.SHARPEN)).toBe(0);
   });

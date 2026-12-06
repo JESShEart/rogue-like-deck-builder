@@ -18,7 +18,7 @@ export interface IEffectLine {
   /** For statuses: what the status does, the same words its chip on a character uses. */
   readonly help?: string;
   readonly theme: CardTheme;
-  /** How many times in a row it hits: Twin Shot's two 4s show as 4×2. */
+  /** How many times in a row it hits: Twin Shot's two 3s show as 3×2. */
   readonly times?: number;
   /** A damage line's hits each go to a random enemy. */
   readonly random?: boolean;
@@ -106,7 +106,7 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
 
 /**
  * One line per effect, with repeated hits of the same size folded into one
- * (Twin Shot's 4 and 4 show as 4×2). A card's flavor words replace
+ * (Twin Shot's 3 and 3 show as 3×2). A card's flavor words replace
  * the first line's icon and tooltip, so Shoot shows a bow and reads like a shot.
  */
 export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] {
