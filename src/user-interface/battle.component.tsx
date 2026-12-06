@@ -1,7 +1,9 @@
-import {useCallback, useEffect, useReducer} from 'react';
+import {useCallback, useEffect, useMemo, useReducer} from 'react';
 import BattleTesterService from '../engine/battle/BattleTesterService';
-import {BattleOutcome} from '../engine/battle/IBattle';
+import {incomingDamage} from '../engine/battle/Forecast';
+import {BattleOutcome, Phase} from '../engine/battle/IBattle';
 import {CardType} from '../engine/battle/ICard';
+import {IEffect} from '../engine/battle/IEffect';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
 import './time-travel-overlay.css';
@@ -20,6 +22,9 @@ import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDr
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
 import {backgroundStyle} from './battleBackgrounds';
+
+/** The character an effect came from, if any. */
+const sourceOf = (effect?: IEffect): number | undefined => (effect && 'sourceId' in effect ? effect.sourceId : undefined);
 
 interface IProps {
   initialState: IBattleHistory;
@@ -78,6 +83,14 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   };
 
   const alreadyLunged = actionAlreadyLunged(battle.effectLog, battle.activeEffect);
+  // what the hero stands to lose if the turn ends now, striped on their health bar
+  const incoming = useMemo(() => incomingDamage(battle), [battle]);
+  // on the enemies' turn: whose plan is firing, and whose fires next
+  const actingId = battle.phase === Phase.ENEMY_ACTION ? sourceOf(battle.activeEffect) : undefined;
+  const nextId = battle.phase === Phase.ENEMY_ACTION
+    ? sourceOf(battle.effectQueue.find((effect) => effect.startsAction && sourceOf(effect) !== actingId))
+    : undefined;
+  const planCue = (id: number) => (id === actingId ? 'acting' : id === nextId ? 'next' : undefined);
   const renderCharacter = (id: number) => (
     <CharacterComponent
       key={id}
@@ -88,6 +101,8 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       effectKey={battle.effectLog.length}
       alreadyLunged={alreadyLunged}
       art={id === battle.hero ? heroArt : undefined}
+      incoming={id === battle.hero ? incoming : undefined}
+      planCue={id === battle.hero ? undefined : planCue(id)}
     />
   );
 
