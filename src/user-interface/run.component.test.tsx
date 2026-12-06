@@ -53,10 +53,13 @@ describe('RunComponent', () => {
     expect(screen.getByText('11 cards')).toBeTruthy();
   });
 
-  it('can skip the reward', () => {
-    const run: IRun = {...fresh(), rewardChoices: REWARD_POOL.slice(0, 3), screen: RunScreen.REWARD};
+  it('shows the gold a fight paid, and can skip the card for a little more', () => {
+    const run: IRun = {...fresh(), gold: 14, rewardChoices: REWARD_POOL.slice(0, 3), rewardGold: 14, screen: RunScreen.REWARD};
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
-    fireEvent.click(screen.getByText('Skip'));
+    expect(screen.getByText(/You found/).textContent).toBe('You found 14 gold');
+    expect(screen.getByLabelText('14 gold', {selector: '.purse'})).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Skip 10 gold'}));
+    expect(screen.getByLabelText('24 gold', {selector: '.purse'})).toBeTruthy();
     expect(screen.getByText('10 cards')).toBeTruthy();
   });
 

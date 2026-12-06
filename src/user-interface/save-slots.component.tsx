@@ -5,6 +5,7 @@ import HeroCrest from './hero-crest.component';
 import {classAccent} from './heroArt';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
+import Purse from './purse.component';
 import './save-slots.component.css';
 import {SlotState} from './saveSlots';
 import {clickSound, pickSound} from './sound';
@@ -38,6 +39,7 @@ function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
         <li><Icon name='health'/> {s.health}/{s.maxHealth} HP</li>
         <li><Icon name={s.screen === RunScreen.WON ? 'boss' : 'rest'}/> {progress}</li>
         <li><Icon name='draw'/> {s.deckSize} cards</li>
+        <li><Purse gold={s.gold} unit/></li>
       </ul>
       <p className='save-slot-time'>Last played {lastPlayed(slot.savedAt)}</p>
     </>

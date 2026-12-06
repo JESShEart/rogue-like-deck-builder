@@ -44,9 +44,9 @@ describe('save format', () => {
   });
 
   it('summarizes a run for its save slot', () => {
-    const run = {...RunService.create(1, HEROES[0], 'Ada'), health: 40, path: ['0-0', '1-1']};
+    const run = {...RunService.create(1, HEROES[0], 'Ada'), gold: 35, health: 40, path: ['0-0', '1-1']};
     expect(summarize(run)).toEqual({
-      deckSize: 10, floor: 2, floors: run.map.floors.length, health: 40,
+      deckSize: 10, floor: 2, floors: run.map.floors.length, gold: 35, health: 40,
       heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 80, screen: RunScreen.MAP,
     });
   });
@@ -74,5 +74,12 @@ describe('save format', () => {
     const loaded = roundTrip({...save, run: {...save.run, encounterName: 'Drone swarm'}, version: 3})!;
     expect(loaded.run.encounterName).toBe('Cogwisp swarm');
     expect(roundTrip({...save, run: {...save.run, encounterName: 'Ambush'}, version: 3})!.run.encounterName).toBe('Ambush');
+  });
+
+  it('gives a run from before gold an empty purse', () => {
+    const save = toSave(RunService.create(4), 0);
+    const before = {...save.run, gold: undefined};
+    expect(roundTrip({...save, run: before, version: 4})!.run.gold).toBe(0);
+    expect(roundTrip({...save, run: before})).toBeUndefined();
   });
 });

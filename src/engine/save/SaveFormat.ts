@@ -8,7 +8,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -36,6 +36,7 @@ export interface ISaveSummary {
   readonly floor: number;
   readonly floors: number;
   readonly deckSize: number;
+  readonly gold: number;
   readonly screen: RunScreen;
 }
 
@@ -66,6 +67,12 @@ const MIGRATIONS: {[from: number]: Migration} = {
     const run = save.run;
     if (!isObject(run)) { return save; }
     return {...save, run: run.encounterName === 'Drone swarm' ? {...run, encounterName: 'Cogwisp swarm'} : run, version: 4};
+  },
+  // version 5 adds the purse: runs from before gold start with none
+  4: (save) => {
+    const run = save.run;
+    if (!isObject(run)) { return save; }
+    return {...save, run: {...run, gold: 0}, version: 5};
   },
 };
 
@@ -104,6 +111,7 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
   const map = run.map;
   const valid = typeof run.seed === 'number'
     && typeof run.health === 'number'
+    && typeof run.gold === 'number'
     && typeof run.maxHealth === 'number'
     && typeof run.heroName === 'string'
     && HEROES.some((h) => h.id === run.heroId)
@@ -125,6 +133,7 @@ export function summarize(run: IRun): ISaveSummary {
     deckSize: run.deck.length,
     floor: run.path.length,
     floors: run.map.floors.length,
+    gold: run.gold,
     health: run.health,
     heroClass: findHero(run.heroId)?.title ?? 'Hero',
     heroId: run.heroId,

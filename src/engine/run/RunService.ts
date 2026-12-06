@@ -28,6 +28,12 @@ export const MIN_DECK_SIZE = 10;
 /** A card can't be added once the deck is this big: the player has to remove one first. */
 export const MAX_DECK_SIZE = 40;
 
+/** Gold a won fight pays, from the first number up to the second. */
+export const BATTLE_GOLD: readonly [number, number] = [10, 20];
+export const ELITE_GOLD: readonly [number, number] = [25, 35];
+/** Gold for passing on a card reward, so skipping is still worth something. */
+export const SKIP_GOLD = 10;
+
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
 
@@ -61,6 +67,7 @@ export default class RunService {
     const [map, next] = generateMap(seed);
     return {
       deck: [...hero.deck],
+      gold: 0,
       health: hero.maxHealth,
       heroId: hero.id,
       heroName: cleanHeroName(name) || hero.defaultNames[0],
@@ -194,13 +201,20 @@ export default class RunService {
     if (node && node.type === NodeType.BOSS) {
       return {...run, health, screen: RunScreen.WON};
     }
+    const elite = node?.type === NodeType.ELITE;
     const hero = findHero(run.heroId) ?? HEROES[0];
-    const [rewardChoices, seed] = RunService.rewardCards(hero, node?.type === NodeType.ELITE, run.seed);
+    const [rewardChoices, afterCards] = RunService.rewardCards(hero, elite, run.seed);
+    // rolled after the cards, so a seed still offers the same cards it did before gold
+    const [min, max] = elite ? ELITE_GOLD : BATTLE_GOLD;
+    const [roll, seed] = nextInt(afterCards, max - min + 1);
+    const rewardGold = min + roll;
     return {
       ...run,
       encounterName: undefined,
+      gold: run.gold + rewardGold,
       health,
       rewardChoices,
+      rewardGold,
       screen: RunScreen.REWARD,
       seed,
     };
@@ -225,7 +239,7 @@ export default class RunService {
     return shuffled(picks, seed);
   }
 
-  /** Adds the chosen card to the deck, or none when skipped, and goes back to the map. */
+  /** Adds the chosen card to the deck, or skips it for a little gold, and goes back to the map. */
   public static chooseReward(run: IRun, card?: ICard): IRun {
     if (run.screen !== RunScreen.REWARD) { return run; }
     const valid = card && run.rewardChoices && run.rewardChoices.includes(card) && !RunService.deckFull(run);
@@ -233,8 +247,10 @@ export default class RunService {
     return {
       ...run,
       deck: valid ? [...run.deck, card] : run.deck,
-      message: valid ? `${card.name} added to your deck.` : undefined,
+      gold: valid ? run.gold : run.gold + SKIP_GOLD,
+      message: valid ? `${card.name} added to your deck.` : `You skipped the card for ${SKIP_GOLD} gold.`,
       rewardChoices: undefined,
+      rewardGold: undefined,
       screen: RunScreen.MAP,
     };
   }

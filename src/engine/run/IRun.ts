@@ -44,6 +44,8 @@ export interface IRun {
   readonly health: number;
   readonly maxHealth: number;
   readonly deck: ICard[];
+  /** Coins in the hero's purse. */
+  readonly gold: number;
   readonly map: IRunMap;
   /** The node the player is on, or undefined before the first choice. */
   readonly currentNodeId?: string;
@@ -56,6 +58,8 @@ export interface IRun {
   readonly battleSeed?: number;
   /** Cards offered after a won fight. */
   readonly rewardChoices?: ICard[];
+  /** Gold the fight just won paid out, shown with its card choices. */
+  readonly rewardGold?: number;
   /** A short note for the player, such as how much a rest healed. */
   readonly message?: string;
 }
