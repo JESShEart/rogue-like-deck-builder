@@ -175,8 +175,12 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           {/* top to bottom: glance-only info first, then what you act on, End Turn nearest the hand */}
           <PhaseComponent phase={battle.phase}/>
           <div className='pile-counts'>
-            <span {...tip('Cards left to draw.', 'Draw pile')}><Icon name='draw'/> {battle.deck.length}</span>
-            <span {...tip(DISCARD_HELP, 'Discard pile')}><Icon name='discard'/> {battle.discardPile.length}</span>
+            <span className='pile-count' {...tip('Cards left to draw.', 'Draw pile')}>
+              <Icon name='draw'/><span className='pile-count-number'>{battle.deck.length}</span>
+            </span>
+            <span className='pile-count' {...tip(DISCARD_HELP, 'Discard pile')}>
+              <Icon name='discard'/><span className='pile-count-number'>{battle.discardPile.length}</span>
+            </span>
           </div>
           <ManaBarComponent
             mana={battle.mana}
