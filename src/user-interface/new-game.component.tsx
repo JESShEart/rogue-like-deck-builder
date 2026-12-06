@@ -45,6 +45,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
                       <span><Icon name='draw'/> {h.deck.length} cards</span>
                     </span>
                   </span>
+                  <Icon name='done' className='new-game-hero-check'/>
                 </button>
               </li>
             ))}
