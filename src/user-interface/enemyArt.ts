@@ -11,7 +11,7 @@ export const ENEMY_ART: {[id: string]: string} = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.replace(/^.*\/(.+)\.webp$/, '$1'), url]),
 );
 
-/** The art id for an enemy name, ignoring the number a repeated enemy gets ("Drone 2" → "drone"). */
+/** The art id for an enemy name, ignoring the number a repeated enemy gets ("Cogwisp 2" → "cogwisp"). */
 export const enemyArtId = (name: string): string => name.replace(/\s+\d+$/, '').trim().toLowerCase().replace(/\s+/g, '-');
 
 /** Art for an enemy, by its name, or the placeholder. */
@@ -23,6 +23,6 @@ const LARGE = new Set(['warlord', 'overlord']);
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
 /** Enemies drawn in the air: they hover above the ground, over a smaller, fainter shadow. */
-const FLYING = new Set(['stinger']);
+const FLYING = new Set(['stinger', 'cogwisp']);
 
 export const enemyFlies = (name: string): boolean => FLYING.has(enemyArtId(name));

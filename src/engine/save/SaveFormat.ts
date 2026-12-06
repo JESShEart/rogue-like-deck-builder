@@ -8,7 +8,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -60,6 +60,12 @@ const MIGRATIONS: {[from: number]: Migration} = {
     const run = save.run;
     if (!isObject(run)) { return save; }
     return {...save, run: run.heroId === 'phoenix' ? {...run, heroId: 'fighter'} : run, version: 3};
+  },
+  // version 4 renames the Drone to the Cogwisp: a run saved in the middle of a drone swarm keeps its fight
+  3: (save) => {
+    const run = save.run;
+    if (!isObject(run)) { return save; }
+    return {...save, run: run.encounterName === 'Drone swarm' ? {...run, encounterName: 'Cogwisp swarm'} : run, version: 4};
   },
 };
 

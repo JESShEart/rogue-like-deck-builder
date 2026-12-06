@@ -13,7 +13,7 @@ import RunService, {
 } from './RunService';
 import {HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, MAX_ENEMIES, NORMAL_ENCOUNTERS} from '../data/Encounters';
-import {drone, raider} from '../data/Enemies';
+import {cogwisp, raider} from '../data/Enemies';
 
 const firstOfType = (run: IRun, type: NodeType) =>
   run.map.floors.flat().find((n) => n.type === type)!;
@@ -270,9 +270,9 @@ describe('encounters', () => {
   });
 
   it('number enemies that share a name', () => {
-    const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Drone swarm')!.enemies);
-    expect(named.map((e) => e.name)).toEqual(['Drone 1', 'Drone 2', 'Drone 3']);
-    expect(nameEnemies([raider, drone]).map((e) => e.name)).toEqual(['Raider', 'Drone']);
+    const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Cogwisp swarm')!.enemies);
+    expect(named.map((e) => e.name)).toEqual(['Cogwisp 1', 'Cogwisp 2', 'Cogwisp 3']);
+    expect(nameEnemies([raider, cogwisp]).map((e) => e.name)).toEqual(['Raider', 'Cogwisp']);
   });
 });
 

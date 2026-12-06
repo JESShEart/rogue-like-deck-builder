@@ -1,5 +1,5 @@
 import {IEnemyCharacter} from '../battle/ICharacter';
-import {brute, drone, hexer, overlord, raider, stinger, warlord} from './Enemies';
+import {brute, cogwisp, hexer, overlord, raider, stinger, warlord} from './Enemies';
 
 /** The battle screen has room for this many enemies. */
 export const MAX_ENEMIES = 3;
@@ -12,8 +12,8 @@ export interface IEncounter {
 /** Fights on the first two floors: one strong enemy or two weak ones. */
 export const EASY_ENCOUNTERS: IEncounter[] = [
   {name: 'Lone brute', enemies: [brute]},
-  {name: 'Scouts', enemies: [raider, drone]},
-  {name: 'Stinger nest', enemies: [stinger, drone]},
+  {name: 'Scouts', enemies: [raider, cogwisp]},
+  {name: 'Stinger nest', enemies: [stinger, cogwisp]},
 ];
 
 /** Fights further up the map: two or three enemies. */
@@ -21,8 +21,8 @@ export const NORMAL_ENCOUNTERS: IEncounter[] = [
   {name: 'Raiding party', enemies: [raider, brute]},
   {name: 'Ambush', enemies: [stinger, raider]},
   {name: 'Dark ritual', enemies: [hexer, stinger]},
-  {name: 'Drone swarm', enemies: [drone, drone, drone]},
-  {name: 'War band', enemies: [raider, hexer, drone]},
+  {name: 'Cogwisp swarm', enemies: [cogwisp, cogwisp, cogwisp]},
+  {name: 'War band', enemies: [raider, hexer, cogwisp]},
 ];
 
 export const ELITE_ENCOUNTERS: IEncounter[] = [

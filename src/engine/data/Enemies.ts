@@ -48,9 +48,10 @@ export const hexer = enemy('Hexer', 26, [
   ]},
 ]);
 
-export const drone = enemy('Drone', 12, [
-  attack('Zap', 4),
-  guard('Shield Up', 3),
+/** A little flying clockwork orb with a spark in its heart. */
+export const cogwisp = enemy('Cogwisp', 12, [
+  attack('Spark', 4),
+  guard('Brass Plating', 3),
 ]);
 
 export const warlord = enemy('Warlord', 70, [
