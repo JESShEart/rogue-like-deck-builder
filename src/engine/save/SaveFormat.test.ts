@@ -46,7 +46,8 @@ describe('save format', () => {
   it('summarizes a run for its save slot', () => {
     const run = {...RunService.create(1, HEROES[0], 'Ada'), health: 40, path: ['0-0', '1-1']};
     expect(summarize(run)).toEqual({
-      deckSize: 10, floor: 2, floors: run.map.floors.length, health: 40, heroName: 'Ada', maxHealth: 70, screen: RunScreen.MAP,
+      deckSize: 10, floor: 2, floors: run.map.floors.length, health: 40,
+      heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 70, screen: RunScreen.MAP,
     });
   });
 

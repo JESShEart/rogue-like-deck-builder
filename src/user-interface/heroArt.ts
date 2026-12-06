@@ -1,3 +1,4 @@
+import {CSSProperties} from 'react';
 import fighter from './hero-fighter.webp';
 import rogue from './hero-rogue.webp';
 import sorceress from './hero-sorceress.webp';
@@ -26,3 +27,6 @@ export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
 };
 
 export const heroLook = (heroId: string | undefined): IHeroLook => (heroId && HERO_LOOK[heroId]) || HERO_LOOK.fighter;
+
+/** The CSS variable that carries a hero's class color, for a panel that shows their crest or class tag. */
+export const classAccent = (heroId: string): CSSProperties => ({'--class-accent': heroLook(heroId).accent} as CSSProperties);

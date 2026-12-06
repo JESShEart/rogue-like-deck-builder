@@ -37,8 +37,16 @@
   color: #e0e0e0;
 }
 
+/* the hero's crest and class beside their name */
+.save-slot-hero {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
 .run-panel .save-slot-name {
-  margin: 0 0 16px;
+  margin: 0 0 6px;
   font-size: 36px;
   line-height: 1.15;
   overflow-wrap: anywhere;

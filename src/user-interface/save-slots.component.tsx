@@ -1,6 +1,8 @@
 import {useState} from 'react';
 import {RunScreen} from '../engine/run/IRun';
 import {summarize} from '../engine/save/SaveFormat';
+import HeroCrest from './hero-crest.component';
+import {classAccent} from './heroArt';
 import Icon from './icon.component';
 import './save-slots.component.css';
 import {SlotState} from './saveSlots';
@@ -24,7 +26,13 @@ function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
       : s.floor === 0 ? 'Starting out' : `Stage ${s.floor} of ${s.floors}`;
   return (
     <>
-      <h2 className='save-slot-name'>{s.heroName}</h2>
+      <div className='save-slot-hero' style={classAccent(s.heroId)}>
+        <HeroCrest heroId={s.heroId}/>
+        <div>
+          <h2 className='save-slot-name'>{s.heroName}</h2>
+          <span className='class-tag'>{s.heroClass}</span>
+        </div>
+      </div>
       <ul className='save-slot-stats'>
         <li><Icon name='health'/> {s.health}/{s.maxHealth} HP</li>
         <li><Icon name={s.screen === RunScreen.WON ? 'boss' : 'rest'}/> {progress}</li>
