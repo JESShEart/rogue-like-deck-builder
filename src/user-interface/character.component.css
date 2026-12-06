@@ -19,38 +19,86 @@
 }
 
 .character-info {
-  flex: 0 0 150px;
+  flex: 0 0 158px;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
   text-shadow: 0 1px 3px black;
 }
 
-.character .intent {
+/*
+ * The header reads on any stage, from bright sky to dark cave: the plan sits in
+ * a dark pill, the name and health on a dark glass plate, and statuses in
+ * matching chips. Every row has a fixed height, so nothing shifts as they
+ * change.
+ */
+.character .intent-row {
+  height: 40px;
   display: flex;
   justify-content: center;
   align-items: center;
+}
+
+.character .intent {
+  display: inline-flex;
+  align-items: center;
   gap: 14px;
   height: 36px;
-  line-height: 36px;
-  font-size: 26px;
+  padding: 0 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 230, 190, 0.35);
+  border-radius: 18px;
+  background: rgba(12, 9, 7, 0.78);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  font-size: 24px;
   font-weight: bold;
-  color: #ffcdd2;
   white-space: nowrap;
 }
 
+.intent-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.intent-times {
+  margin-left: 1px;
+  font-size: 0.8em;
+  opacity: 0.9;
+}
+
+/* the colour says what kind of move it is */
+.intent-attack { color: #ff8a80; }
+.intent-block { color: #90caf9; }
+.intent-heal { color: #a5d6a7; }
+.intent-status-weak { color: #cfd8dc; }
+.intent-status-vulnerable { color: #ffab91; }
+.intent-status-poison { color: #c5e1a5; }
+
 .character .vitals {
-  height: 74px;
+  width: fit-content;
+  min-width: 220px;
+  height: 76px;
+  margin: 0 auto;
+  padding: 2px 12px 0;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(12, 9, 7, 0.55);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
 }
 
 .character-name {
-  font-size: 24px;
-  height: 32px;
-  line-height: 32px;
+  font-size: 22px;
+  font-weight: 600;
+  height: 30px;
+  line-height: 30px;
+  text-shadow: 0 1px 2px black, 0 0 4px black;
 }
 
 .character-tags {
-  height: 34px;
+  height: 38px;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -61,8 +109,9 @@
 
 .character .tag {
   padding: 1px 8px;
+  border: 1px solid rgba(255, 230, 190, 0.3);
   border-radius: 12px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(12, 9, 7, 0.78);
   font-size: 18px;
   font-weight: bold;
 }

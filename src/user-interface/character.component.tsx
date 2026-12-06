@@ -7,9 +7,9 @@ import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
 import Icon from './icon.component';
-import {IconName} from './icons';
 import {enemyArt} from './enemyArt';
 import {heroArt} from './heroArt';
+import {intentParts} from './intentParts';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
 import {tip} from './tooltip';
@@ -61,27 +61,13 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
   }).filter((part) => part).join(' ');
 }
 
-function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): [IconName, number] | undefined {
-  switch (effect.effectType) {
-    case EffectType.DAMAGE_TARGET:
-      return ['attack', StatusService.attackDamage(effect.amount, enemy, hero)];
-    case EffectType.APPLY_STATUS:
-      return [STATUS_ICON[effect.status], effect.amount];
-    case EffectType.BLOCK_TARGET:
-      return ['block', effect.amount];
-    case EffectType.HEAL_TARGET:
-      return ['heal', effect.amount];
-    default:
-      return undefined;
-  }
-}
-
 /** A short summary of an enemy's plan, an icon and number per effect, with Weak and Vulnerable counted in. */
 function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter) {
-  return intent.effectList
-    .map((effect) => intentPart(effect, enemy, hero))
-    .filter((part) => part !== undefined)
-    .map(([icon, amount], i) => <span key={i} className='intent-part'><Icon name={icon}/> {amount}</span>);
+  return intentParts(intent, enemy, hero).map(({icon, amount, kind, times}, i) => (
+    <span key={i} className={`intent-part intent-${kind}`}>
+      <Icon name={icon}/> {amount}{times > 1 && <span className='intent-times'>×{times}</span>}
+    </span>
+  ));
 }
 
 const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
@@ -124,8 +110,12 @@ export default function CharacterComponent({character, effect, hero, target, eff
       {...{[DROP_TARGET_ATTRIBUTE]: character.id}}
     >
       <div className='character-info'>
-        <div className='intent' {...(intent ? tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`) : {})}>
-          {intent ? describeIntent(intent, character, hero) : ''}
+        <div className='intent-row'>
+          {intent && (
+            <div className='intent' {...tip(explainIntent(intent, character, hero), `Plan: ${intent.name}`)}>
+              {describeIntent(intent, character, hero)}
+            </div>
+          )}
         </div>
         <div className='vitals'>
           <div className='character-name'>{character.name}</div>
