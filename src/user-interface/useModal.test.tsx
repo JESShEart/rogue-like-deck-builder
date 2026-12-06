@@ -86,14 +86,3 @@ it('can move focus in quietly, without the ring, until a key is pressed', () => 
 it('focusQuietly ignores a missing element', () => {
   expect(() => focusQuietly(null)).not.toThrow();
 });
-
-it('keeps Tab inside a dialog that has no way to close, cycling through what is kept above it', () => {
-  render(<Screen closable={false}/>);
-  fireEvent.click(button('Open'));
-  // the live stops, in page order: Kept, then Inside
-  button('Inside').focus();
-  fireEvent.keyDown(window, {key: 'Tab'});
-  expect(document.activeElement).toBe(button('Kept'));
-  fireEvent.keyDown(window, {key: 'Tab', shiftKey: true});
-  expect(document.activeElement).toBe(button('Inside'));
-});

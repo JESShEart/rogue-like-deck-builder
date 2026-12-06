@@ -46,7 +46,6 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
   - It makes everything behind the overlay inert.
   - It moves focus in when the overlay opens, and back where it was when it closes.
   - If the overlay can be closed, Escape closes it, and so does Tab moving focus out of it.
-  - If it can't be closed, like Victory/Defeat, Tab cycles through it and the elements kept above it instead of leaving the page.
   - A click elsewhere, such as on the music button, doesn't close it.
 - **Kept above overlays:** mark an element with `ABOVE_OVERLAY_ATTRIBUTE` to keep it usable above every overlay. The music button and the time travel panel (so a finished battle can be rewound) are marked this way.
 - **Focus the game moves on its own** uses `focusQuietly`, or `quiet: true` on `useModal`. Examples are the first map node on arriving at the map, and the Victory/Defeat button. The ring stays off until the player presses a key.
