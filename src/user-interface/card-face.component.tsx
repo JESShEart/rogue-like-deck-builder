@@ -2,7 +2,6 @@ import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
 import {effectLines, hitsEveryEnemy, ICardContext} from './cardLook';
-import {classAccent} from './heroArt';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -23,13 +22,20 @@ interface IProps {
 
 /**
  * The printed side of a card: cost, name, and one icon row per effect. A class
- * card wears a small gem in its hero's color beside its play hint, and a rare card a gold "Rare" mark.
+ * card's frame is in its hero's color with a gem at the top, and a rare card has a gold frame
+ * and a gold "Rare" mark.
  */
 export default function CardFace({card, context}: IProps) {
   const hero = findHero(card.heroClass);
   return (
     <>
       <div className='card-cost'>{card.cost}</div>
+      {hero && (
+        <span
+          className='card-class-gem'
+          {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
+        />
+      )}
       <CardTitle name={card.name}/>
       <div className='card-text'>
         {effectLines(card, context).map((line, i) => (
@@ -55,16 +61,7 @@ export default function CardFace({card, context}: IProps) {
           <Icon name='rare'/> Rare
         </div>
       )}
-      <div className='card-kind'>
-        {hero && (
-          <span
-            className='card-class-gem'
-            style={classAccent(hero.id)}
-            {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
-          />
-        )}
-        {cardKind(card)}
-      </div>
+      <div className='card-kind'>{cardKind(card)}</div>
     </>
   );
 }

@@ -16,10 +16,11 @@ describe('cardLook', () => {
   });
 
   it('builds class names with the theme', () => {
-    expect(cardClass(strike)).toBe('card card-attack card-class');
-    expect(cardClass(defend, 'card-ghost')).toBe('card card-defend card-class card-ghost');
+    expect(cardClass(strike)).toBe('card card-attack card-class card-class-fighter');
+    expect(cardClass(defend, 'card-ghost')).toBe('card card-defend card-class card-class-fighter card-ghost');
     expect(cardClass(secondWind)).toBe('card card-defend');
     expect(cardClass(keenEdge)).toBe('card card-attack card-rare');
+    expect(cardClass(arrowStorm)).toBe('card card-attack card-rare card-class card-class-rogue');
   });
 
   it('gives each effect an icon row and a full sentence', () => {

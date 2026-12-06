@@ -122,6 +122,6 @@ export function cardTheme(card: ICard): CardTheme {
 export function cardClass(card: ICard, ...extra: string[]): string {
   const classes = ['card', `card-${cardTheme(card)}`];
   if (card.rarity === 'rare') { classes.push('card-rare'); }
-  if (card.heroClass) { classes.push('card-class'); }
+  if (card.heroClass) { classes.push('card-class', `card-class-${card.heroClass}`); }
   return [...classes, ...extra].join(' ');
 }
