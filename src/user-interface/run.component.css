@@ -105,9 +105,14 @@
   transition: transform 120ms;
 }
 
-.reward-card:hover,
-.reward-card:focus-visible {
+.reward-card:hover {
   transform: scale(1.5) translateY(-6px);
+}
+
+/* the card is drawn 1.4 times its size, so draw the ring thinner to match the rest */
+.reward-card {
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
 }
 
 .reward-card .card {
@@ -139,10 +144,9 @@
   text-decoration: underline;
 }
 
-.run-deck-button:hover,
-.run-deck-button:focus-visible {
-  outline: 3px solid #fdd835;
-  outline-offset: 2px;
+.run-deck-button:hover {
+  box-shadow: var(--hover-glow);
+  background: rgba(55, 71, 79, 0.85);
 }
 
 .rest-choices {
@@ -174,10 +178,8 @@
   font-size: 34px;
 }
 
-.rest-choice:hover:not(:disabled),
-.rest-choice:focus-visible {
-  outline: 4px solid #fdd835;
-  outline-offset: 3px;
+.rest-choice:hover:not(:disabled) {
+  box-shadow: var(--hover-glow);
   transform: translateY(-4px);
 }
 
@@ -222,10 +224,8 @@
   font-weight: bold;
 }
 
-.deck-full button:hover,
-.deck-full button:focus-visible {
-  outline: 3px solid #fdd835;
-  outline-offset: 2px;
+.deck-full button:hover {
+  box-shadow: var(--hover-glow);
 }
 
 .reward-choices-full {
@@ -268,10 +268,9 @@
   font-size: 20px;
 }
 
-.run-exit-button:hover,
-.run-exit-button:focus-visible {
-  outline: 3px solid #fdd835;
-  outline-offset: 2px;
+.run-exit-button:hover {
+  box-shadow: var(--hover-glow);
+  background: rgba(55, 71, 79, 0.85);
 }
 
 /*

@@ -107,11 +107,9 @@
 }
 
 .save-slot-buttons button:hover:not(:disabled),
-.save-slot-buttons button:focus-visible,
-.save-slot-new:hover,
-.save-slot-new:focus-visible {
-  outline: 3px solid #fdd835;
-  outline-offset: 2px;
+.save-slot-new:hover {
+  box-shadow: var(--hover-glow);
+  filter: brightness(1.15);
 }
 
 .save-slot-confirm {

@@ -1,5 +1,6 @@
 import {useCallback, useEffect, useState} from 'react';
 import './App.css';
+import './user-interface/focus-ring.css';
 import {IHero} from './engine/data/Heroes';
 import {IRun} from './engine/run/IRun';
 import RunService from './engine/run/RunService';
