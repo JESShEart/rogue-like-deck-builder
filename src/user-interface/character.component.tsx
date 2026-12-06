@@ -143,6 +143,11 @@ export default function CharacterComponent({character, effect, hero, target, eff
         </div>
       )}
       <div className='portrait'>
+        <span
+          key={motion ? `shadow-${effectKey}-${motion}` : 'shadow'}
+          className={motion ? `ground-shadow motion-${motion}` : 'ground-shadow'}
+          aria-hidden='true'
+        />
         {/* a new key restarts the animation for each effect */}
         <img
           key={motion ? `${effectKey}-${motion}` : 'still'}
