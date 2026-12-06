@@ -20,6 +20,10 @@ export interface IEffectLine {
   readonly theme: CardTheme;
   /** How many times in a row it hits: Twin Shot's two 4s show as 4×2. */
   readonly times?: number;
+  /** A damage line's hits each go to a random enemy. */
+  readonly random?: boolean;
+  /** A status each hit of a damage line also applies, shown as its own line under it. */
+  readonly onHit?: {readonly status: StatusType; readonly amount: number};
 }
 
 /**
@@ -30,27 +34,37 @@ export interface IEffectLine {
 export interface ICardContext {
   readonly block: number;
   readonly cardsPlayed: number;
+  /** The hero's Sharpen: extra damage on every hit this turn. */
+  readonly sharpen?: number;
 }
 
 const everyEnemy = (effect: IEffect) => 'allEnemies' in effect && !!effect.allEnemies;
 
 function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEffectLine {
   const all = everyEnemy(effect);
+  const random = !!effect.randomTarget;
   const label = 'damage';
-  const sentence = (amount: number) => (all ? `Deal ${amount} damage to every enemy.` : `Deal ${amount} damage.`);
+  const sentence = (amount: number) => {
+    if (all) { return `Deal ${amount} damage to every enemy.`; }
+    return random ? `Deal ${amount} damage to a random enemy.` : `Deal ${amount} damage.`;
+  };
+  const extras = {onHit: effect.onHit, random};
+  // in a fight, Sharpen adds to every hit
+  const sharpen = context?.sharpen ?? 0;
   const scaling = effect.scaling;
   if (!scaling) {
-    return {icon: 'attack', amount: effect.amount, label, sentence: sentence(effect.amount), theme: 'attack'};
+    const amount = effect.amount + sharpen;
+    return {...extras, icon: 'attack', amount, label, sentence: sentence(amount), theme: 'attack'};
   }
   const base = scaling.per === 'block'
     ? `Deal damage equal to your block${effect.amount ? ` plus ${effect.amount}` : ''}.`
     : `Deal ${effect.amount} damage, plus ${scaling.amount} for each other card played this turn.`;
   if (context) {
-    const amount = BattleService.scaledAmount(effect.amount, scaling, context.block, context.cardsPlayed);
-    return {icon: 'attack', amount, label, sentence: `${base} Now: ${amount}.`, theme: 'attack'};
+    const amount = BattleService.scaledAmount(effect.amount, scaling, context.block, context.cardsPlayed) + sharpen;
+    return {...extras, icon: 'attack', amount, label, sentence: `${base} Now: ${amount}.`, theme: 'attack'};
   }
   const rule = scaling.per === 'block' ? '= block' : `${effect.amount} +${scaling.amount}/card`;
-  return {icon: 'attack', label: rule, sentence: base, theme: 'attack'};
+  return {...extras, icon: 'attack', label: rule, sentence: base, theme: 'attack'};
 }
 
 function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | undefined {
@@ -64,6 +78,10 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
     case EffectType.APPLY_STATUS: {
       const icon = STATUS_ICON[effect.status];
       const help = statusHelp(effect.status, effect.amount);
+      if (effect.status === StatusType.SHARPEN) {
+        const sentence = `This turn, each hit deals ${effect.amount} more damage.`;
+        return {icon, amount: effect.amount, label: 'per hit', sentence, help, theme: 'skill'};
+      }
       if (effect.status === StatusType.BLAST) {
         const sentence = `At the start of your next turn, deal ${effect.amount} damage.`;
         return {icon, amount: effect.amount, label: 'next turn', sentence, help, theme: 'attack'};
@@ -97,20 +115,44 @@ export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] 
     .filter((line): line is IEffectLine => line !== undefined)
     .reduce<IEffectLine[]>((folded, line) => {
       const last = folded[folded.length - 1];
-      if (last && line.icon === 'attack' && last.icon === 'attack' && last.amount === line.amount && last.label === line.label) {
+      const same = last && line.icon === 'attack' && last.icon === 'attack' && last.amount === line.amount
+        && last.label === line.label && last.random === line.random && last.onHit?.amount === line.onHit?.amount;
+      if (same) {
         const times = (last.times ?? 1) + 1;
-        return [...folded.slice(0, -1), {...last, sentence: `Deal ${last.amount} damage ${times} times.`, times}];
+        const sentence = last.random
+          ? `Deal ${last.amount} damage to a random enemy, ${times} times.`
+          : `Deal ${last.amount} damage ${times} times.`;
+        return [...folded.slice(0, -1), {...last, sentence, times}];
       }
       return [...folded, line];
-    }, []);
+    }, [])
+    // a status each hit applies gets its own line under the hits
+    .flatMap((line) => (line.onHit ? [line, onHitLine(line.onHit.status, line.onHit.amount)] : [line]));
   if (!lines.length) { return lines; }
   const [first, ...rest] = lines;
   const sentence = card.flavor && !context ? card.flavor : first.sentence;
   return [{...first, sentence}, ...rest];
 }
 
+/** The line for a status every hit applies, such as "1 Poison per hit". */
+function onHitLine(status: StatusType, amount: number): IEffectLine {
+  const label = STATUS_LABEL[status];
+  return {
+    amount,
+    help: statusHelp(status, amount),
+    icon: STATUS_ICON[status],
+    label: `${label} per hit`,
+    sentence: `Each hit also applies ${amount} ${label}.`,
+    theme: 'debuff',
+  };
+}
+
 /** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */
 export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.some(everyEnemy);
+
+/** Whether a card's hits go to random enemies, which its play hint says instead of "Play anywhere". */
+export const hitsRandomEnemies = (card: ICard): boolean =>
+  card.effectList.some((effect) => 'randomTarget' in effect && !!effect.randomTarget);
 
 /** A card takes the look of its first effect: Shield Bash is an attack, Second Wind a defend. */
 export function cardTheme(card: ICard): CardTheme {

@@ -1,7 +1,7 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {effectLines, hitsEveryEnemy, ICardContext} from './cardLook';
+import {effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -11,7 +11,8 @@ import {tip} from './tooltip';
 /** How the card is played, at the foot of the card. */
 function cardKind(card: ICard) {
   if (card.cardType === CardType.TARGETED) { return <><Icon name='target'/> Target an enemy</>; }
-  return hitsEveryEnemy(card) ? <strong>Hits every enemy</strong> : 'Play anywhere';
+  if (hitsEveryEnemy(card)) { return <strong>Hits every enemy</strong>; }
+  return hitsRandomEnemies(card) ? <strong>Hits random enemies</strong> : 'Play anywhere';
 }
 
 interface IProps {

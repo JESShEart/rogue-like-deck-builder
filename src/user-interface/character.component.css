@@ -83,6 +83,7 @@
 .intent-status-vulnerable { color: #ffab91; }
 .intent-status-poison { color: #c5e1a5; }
 .intent-status-blast { color: #ffcc80; }
+.intent-status-sharpen { color: #eeeeee; }
 
 .character .vitals {
   width: fit-content;
@@ -130,6 +131,7 @@
 .status-weak { color: #b0bec5; }
 .status-poison { color: #aed581; }
 .status-blast { color: #ffb74d; }
+.status-sharpen { color: #e0e0e0; }
 
 .portrait {
   position: relative;

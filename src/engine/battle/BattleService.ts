@@ -310,6 +310,10 @@ export class BattleService {
       if (effect.effectType === EffectType.BLOCK_TARGET) {
         return [{...effect, sourceId: heroId, targetId: heroId}];
       }
+      if ('randomTarget' in effect && effect.randomTarget) {
+        // the enemy is picked as the hit lands, so a hit never goes to one that already died
+        return [{...effect, sourceId: heroId, targetId: undefined}];
+      }
       if ('allEnemies' in effect && effect.allEnemies) {
         return BattleService.livingEnemies(battle).map((enemy) => ({...effect, sourceId: heroId, targetId: enemy.id}));
       }

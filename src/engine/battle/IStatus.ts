@@ -7,6 +7,8 @@ export enum StatusType {
   POISON = 'POISON',
   /** Takes this much damage at the start of the hero's next turn, then it is gone. From Delayed Blast. */
   BLAST = 'BLAST',
+  /** Each of its attacks deals this much more damage per hit, until the end of its turn. From Sharpen. */
+  SHARPEN = 'SHARPEN',
 }
 
 export type IStatusMap = {

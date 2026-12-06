@@ -6,6 +6,7 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.WEAK]: 'Weak',
   [StatusType.POISON]: 'Poison',
   [StatusType.BLAST]: 'Delayed Blast',
+  [StatusType.SHARPEN]: 'Sharpen',
 };
 
 export const STATUS_ICON: {[status in StatusType]: IconName} = {
@@ -13,6 +14,7 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.WEAK]: 'weak',
   [StatusType.POISON]: 'poison',
   [StatusType.BLAST]: 'blast',
+  [StatusType.SHARPEN]: 'sharpen',
 };
 
 const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
@@ -31,5 +33,7 @@ export function statusHelp(status: StatusType, amount: number): string {
       return `Loses ${amount} health at the start of its turn, then Poison goes down by 1.`;
     case StatusType.BLAST:
       return `Takes ${amount} damage when your next turn starts. Block and Vulnerable count.`;
+    case StatusType.SHARPEN:
+      return `Each hit deals ${amount} more damage. Wears off at the end of this turn.`;
   }
 }

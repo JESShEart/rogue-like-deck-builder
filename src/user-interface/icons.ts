@@ -172,6 +172,13 @@ export const ICONS = {
     ['path', {d: 'M22 4h-4'}],
     ['circle', {cx: '4', cy: '20', r: '2'}],
   ],
+  // lucide: sword
+  sharpen: [
+    ['path', {d: 'm11 19-6-6'}],
+    ['path', {d: 'm5 21-2-2'}],
+    ['path', {d: 'm8 16-4 4'}],
+    ['path', {d: 'M9.5 17.5 20.414 6.586A2 2 0 0 0 21 5.172V3h-2.172a2 2 0 0 0-1.414.586L6.5 14.5'}],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;
