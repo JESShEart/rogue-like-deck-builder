@@ -25,20 +25,7 @@
   font-size: 20px;
 }
 
-.music-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  font-size: 22px;
-  /* hover, focus and press come from .game-button, lit like End Turn */
-  --glow-border: #fdd835;
-  --glow-size: 14px;
-  --glow-lift: 1px;
-}
+/* the round shape, hover, press and focus come from GameButton's icon variant */
 
 .music-control-muted .music-toggle {
   color: rgba(255, 255, 255, 0.6);

@@ -22,19 +22,7 @@
   font-size: 20px;
 }
 
-.credits-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  font-size: 22px;
-  --glow-border: #fdd835;
-  --glow-size: 14px;
-  --glow-lift: 1px;
-}
+/* the round shape, hover, press and focus come from GameButton's icon variant */
 
 /* Above every other overlay, since it can be opened from any screen. */
 .credits-backdrop {
@@ -84,17 +72,7 @@
   position: absolute;
   top: 16px;
   right: 16px;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  padding: 0;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  border-radius: 50%;
-  font-size: 20px;
-  --glow-border: #fdd835;
-  --glow-size: 14px;
-  --glow-lift: 1px;
+  /* a round icon button, like the deck viewer's close */
 }
 
 .credits-list {

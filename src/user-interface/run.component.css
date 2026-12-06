@@ -119,34 +119,20 @@
   cursor: pointer;
 }
 
-.run-panel button.skip,
-.run-panel button.new-run {
-  font-size: 26px;
-  padding: 10px 40px;
+.run-panel .skip,
+.run-end-buttons {
   margin-top: 40px;
 }
 
+/* the status bar's text is bold, and so is the card count on its button */
 .run-deck-button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font: inherit;
-  padding: 4px 14px;
-  border: 2px solid white;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: white;
+  font-weight: inherit;
 }
 
 .run-deck-button-hint {
   font-size: 18px;
   font-weight: normal;
-  text-decoration: underline;
-}
-
-.run-deck-button:hover {
-  box-shadow: var(--hover-glow);
-  background: rgba(55, 71, 79, 0.85);
+  color: #cfd8dc;
 }
 
 .rest-choices {
@@ -207,26 +193,6 @@
   text-align: left;
 }
 
-.deck-full button,
-.run-end-buttons button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.deck-full button {
-  padding: 8px 20px;
-  border: 2px solid black;
-  border-radius: 8px;
-  background: white;
-  color: black;
-  font-size: 22px;
-  font-weight: bold;
-}
-
-.deck-full button:hover {
-  box-shadow: var(--hover-glow);
-}
 
 .reward-choices-full {
   margin-top: 70px;
@@ -259,19 +225,6 @@
   white-space: nowrap;
 }
 
-.run-exit-button {
-  padding: 4px 14px;
-  border: 2px solid white;
-  border-radius: 8px;
-  background: rgba(0, 0, 0, 0.55);
-  color: white;
-  font-size: 20px;
-}
-
-.run-exit-button:hover {
-  box-shadow: var(--hover-glow);
-  background: rgba(55, 71, 79, 0.85);
-}
 
 /*
  * The map screen: a parchment scroll on a desk. The map is inked onto the
@@ -308,7 +261,6 @@
 }
 
 .run-map-screen .run-deck-button {
-  padding: 2px 12px;
   border-color: rgba(251, 233, 198, 0.8);
   color: inherit;
 }

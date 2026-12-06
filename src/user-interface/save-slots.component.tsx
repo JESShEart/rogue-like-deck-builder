@@ -3,6 +3,7 @@ import {RunScreen} from '../engine/run/IRun';
 import {summarize} from '../engine/save/SaveFormat';
 import HeroCrest from './hero-crest.component';
 import {classAccent} from './heroArt';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './save-slots.component.css';
 import {SlotState} from './saveSlots';
@@ -49,7 +50,7 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
   const play = (action: (slot: number) => void, slot: number) => () => { pickSound(); action(slot); };
 
   return (
-    <div className='run run-panel save-slots-screen'>
+    <div className='run run-panel save-slots-screen wood-buttons'>
       <h1>Choose a save slot</h1>
       <ol className='save-slots'>
         {slots.map((slot, i) => {
@@ -77,31 +78,38 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
                   <div className='save-slot-confirm' role='group' aria-label='Confirm delete'>
                     <p>Delete this save? This can't be undone.</p>
                     <div className='save-slot-buttons'>
-                      <button
-                        className='save-slot-danger'
-                        onClick={() => { clickSound(); setConfirming(undefined); onDelete(i); }}
-                      >
+                      <GameButton variant='danger' onClick={() => { clickSound(); setConfirming(undefined); onDelete(i); }}>
                         <Icon name='remove'/> Yes, delete
-                      </button>
-                      <button onClick={() => { clickSound(); setConfirming(undefined); }}>Cancel</button>
+                      </GameButton>
+                      <GameButton onClick={() => { clickSound(); setConfirming(undefined); }}>Cancel</GameButton>
                     </div>
                   </div>
                 )
                 : (
                   <div className='save-slot-buttons'>
                     {slot.kind === 'saved' && !finished && (
-                      <button className='save-slot-primary' onClick={play(onContinue, i)} aria-label={`Continue ${label}`}>
+                      <GameButton
+                        variant='primary'
+                        className='save-slot-primary'
+                        onClick={play(onContinue, i)}
+                        aria-label={`Continue ${label}`}
+                      >
                         <Icon name='play'/> Continue
-                      </button>
+                      </GameButton>
                     )}
                     {finished && (
-                      <button className='save-slot-primary' onClick={play(onNewGame, i)} aria-label={`New game in ${label}`}>
+                      <GameButton
+                        variant='primary'
+                        className='save-slot-primary'
+                        onClick={play(onNewGame, i)}
+                        aria-label={`New game in ${label}`}
+                      >
                         <Icon name='add'/> New game
-                      </button>
+                      </GameButton>
                     )}
-                    <button onClick={() => { clickSound(); setConfirming(i); }} aria-label={`Delete ${label}`}>
+                    <GameButton onClick={() => { clickSound(); setConfirming(i); }} aria-label={`Delete ${label}`}>
                       <Icon name='remove'/> Delete
-                    </button>
+                    </GameButton>
                   </div>
                 )}
             </li>

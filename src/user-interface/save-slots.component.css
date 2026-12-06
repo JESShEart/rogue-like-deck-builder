@@ -80,33 +80,11 @@
   margin-top: auto;
 }
 
-.save-slot-buttons button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border: 2px solid white;
-  border-radius: 8px;
-  background: #263238;
-  color: white;
-  font-size: 22px;
-}
-
-.save-slot-buttons button.save-slot-primary {
+/* the buttons' look comes from GameButton; Continue fills the row */
+.save-slot-buttons .save-slot-primary {
   flex: 1;
-  justify-content: center;
-  background: white;
-  color: black;
-  font-weight: bold;
 }
 
-/* delete is marked by its words and icon, with a heavy dashed edge, not by red alone */
-.save-slot-buttons button.save-slot-danger {
-  border: 3px dashed white;
-  font-weight: bold;
-}
-
-.save-slot-buttons button:hover:not(:disabled),
 .save-slot-new:hover {
   box-shadow: var(--hover-glow);
   filter: brightness(1.15);
@@ -176,20 +154,4 @@
 
 .save-slots-screen .save-slot-new {
   color: #f6e7c4;
-}
-
-.save-slots-screen .save-slot-buttons button {
-  border-color: #c9a063;
-  background: rgba(26, 15, 8, 0.9);
-  color: #f6e7c4;
-}
-
-.save-slots-screen .save-slot-buttons button.save-slot-primary {
-  border-color: #ffc66b;
-  background: linear-gradient(#ffd58a, #e0a24a);
-  color: #2b170a;
-}
-
-.save-slots-screen .save-slot-buttons button.save-slot-danger {
-  border-color: #f6e7c4;
 }

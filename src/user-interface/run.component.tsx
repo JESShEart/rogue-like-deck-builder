@@ -14,6 +14,7 @@ import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {useMusic} from './music';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './character-effect.component.css';
 import './run.component.css';
@@ -95,11 +96,11 @@ function RunStatus({run, onViewDeck, onExit, healPop}: IStatusProps) {
       <span key={healPop?.id ?? 'hp'} className={healPop ? 'run-hp run-hp-healed' : 'run-hp'}>
         <Icon name='health'/> {run.health}/{run.maxHealth} HP
       </span>
-      <button className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
+      <GameButton size='small' className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
-      </button>
+      </GameButton>
       <span>Stage {run.path.length}/{run.map.floors.length}</span>
-      <button className='run-exit-button' onClick={() => { clickSound(); onExit(); }}>Save &amp; quit</button>
+      <GameButton size='small' className='run-exit-button' onClick={() => { clickSound(); onExit(); }}>Save &amp; quit</GameButton>
     </div>
   );
 }
@@ -176,7 +177,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
                 Your deck is full. It can hold at most {MAX_DECK_SIZE} cards.
                 Remove a card to make room, or skip this reward.
               </p>
-              <button onClick={() => { clickSound(); setRemoving(true); }}><Icon name='remove'/> Remove a card</button>
+              <GameButton onClick={() => { clickSound(); setRemoving(true); }}><Icon name='remove'/> Remove a card</GameButton>
             </div>
           )
           : run.message && <p className='run-message'>{run.message}</p>}
@@ -192,7 +193,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
             </button>
           ))}
         </div>
-        <button className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>Skip</button>
+        <GameButton size='large' className='skip' onClick={() => { clickSound(); dispatch({type: 'CHOOSE_REWARD'}); }}>Skip</GameButton>
         {remover('Make room in your deck')}
         {deckViewer}
       </div>
@@ -244,11 +245,11 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         {won && run.message && <p className='run-message'>{run.message}</p>}
         <div className='run-end-buttons'>
           {won && (
-            <button className='new-run' onClick={() => { clickSound(); setRemoving(true); }}>
+            <GameButton size='large' onClick={() => { clickSound(); setRemoving(true); }}>
               <Icon name='remove'/> Manage your deck
-            </button>
+            </GameButton>
           )}
-          <button className='new-run' onClick={() => { clickSound(); onExit(); }}>Back to save slots</button>
+          <GameButton size='large' onClick={() => { clickSound(); onExit(); }}>Back to save slots</GameButton>
         </div>
         {won && remover('Manage your deck', true)}
       </div>

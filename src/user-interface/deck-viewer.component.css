@@ -59,26 +59,6 @@
   font-size: 20px;
 }
 
-/* Buttons in the viewer: white outlines on dark, and the pressed one is solid white so it reads without color. */
-.deck-viewer button:not(.deck-viewer-pick) {
-  font-size: 20px;
-  padding: 6px 16px;
-  border: 2px solid white;
-  border-radius: 8px;
-  background: #263238;
-  color: white;
-}
-
-.deck-viewer button[aria-pressed='true']:not(.deck-viewer-pick) {
-  background: white;
-  color: black;
-  font-weight: bold;
-}
-
-.deck-viewer button:not(.deck-viewer-pick):hover:not(:disabled) {
-  box-shadow: var(--hover-glow);
-  filter: brightness(1.15);
-}
 
 .deck-viewer-grid {
   flex: 1;
@@ -157,11 +137,6 @@
   font-size: 24px;
 }
 
-.deck-viewer button.deck-viewer-confirm {
-  background: white;
-  color: black;
-  font-weight: bold;
-}
 
 .deck-viewer p.deck-viewer-limits {
   margin: 4px 0 0;

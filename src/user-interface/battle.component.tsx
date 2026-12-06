@@ -9,13 +9,13 @@ import {CardType} from '../engine/battle/ICard';
 import {IEffect} from '../engine/battle/IEffect';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
-import './game-button.css';
 import './time-travel-overlay.css';
 import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CharacterComponent from './character.component';
 import {actionAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import ManaBarComponent from './mana-bar.component';
 import {clickSound, playCardSound} from './sound';
@@ -160,13 +160,13 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
             mana={battle.mana}
             maxMana={battle.maxMana}
           />
-          <button
-            className='end-turn game-button'
+          <GameButton
+            className='end-turn'
             onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}
             disabled={!BattleTesterService.isPlayerTurn(battle) || resolving}
           >
             End Turn
-          </button>
+          </GameButton>
         </div>
         <TimeTravelComponent
           history={history}
@@ -192,9 +192,9 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
         <div className='outcome' role='dialog' aria-label='Battle over'>
           <div className='outcome-title'>{battle.outcome === BattleOutcome.WON ? 'Victory!' : 'Defeat'}</div>
           {onFinish && (
-            <button onClick={() => { clickSound(); onFinish(state); }}>
+            <GameButton variant='primary' size='large' onClick={() => { clickSound(); onFinish(state); }}>
               {finishLabel}
-            </button>
+            </GameButton>
           )}
         </div>
       )}

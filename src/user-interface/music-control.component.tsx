@@ -1,5 +1,5 @@
 import {CSSProperties} from 'react';
-import './game-button.css';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './music-control.component.css';
 import {setMusicMuted, setMusicVolume, useMusicSettings} from './music';
@@ -15,8 +15,9 @@ export default function MusicControl() {
   const {muted, volume} = useMusicSettings();
   return (
     <div className={`music-control${muted ? ' music-control-muted' : ''}`}>
-      <button
-        className='music-toggle game-button'
+      <GameButton
+        variant='icon'
+        className='music-toggle'
         aria-pressed={muted}
         aria-label={muted ? 'Unmute music' : 'Mute music'}
         {...tip(
@@ -27,7 +28,7 @@ export default function MusicControl() {
         onClick={() => { clickSound(); setMusicMuted(!muted); }}
       >
         <Icon name={muted ? 'musicOff' : 'music'}/>
-      </button>
+      </GameButton>
       <div className='music-volume-panel'>
         <div className='music-volume-plate'>
           <input

@@ -171,38 +171,9 @@
   margin-top: 14px;
 }
 
-.new-game-buttons button {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 24px;
-  border: 2px solid var(--brass);
-  border-radius: 8px;
-  background: var(--wood);
-  color: var(--parchment);
-  font-size: 26px;
-  cursor: pointer;
-}
-
-.new-game-buttons button.new-game-start {
+/* the buttons' look comes from GameButton; Start run fills the row */
+.new-game-buttons .new-game-start {
   flex: 1;
-  justify-content: center;
-  border-color: var(--lamp);
-  background: linear-gradient(#ffd58a, #e0a24a);
-  color: #2b170a;
-  font-weight: bold;
-}
-
-.new-game-buttons button.new-game-start:disabled {
-  background: #5d4a3a;
-  color: #cdbba0;
-  border-style: dashed;
-  cursor: default;
-}
-
-.new-game-buttons button:hover:not(:disabled) {
-  box-shadow: 0 0 12px rgba(255, 176, 70, 0.6);
-  filter: brightness(1.1);
 }
 
 .new-game-deck {
