@@ -11,12 +11,19 @@ export const FLOORS_BEFORE_BOSS = 6;
  */
 export const SHOP_FLOORS: readonly number[] = [3, 4];
 
+const FIRST_ELITE_FLOOR = 2;
+
+/** Floors (counting from 0) elites can be on: from the third up to the rest stop before the boss. */
+export const ELITE_FLOORS: readonly number[] = Array.from(
+  {length: FLOORS_BEFORE_BOSS - 1 - FIRST_ELITE_FLOOR}, (_, i) => FIRST_ELITE_FLOOR + i,
+);
+
 const nodeId = (floor: number, column: number) => `${floor}-${column}`;
 
 function pickType(floor: number, roll: number): NodeType {
   if (floor === 0) { return NodeType.BATTLE; }
   if (floor === FLOORS_BEFORE_BOSS - 1) { return NodeType.REST; }
-  if (floor >= 2 && roll < 20) { return NodeType.ELITE; }
+  if (floor >= FIRST_ELITE_FLOOR && roll < 20) { return NodeType.ELITE; }
   if (floor >= 2 && roll < 40) { return NodeType.REST; }
   return NodeType.BATTLE;
 }
@@ -56,6 +63,9 @@ export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, numbe
   const shop = placeShop(sizes, startSeed);
   types[shop.floor][shop.column] = NodeType.SHOP;
 
+  const elite = placeMissingElite(types, startSeed);
+  if (elite) { types[elite.floor][elite.column] = NodeType.ELITE; }
+
   const floors: IMapNode[][] = sizes.map((size, floor) => Array.from({length: size}, (_, column) => ({
     column,
     floor,
@@ -79,6 +89,21 @@ function placeShop(sizes: readonly number[], mapSeed: number): {floor: number; c
   const [floorIndex, next] = nextInt(seed, SHOP_FLOORS.length);
   const floor = SHOP_FLOORS[floorIndex];
   const [column] = nextInt(next, sizes[floor]);
+  return {column, floor};
+}
+
+/**
+ * Where an elite goes when none was rolled, so every map has at least one: a node on one of
+ * the elite floors other than the shop, in place of whatever was rolled there. It uses its own
+ * seed made from the map's seed, so maps that already rolled an elite stay as they were.
+ */
+function placeMissingElite(types: readonly NodeType[][], mapSeed: number): {floor: number; column: number} | undefined {
+  if (types.flat().includes(NodeType.ELITE)) { return undefined; }
+  const spots = ELITE_FLOORS.flatMap((floor) => types[floor]
+    .map((type, column) => ({column, floor, type}))
+    .filter(({type}) => type !== NodeType.SHOP));
+  const [index] = nextInt((mapSeed ^ 0x1b873593) | 0, spots.length);
+  const {column, floor} = spots[index];
   return {column, floor};
 }
 

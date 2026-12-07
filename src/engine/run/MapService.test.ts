@@ -3,7 +3,7 @@ import {
   backgroundPool, CAMP_BACKGROUNDS, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS, SHOP_BACKGROUNDS,
 } from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
-import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
+import {assignBackgrounds, ELITE_FLOORS, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
 
 describe('generateMap', () => {
   it('is the same for the same seed and differs between seeds', () => {
@@ -28,6 +28,10 @@ describe('generateMap', () => {
       const shops = floors.flat().filter((n) => n.type === NodeType.SHOP);
       expect(shops).toHaveLength(1);
       expect(SHOP_FLOORS).toContain(shops[0].floor);
+      // at least one elite, all on the elite floors
+      const elites = floors.flat().filter((n) => n.type === NodeType.ELITE);
+      expect(elites.length).toBeGreaterThan(0);
+      elites.forEach((n) => expect(ELITE_FLOORS).toContain(n.floor));
 
       floors.forEach((floor, f) => {
         if (f === floors.length - 1) { return; }
@@ -42,6 +46,13 @@ describe('generateMap', () => {
       });
     });
   }
+
+  it('has an elite on every map, and more than one on some', () => {
+    const counts = Array.from({length: 1000}, (_, i) => generateMap(i + 1)[0].floors.flat()
+      .filter((n) => n.type === NodeType.ELITE).length);
+    expect(Math.min(...counts)).toBeGreaterThan(0);
+    expect(Math.max(...counts)).toBeGreaterThan(1);
+  });
 
   it('puts the shop on different floors and spots for different seeds', () => {
     const spots = new Set<string>();
