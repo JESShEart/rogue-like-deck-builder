@@ -1,7 +1,7 @@
 import {useCallback, useEffect, useState} from 'react';
 import './App.css';
 import './user-interface/focus-ring.css';
-import {IHero} from './engine/data/Heroes';
+import {IHero, unlockedHeroes} from './engine/data/Heroes';
 import {IRun} from './engine/run/IRun';
 import RunService from './engine/run/RunService';
 import {enableSoundOnFirstGesture} from './user-interface/sound';
@@ -19,6 +19,8 @@ import {reducedMotion} from './user-interface/motion';
 import TitleScreen from './user-interface/title-screen.component';
 import {deleteSlot, readSlot, readSlots, writeSlot} from './user-interface/saveSlots';
 import TooltipLayer from './user-interface/tooltip.component';
+import {devStart} from './user-interface/devSettings';
+import {useHeroesHired} from './user-interface/unlocks';
 
 enableSoundOnFirstGesture();
 
@@ -33,6 +35,7 @@ type Screen =
 function Screens() {
   const [screen, setScreen] = useState<Screen>({kind: 'title'});
   const [slots, setSlots] = useState(() => readSlots());
+  const [heroesHired, hireHero] = useHeroesHired();
   // the save slots fade in out of the title screen's sunrise flash
   const [sunrise, setSunrise] = useState(false);
   const slot = screen.kind === 'slots' || screen.kind === 'title' ? undefined : screen.slot;
@@ -67,14 +70,24 @@ function Screens() {
       return (
         <NewGame
           slot={screen.slot}
+          heroes={unlockedHeroes(heroesHired)}
           onBack={toSlots}
           onStart={(hero: IHero, name: string) => {
-            setScreen({kind: 'run', slot: screen.slot, run: RunService.create(newSeed(), hero, name)});
+            setScreen({kind: 'run', slot: screen.slot, run: devStart(RunService.create(newSeed(), hero, name))});
           }}
         />
       );
     case 'run':
-      return <RunComponent key={screen.slot} initialRun={screen.run} onChange={save} onExit={toSlots}/>;
+      return (
+        <RunComponent
+          key={screen.slot}
+          initialRun={screen.run}
+          onChange={save}
+          onExit={toSlots}
+          heroesHired={heroesHired}
+          onHire={hireHero}
+        />
+      );
     default:
       return (
         <>

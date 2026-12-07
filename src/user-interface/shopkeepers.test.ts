@@ -3,7 +3,8 @@ import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {HEROES} from '../engine/data/Heroes';
 import {IShop} from '../engine/run/IRun';
 import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import {broke, keeperLine, keeperLines, LINE_MIN_MS, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {broke, keeperLine, keeperLines, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {LINE_MIN_MS, lineMs} from './speechBubble';
 
 describe('shopkeepers', () => {
   it('keeps every bounty\'s shop, and no shop without a picture of its own', () => {

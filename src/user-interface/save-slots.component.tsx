@@ -73,7 +73,9 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
               </li>
             );
           }
-          const finished = slot.kind === 'saved' && (slot.run.screen === RunScreen.WON || slot.run.screen === RunScreen.LOST);
+          // a run that cleared every bounty continues back to its finished board, to look over its deck or hire a hero;
+          // deleting it frees the slot for a new game
+          const lost = slot.kind === 'saved' && slot.run.screen === RunScreen.LOST;
           return (
             <li key={i} className='save-slot'>
               <span className='save-slot-label'>{label}</span>
@@ -94,7 +96,7 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
                 )
                 : (
                   <div className='save-slot-buttons'>
-                    {slot.kind === 'saved' && !finished && (
+                    {slot.kind === 'saved' && !lost && (
                       <GameButton
                         variant='primary'
                         className='save-slot-primary'
@@ -104,7 +106,7 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
                         <Icon name='play'/> Continue
                       </GameButton>
                     )}
-                    {finished && (
+                    {lost && (
                       <GameButton
                         variant='primary'
                         className='save-slot-primary'

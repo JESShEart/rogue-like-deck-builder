@@ -12,7 +12,7 @@ export type SlotState =
 const slotKey = (slot: number) => `rogue-like-deck-builder/save/${slot}`;
 
 /** localStorage, or nothing when the browser blocks it, so the game still runs without saving. */
-function defaultStorage(): Storage | undefined {
+export function defaultStorage(): Storage | undefined {
   try {
     return window.localStorage;
   } catch {

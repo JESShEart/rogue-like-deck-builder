@@ -1,5 +1,6 @@
 import IBattle from '../engine/battle/IBattle';
 import {ICard} from '../engine/battle/ICard';
+import {IHero} from '../engine/data/Heroes';
 import {IRun} from '../engine/run/IRun';
 import RunService from '../engine/run/RunService';
 
@@ -13,7 +14,8 @@ export type RunAction =
   | {readonly type: 'REMOVE_CARD', readonly cardName: string}
   | {readonly type: 'BUY_CARD', readonly index: number}
   | {readonly type: 'BUY_REMOVAL', readonly cardName: string}
-  | {readonly type: 'LEAVE_SHOP'};
+  | {readonly type: 'LEAVE_SHOP'}
+  | {readonly type: 'HIRE', readonly hero: IHero};
 
 export function runReducer(run: IRun, action: RunAction): IRun {
   switch (action.type) {
@@ -37,6 +39,8 @@ export function runReducer(run: IRun, action: RunAction): IRun {
       return RunService.buyRemoval(run, action.cardName);
     case 'LEAVE_SHOP':
       return RunService.leaveShop(run);
+    case 'HIRE':
+      return RunService.hire(run, action.hero);
     default:
       return run;
   }

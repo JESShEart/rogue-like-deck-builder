@@ -124,7 +124,23 @@ export const oathbound: IHero = {
   unlockableCards: [],
 };
 
-export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, trickster, brawler, oathbound];
+/** The heroes every player starts with. */
+export const STARTING_HEROES: readonly IHero[] = [fighter, rogue, sorceress];
+/**
+ * The heroes a player hires at the bounty board after clearing every bounty, one per run, in
+ * this order. A fixed order means replaying can't fish for a favorite, and how many are hired says
+ * who they are.
+ */
+export const HIRED_HEROES: readonly IHero[] = [brawler, trickster, oathbound];
+/** Every hero, in the order hero select shows them: the starting three, then the hired ones in the order they join. */
+export const HEROES: readonly IHero[] = [...STARTING_HEROES, ...HIRED_HEROES];
+
+/** The heroes a player can start a run with, once they have hired this many. */
+export const unlockedHeroes = (hired: number): readonly IHero[] =>
+  HEROES.slice(0, STARTING_HEROES.length + Math.max(0, hired));
+
+/** The hero waiting to be hired next, once this many are hired, or undefined when everyone has been. */
+export const heroForHire = (hired: number): IHero | undefined => HIRED_HEROES[Math.max(0, hired)];
 
 /** One of a duo hero's partners, found by id. */
 export const findPartner = (hero: IHero | undefined, id: string | undefined): IPartner | undefined =>

@@ -13,11 +13,12 @@ import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
 import {artAtHealth, heroArt} from './heroArt';
 import HeroImage from './hero-image.component';
-import {findHero} from '../engine/data/Heroes';
+import {findHero, heroForHire} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {useMusic} from './music';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import GameButton from './game-button.component';
+import HireSpot from './hire-spot.component';
 import Icon from './icon.component';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
@@ -34,6 +35,10 @@ interface IProps {
   readonly onChange?: (run: IRun) => void;
   /** Back to the save slots. */
   readonly onExit: () => void;
+  /** How many heroes the player has hired, over every run: the next one waits at the bounty board. */
+  readonly heroesHired: number;
+  /** Counts one more hero hired, for good. */
+  readonly onHire: () => void;
 }
 
 /**
@@ -93,7 +98,7 @@ function RunStatus({run, onViewDeck, onExit, healed}: IStatusProps) {
   );
 }
 
-export default function RunComponent({initialRun, onChange, onExit}: IProps) {
+export default function RunComponent({initialRun, onChange, onExit, heroesHired, onHire}: IProps) {
   const [run, dispatch] = useReducer(runReducer, initialRun);
   const [deckOpen, setDeckOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
@@ -281,41 +286,53 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     );
   }
 
-  if (run.screen === RunScreen.WON || run.screen === RunScreen.LOST) {
-    const won = run.screen === RunScreen.WON;
+  if (run.screen === RunScreen.LOST) {
     return (
-      <div
-        className={`run run-panel run-backdrop ${won ? 'run-won' : 'run-lost'}`}
-        style={won ? undefined : backdropStyle(RunService.currentNode(run)?.background)}
-      >
-        <h1>{won ? 'Every bounty is cleared!' : 'Your run is over'}</h1>
-        <p>
-          {won
-            ? `You won with ${run.gold} gold and a deck of ${run.deck.length} cards.`
-            : `You fell at stage ${run.path.length} of ${run.map?.floors.length ?? 0}.`}
-        </p>
-        {won && run.message && <p className='run-message'>{run.message}</p>}
+      <div className='run run-panel run-backdrop run-lost' style={backdropStyle(RunService.currentNode(run)?.background)}>
+        <h1>Your run is over</h1>
+        <p>You fell at stage {run.path.length} of {run.map?.floors.length ?? 0}.</p>
         <div className='run-end-buttons'>
-          {won && (
-            <GameButton size='large' onClick={() => { clickSound(); setRemoving(true); }}>
-              <Icon name='remove'/> Manage your deck
-            </GameButton>
-          )}
           <GameButton size='large' onClick={() => { clickSound(); onExit(); }}>Back to save slots</GameButton>
         </div>
-        {won && remover('Manage your deck', true)}
       </div>
     );
   }
 
-  if (run.screen === RunScreen.BOARD || !run.map || !bounty) {
+  // the board, between bounties or with every one cleared, where the run can be loaded back to
+  if (run.screen === RunScreen.BOARD || run.screen === RunScreen.WON || !run.map || !bounty) {
+    const won = run.screen === RunScreen.WON;
+    const hero = heroForHire(heroesHired);
     return (
       <div className='run run-panel bounty-board-screen wood-buttons'>
         {status}
         <BountiesSign/>
         <BountyBoard run={run} onChoose={(bountyId) => dispatch({type: 'CHOOSE_BOUNTY', bountyId})}/>
-        <DangerNote run={run}/>
-        {run.message && <p className='run-message'>{run.message}</p>}
+        <HireSpot
+          run={run}
+          hero={hero}
+          onHire={() => {
+            if (!hero || !RunService.canHire(run)) { return; }
+            dispatch({type: 'HIRE', hero});
+            onHire();
+          }}
+        />
+        {won
+          ? (
+            <div className='bounty-board-won'>
+              <p>Every bounty is cleared! You won with a deck of {run.deck.length} cards.</p>
+              {run.message && <p className='run-message'>{run.message}</p>}
+              <GameButton onClick={() => { clickSound(); setRemoving(true); }}>
+                <Icon name='remove'/> Manage your deck
+              </GameButton>
+            </div>
+          )
+          : (
+            <>
+              <DangerNote run={run}/>
+              {run.message && <p className='run-message'>{run.message}</p>}
+            </>
+          )}
+        {won && remover('Manage your deck', true)}
         {deckViewer}
       </div>
     );

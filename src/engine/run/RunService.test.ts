@@ -15,7 +15,7 @@ import {fighter, heroClassPool, heroRarePool, heroRewardPool} from '../data/Hero
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
-  BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
+  BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
@@ -239,7 +239,7 @@ describe('RunService', () => {
   });
 
   it('gives each hero their own starting deck and health', () => {
-    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 70, 75, 80]);
+    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 75, 70, 80]);
     const names = (heroId: string) => new Set(huntingRun(1, findHero(heroId)!).deck.map((card) => card.name));
     expect(names('fighter')).toEqual(new Set(['Strike', 'Defend', 'Sunder', 'Shield Slam']));
     expect(names('rogue')).toEqual(new Set(['Shoot', 'Evade', 'Twin Shot', 'Poison Arrow']));
@@ -667,5 +667,32 @@ describe('shops', () => {
     expect(left.deck).toEqual(run.deck);
     expect(RunService.availableNodes(left).map((n) => n.id)).toEqual(RunService.currentNode(left)!.next);
     expect(RunService.leaveShop(left)).toBe(left);
+  });
+
+  describe('hiring a hero', () => {
+    const won = (gold: number): IRun => ({
+      ...RunService.create(1), bounties: BOUNTIES.map((b) => ({cleared: true, id: b.id})), gold, screen: RunScreen.WON,
+    });
+    const brawler = findHero('brawler')!;
+
+    it(`hires one hero for ${HIRE_PRICE} gold once every bounty is cleared`, () => {
+      const run = won(HIRE_PRICE + 30);
+      expect(RunService.canHire(run)).toBe(true);
+      const hired = RunService.hire(run, brawler);
+      expect(hired.gold).toBe(30);
+      expect(hired.hiredHeroId).toBe('brawler');
+      expect(hired.message).toContain('Brawler');
+      // one per run
+      expect(RunService.canHire({...hired, gold: 999})).toBe(false);
+      expect(RunService.hire({...hired, gold: 999}, findHero('trickster')!).hiredHeroId).toBe('brawler');
+    });
+
+    it('won\'t hire without the gold, or before every bounty is cleared', () => {
+      const poor = won(HIRE_PRICE - 1);
+      expect(RunService.canHire(poor)).toBe(false);
+      expect(RunService.hire(poor, brawler)).toBe(poor);
+      const atBoard = {...won(999), screen: RunScreen.BOARD};
+      expect(RunService.hire(atBoard, brawler)).toBe(atBoard);
+    });
   });
 });
