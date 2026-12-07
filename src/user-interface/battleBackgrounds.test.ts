@@ -1,4 +1,4 @@
-import {BATTLE_BACKGROUNDS} from '../engine/data/Backgrounds';
+import {BATTLE_BACKGROUNDS, CAMP_BACKGROUNDS, SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {IMapNode, NodeType} from '../engine/run/IRun';
 import {BACKGROUND_ART, backdropStyle, backgroundStyle, nodeArt} from './battleBackgrounds';
 
@@ -6,7 +6,8 @@ const node = (type: NodeType, background?: string): IMapNode => ({id: 'n', floor
 
 describe('battle backgrounds', () => {
   it('has a picture for every background id', () => {
-    BATTLE_BACKGROUNDS.forEach((id) => expect(BACKGROUND_ART[id]).toEqual(expect.any(String)));
+    [...BATTLE_BACKGROUNDS, ...SHOP_BACKGROUNDS, ...CAMP_BACKGROUNDS]
+      .forEach((id) => expect(BACKGROUND_ART[id]).toEqual(expect.any(String)));
   });
 
   it('falls back to the default background for a missing or unknown id', () => {
@@ -21,10 +22,12 @@ describe('battle backgrounds', () => {
     expect(backdropStyle('nowhere')).toBeUndefined();
   });
 
-  it('previews each map node with its fight\'s or camp\'s background, and the tavern for a rest stop without a camp', () => {
+  it('previews each map node with its own place, and the tavern for a rest stop or shop without one', () => {
     expect(nodeArt(node(NodeType.BATTLE, 'swamp'))).toBe(BACKGROUND_ART.swamp);
     expect(nodeArt(node(NodeType.BOSS, 'throneroom'))).toBe(BACKGROUND_ART.throneroom);
     expect(nodeArt(node(NodeType.REST, 'bog-camp'))).toBe(BACKGROUND_ART['bog-camp']);
     expect(nodeArt(node(NodeType.REST))).toContain('tavern');
+    expect(nodeArt(node(NodeType.SHOP, 'hunters-lodge'))).toBe(BACKGROUND_ART['hunters-lodge']);
+    expect(nodeArt(node(NodeType.SHOP))).toContain('tavern');
   });
 });

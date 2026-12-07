@@ -10,13 +10,14 @@ import {CharacterType, IdentifiedEnemy} from '../battle/ICharacter';
 import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
 import {FIGHTER_DECK as STARTER_DECK, foresight, SORCERESS_DECK} from '../data/Cards';
-import {fighter, heroRewardPool} from '../data/Heroes';
+import {fighter, heroClassPool, heroRarePool, heroRewardPool} from '../data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
-  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SKIP_GOLD,
+  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
+  SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
 import {findHero, HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
@@ -387,6 +388,9 @@ describe('whole runs', () => {
         run = RunService.chooseReward(run, run.rewardChoices![0]);
       } else if (run.screen === RunScreen.REST) {
         run = RunService.rest(run);
+      } else if (run.screen === RunScreen.SHOP) {
+        const affordable = run.shop!.offers.findIndex((_, i) => RunService.canBuyCard(run, i));
+        run = affordable >= 0 ? RunService.buyCard(run, affordable) : RunService.leaveShop(run);
       } else if (run.screen === RunScreen.BOUNTY) {
         run = RunService.collectBounty(run, run.rewardChoices![0]);
       } else {
@@ -481,5 +485,113 @@ describe('hero names', () => {
     const paysOut = (deck: readonly ICard[]) => seeds.some((seed) => RunService.rareCards(hero, deck, seed)[0].includes(uniqueRare));
     expect(paysOut([uniqueRare])).toBe(false);
     expect(paysOut([])).toBe(true);
+  });
+});
+
+describe('shops', () => {
+  /** A hunting run standing just before its map's shop, with gold in the purse. */
+  const beforeShop = (gold: number, seed = 1): IRun => {
+    const run = huntingRun(seed);
+    const shop = firstOfType(run, NodeType.SHOP);
+    const before = run.map!.floors[shop.floor - 1].find((n) => n.next.includes(shop.id))!;
+    return {...standOn(run, before.id), gold};
+  };
+  const inShop = (gold: number, seed = 1): IRun => {
+    const run = beforeShop(gold, seed);
+    return RunService.chooseNode(run, firstOfType(run, NodeType.SHOP).id);
+  };
+
+  it('stepping into a shop opens its stock: the hero\'s class cards and one rare, all different', () => {
+    const run = inShop(100);
+    expect(run.screen).toBe(RunScreen.SHOP);
+    expect(run.path).toContain(run.currentNodeId);
+    const offers = run.shop!.offers;
+    expect(offers).toHaveLength(SHOP_CLASS_CARDS + 1);
+    expect(run.shop!.removalSold).toBe(false);
+    offers.slice(0, SHOP_CLASS_CARDS).forEach((offer) => {
+      expect(heroClassPool(fighter)).toContain(offer.card);
+      expect(offer.price).toBe(SHOP_CARD_PRICE);
+    });
+    expect(heroRarePool(fighter)).toContain(offers[SHOP_CLASS_CARDS].card);
+    expect(offers[SHOP_CLASS_CARDS].price).toBe(SHOP_RARE_PRICE);
+    expect(new Set(offers.map((o) => o.card.name)).size).toBe(offers.length);
+    expect(offers.every((o) => !o.sold)).toBe(true);
+  });
+
+  it('stocks the same cards for the same run, and moves the run\'s seed on', () => {
+    const before = beforeShop(100);
+    const shopId = firstOfType(before, NodeType.SHOP).id;
+    expect(RunService.chooseNode(before, shopId).shop).toEqual(RunService.chooseNode(before, shopId).shop);
+    expect(RunService.chooseNode(before, shopId).seed).not.toBe(before.seed);
+  });
+
+  it('never stocks a Unique card the deck already has', () => {
+    const sorceress = findHero('sorceress')!;
+    const seeds = Array.from({length: 300}, (_, seed) => seed + 1);
+    const stocks = (deck: readonly ICard[]) =>
+      seeds.some((seed) => RunService.shopStock(sorceress, deck, seed)[0].offers.some((o) => o.card === foresight));
+    expect(stocks(SORCERESS_DECK)).toBe(false);
+    expect(stocks(SORCERESS_DECK.filter((card) => card !== foresight))).toBe(true);
+  });
+
+  it('sells a card for its price, adding it to the deck and marking its slot sold', () => {
+    const run = inShop(120);
+    const offer = run.shop!.offers[0];
+    const bought = RunService.buyCard(run, 0);
+    expect(bought.gold).toBe(120 - SHOP_CARD_PRICE);
+    expect(bought.deck).toEqual([...run.deck, offer.card]);
+    expect(bought.shop!.offers[0].sold).toBe(true);
+    expect(bought.shop!.offers.slice(1)).toEqual(run.shop!.offers.slice(1));
+    expect(bought.screen).toBe(RunScreen.SHOP);
+    expect(bought.message).toBe(`${offer.card.name} added to your deck for ${SHOP_CARD_PRICE} gold.`);
+    // a sold slot can't be bought again
+    expect(RunService.buyCard(bought, 0)).toBe(bought);
+  });
+
+  it('won\'t sell a card the hero can\'t afford, one that isn\'t there, or one a full deck has no room for', () => {
+    const poor = inShop(SHOP_CARD_PRICE - 1);
+    expect(RunService.canBuyCard(poor, 0)).toBe(false);
+    expect(RunService.buyCard(poor, 0)).toBe(poor);
+    const rich = inShop(SHOP_RARE_PRICE - 1);
+    expect(RunService.buyCard(rich, SHOP_CLASS_CARDS)).toBe(rich);
+    expect(RunService.buyCard(rich, 99)).toBe(rich);
+    const full = {...inShop(500), deck: Array.from({length: MAX_DECK_SIZE}, () => STARTER_DECK[0])};
+    expect(RunService.buyCard(full, 0)).toBe(full);
+    expect(RunService.buyCard({...rich, screen: RunScreen.MAP}, 0).deck).toEqual(rich.deck);
+  });
+
+  it('sells one card removal per visit', () => {
+    const run = {...inShop(200), deck: [...STARTER_DECK, REWARD_POOL[0]]};
+    expect(RunService.canBuyRemoval(run)).toBe(true);
+    const removed = RunService.buyRemoval(run, 'Strike');
+    expect(removed.deck).toHaveLength(STARTER_DECK.length);
+    expect(removed.deck).toContain(REWARD_POOL[0]);
+    expect(removed.gold).toBe(200 - SHOP_REMOVAL_PRICE);
+    expect(removed.shop!.removalSold).toBe(true);
+    expect(removed.screen).toBe(RunScreen.SHOP);
+    expect(removed.message).toBe(`Strike removed from your deck for ${SHOP_REMOVAL_PRICE} gold.`);
+    expect(RunService.buyRemoval(removed, 'Strike')).toBe(removed);
+    expect(RunService.buyRemoval(run, 'Not a card')).toBe(run);
+  });
+
+  it(`won't sell a card removal the hero can't afford, or below ${MIN_DECK_SIZE} cards, and the free removal is not for sale here`, () => {
+    const poor = {...inShop(SHOP_REMOVAL_PRICE - 1), deck: [...STARTER_DECK, REWARD_POOL[0]]};
+    expect(RunService.buyRemoval(poor, 'Strike')).toBe(poor);
+    const small = inShop(200);
+    expect(small.deck).toHaveLength(MIN_DECK_SIZE);
+    expect(RunService.buyRemoval(small, 'Strike')).toBe(small);
+    const big = {...small, deck: [...STARTER_DECK, REWARD_POOL[0]]};
+    expect(RunService.removeCard(big, 'Strike')).toBe(big);
+  });
+
+  it('leaving the shop goes back to the map, onward from the shop', () => {
+    const run = RunService.buyCard(inShop(100), 0);
+    const left = RunService.leaveShop(run);
+    expect(left.screen).toBe(RunScreen.MAP);
+    expect(left.shop).toBeUndefined();
+    expect(left.message).toBeUndefined();
+    expect(left.deck).toEqual(run.deck);
+    expect(RunService.availableNodes(left).map((n) => n.id)).toEqual(RunService.currentNode(left)!.next);
+    expect(RunService.leaveShop(left)).toBe(left);
   });
 });

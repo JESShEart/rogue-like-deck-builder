@@ -10,7 +10,10 @@ export type RunAction =
   | {readonly type: 'CHOOSE_REWARD', readonly card?: ICard}
   | {readonly type: 'COLLECT_BOUNTY', readonly card?: ICard}
   | {readonly type: 'REST'}
-  | {readonly type: 'REMOVE_CARD', readonly cardName: string};
+  | {readonly type: 'REMOVE_CARD', readonly cardName: string}
+  | {readonly type: 'BUY_CARD', readonly index: number}
+  | {readonly type: 'BUY_REMOVAL', readonly cardName: string}
+  | {readonly type: 'LEAVE_SHOP'};
 
 export function runReducer(run: IRun, action: RunAction): IRun {
   switch (action.type) {
@@ -28,6 +31,12 @@ export function runReducer(run: IRun, action: RunAction): IRun {
       return RunService.rest(run);
     case 'REMOVE_CARD':
       return RunService.removeCard(run, action.cardName);
+    case 'BUY_CARD':
+      return RunService.buyCard(run, action.index);
+    case 'BUY_REMOVAL':
+      return RunService.buyRemoval(run, action.cardName);
+    case 'LEAVE_SHOP':
+      return RunService.leaveShop(run);
     default:
       return run;
   }

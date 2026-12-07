@@ -5,6 +5,12 @@ import {IMapNode, IRunMap, NodeType} from './IRun';
 /** Floors before the boss. The last of them is always a rest stop. */
 export const FLOORS_BEFORE_BOSS = 6;
 
+/**
+ * Floors (counting from 0) the map's one shop can be on: the middle ones, so the
+ * hero has won a few fights' gold by the time they reach it.
+ */
+export const SHOP_FLOORS: readonly number[] = [3, 4];
+
 const nodeId = (floor: number, column: number) => `${floor}-${column}`;
 
 function pickType(floor: number, roll: number): NodeType {
@@ -47,6 +53,9 @@ export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, numbe
     return pickType(floor, roll);
   }));
 
+  const shop = placeShop(sizes, startSeed);
+  types[shop.floor][shop.column] = NodeType.SHOP;
+
   const floors: IMapNode[][] = sizes.map((size, floor) => Array.from({length: size}, (_, column) => ({
     column,
     floor,
@@ -61,7 +70,20 @@ export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, numbe
 }
 
 /**
- * Gives every fight and camp on the map a background from its pool, in the places given. Each pool
+ * Where the map's one shop goes: a node on one of the shop floors, in place of whatever was
+ * rolled there. It uses its own seed made from the map's seed, so adding shops didn't change
+ * the rest of a seed's map, or the fights and rewards after it.
+ */
+function placeShop(sizes: readonly number[], mapSeed: number): {floor: number; column: number} {
+  const seed = (mapSeed ^ 0x2c1b3c6d) | 0;
+  const [floorIndex, next] = nextInt(seed, SHOP_FLOORS.length);
+  const floor = SHOP_FLOORS[floorIndex];
+  const [column] = nextInt(next, sizes[floor]);
+  return {column, floor};
+}
+
+/**
+ * Gives every fight, the shop and every camp on the map a background from its pool, in the places given. Each pool
  * deals from its own shuffled deck and reshuffles when it runs out, so a run sees them all
  * before any repeats. Elites without an arena of their own share the bounty's places with its
  * later battles, so a map spreads its fights over every place. Nodes that already have one keep it.

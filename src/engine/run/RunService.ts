@@ -9,7 +9,7 @@ import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
 import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
-import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
+import {IMapNode, IRun, IShop, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
 export const HERO_HEALTH = HEROES[0].maxHealth;
@@ -36,6 +36,18 @@ export const ELITE_GOLD: readonly [number, number] = [25, 35];
 export const SKIP_GOLD = 10;
 /** Gold for passing on a bounty's rare cards: more, as a rare is worth more. */
 export const RARE_SKIP_GOLD = 25;
+
+/** How many of the hero's class cards a shop sells, beside its one rare card. */
+export const SHOP_CLASS_CARDS = 3;
+/**
+ * Shop prices in gold: a class card, a rare card, and taking one card out of the deck.
+ * A map's fights pay about 45 to 90 gold before its shop, so on the first bounty a class card
+ * is all most paths can buy. A bounty pays 100 to 150 more, so later shops can afford a rare,
+ * or a removal and a card or two, but not everything.
+ */
+export const SHOP_CARD_PRICE = 45;
+export const SHOP_RARE_PRICE = 150;
+export const SHOP_REMOVAL_PRICE = 75;
 
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
@@ -70,6 +82,12 @@ const rewardWeight = (card: ICard): number => card.rewardWeight ?? 1;
 /** Whether rewards can offer a card to this deck: a Unique card is left out while the deck has a copy. */
 const offerable = (deck: readonly ICard[]) => (card: ICard): boolean =>
   !card.unique || !deck.some((owned) => owned.name === card.name);
+
+/** The deck without one copy of a card (the last one), or undefined if it has none. */
+function withoutCard(deck: readonly ICard[], cardName: string): ICard[] | undefined {
+  const index = deck.map((c) => c.name).lastIndexOf(cardName);
+  return index < 0 ? undefined : [...deck.slice(0, index), ...deck.slice(index + 1)];
+}
 
 export default class RunService {
   /** A new run for a hero, at the bounty board. An empty name falls back to the hero's default name. */
@@ -131,10 +149,23 @@ export default class RunService {
     return current.next.map((id) => findNode(map, id)).filter((n): n is IMapNode => !!n);
   }
 
-  /** Moves to a node: a rest offers a choice, anything else starts a fight. */
+  /** Moves to a node: a rest offers a choice, a shop opens its stock, anything else starts a fight. */
   public static chooseNode(run: IRun, nodeId: string): IRun {
     const node = RunService.availableNodes(run).find((n) => n.id === nodeId);
     if (!node) { return run; }
+
+    if (node.type === NodeType.SHOP) {
+      const [shop, seed] = RunService.shopStock(findHero(run.heroId) ?? HEROES[0], run.deck, run.seed);
+      return {
+        ...run,
+        currentNodeId: node.id,
+        message: undefined,
+        path: [...run.path, node.id],
+        screen: RunScreen.SHOP,
+        seed,
+        shop,
+      };
+    }
 
     if (node.type === NodeType.REST) {
       return {
@@ -206,11 +237,71 @@ export default class RunService {
   /** Removes one copy of a card. A rest stop then goes back to the map; other screens stay put. */
   public static removeCard(run: IRun, cardName: string): IRun {
     if (!RunService.removalAllowed(run)) { return run; }
-    const index = run.deck.map((c) => c.name).lastIndexOf(cardName);
-    if (index < 0) { return run; }
-    const deck = [...run.deck.slice(0, index), ...run.deck.slice(index + 1)];
+    const deck = withoutCard(run.deck, cardName);
+    if (!deck) { return run; }
     const screen = run.screen === RunScreen.REST ? RunScreen.MAP : run.screen;
     return {...run, deck, message: `${cardName} removed from your deck.`, screen};
+  }
+
+  /**
+   * A shop's stock: a few of the hero's class cards and one rare card, all different,
+   * leaving out Unique cards the deck has. Picked like rewards are, by reward weight.
+   */
+  public static shopStock(hero: IHero, deck: readonly ICard[], seed: number): [IShop, number] {
+    const canOffer = offerable(deck);
+    const [classCards, afterClass] = weightedPicks(heroClassPool(hero).filter(canOffer), SHOP_CLASS_CARDS, rewardWeight, seed);
+    const [rares, next] = weightedPicks(heroRarePool(hero).filter(canOffer), 1, rewardWeight, afterClass);
+    const offers = [
+      ...classCards.map((card) => ({card, price: SHOP_CARD_PRICE, sold: false})),
+      ...rares.map((card) => ({card, price: SHOP_RARE_PRICE, sold: false})),
+    ];
+    return [{offers, removalSold: false}, next];
+  }
+
+  /** Whether the shop's card in this slot can be bought: still for sale, affordable, and the deck has room. */
+  public static canBuyCard(run: IRun, index: number): boolean {
+    const offer = run.screen === RunScreen.SHOP ? run.shop?.offers[index] : undefined;
+    return !!offer && !offer.sold && run.gold >= offer.price && !RunService.deckFull(run);
+  }
+
+  /** Buys the shop's card in this slot: it joins the deck and its slot shows sold. */
+  public static buyCard(run: IRun, index: number): IRun {
+    if (!RunService.canBuyCard(run, index) || !run.shop) { return run; }
+    const offer = run.shop.offers[index];
+    const offers = run.shop.offers.map((o, i) => (i === index ? {...o, sold: true} : o));
+    return {
+      ...run,
+      deck: [...run.deck, offer.card],
+      gold: run.gold - offer.price,
+      message: `${offer.card.name} added to your deck for ${offer.price} gold.`,
+      shop: {...run.shop, offers},
+    };
+  }
+
+  /** Whether the shop's card removal can be bought: once per shop, if affordable and the deck can lose a card. */
+  public static canBuyRemoval(run: IRun): boolean {
+    return run.screen === RunScreen.SHOP && !!run.shop && !run.shop.removalSold
+      && run.gold >= SHOP_REMOVAL_PRICE && RunService.canRemoveCard(run);
+  }
+
+  /** Pays the shop to take one copy of a card out of the deck. */
+  public static buyRemoval(run: IRun, cardName: string): IRun {
+    if (!RunService.canBuyRemoval(run) || !run.shop) { return run; }
+    const deck = withoutCard(run.deck, cardName);
+    if (!deck) { return run; }
+    return {
+      ...run,
+      deck,
+      gold: run.gold - SHOP_REMOVAL_PRICE,
+      message: `${cardName} removed from your deck for ${SHOP_REMOVAL_PRICE} gold.`,
+      shop: {...run.shop, removalSold: true},
+    };
+  }
+
+  /** Leaves the shop for the map. */
+  public static leaveShop(run: IRun): IRun {
+    if (run.screen !== RunScreen.SHOP) { return run; }
+    return {...run, message: undefined, screen: RunScreen.MAP, shop: undefined};
   }
 
   public static encounter(run: IRun): IEncounter | undefined {
