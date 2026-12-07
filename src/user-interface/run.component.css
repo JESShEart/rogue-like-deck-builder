@@ -346,10 +346,10 @@
   pointer-events: none;
 }
 
-/* a duo stands closer together on the map, and a little right, so neither is cut off at the edge */
+/* a duo stands closer together on the map, and right enough that her staff clears the screen edge */
 .run-map-hero .duo-art {
-  --duo-spread: 9cqh;
-  translate: 40px 0;
+  --duo-spread: 8cqh;
+  translate: 58px 0;
 }
 
 .run-map-hero img {
