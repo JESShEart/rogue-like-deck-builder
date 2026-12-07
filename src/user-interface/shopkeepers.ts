@@ -2,9 +2,9 @@ import {isShopBackground, ShopBackground} from '../engine/data/Backgrounds';
 import {IShop} from '../engine/run/IRun';
 import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
 import {IArtFit} from './artFit';
+import elfHuntress from './shopkeepers/elf-huntress.webp';
 import frogHermit from './shopkeepers/frog-hermit.webp';
 import monk from './shopkeepers/monk.webp';
-import placeholder from './shopkeepers/placeholder.svg';
 
 /** What a shopkeeper has something to say about. */
 export type KeeperMoment = 'greet' | 'broke' | 'buy' | 'remove';
@@ -91,7 +91,7 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   // an elf huntress in furs with a bow on her back, trading gear taken from the giant's lands
   'hunters-lodge': {
     name: 'Sylvra',
-    art: placeholder,
+    art: elfHuntress,
     keeperX: 1400,
     heroX: 720,
     ground: 870,
