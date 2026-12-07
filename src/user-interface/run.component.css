@@ -107,32 +107,6 @@
   margin: 110px 0 60px;
 }
 
-.reward-card {
-  background: none;
-  border: none;
-  /* the button is just the card, so the focus ring follows the card's rounded corners */
-  border-radius: 8px;
-  padding: 0;
-  cursor: pointer;
-  color: black;
-  transform: scale(1.4);
-  transition: transform 120ms;
-}
-
-.reward-card:hover {
-  transform: scale(1.5) translateY(-6px);
-}
-
-/* the card is drawn 1.4 times its size, so draw the ring thinner to match the rest */
-.reward-card {
-  --focus-ring-width: 2px;
-  --focus-ring-offset: 2px;
-}
-
-.reward-card .card {
-  cursor: pointer;
-}
-
 .run-panel .skip,
 .run-end-buttons {
   margin-top: 40px;

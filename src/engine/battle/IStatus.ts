@@ -9,6 +9,13 @@ export enum StatusType {
   BLAST = 'BLAST',
   /** Each of its attacks deals this much more damage per hit, until the end of its turn. From Sharpen. */
   SHARPEN = 'SHARPEN',
+  /**
+   * Each of its attacks hits a random target: the hero, another enemy or itself. Its block and
+   * other moves are unchanged. Counts down at the end of its owner's turn. From the Trickster.
+   */
+  CONFUSE = 'CONFUSE',
+  /** Takes no damage at all until the hero's next turn starts, then it is gone. From Vanish. */
+  VANISH = 'VANISH',
 }
 
 export type IStatusMap = {

@@ -1,8 +1,9 @@
 import {BattleService, MAX_ENEMIES} from './BattleService';
 import IBattle from './IBattle';
-import {IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
+import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
 import {EffectType, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
-import {nextInt} from './Random';
+import {StatusType} from './IStatus';
+import {nextInt, shuffled} from './Random';
 import StatusService from './StatusService';
 
 export default class EffectService {
@@ -13,7 +14,7 @@ export default class EffectService {
     switch (battle.activeEffect.effectType) {
 
       case EffectType.DAMAGE_TARGET: {
-        const aimed = EffectService.pickRandomTarget(battle, battle.activeEffect);
+        const aimed = EffectService.aimConfused(EffectService.pickRandomTarget(battle, battle.activeEffect));
         return EffectService.damage(aimed, aimed.activeEffect as ITargetedAmountEffect);
       }
 
@@ -34,6 +35,11 @@ export default class EffectService {
 
       case EffectType.SUMMON:
         return EffectService.summon(battle, battle.activeEffect);
+
+      case EffectType.CHOOSE_CARD: {
+        const [cards, seed] = shuffled(battle.activeEffect.from, battle.seed);
+        return {...battle, choice: cards.slice(0, battle.activeEffect.choices), seed};
+      }
 
       // these are dummy testing effects that do nothing
       case EffectType.UN_TARGETED:
@@ -57,9 +63,26 @@ export default class EffectService {
   }
 
   /**
+   * A confused enemy's attack goes to a random target as it lands: the hero, any living
+   * enemy, or the attacker itself. Each hit picks again. Damage that ignores block, such
+   * as poison, is not an attack and is left alone.
+   */
+  private static aimConfused(battle: IBattle): IBattle {
+    const effect = battle.activeEffect as ITargetedAmountEffect;
+    if (effect.ignoresBlock || effect.sourceId === undefined) { return battle; }
+    const attacker = battle.characterMap[effect.sourceId];
+    if (attacker?.characterType !== CharacterType.ENEMY || StatusService.amount(attacker, StatusType.CONFUSE) <= 0) {
+      return battle;
+    }
+    const targets = [battle.hero, ...BattleService.livingEnemies(battle).map((enemy) => enemy.id)];
+    const [index, seed] = nextInt(battle.seed, targets.length);
+    return {...battle, activeEffect: {...effect, targetId: targets[index]}, seed};
+  }
+
+  /**
    * Attacks are changed by the attacker's Weak and the target's Vulnerable, then
    * block soaks up damage first; whatever is left comes off health. Damage that
-   * ignores block (poison) skips all of that.
+   * ignores block (poison) skips all of that. A vanished character takes none at all.
    */
   private static damage(
     battle: IBattle,
@@ -75,7 +98,9 @@ export default class EffectService {
       return battle;
     }
 
-    const amount = effect.ignoresBlock ? effect.amount : StatusService.attackDamage(effect.amount, source, target);
+    const vanished = StatusService.amount(target, StatusType.VANISH) > 0;
+    const hit = effect.ignoresBlock ? effect.amount : StatusService.attackDamage(effect.amount, source, target);
+    const amount = vanished ? 0 : hit;
     const currentBlock = target.block || 0;
     const blocked = effect.ignoresBlock ? 0 : Math.min(currentBlock, amount);
     const damage = Math.min(amount - blocked, target.health);

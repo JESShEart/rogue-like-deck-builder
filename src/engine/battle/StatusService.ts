@@ -28,13 +28,24 @@ export default class StatusService {
     return {...character, statuses: {...character.statuses, [status]: Math.max(0, total)}};
   }
 
-  /** Counts Weak and Vulnerable down by one for these characters, at the end of their turn. Sharpen wears off. */
+  /** Takes a status off these characters entirely. */
+  public static clear(battle: IBattle, ids: number[], status: StatusType): IBattle {
+    const characterMap = {...battle.characterMap};
+    ids.forEach((id) => {
+      const character = characterMap[id];
+      const amount = StatusService.amount(character, status);
+      if (amount > 0) { characterMap[id] = StatusService.add(character, status, -amount); }
+    });
+    return {...battle, characterMap};
+  }
+
+  /** Counts Weak, Vulnerable and Confuse down by one for these characters, at the end of their turn. Sharpen wears off. */
   public static tickDurations(battle: IBattle, ids: number[]): IBattle {
     const characterMap = {...battle.characterMap};
     ids.forEach((id) => {
       let character = characterMap[id];
       if (!character) { return; }
-      [StatusType.WEAK, StatusType.VULNERABLE].forEach((status) => {
+      [StatusType.WEAK, StatusType.VULNERABLE, StatusType.CONFUSE].forEach((status) => {
         if (StatusService.amount(character, status) > 0) {
           character = StatusService.add(character, status, -1);
         }

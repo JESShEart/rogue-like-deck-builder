@@ -12,6 +12,7 @@ import './battle.component.css';
 import './time-travel-overlay.css';
 import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
+import CardChoice from './card-choice.component';
 import CharacterComponent from './character.component';
 import {actionAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
@@ -219,6 +220,9 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           }}
         />
       </div>
+      {battle.choice && !history.timeTraveling && (
+        <CardChoice cards={battle.choice} onChoose={(index) => dispatch({type: 'CHOOSE_CARD', index})}/>
+      )}
       {showOutcome && (
         <Outcome
           won={battle.outcome === BattleOutcome.WON}

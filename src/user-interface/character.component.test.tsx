@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {cleanup, render, screen} from '@testing-library/react';
 import {CharacterType, IdentifiedEnemy, IdentifiedHero} from '../engine/battle/ICharacter';
+import {StatusType} from '../engine/battle/IStatus';
 import {cogwisp, overlord} from '../engine/data/Enemies';
 import CharacterComponent from './character.component';
 import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
@@ -60,5 +61,15 @@ describe('summoned and defeated enemies', () => {
     render(<CharacterComponent character={boss(0)}/>);
     expect(classes()).toContain('leaving');
     expect(classes()).not.toContain('arriving');
+  });
+});
+
+describe('Trickster statuses', () => {
+  it('draws a vanished hero as a ghost', () => {
+    const vanished = {...hero(50), statuses: {[StatusType.VANISH]: 1}};
+    const {container, rerender} = render(<CharacterComponent character={vanished} art={HERO_ART.trickster}/>);
+    expect(container.querySelector('.character-vanished')).not.toBeNull();
+    rerender(<CharacterComponent character={hero(50)} art={HERO_ART.trickster}/>);
+    expect(container.querySelector('.character-vanished')).toBeNull();
   });
 });

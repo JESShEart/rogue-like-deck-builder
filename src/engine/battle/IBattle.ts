@@ -1,4 +1,4 @@
-import {IIdentifiedCardMap} from './ICard';
+import {ICard, IIdentifiedCardMap} from './ICard';
 import {IIdentifiedCharacterMap} from './ICharacter';
 import {IEffect} from './IEffect';
 
@@ -43,6 +43,9 @@ export default interface IBattle {
   readonly cardsPlayed?: number;
   /** Set once Foresight is played: each enemy's plan for the turn after this one shows too. */
   readonly foresight?: boolean;
+
+  /** Cards the player is picking one of (Bag of Tricks). The battle waits until they choose. */
+  readonly choice?: readonly ICard[];
 
   /** Set once every enemy or the hero is defeated. */
   readonly outcome?: BattleOutcome;

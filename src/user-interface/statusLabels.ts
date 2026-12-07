@@ -7,6 +7,8 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.POISON]: 'Poison',
   [StatusType.BLAST]: 'Delayed Blast',
   [StatusType.SHARPEN]: 'Sharpen',
+  [StatusType.CONFUSE]: 'Confused',
+  [StatusType.VANISH]: 'Vanished',
 };
 
 export const STATUS_ICON: {[status in StatusType]: IconName} = {
@@ -15,6 +17,8 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.POISON]: 'poison',
   [StatusType.BLAST]: 'blast',
   [StatusType.SHARPEN]: 'sharpen',
+  [StatusType.CONFUSE]: 'confuse',
+  [StatusType.VANISH]: 'vanish',
 };
 
 const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
@@ -35,5 +39,9 @@ export function statusHelp(status: StatusType, amount: number): string {
       return `Takes ${amount} damage when your next turn starts. Block and Vulnerable count.`;
     case StatusType.SHARPEN:
       return `Each hit deals ${amount} more damage. Wears off at the end of this turn.`;
+    case StatusType.CONFUSE:
+      return `Its attacks hit a random target: you, another enemy or itself. Lasts ${turns(amount)} of its own.`;
+    case StatusType.VANISH:
+      return 'Takes no damage until your next turn starts.';
   }
 }

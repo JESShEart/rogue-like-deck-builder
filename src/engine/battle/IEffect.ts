@@ -1,3 +1,4 @@
+import {ICard} from './ICard';
 import {IEnemyCharacter} from './ICharacter';
 import {StatusType} from './IStatus';
 
@@ -13,6 +14,8 @@ export enum EffectType {
   FORESIGHT,
   /** An enemy calls more enemies into the fight. */
   SUMMON,
+  /** The player picks one of a few cards, drawn at random from a list, to put into their hand. */
+  CHOOSE_CARD,
 }
 
 /** Damage that grows with something in the fight, worked out when the card is played. */
@@ -80,12 +83,25 @@ export interface ISummonEffect {
   readonly boundToSummoner?: boolean;
 }
 
+/**
+ * Offers the player a pick of cards drawn at random from a list, such as Bag of Tricks.
+ * The battle waits for the pick, then the chosen card goes into the hand.
+ */
+export interface IChooseCardEffect {
+  readonly effectType: EffectType.CHOOSE_CARD;
+  /** The cards to pick from. */
+  readonly from: readonly ICard[];
+  /** How many different ones are offered. */
+  readonly choices: number;
+}
+
 export type IEffect = (
   IUnTargetedEffect |
   ITargetedEffect |
   ITargetedAmountEffect |
   IStatusEffect |
-  ISummonEffect
+  ISummonEffect |
+  IChooseCardEffect
 ) & {
   /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
   readonly startsAction?: boolean;

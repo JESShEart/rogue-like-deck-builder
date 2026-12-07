@@ -1,9 +1,9 @@
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, NEUTRAL_CARDS} from './Cards';
 import {findHero, heroClassPool, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
 
-it('has the fighter, rogue and sorceress', () => {
-  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress']);
-  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina']);
+it('has the fighter, rogue, sorceress and trickster', () => {
+  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster']);
+  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });
@@ -29,6 +29,8 @@ it('gives every hero five different short default names', () => {
   });
   // the sorceress's names start with neither F nor R, unlike Fiona and Rowan
   findHero('sorceress')!.defaultNames.forEach((n) => expect(n[0]).not.toMatch(/[FR]/));
+  // the trickster has one name starting with T
+  expect(findHero('trickster')!.defaultNames.filter((n) => n.startsWith('T'))).toHaveLength(1);
 });
 
 it('offers a random default name, never the one already shown', () => {

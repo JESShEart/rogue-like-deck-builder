@@ -82,6 +82,9 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
         const sentence = `This turn, each hit deals ${effect.amount} more damage.`;
         return {icon, amount: effect.amount, label: 'per hit', sentence, help, theme: 'skill'};
       }
+      if (effect.status === StatusType.VANISH) {
+        return {icon, label: 'Vanish', sentence: 'Take no damage until your next turn.', help, theme: 'defend'};
+      }
       if (effect.status === StatusType.BLAST) {
         const sentence = `At the start of your next turn, deal ${effect.amount} damage.`;
         return {icon, amount: effect.amount, label: 'next turn', sentence, help, theme: 'attack'};
@@ -97,6 +100,13 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
         icon: 'foresight',
         label: 'See next plans',
         sentence: 'See what each enemy plans for the turn after this one, for the rest of the fight.',
+        theme: 'skill',
+      };
+    case EffectType.CHOOSE_CARD:
+      return {
+        icon: 'trick',
+        label: `Pick 1 of ${effect.choices}`,
+        sentence: `Pick 1 of ${effect.choices} random tricks to put into your hand. Tricks are Ethereal.`,
         theme: 'skill',
       };
     default:
@@ -115,6 +125,11 @@ export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] 
     .filter((line): line is IEffectLine => line !== undefined)
     .reduce<IEffectLine[]>((folded, line) => {
       const last = folded[folded.length - 1];
+      // draws add up: Rabbit from a Hat's two draws show as draw 2
+      if (last && line.icon === 'draw' && last.icon === 'draw') {
+        const amount = (last.amount ?? 1) + 1;
+        return [...folded.slice(0, -1), {...last, amount, sentence: `Draw ${amount} cards.`}];
+      }
       const same = last && line.icon === 'attack' && last.icon === 'attack' && last.amount === line.amount
         && last.label === line.label && last.random === line.random && last.onHit?.amount === line.onHit?.amount;
       if (same) {
@@ -147,6 +162,31 @@ function onHitLine(status: StatusType, amount: number): IEffectLine {
   };
 }
 
+/** A rule for where a card goes once it leaves the hand, shown under its effects. */
+export interface IKeyword {
+  readonly icon: IconName;
+  readonly label: string;
+  readonly help: string;
+}
+
+export const ETHEREAL: IKeyword = {
+  help: 'Gone once it leaves your hand: when you play it, or when your turn ends. It never joins your deck.',
+  icon: 'ethereal',
+  label: 'Ethereal',
+};
+
+export const EXHAUST: IKeyword = {
+  help: 'Used up when played: gone for the rest of the fight.',
+  icon: 'exhaust',
+  label: 'Exhaust',
+};
+
+/** The card's keywords. Ethereal already means it is used up when played, so it never shows Exhaust too. */
+export function cardKeywords(card: ICard): IKeyword[] {
+  if (card.ethereal) { return [ETHEREAL]; }
+  return card.exhaust ? [EXHAUST] : [];
+}
+
 /** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */
 export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.some(everyEnemy);
 
@@ -164,5 +204,6 @@ export function cardClass(card: ICard, ...extra: string[]): string {
   const classes = ['card', `card-${cardTheme(card)}`];
   if (card.rarity === 'rare') { classes.push('card-rare'); }
   if (card.heroClass) { classes.push('card-class', `card-class-${card.heroClass}`); }
+  if (card.ethereal) { classes.push('card-ethereal'); }
   return [...classes, ...extra].join(' ');
 }

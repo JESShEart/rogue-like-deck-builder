@@ -96,6 +96,14 @@ export default class BattleHistoryService {
     return BattleHistoryService.run(battleHistory);
   }
 
+  /** The player picks one of the cards on offer; the battle then carries on. */
+  public static chooseCard(battleHistory: IBattleHistory, index: number): IBattleHistory {
+    if (!BattleTesterService.waitingForPlayerChoice(battleHistory.battle)) { return battleHistory; }
+    const battle = BattleService.chooseCard(battleHistory.battle, index);
+    const history = HistoryService.push(battleHistory.history, battle, true);
+    return BattleHistoryService.run({battle, history});
+  }
+
   public static advancePhase(battleHistory: IBattleHistory): IBattleHistory {
     const battle = BattleService.advanceNonPlayerPhase(battleHistory.battle);
     const history = HistoryService.push(battleHistory.history, battle);

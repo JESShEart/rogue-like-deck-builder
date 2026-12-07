@@ -5,6 +5,7 @@ import {EffectType} from '../engine/battle/IEffect';
 
 export type BattleAction =
   | {readonly type: 'PLAY_CARD', readonly cardId: number, readonly targetId: number}
+  | {readonly type: 'CHOOSE_CARD', readonly index: number}
   | {readonly type: 'END_TURN'}
   | {readonly type: 'TIME_TRAVEL'}
   | {readonly type: 'GO_BACK'}
@@ -25,6 +26,7 @@ export const AUTO_END_TURN_DELAY = 600;
  */
 export function tickDelay({battle, history}: IBattleHistory): number | undefined {
   if (history.timeTraveling) { return undefined; }
+  if (BattleTesterService.waitingForPlayerChoice(battle)) { return undefined; }
   if (BattleTesterService.isOver(battle) && !battle.activeEffect) { return undefined; }
   if (battle.activeEffect) {
     return battle.activeEffect.effectType === EffectType.DRAW_EFFECT ? DRAW_DELAY : EFFECT_DELAY;
@@ -76,6 +78,8 @@ export function battleReducer(state: IBattleHistory, action: BattleAction): IBat
       // a card dropped while the previous one is still resolving is ignored
       if (!canPlayNow(state)) { return state; }
       return BattleHistoryService.playCard(state, action.cardId, action.targetId);
+    case 'CHOOSE_CARD':
+      return BattleHistoryService.chooseCard(state, action.index);
     case 'END_TURN':
       return BattleHistoryService.endTurn(resumeIfTimeTraveling(state));
     case 'TIME_TRAVEL':

@@ -1,9 +1,9 @@
 import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
-  shoot, strike, sunder, toxicDart, twinShot, ward,
+  shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
 } from '../engine/data/Cards';
-import {cardClass, cardTheme, effectLines, hitsEveryEnemy, hitsRandomEnemies} from './cardLook';
+import {cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies} from './cardLook';
 import {statusHelp} from './statusLabels';
 
 describe('cardLook', () => {
@@ -88,5 +88,17 @@ describe('statusHelp', () => {
     expect(statusHelp(StatusType.POISON, 3)).toBe('Loses 3 health at the start of its turn, then Poison goes down by 1.');
     expect(statusHelp(StatusType.WEAK, 1)).toBe('Deals 25% less damage with attacks. Lasts 1 turn of its own.');
     expect(statusHelp(StatusType.VULNERABLE, 2)).toBe('Takes 50% more damage from attacks. Lasts 2 turns of its own.');
+  });
+
+  it('shows the Trickster\'s keywords and tricks', () => {
+    const rabbit = TRICKS.find((card) => card.name === 'Rabbit from a Hat')!;
+    expect(cardKeywords(vanish)).toEqual([EXHAUST]);
+    expect(cardKeywords(rabbit)).toEqual([ETHEREAL]);
+    expect(cardKeywords(strike)).toEqual([]);
+    expect(cardClass(rabbit)).toBe('card card-skill card-class card-class-trickster card-ethereal');
+    // two draws show as one line
+    expect(effectLines(rabbit).map(({amount, sentence}) => ({amount, sentence}))).toEqual([{amount: 2, sentence: 'Draw 2 cards.'}]);
+    expect(effectLines(bagOfTricks)[0].label).toBe('Pick 1 of 3');
+    expect(effectLines(vanish)[0].sentence).toBe('Take no damage until your next turn.');
   });
 });

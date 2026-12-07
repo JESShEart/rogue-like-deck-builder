@@ -258,6 +258,104 @@ export const hexStorm: ICard = {
   rarity: 'rare',
 };
 
+// ---------------------------------------------------------------- Trickster
+
+export const wandFlick: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(6)],
+  flavor: 'Flick a spark from your wand for 6 damage.',
+  heroClass: 'trickster',
+  name: 'Wand Flick',
+};
+
+export const sidestep: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(5)],
+  flavor: 'Twirl out of the way. Gain 5 block.',
+  heroClass: 'trickster',
+  name: 'Sidestep',
+};
+
+/** A confused enemy may hit you, another enemy or itself, so it is best on the enemy that hits hardest. */
+export const befuddle: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(3), status(StatusType.CONFUSE, 1)],
+  heroClass: 'trickster',
+  name: 'Befuddle',
+};
+
+export const pieInTheFace: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(5), status(StatusType.WEAK, 1)],
+  heroClass: 'trickster',
+  name: 'Pie in the Face',
+};
+
+export const jugglingKnives: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(3), damage(3), damage(3)],
+  flavor: 'Juggle three knives at an enemy: 3 damage each.',
+  heroClass: 'trickster',
+  name: 'Juggling Knives',
+};
+
+export const smokeAndMirrors: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [block(6), {...status(StatusType.CONFUSE, 1), allEnemies: true}],
+  heroClass: 'trickster',
+  name: 'Smoke and Mirrors',
+};
+
+/** Disappear for a turn: a way out from under the biggest hit, once a fight. */
+export const vanish: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [status(StatusType.VANISH, 1)],
+  exhaust: true,
+  heroClass: 'trickster',
+  name: 'Vanish',
+  rarity: 'rare',
+};
+
+export const massHysteria: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [{...status(StatusType.CONFUSE, 2), allEnemies: true}],
+  heroClass: 'trickster',
+  name: 'Mass Hysteria',
+  rarity: 'rare',
+};
+
+/*
+ * Tricks come out of the Bag of Tricks during a fight. They cost nothing and are Ethereal:
+ * gone once they leave the hand, so they never join the deck and are never saved.
+ */
+const trick = {cost: 0, ethereal: true, heroClass: 'trickster'} as const;
+
+export const TRICKS: readonly ICard[] = [
+  {...trick, cardType: CardType.TARGETED, effectList: [damage(8)], name: 'Firecracker'},
+  {...trick, cardType: CardType.UN_TARGETED, effectList: [block(8)], name: 'Smoke Bomb'},
+  {...trick, cardType: CardType.TARGETED, effectList: [status(StatusType.WEAK, 2)], name: 'Pocket Sand'},
+  {...trick, cardType: CardType.TARGETED, effectList: [status(StatusType.VULNERABLE, 2)], name: 'Flash Powder'},
+  {...trick, cardType: CardType.TARGETED, effectList: [status(StatusType.CONFUSE, 1)], name: 'Rubber Chicken'},
+  {...trick, cardType: CardType.UN_TARGETED, effectList: [draw, draw], name: 'Rabbit from a Hat'},
+];
+
+/** Pick 1 of 3 tricks, for free. Best played first, so the trick can be played the same turn. */
+export const bagOfTricks: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 0,
+  effectList: [{choices: 3, effectType: EffectType.CHOOSE_CARD, from: TRICKS}],
+  heroClass: 'trickster',
+  name: 'Bag of Tricks',
+};
+
 // ---------------------------------------------------------------- Any hero
 
 export const quickJab: ICard = {
@@ -308,11 +406,13 @@ const basics = (attack: ICard, guard: ICard, ...signatures: ICard[]): ICard[] =>
 export const FIGHTER_DECK = basics(strike, defend, sunder, shieldSlam);
 export const ROGUE_DECK = basics(shoot, evade, twinShot, poisonArrow);
 export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
+export const TRICKSTER_DECK = basics(wandFlick, sidestep, bagOfTricks, befuddle);
 
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
 export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry, sharpen];
 export const SORCERESS_CARDS = [delayedBlast, hobble, hex, chainLightning];
+export const TRICKSTER_CARDS = [bagOfTricks, befuddle, pieInTheFace, jugglingKnives, smokeAndMirrors];
 
 /** Cards any hero can win. */
 export const NEUTRAL_CARDS = [quickJab, secondWind, brace];
@@ -322,10 +422,11 @@ export const NEUTRAL_RARES = [keenEdge, bulwark];
 export const FIGHTER_RARES = [quake];
 export const ROGUE_RARES = [arrowStorm];
 export const SORCERESS_RARES = [meteor, hexStorm];
+export const TRICKSTER_RARES = [vanish, massHysteria];
 
 /** Every card in the game, so a save can store card names and find the cards again. */
 export const ALL_CARDS = [...new Set([
-  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK,
-  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...NEUTRAL_CARDS,
-  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES,
+  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK, ...TRICKSTER_DECK,
+  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...TRICKSTER_CARDS, ...NEUTRAL_CARDS,
+  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES, ...TRICKSTER_RARES,
 ])];

@@ -5,6 +5,7 @@ import {CardType, ITargetedCard} from '../engine/battle/ICard';
 import {CharacterType} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {InitialHistory} from '../engine/battle/IHistory';
+import {bagOfTricks} from '../engine/data/Cards';
 import {AUTO_END_TURN_DELAY, battleReducer, canPlayNow, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
 
 const fiveDamage: ITargetedCard = {
@@ -152,4 +153,19 @@ describe('battleReducer', () => {
     const state = initial();
     expect(battleReducer(state, {type: 'TICK'})).toBe(state);
   });
+
+  it('waits for the player to pick a trick, then carries on with the pick in hand', () => {
+    const battle = BattleBuilder.from(initial().battle).putCardInHand(bagOfTricks).build();
+    let state = battleReducer({battle, history: new InitialHistory(battle)}, {type: 'PLAY_CARD', cardId: 5, targetId: -1});
+    state = settle(state);
+    expect(state.battle.choice).toHaveLength(3);
+    expect(tickDelay(state)).toBeUndefined();
+    expect(canPlayNow(state)).toBe(false);
+    const picked = state.battle.choice![0];
+    state = settle(battleReducer(state, {type: 'CHOOSE_CARD', index: 0}));
+    expect(state.battle.choice).toBeUndefined();
+    expect(state.battle.cardMap[state.battle.hand[0]].name).toBe(picked.name);
+    expect(canPlayNow(state)).toBe(true);
+  });
 });
+

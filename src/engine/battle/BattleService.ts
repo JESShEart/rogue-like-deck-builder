@@ -3,6 +3,7 @@ import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
 import {EffectType, IEffect, IScaling, IUnTargetedEffect} from './IEffect';
+import {StatusType} from './IStatus';
 import {shuffled} from './Random';
 import StatusService from './StatusService';
 
@@ -64,7 +65,8 @@ export class BattleService {
     const effectToQueueList = BattleService.prepCardEffects(battle, card, targetId);
     const effectQueue = [...battle.effectQueue, ...effectToQueueList];
     const hand = battle.hand.filter((id) => id !== cardId);
-    const discardPile = [...battle.discardPile, cardId];
+    // an exhausted or ethereal card is gone for the rest of the fight
+    const discardPile = BattleService.leavesForGood(card) ? battle.discardPile : [...battle.discardPile, cardId];
     const mana = battle.mana - card.cost;
     return {
       ...battle,
@@ -73,6 +75,28 @@ export class BattleService {
       effectQueue,
       hand,
       mana,
+    };
+  }
+
+  /** Whether a played card is gone for the rest of the fight instead of going to the discard pile. */
+  public static leavesForGood(card: ICard): boolean {
+    return !!card.exhaust || !!card.ethereal;
+  }
+
+  /**
+   * The player picks one of the cards on offer (Bag of Tricks). It joins the hand as a new card of
+   * this fight only, and the effect that offered it can finish.
+   */
+  public static chooseCard(battle: IBattle, index: number): IBattle {
+    const card = battle.choice?.[index];
+    if (!card) { return battle; }
+    const id = battle.nextId;
+    return {
+      ...battle,
+      cardMap: {...battle.cardMap, [id]: {...card, id}},
+      choice: undefined,
+      hand: [id, ...battle.hand],
+      nextId: id + 1,
     };
   }
 
@@ -143,8 +167,10 @@ export class BattleService {
 
   public static endTurn(battle: IBattle): IBattle {
     if (battle.phase !== Phase.PLAYER_ACTION || battle.outcome) { return battle; }
-    const discardPile = [...battle.discardPile, ...battle.hand];
-    const hand = [];
+    // ethereal cards fade away instead of going to the discard pile
+    const kept = battle.hand.filter((id) => !battle.cardMap[id].ethereal);
+    const discardPile = [...battle.discardPile, ...kept];
+    const hand: number[] = [];
     battle = {
       ...battle,
       discardPile,
@@ -178,8 +204,9 @@ export class BattleService {
     const turn = battle.turn + 1;
     // the enemies' turn is over: their Weak and Vulnerable count down
     battle = StatusService.tickDurations(battle, battle.enemyList);
-    // the hero's block lasts through the enemies' turn, then wears off
+    // the hero's block lasts through the enemies' turn, then wears off, and so does Vanish
     battle = BattleService.clearBlock(battle, [battle.hero]);
+    battle = StatusService.clear(battle, [battle.hero], StatusType.VANISH);
     // poison hurts at the start of the hero's turn, and Delayed Blasts land
     battle = StatusService.tickPoison(battle, [battle.hero]);
     battle = StatusService.detonateBlasts(battle, battle.enemyList);
