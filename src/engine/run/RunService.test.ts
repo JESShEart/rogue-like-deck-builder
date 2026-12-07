@@ -432,4 +432,11 @@ describe('hero names', () => {
     const {battle} = RunService.createBattle(run);
     expect(battle.characterMap[battle.hero].name).toBe('Ada');
   });
+
+  it('offers Bag of Tricks less often than the Trickster\'s other class cards', () => {
+    const trickster = findHero('trickster')!;
+    const offered = (name: string) => Array.from({length: 2000}, (_, seed) => RunService.rewardCards(trickster, false, seed + 1)[0])
+      .filter((cards) => cards.some((card) => card.name === name)).length;
+    expect(offered('Bag of Tricks')).toBeLessThan(offered('Befuddle') * 0.6);
+  });
 });

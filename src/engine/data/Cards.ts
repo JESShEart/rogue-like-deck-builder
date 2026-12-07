@@ -347,13 +347,17 @@ export const TRICKS: readonly ICard[] = [
   {...trick, cardType: CardType.UN_TARGETED, effectList: [draw, draw], name: 'Rabbit from a Hat'},
 ];
 
-/** Pick 1 of 3 tricks, for free. Best played first, so the trick can be played the same turn. */
+/**
+ * Pick 1 of 3 tricks, for free. Best played first, so the trick can be played the same turn.
+ * A free card every time it's drawn is strong, so rewards offer it less often than other cards.
+ */
 export const bagOfTricks: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 0,
   effectList: [{choices: 3, effectType: EffectType.CHOOSE_CARD, from: TRICKS}],
   heroClass: 'trickster',
   name: 'Bag of Tricks',
+  rewardWeight: 0.4,
 };
 
 // ---------------------------------------------------------------- Any hero
