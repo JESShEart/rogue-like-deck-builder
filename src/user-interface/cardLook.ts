@@ -219,6 +219,29 @@ export function effectLines(original: ICard, context?: ICardContext): IEffectLin
   return [{...first, sentence}, ...rest];
 }
 
+/**
+ * A card's lines in the boxes the card draws them in. Lines that belong together share one box, so a
+ * busy card still fits: a status each hit applies sits with its hits, and when only some lines hit every
+ * enemy, a run of them shares one "every enemy" mark (Radiance's damage and Weak) instead of one each.
+ */
+export interface IEffectBox {
+  readonly lines: readonly IEffectLine[];
+  /** The box is marked "every enemy", once, under its lines. */
+  readonly everyEnemy: boolean;
+}
+
+export function effectBoxes(card: ICard, context?: ICardContext): IEffectBox[] {
+  const markEveryEnemy = hitsEveryEnemyInPart(card);
+  return effectLines(card, context).reduce<IEffectBox[]>((boxes, line) => {
+    const last = boxes[boxes.length - 1];
+    const lastLine = last?.lines[last.lines.length - 1];
+    const perHit = lastLine?.onHit !== undefined;
+    const sameScope = markEveryEnemy && last?.everyEnemy && line.everyEnemy;
+    if (perHit || sameScope) { return [...boxes.slice(0, -1), {...last, lines: [...last.lines, line]}]; }
+    return [...boxes, {everyEnemy: markEveryEnemy && !!line.everyEnemy, lines: [line]}];
+  }, []);
+}
+
 /** The line for a status every hit applies, such as "1 Poison per hit". */
 function onHitLine(status: StatusType, amount: number): IEffectLine {
   const label = STATUS_LABEL[status];
