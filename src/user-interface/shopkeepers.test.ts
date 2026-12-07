@@ -3,7 +3,7 @@ import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {HEROES} from '../engine/data/Heroes';
 import {IShop} from '../engine/run/IRun';
 import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import {broke, keeperLine, keeperLines, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {broke, keeperLine, keeperLines, LINE_MIN_MS, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
 
 describe('shopkeepers', () => {
   it('keeps every bounty\'s shop, and no shop without a picture of its own', () => {
@@ -35,10 +35,15 @@ describe('shopkeepers', () => {
     expect(keeperLines(keeper, 'buy', 'brawler')).toBe(keeper.lines.buy);
   });
 
-  it('holds a line about 2.5 seconds, longer for a longer one, never past 3.5', () => {
-    expect(lineMs('')).toBe(2500);
-    expect(lineMs('Dead weight. Gone.')).toBeGreaterThan(2500);
-    expect(lineMs('x'.repeat(200))).toBe(3500);
+  it('holds a line long enough to read slowly, at least 4 seconds and longer for more words', () => {
+    expect(lineMs('')).toBe(LINE_MIN_MS);
+    expect(lineMs('Dead weight. Gone.')).toBe(LINE_MIN_MS);
+    const long = 'Took it off a frozen corpse up on the pass. Still works, mostly.';
+    expect(lineMs(long)).toBeGreaterThan(LINE_MIN_MS);
+    expect(lineMs(`${long} And more.`)).toBeGreaterThan(lineMs(long));
+    // every line any keeper says gets at least 150 words a minute
+    Object.values(SHOPKEEPERS).flatMap((keeper) => [...Object.values(keeper.lines), ...Object.values(keeper.heroGreet)].flat())
+      .forEach((line) => expect(lineMs(line)).toBeGreaterThanOrEqual(line.split(' ').length * 400));
   });
 
   it('notices a card bought or removed, and nothing else', () => {
