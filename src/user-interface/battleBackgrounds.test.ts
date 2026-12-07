@@ -1,6 +1,6 @@
 import {BATTLE_BACKGROUNDS, CAMP_BACKGROUNDS, SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {IMapNode, NodeType} from '../engine/run/IRun';
-import {BACKGROUND_ART, backdropStyle, backgroundStyle, nodeArt} from './battleBackgrounds';
+import {BACKGROUND_ART, backdropStyle, backgroundStyle, battleBackdropStyle, nodeArt} from './battleBackgrounds';
 
 const node = (type: NodeType, background?: string): IMapNode => ({id: 'n', floor: 0, column: 0, type, next: [], background});
 
@@ -14,6 +14,14 @@ describe('battle backgrounds', () => {
     expect(backgroundStyle(undefined)).toBeUndefined();
     expect(backgroundStyle('nowhere')).toBeUndefined();
     expect(backgroundStyle('field')!.backgroundImage).toContain('field');
+  });
+
+  it('raises a battle picture whose floor sits low, and leaves the others where they are', () => {
+    const lifted = battleBackdropStyle('dark-throne') as Record<string, string>;
+    expect(lifted.backgroundImage).toContain('dark-throne');
+    expect(lifted['--backdrop-lift']).toBe('30px');
+    expect(battleBackdropStyle('field')).toEqual(backgroundStyle('field'));
+    expect(battleBackdropStyle(undefined)).toBeUndefined();
   });
 
   it('gives a backdrop for a known background, and leaves the tavern default otherwise', () => {

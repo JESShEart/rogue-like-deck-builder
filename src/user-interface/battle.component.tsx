@@ -26,7 +26,7 @@ import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDr
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
 import {useModal} from './useModal';
-import {backgroundStyle} from './battleBackgrounds';
+import {battleBackdropStyle} from './battleBackgrounds';
 import {drunkHaze} from './drunkHaze';
 
 /** The character an effect came from, if any. */
@@ -155,7 +155,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
       {/* the background picture, which the hero's Drunk blurs and sways */}
       <div
         className={['battle-backdrop', haze].filter(Boolean).join(' ')}
-        style={backgroundStyle(background)}
+        style={battleBackdropStyle(background)}
         aria-hidden='true'
       />
       <div className='battle-top-bar'>
