@@ -371,6 +371,15 @@
   transform-origin: 50% 100%;
 }
 
+/* art that wasn't fetched ahead (see preload.ts) waits unseen, then fades in instead of popping in */
+.portrait img {
+  transition: opacity 0.4s ease-out;
+}
+
+.portrait img.art-pending {
+  opacity: 0;
+}
+
 .ground-shadow {
   translate:
     calc(var(--shadow-x, 0) * var(--art-scale, 1) * 432px / 880)
@@ -412,6 +421,10 @@
 
 /* no movement for reduced motion; the glows still say what happened */
 @media (prefers-reduced-motion: reduce) {
+  .portrait img {
+    transition: none;
+  }
+
   .portrait img.motion-lunge-right,
   .portrait img.motion-lunge-left,
   .ground-shadow[class*='motion-'] {

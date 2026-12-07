@@ -9,9 +9,11 @@ import CreditsControl from './user-interface/credits.component';
 import FullscreenControl from './user-interface/fullscreen-control.component';
 import GameStage from './user-interface/game-stage.component';
 import MusicControl from './user-interface/music-control.component';
-import {playMusic} from './user-interface/music';
+import {playMusic, preloadMusic} from './user-interface/music';
 import NewGame from './user-interface/new-game.component';
+import {preloadImages} from './user-interface/preload';
 import RunComponent from './user-interface/run.component';
+import {MENU_ART, MENU_NEXT_MUSIC} from './user-interface/runAssets';
 import SaveSlots from './user-interface/save-slots.component';
 import {reducedMotion} from './user-interface/motion';
 import TitleScreen from './user-interface/title-screen.component';
@@ -42,6 +44,11 @@ function Screens() {
   // the menus share one track; a run picks its own for the map and for battles
   const inMenus = screen.kind !== 'run';
   useEffect(() => { if (inMenus) { playMusic('menu'); } }, [inMenus]);
+  // while the title shows, quietly fetch the menus and the map ahead of the player
+  useEffect(() => {
+    preloadImages(MENU_ART);
+    preloadMusic(MENU_NEXT_MUSIC);
+  }, []);
 
   const save = useCallback((run: IRun) => {
     if (slot !== undefined) { writeSlot(slot, run); }
