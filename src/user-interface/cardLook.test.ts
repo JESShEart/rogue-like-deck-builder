@@ -3,7 +3,7 @@ import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
 } from '../engine/data/Cards';
-import {cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies} from './cardLook';
+import {cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies, UNIQUE} from './cardLook';
 import {statusHelp} from './statusLabels';
 
 describe('cardLook', () => {
@@ -95,6 +95,8 @@ describe('statusHelp', () => {
     expect(cardKeywords(vanish)).toEqual([EXHAUST]);
     expect(cardKeywords(rabbit)).toEqual([ETHEREAL]);
     expect(cardKeywords(strike)).toEqual([]);
+    expect(cardKeywords(foresight)).toEqual([UNIQUE]);
+    expect(cardKeywords({...vanish, unique: true})).toEqual([EXHAUST, UNIQUE]);
     expect(cardClass(rabbit)).toBe('card card-skill card-class card-class-trickster card-ethereal');
     // two draws show as one line
     expect(effectLines(rabbit).map(({amount, sentence}) => ({amount, sentence}))).toEqual([{amount: 2, sentence: 'Draw 2 cards.'}]);

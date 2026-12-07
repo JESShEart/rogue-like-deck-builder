@@ -65,6 +65,10 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
 /** How often rewards offer a card compared with the others in its pool. */
 const rewardWeight = (card: ICard): number => card.rewardWeight ?? 1;
 
+/** Whether rewards can offer a card to this deck: a Unique card is left out while the deck has a copy. */
+const offerable = (deck: readonly ICard[]) => (card: ICard): boolean =>
+  !card.unique || !deck.some((owned) => owned.name === card.name);
+
 export default class RunService {
   /** A new run for a hero, at the bounty board. An empty name falls back to the hero's default name. */
   public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultNames[0]): IRun {
@@ -238,7 +242,7 @@ export default class RunService {
     const hero = findHero(run.heroId) ?? HEROES[0];
     const bounty = RunService.currentBounty(run);
     if (node && node.type === NodeType.BOSS && bounty) {
-      const [rewardChoices, seed] = RunService.rareCards(hero, run.seed);
+      const [rewardChoices, seed] = RunService.rareCards(hero, run.deck, run.seed);
       return {
         ...run,
         encounterName: undefined,
@@ -251,7 +255,7 @@ export default class RunService {
       };
     }
     const elite = node?.type === NodeType.ELITE;
-    const [rewardChoices, afterCards] = RunService.rewardCards(hero, elite, run.seed);
+    const [rewardChoices, afterCards] = RunService.rewardCards(hero, run.deck, elite, run.seed);
     // rolled after the cards, so a seed still offers the same cards it did before gold
     const [min, max] = elite ? ELITE_GOLD : BATTLE_GOLD;
     const [roll, seed] = nextInt(afterCards, max - min + 1);
@@ -268,9 +272,9 @@ export default class RunService {
     };
   }
 
-  /** A bounty's payout offers a choice of rare cards, all different. */
-  public static rareCards(hero: IHero, seed: number): [ICard[], number] {
-    return weightedPicks(heroRarePool(hero), REWARD_CHOICES, rewardWeight, seed);
+  /** A bounty's payout offers a choice of rare cards, all different, leaving out Unique cards the deck has. */
+  public static rareCards(hero: IHero, deck: readonly ICard[], seed: number): [ICard[], number] {
+    return weightedPicks(heroRarePool(hero).filter(offerable(deck)), REWARD_CHOICES, rewardWeight, seed);
   }
 
   /**
@@ -307,12 +311,15 @@ export default class RunService {
    * own class cards, and after an elite fight one rare card too. The rest come
    * from the hero's class cards and the cards any hero can win, then the order is
    * shuffled so the class card isn't always first. Every card is as likely as the
-   * others in its pool, unless its reward weight says otherwise.
+   * others in its pool, unless its reward weight says otherwise. A Unique card
+   * the deck already has is never offered.
    */
-  public static rewardCards(hero: IHero, elite: boolean, seed: number): [ICard[], number] {
+  public static rewardCards(hero: IHero, deck: readonly ICard[], elite: boolean, seed: number): [ICard[], number] {
     const picks: ICard[] = [];
+    const canOffer = offerable(deck);
     const take = (pool: readonly ICard[], count = 1) => {
-      const [chosen, next] = weightedPicks(pool.filter((card) => !picks.includes(card)), count, rewardWeight, seed);
+      const candidates = pool.filter((card) => !picks.includes(card) && canOffer(card));
+      const [chosen, next] = weightedPicks(candidates, count, rewardWeight, seed);
       seed = next;
       picks.push(...chosen);
     };

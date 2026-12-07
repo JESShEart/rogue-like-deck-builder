@@ -206,13 +206,14 @@ export const delayedBlast: ICard = {
   name: 'Delayed Blast',
 };
 
-/** Time magic: see two turns ahead for the rest of the fight. */
+/** Time magic: see two turns ahead for the rest of the fight. A second copy adds nothing, so it is Unique. */
 export const foresight: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 0,
   effectList: [{effectType: EffectType.FORESIGHT}, draw],
   heroClass: 'sorceress',
   name: 'Foresight',
+  unique: true,
 };
 
 export const hobble: ICard = {
@@ -415,7 +416,7 @@ export const TRICKSTER_DECK = basics(wandFlick, sidestep, bagOfTricks, befuddle)
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
 export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry, sharpen];
-export const SORCERESS_CARDS = [delayedBlast, hobble, hex, chainLightning];
+export const SORCERESS_CARDS = [delayedBlast, foresight, hobble, hex, chainLightning];
 export const TRICKSTER_CARDS = [bagOfTricks, befuddle, pieInTheFace, jugglingKnives, smokeAndMirrors];
 
 /** Cards any hero can win. */
