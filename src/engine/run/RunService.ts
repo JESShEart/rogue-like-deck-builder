@@ -34,6 +34,8 @@ export const BATTLE_GOLD: readonly [number, number] = [10, 20];
 export const ELITE_GOLD: readonly [number, number] = [25, 35];
 /** Gold for passing on a card reward, so skipping is still worth something. */
 export const SKIP_GOLD = 10;
+/** Gold for passing on a bounty's rare cards: more, as a rare is worth more. */
+export const RARE_SKIP_GOLD = 25;
 
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
@@ -278,9 +280,9 @@ export default class RunService {
   }
 
   /**
-   * Takes the chosen rare card, or none, and crosses the bounty off the board.
-   * Its gold was paid when the boss fell. The hero heals fully and heads back to
-   * the board, or wins the run if it was the last bounty.
+   * Takes the chosen rare card, or passes on it for some gold, and crosses the
+   * bounty off the board. Its own gold was paid when the boss fell. The hero
+   * heals fully and heads back to the board, or wins the run if it was the last bounty.
    */
   public static collectBounty(run: IRun, card?: ICard): IRun {
     const bounty = RunService.currentBounty(run);
@@ -290,15 +292,17 @@ export default class RunService {
     const bounties = run.bounties.map((posting) => (posting.id === bounty.id ? {...posting, cleared: true} : posting));
     const done = bounties.every((posting) => posting.cleared);
     const taken = valid ? ` and ${card.name}` : '';
+    const passed = valid ? '' : `, ${RARE_SKIP_GOLD} more for passing on the card`;
     return {
       ...run,
       bounties,
       bountyId: undefined,
       currentNodeId: undefined,
       deck: valid ? [...run.deck, card] : run.deck,
+      gold: valid ? run.gold : run.gold + RARE_SKIP_GOLD,
       health: run.maxHealth,
       map: undefined,
-      message: `You collected ${run.rewardGold ?? bounty.gold} gold${taken} for ${bounty.boss.name}, and rested to full health.`,
+      message: `You collected ${run.rewardGold ?? bounty.gold} gold${taken} for ${bounty.boss.name}${passed}, and rested to full health.`,
       path: [],
       rewardChoices: undefined,
       rewardGold: undefined,

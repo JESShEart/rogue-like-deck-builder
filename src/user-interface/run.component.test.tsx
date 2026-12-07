@@ -235,12 +235,13 @@ describe('RunComponent', () => {
       expect(screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'})).toBeTruthy();
     });
 
-    it('can pass on the card', () => {
+    it('can pass on the card for a little more gold', () => {
       render(<RunComponent initialRun={paidOut()} onExit={() => {}}/>);
       act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
-      fireEvent.click(screen.getByRole('button', {name: 'Pass on the card'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Pass on the card 25 gold'}));
       expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
       expect(screen.getByText('10 cards')).toBeTruthy();
+      expect(screen.getByLabelText('165 gold', {selector: '.purse'})).toBeTruthy();
     });
   });
 });
