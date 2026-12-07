@@ -353,6 +353,7 @@ describe('RunService', () => {
     const run = RunService.chooseBounty(RunService.create(5), witch.id);
     const floors = run.map!.floors;
     expect(floors[floors.length - 1][0].background).toBe('witch-den');
+    expect(floors.flat().filter((n) => n.type === NodeType.ELITE).every((n) => n.background === 'troll-bridge')).toBe(true);
     expect(encounterPool(floors[floors.length - 1][0], witch).map((e) => e.name)).toEqual(['The Bog Witch']);
     expect(witch.elites.map((e) => e.name)).toEqual(['The Mire Troll']);
     const giant = BOUNTIES.find((bounty) => bounty.id === 'frost-giant')!;

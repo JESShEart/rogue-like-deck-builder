@@ -29,7 +29,10 @@ export const BOUNTIES: IBounty[] = [
   },
   {
     id: 'bog-witch',
-    places: {boss: 'witch-den', fights: ['swamp', 'graveyard']},
+    places: {
+      boss: 'witch-den', elite: 'troll-bridge',
+      fights: ['swamp', 'graveyard', 'fen-meadow', 'mire-cave', 'drowned-village', 'witch-grove'],
+    },
     boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125,
   },
   {
