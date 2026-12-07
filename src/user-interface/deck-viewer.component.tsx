@@ -1,5 +1,6 @@
 import {ReactNode, RefObject, useRef, useState} from 'react';
-import {ICard} from '../engine/battle/ICard';
+import {ICard, turnedTo} from '../engine/battle/ICard';
+import {findHero, IPartner} from '../engine/data/Heroes';
 import {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
 import './card.component.css';
 import CardFace from './card-face.component';
@@ -11,6 +12,7 @@ import {classAccent} from './heroArt';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {clickSound} from './sound';
+import {tip} from './tooltip';
 import {useModal} from './useModal';
 
 const SORTS: {sort: DeckSort, label: string}[] = [
@@ -43,7 +45,10 @@ interface IProps {
   readonly onClose?: () => void;
   /** Lets the player pick a card, and asks them to confirm before it happens. */
   readonly pick?: IPick;
-  /** Brands the viewer with the hero's class: a crest of their face, a class tag and an accent color. */
+  /**
+   * Brands the viewer with the hero's class: a crest of their face, a class tag and an accent color.
+   * A duo's crest is a button that flips every flip card over to the other partner's side.
+   */
   readonly owner?: IDeckOwner;
 }
 
@@ -54,6 +59,10 @@ interface IProps {
 export default function DeckViewer({cards, title, inline = false, onClose, pick, owner}: IProps) {
   const [sort, setSort] = useState<DeckSort>('cost');
   const [chosen, setChosen] = useState<string>();
+  const partners = owner && findHero(owner.heroId)?.partners;
+  // a duo's deck shows the side of the partner who leads first, until the crest flips it
+  const [flippedTo, setFlippedTo] = useState<string>();
+  const shown = (partners?.find((p) => p.id === flippedTo) ?? partners?.[0])?.id;
   const groups = groupDeck(cards, sort);
 
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -65,7 +74,9 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
       style={owner ? classAccent(owner.heroId) : undefined}
     >
       <header className='deck-viewer-header'>
-        {owner && <HeroCrest heroId={owner.heroId}/>}
+        {owner && (partners && shown
+          ? <DuoCrest heroId={owner.heroId} partners={partners} shown={shown} onFlip={setFlippedTo}/>
+          : <HeroCrest heroId={owner.heroId}/>)}
         <div className='deck-viewer-title'>
           {owner && <span className='class-tag deck-viewer-class'>{owner.heroClass} deck</span>}
           <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
@@ -99,7 +110,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
       </header>
       <ul className='deck-viewer-grid'>
         {groups.map(({card, count}) => {
-          const face = <div className={cardClass(card)}><CardFace card={card}/></div>;
+          const face = <div className={cardClass(card)}><CardFace card={shown ? turnedTo(card, shown) : card}/></div>;
           // the copies pill sits outside a pick button, so its ring wraps the one card you remove, not the stack
           const copies = count > 1 && <span className='deck-viewer-copies' aria-label={`${count} copies`}>×{count}</span>;
           return (
@@ -150,6 +161,32 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
 
   if (inline) { return panel; }
   return <DeckViewerDialog title={title} onClose={onClose} initialFocus={closeRef}>{panel}</DeckViewerDialog>;
+}
+
+interface IDuoCrestProps {
+  readonly heroId: string;
+  readonly partners: readonly IPartner[];
+  /** The partner whose face and side of each flip card show. */
+  readonly shown: string;
+  readonly onFlip: (partner: string) => void;
+}
+
+/** A duo's crest: the face of the partner whose side shows, and a click flips the deck to the other one. */
+function DuoCrest({heroId, partners, shown, onFlip}: IDuoCrestProps) {
+  const current = partners.find((p) => p.id === shown) ?? partners[0];
+  const other = partners.find((p) => p !== current) ?? current;
+  return (
+    // eslint-disable-next-line no-restricted-syntax -- one-off: a duo's crest is their face, and flips their cards
+    <button
+      className='duo-crest'
+      aria-label={`Flip cards to the ${other.title}'s side`}
+      onClick={() => { clickSound(); onFlip(other.id); }}
+      {...tip(`Showing the ${current.title}'s side of each Flip card. Click to see the ${other.title}'s.`, current.title)}
+    >
+      <HeroCrest heroId={heroId} partner={current.id}/>
+      <span className='duo-crest-mark'><Icon name='flip'/></span>
+    </button>
+  );
 }
 
 interface IDialogProps {
