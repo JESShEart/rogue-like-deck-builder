@@ -1,4 +1,7 @@
+import {CSSProperties} from 'react';
+import {CampBackground, isCampBackground} from '../engine/data/Backgrounds';
 import {IRun} from '../engine/run/IRun';
+import RunService from '../engine/run/RunService';
 import {fitStyle} from './artFit';
 import {useArtFade} from './artFade';
 import './art-fade.css';
@@ -10,6 +13,29 @@ import Icon from './icon.component';
 
 /** How long a rest's heal plays on the hero at the camp, before the map shows. */
 export const REST_HEAL_MS = 1600;
+
+/** Where the hero stands in a camp, in stage pixels: the middle of their feet, on the floor left of the fire. */
+interface ICampSpot {
+  readonly x: number;
+  readonly ground: number;
+}
+
+/** Each camp's floor sits at its own height, so each camp places the hero; every hero stands on the same spot. */
+const CAMP_SPOT: Record<CampBackground, ICampSpot> = {
+  'overlord-camp': {x: 560, ground: 545},
+  'bog-camp': {x: 560, ground: 540},
+  // the cave's back wall comes down low on the left: the hero stands out on the open floor
+  'frost-camp': {x: 580, ground: 590},
+};
+
+/** For a rest stop without a camp of its own, shown in front of the tavern. */
+const DEFAULT_SPOT: ICampSpot = {x: 560, ground: 540};
+
+function campSpot(run: IRun): CSSProperties {
+  const background = RunService.currentNode(run)?.background;
+  const {x, ground} = isCampBackground(background) ? CAMP_SPOT[background] : DEFAULT_SPOT;
+  return {'--camp-x': `${x}px`, '--camp-ground': `${ground}px`} as CSSProperties;
+}
 
 interface IProps {
   readonly run: IRun;
@@ -26,7 +52,7 @@ export default function CampHero({run, healed}: IProps) {
   const art = artAtHealth(heroArt(run.heroId), run.health, run.maxHealth);
   const fade = useArtFade(art);
   return (
-    <figure className='character-hero camp-hero' style={fitStyle(heroFit(art))}>
+    <figure className='character-hero camp-hero' style={{...fitStyle(heroFit(art)), ...campSpot(run)}}>
       <div className='portrait'>
         <span className='ground-shadow' aria-hidden='true'/>
         <img className={healed ? 'camp-hero-healed' : undefined} src={art} alt={run.heroName} draggable={false}/>
