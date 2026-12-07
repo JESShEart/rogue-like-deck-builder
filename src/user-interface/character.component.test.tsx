@@ -73,3 +73,23 @@ describe('Trickster statuses', () => {
     expect(container.querySelector('.character-vanished')).toBeNull();
   });
 });
+
+describe('ground shadows', () => {
+  const shadows = () => [...document.querySelectorAll('.ground-shadow')];
+
+  it('casts one shadow under a solo hero and one under an enemy', () => {
+    render(<CharacterComponent character={hero(50)} art={HERO_ART.rogue}/>);
+    render(<CharacterComponent character={{...overlord, id: 2}}/>);
+    expect(shadows()).toHaveLength(2);
+  });
+
+  it('casts a shadow under each duo partner, which stays with them as the lead changes', () => {
+    const duo = (lead: string): IdentifiedHero => ({...hero(50), lead});
+    const {rerender} = render(<CharacterComponent character={duo('paladin')} art={HERO_ART.oathbound}/>);
+    const places = () => shadows().map((s) => [...s.classList].filter((c) => c.startsWith('duo-')));
+    expect(places()).toEqual([['duo-shadow', 'duo-front'], ['duo-shadow', 'duo-back']]);
+
+    rerender(<CharacterComponent character={duo('priestess')} art={HERO_ART.oathbound}/>);
+    expect(places()).toEqual([['duo-shadow', 'duo-back'], ['duo-shadow', 'duo-front']]);
+  });
+});

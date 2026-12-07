@@ -35,6 +35,11 @@ describe('hero art', () => {
     expect(artAtHealth('unknown.webp', 1, 80)).toBe('unknown.webp');
   });
 
+  it('grounds each duo partner with their own shadow, measured from their feet', () => {
+    expect(heroFit(HERO_ART.oathbound)).toEqual({scale: 1, shadowX: 0, shadowY: 0, shadowWidth: 1, lift: 0});
+    DUO_ART.oathbound.forEach((p) => expect(p.shadow).toBeDefined());
+  });
+
   it('draws a duo from both partners, damaged together at low health', () => {
     const [paladin, priestess] = DUO_ART.oathbound;
     expect(duoArt(HERO_ART.oathbound)?.map((p) => p.art)).toEqual([paladin.art, priestess.art]);
