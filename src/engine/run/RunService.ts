@@ -5,7 +5,7 @@ import IBattleHistory from '../battle/IBattleHistory';
 import {ICard} from '../battle/ICard';
 import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
-import {nextInt, shuffled} from '../battle/Random';
+import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
 import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
@@ -61,6 +61,9 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
     return {...enemy, name: `${enemy.name} ${position}`};
   });
 }
+
+/** How often rewards offer a card compared with the others in its pool. */
+const rewardWeight = (card: ICard): number => card.rewardWeight ?? 1;
 
 export default class RunService {
   /** A new run for a hero, at the bounty board. An empty name falls back to the hero's default name. */
@@ -267,8 +270,7 @@ export default class RunService {
 
   /** A bounty's payout offers a choice of rare cards, all different. */
   public static rareCards(hero: IHero, seed: number): [ICard[], number] {
-    const [order, next] = shuffled(heroRarePool(hero), seed);
-    return [order.slice(0, REWARD_CHOICES), next];
+    return weightedPicks(heroRarePool(hero), REWARD_CHOICES, rewardWeight, seed);
   }
 
   /**
@@ -304,14 +306,15 @@ export default class RunService {
    * The cards a won fight offers, all different: always at least one of the hero's
    * own class cards, and after an elite fight one rare card too. The rest come
    * from the hero's class cards and the cards any hero can win, then the order is
-   * shuffled so the class card isn't always first.
+   * shuffled so the class card isn't always first. Every card is as likely as the
+   * others in its pool, unless its reward weight says otherwise.
    */
   public static rewardCards(hero: IHero, elite: boolean, seed: number): [ICard[], number] {
     const picks: ICard[] = [];
     const take = (pool: readonly ICard[], count = 1) => {
-      const [order, next] = shuffled(pool.filter((card) => !picks.includes(card)), seed);
+      const [chosen, next] = weightedPicks(pool.filter((card) => !picks.includes(card)), count, rewardWeight, seed);
       seed = next;
-      picks.push(...order.slice(0, count));
+      picks.push(...chosen);
     };
     if (elite) { take(heroRarePool(hero)); }
     take(heroClassPool(hero));

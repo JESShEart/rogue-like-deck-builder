@@ -44,6 +44,11 @@ interface ICardLook {
   readonly rarity?: Rarity;
   /** The first effect's tooltip in the card's own words, such as "Loose an arrow for 6 damage." */
   readonly flavor?: string;
+  /**
+   * How often card rewards offer it compared with the other cards in its pool. Missing means 1;
+   * 0.5 comes up about half as often.
+   */
+  readonly rewardWeight?: number;
 }
 
 export type ICard = (ITargetedCard | IUnTargetedCard) & ICardKeywords & ICardLook;

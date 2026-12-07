@@ -19,6 +19,22 @@ export function nextInt(seed: number, max: number): [number, number] {
   return [Math.floor(value * max), nextSeed];
 }
 
+/**
+ * Picks up to count different items, each item weighted by how often it should come up
+ * compared with the others (weight 2 comes up about twice as often as weight 1). Uses
+ * weighted random keys (Efraimidis and Spirakis): each item draws a key of u^(1/weight)
+ * and the highest keys win. Returns the picks and the next seed.
+ */
+export function weightedPicks<T>(items: readonly T[], count: number, weight: (item: T) => number, seed: number): [T[], number] {
+  const keyed = items.map((item) => {
+    const [u, next] = nextRandom(seed);
+    seed = next;
+    return {item, key: u ** (1 / weight(item))};
+  });
+  const picks = keyed.sort((a, b) => b.key - a.key).slice(0, count).map(({item}) => item);
+  return [picks, seed];
+}
+
 /** Fisher-Yates shuffle. Returns a new array and the next seed. */
 export function shuffled<T>(items: readonly T[], seed: number): [T[], number] {
   const result = [...items];
