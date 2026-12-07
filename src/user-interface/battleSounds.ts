@@ -16,8 +16,8 @@ export function effectSound(effect?: IEffect): EffectSound | undefined {
   if (effect.effectType === EffectType.DRAW_EFFECT) { return 'draw'; }
   if (effect.effectType === EffectType.BLOCK_TARGET) { return 'block'; }
   if (effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
-  // poison is the only damage that ignores block
-  if (effect.ignoresBlock) { return 'poison'; }
+  // poison ignores block; so does a sacrifice, which lands like a hit
+  if (effect.ignoresBlock && !effect.self) { return 'poison'; }
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }
   if ((effect.blocked ?? 0) > 0) { return 'block'; }
   return undefined;

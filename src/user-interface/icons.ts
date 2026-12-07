@@ -308,6 +308,25 @@ export const ICONS = {
     ['path', {d: 'm7 21 3-6-1.5-3'}],
     ['path', {d: 'm7 3 3 6h4'}],
   ],
+  // lucide: heart-crack
+  sacrifice: [
+    ['path', {d: 'M12.409 5.824c-.702.792-1.15 1.496-1.415 2.166l2.153 2.156a.5.5 0 0 1 0 .707l-2.293 2.293a.5.5 0 0 0 0 .707L12 15'}],
+    ['path', {d: 'M13.508 20.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5a5.5 5.5 0 0 1 9.591-3.677.6.6 0 0 0 .818.001A5.5 5.5 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5z'}],
+  ],
+  // lucide: repeat-2
+  flip: [
+    ['path', {d: 'm2 9 3-3 3 3'}],
+    ['path', {d: 'M13 18H7a2 2 0 0 1-2-2V6'}],
+    ['path', {d: 'm22 15-3 3-3-3'}],
+    ['path', {d: 'M11 6h6a2 2 0 0 1 2 2v10'}],
+  ],
+  // lucide: arrow-left-right
+  swap: [
+    ['path', {d: 'M8 3 4 7l4 4'}],
+    ['path', {d: 'M4 7h16'}],
+    ['path', {d: 'm16 21 4-4-4-4'}],
+    ['path', {d: 'M20 17H4'}],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

@@ -9,6 +9,7 @@ import './camp-hero.component.css';
 import './character.component.css';
 import './character-effect.component.css';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
+import HeroImage from './hero-image.component';
 import Icon from './icon.component';
 
 /** How long a rest's heal plays on the hero at the camp, before the map shows. */
@@ -55,10 +56,10 @@ export default function CampHero({run, healed}: IProps) {
     <figure className='character-hero camp-hero' style={{...fitStyle(heroFit(art)), ...campSpot(run)}}>
       <div className='portrait'>
         <span className='ground-shadow' aria-hidden='true'/>
-        <img className={healed ? 'camp-hero-healed' : undefined} src={art} alt={run.heroName} draggable={false}/>
+        <HeroImage className={healed ? 'camp-hero-healed' : undefined} art={art} alt={run.heroName}/>
         {fade && (
           <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
-            <img src={fade.from} alt='' draggable={false}/>
+            <HeroImage art={fade.from} alt=''/>
           </span>
         )}
         {healed && (

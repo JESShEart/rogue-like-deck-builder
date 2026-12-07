@@ -1,7 +1,7 @@
 import {ICard} from '../battle/ICard';
 import {
   BRAWLER_CARDS, BRAWLER_DECK, BRAWLER_RARES, FIGHTER_CARDS, FIGHTER_DECK, FIGHTER_RARES, NEUTRAL_CARDS, NEUTRAL_RARES,
-  ROGUE_CARDS, ROGUE_DECK, ROGUE_RARES,
+  OATHBOUND_CARDS, OATHBOUND_DECK, OATHBOUND_RARES, ROGUE_CARDS, ROGUE_DECK, ROGUE_RARES,
   SORCERESS_CARDS, SORCERESS_DECK, SORCERESS_RARES, TRICKSTER_CARDS, TRICKSTER_DECK, TRICKSTER_RARES,
 } from './Cards';
 
@@ -29,6 +29,19 @@ export interface IHero {
    * this is where class cards go when they are added.
    */
   readonly unlockableCards: readonly ICard[];
+  /**
+   * A duo hero: the two partners who share the hero's health and take turns in front, the first
+   * leading on the first turn. A solo hero leaves it out.
+   */
+  readonly partners?: readonly IPartner[];
+}
+
+/** One of a duo hero's two partners. */
+export interface IPartner {
+  /** Stable id, used on their cards and in battle state. Never change it once released. */
+  readonly id: string;
+  /** What they are, shown on their cards, such as "Paladin". */
+  readonly title: string;
 }
 
 /*
@@ -97,7 +110,25 @@ export const brawler: IHero = {
   unlockableCards: [],
 };
 
-export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, trickster, brawler];
+/** A paladin and a priestess who share one life and take turns in front. */
+export const oathbound: IHero = {
+  cardPool: OATHBOUND_CARDS,
+  deck: OATHBOUND_DECK,
+  defaultNames: ['Osric & Elara', 'Aldric & Lune', 'Bram & Solenne', 'Tobin & Aurel', 'Gideon & Mira'],
+  description: 'A paladin and a priestess who share one life and take turns in front.',
+  id: 'oathbound',
+  maxHealth: 80,
+  partners: [{id: 'paladin', title: 'Paladin'}, {id: 'priestess', title: 'Priestess'}],
+  rareCards: OATHBOUND_RARES,
+  title: 'Oathbound',
+  unlockableCards: [],
+};
+
+export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, trickster, brawler, oathbound];
+
+/** One of a duo hero's partners, found by id. */
+export const findPartner = (hero: IHero | undefined, id: string | undefined): IPartner | undefined =>
+  hero?.partners?.find((partner) => partner.id === id);
 
 /**
  * One of the hero's default names, chosen at random. Never the name the field already

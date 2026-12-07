@@ -1,5 +1,5 @@
-import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard} from '../engine/battle/ICard';
-import {findHero} from '../engine/data/Heroes';
+import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
+import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
 import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies, ICardContext} from './cardLook';
 import Icon from './icon.component';
@@ -13,6 +13,26 @@ function cardKind(card: ICard) {
   if (card.cardType === CardType.TARGETED) { return <><Icon name='target'/> Target an enemy</>; }
   if (hitsEveryEnemy(card)) { return <strong>Hits every enemy</strong>; }
   return hitsRandomEnemies(card) ? <strong>Hits random enemies</strong> : 'Play anywhere';
+}
+
+/**
+ * A flip card's other side, in words, for its badge's tooltip: what it does while the partner who isn't
+ * shown leads. Outside a fight the card shows its own side, so this is the flip side.
+ */
+function otherSide(card: ICard, hero: IHero | undefined, lead?: string): {title: string; text: string} | undefined {
+  if (!card.flip) { return undefined; }
+  const shown = playedSide(card, lead);
+  const other = shown.partner === card.flip.partner ? card : {...card, ...card.flip};
+  const partner = findPartner(hero, other.partner)?.title ?? 'other partner';
+  const text = effectLines({...other, flavor: undefined, flip: undefined}).map((line) => line.sentence).join(' ');
+  return {text: `Flips with whoever leads. While the ${partner} leads: ${text}`, title: 'Flip card'};
+}
+
+/** Whose card it is, for the gem's tooltip: the hero, and for a duo, which partner's. */
+function gemTip(card: ICard, hero: IHero, lead?: string) {
+  const partner = findPartner(hero, playedSide(card, lead).partner);
+  const title = partner && !card.flip ? `${hero.title} card: ${partner.title}` : `${hero.title} card`;
+  return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
 }
 
 interface IProps {
@@ -29,6 +49,7 @@ interface IProps {
 export default function CardFace({card, context}: IProps) {
   const hero = findHero(card.heroClass);
   const markEveryEnemy = hitsEveryEnemyInPart(card);
+  const flip = otherSide(card, hero, context?.lead);
   return (
     <>
       {'chilled' in card && card.chilled
@@ -39,11 +60,9 @@ export default function CardFace({card, context}: IProps) {
         )
         : <div className='card-cost'>{card.cost}</div>}
       {hero && (
-        <span
-          className='card-class-gem'
-          {...tip(`Only the ${hero.title} finds this card.`, `${hero.title} card`, BESIDE_CARD)}
-        />
+        <span className='card-class-gem' {...gemTip(card, hero, context?.lead)}/>
       )}
+
       <CardTitle name={card.name}/>
       <div className='card-text'>
         {effectLines(card, context).map((line, i) => (
@@ -65,6 +84,11 @@ export default function CardFace({card, context}: IProps) {
             <span className='visually-hidden'>{line.sentence}</span>
           </div>
         ))}
+        {flip && (
+          <div className='card-keyword card-flip' {...tip(flip.text, flip.title, BESIDE_CARD)}>
+            <Icon name='flip'/> Flip
+          </div>
+        )}
         {cardKeywords(card).map((keyword) => (
           <div key={keyword.label} className='card-keyword' {...tip(keyword.help, keyword.label, BESIDE_CARD)}>
             <Icon name={keyword.icon}/> {keyword.label}

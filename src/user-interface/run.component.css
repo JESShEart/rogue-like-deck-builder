@@ -346,6 +346,12 @@
   pointer-events: none;
 }
 
+/* a duo stands closer together on the map, and a little right, so neither is cut off at the edge */
+.run-map-hero .duo-art {
+  --duo-spread: 16%;
+  translate: 40px 0;
+}
+
 .run-map-hero img {
   height: 100%;
   filter: drop-shadow(6px 10px 12px rgba(0, 0, 0, 0.6));

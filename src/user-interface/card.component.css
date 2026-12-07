@@ -182,6 +182,7 @@
 .card-class-sorceress { --class-accent: #9b6fd0; }
 .card-class-trickster { --class-accent: #d6488f; }
 .card-class-brawler { --class-accent: #b8692e; }
+.card-class-oathbound { --class-accent: #2f5bb7; }
 
 .card.card-class {
   border-color: var(--class-accent);
@@ -198,6 +199,11 @@
   border: 2px solid rgba(0, 0, 0, 0.55);
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.75), transparent 55%), var(--class-accent);
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.45);
+}
+
+/* a duo's flip card: its Flip keyword is in the class color */
+.card-keyword.card-flip {
+  color: var(--class-accent);
 }
 
 /* a class rare keeps its gold frame; the gem still says whose card it is */

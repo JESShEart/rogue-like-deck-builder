@@ -40,6 +40,9 @@ export default class EffectService {
       case EffectType.ADD_TO_DRAW_PILE:
         return EffectService.addToDrawPile(battle, battle.activeEffect);
 
+      case EffectType.SWAP_LEAD:
+        return BattleService.swapLead(battle);
+
       case EffectType.CHOOSE_CARD: {
         const [cards, seed] = shuffled(battle.activeEffect.from, battle.seed);
         return {...battle, choice: cards.slice(0, battle.activeEffect.choices), seed};

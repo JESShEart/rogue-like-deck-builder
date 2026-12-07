@@ -15,6 +15,9 @@ const damage = (amount: number) => ({amount, effectType: EffectType.DAMAGE_TARGE
 const block = (amount: number) => ({amount, effectType: EffectType.BLOCK_TARGET} as const);
 const status = (status: StatusType, amount: number) => ({amount, effectType: EffectType.APPLY_STATUS, status} as const);
 const draw = {effectType: EffectType.DRAW_EFFECT} as const;
+const heal = (amount: number) => ({amount, effectType: EffectType.HEAL_TARGET} as const);
+/** Health the hero gives up to play the card: it skips block, as nothing can stop it. */
+const sacrifice = (amount: number) => ({amount, effectType: EffectType.DAMAGE_TARGET, ignoresBlock: true, self: true} as const);
 
 // ---------------------------------------------------------------- Fighter
 
@@ -453,6 +456,135 @@ export const kegStand: ICard = {
   rarity: 'rare',
 };
 
+// ---------------------------------------------------------------- Oathbound
+
+/*
+ * A paladin and a priestess who share one life and take turns in front. Paladin cards hit hard and
+ * cost him health; Priestess cards are softer but heal. A flip card plays the side of whoever leads,
+ * and neither side is simply better: the Paladin's hits harder and costs health, the Priestess's
+ * is softer and heals.
+ */
+const paladin = {heroClass: 'oathbound', partner: 'paladin'} as const;
+const priestess = {heroClass: 'oathbound', partner: 'priestess'} as const;
+
+export const oathStrike: ICard = {
+  ...paladin,
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(6)],
+  flavor: 'Strike with the oath-blessed mace for 6 damage.',
+  name: 'Oath Strike',
+};
+
+export const blessedWard: ICard = {
+  ...priestess,
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(5)],
+  flavor: 'Raise a ward of holy light. Gain 5 block.',
+  name: 'Blessed Ward',
+};
+
+/** The duo's signature: the Paladin's side hits hard and costs him; the Priestess's is softer and heals. */
+export const judgment: ICard = {
+  ...paladin,
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(10), sacrifice(2)],
+  flip: {effectList: [damage(5), heal(2)], partner: 'priestess'},
+  name: 'Judgment',
+};
+
+export const guardiansVow: ICard = {
+  ...paladin,
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(10), sacrifice(1)],
+  flip: {effectList: [block(6), heal(1)], partner: 'priestess'},
+  name: 'Guardian\'s Vow',
+};
+
+export const holyFire: ICard = {
+  ...paladin,
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [{...damage(10), allEnemies: true}, sacrifice(3)],
+  flip: {effectList: [{...damage(5), allEnemies: true}, heal(3)], partner: 'priestess'},
+  name: 'Holy Fire',
+};
+
+export const recklessCharge: ICard = {
+  ...paladin,
+  cardType: CardType.TARGETED,
+  cost: 2,
+  effectList: [damage(18), sacrifice(3)],
+  name: 'Reckless Charge',
+};
+
+export const martyrsCleave: ICard = {
+  ...paladin,
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [{...damage(7), allEnemies: true}, sacrifice(2)],
+  name: 'Martyr\'s Cleave',
+};
+
+export const smite: ICard = {
+  ...priestess,
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(4), heal(2)],
+  flavor: 'Call down holy light on an enemy for 4 damage.',
+  name: 'Smite',
+};
+
+export const blessing: ICard = {
+  ...priestess,
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(4), heal(2), draw],
+  name: 'Blessing',
+};
+
+export const radiance: ICard = {
+  ...priestess,
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [{...damage(5), allEnemies: true}, {...status(StatusType.WEAK, 1), allEnemies: true}, heal(2)],
+  flavor: 'A blinding flash of dawn. Deal 5 damage to every enemy.',
+  name: 'Radiance',
+};
+
+/** The partner behind steps in front at once, so the hand flips to their side. */
+export const tradePlaces: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 0,
+  effectList: [{effectType: EffectType.SWAP_LEAD}, draw],
+  heroClass: 'oathbound',
+  name: 'Trade Places',
+  rarity: 'rare',
+};
+
+export const wrathOfDawn: ICard = {
+  ...paladin,
+  cardType: CardType.TARGETED,
+  cost: 2,
+  effectList: [damage(24), sacrifice(5)],
+  flip: {effectList: [damage(12), heal(5)], partner: 'priestess'},
+  name: 'Wrath of Dawn',
+  rarity: 'rare',
+};
+
+export const sanctuary: ICard = {
+  ...priestess,
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [block(12), heal(6)],
+  exhaust: true,
+  name: 'Sanctuary',
+  rarity: 'rare',
+};
+
 // ---------------------------------------------------------------- Any hero
 
 export const quickJab: ICard = {
@@ -522,6 +654,7 @@ export const ROGUE_DECK = basics(shoot, evade, twinShot, poisonArrow);
 export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
 export const TRICKSTER_DECK = basics(wandFlick, sidestep, bagOfTricks, befuddle);
 export const BRAWLER_DECK = basics(punch, duck, ale, brawl);
+export const OATHBOUND_DECK = basics(oathStrike, blessedWard, judgment, guardiansVow);
 
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
@@ -529,6 +662,7 @@ export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurr
 export const SORCERESS_CARDS = [delayedBlast, foresight, hobble, hex, chainLightning];
 export const TRICKSTER_CARDS = [bagOfTricks, befuddle, pieInTheFace, jugglingKnives, smokeAndMirrors];
 export const BRAWLER_CARDS = [ale, brawl, backToTheWall, chairSwing, hairOfTheDog];
+export const OATHBOUND_CARDS = [judgment, guardiansVow, holyFire, recklessCharge, martyrsCleave, smite, blessing, radiance];
 
 /** Cards any hero can win. */
 export const NEUTRAL_CARDS = [quickJab, secondWind, brace];
@@ -540,10 +674,12 @@ export const ROGUE_RARES = [arrowStorm];
 export const SORCERESS_RARES = [meteor, hexStorm];
 export const TRICKSTER_RARES = [vanish, massHysteria];
 export const BRAWLER_RARES = [lastCall, kegStand];
+export const OATHBOUND_RARES = [tradePlaces, wrathOfDawn, sanctuary];
 
 /** Every card in the game, so a save can store card names and find the cards again. */
 export const ALL_CARDS = [...new Set([
-  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK, ...TRICKSTER_DECK, ...BRAWLER_DECK,
-  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...TRICKSTER_CARDS, ...BRAWLER_CARDS, ...NEUTRAL_CARDS,
-  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES, ...TRICKSTER_RARES, ...BRAWLER_RARES,
+  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK, ...TRICKSTER_DECK, ...BRAWLER_DECK, ...OATHBOUND_DECK,
+  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...TRICKSTER_CARDS, ...BRAWLER_CARDS, ...OATHBOUND_CARDS,
+  ...NEUTRAL_CARDS, ...NEUTRAL_RARES,
+  ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES, ...TRICKSTER_RARES, ...BRAWLER_RARES, ...OATHBOUND_RARES,
 ])];

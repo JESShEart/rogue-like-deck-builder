@@ -1,0 +1,57 @@
+/*
+ * A duo hero: both partners' pictures stand on the same ground line, overlapped. The box fills the
+ * space a solo hero's picture would; each picture is as tall as the box, and they spread out from
+ * its middle by --duo-spread, a share of a picture's width.
+ */
+.duo-art {
+  --duo-spread: 22%;
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.duo-art > img.duo-partner {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  height: 100%;
+  width: auto;
+  max-width: none;
+  max-height: none;
+  translate: calc(-50% + var(--duo-x, 0%)) 0;
+  transition: translate 0.55s ease-in-out, filter 0.55s ease-in-out, scale 0.55s ease-in-out, opacity 0.4s ease-out;
+}
+
+/* outside a fight: the Paladin in front on the left, the Priestess just behind him on the right */
+.duo-art > img.duo-still-0 {
+  z-index: 2;
+  --duo-x: calc(var(--duo-spread) * -1);
+}
+
+.duo-art > img.duo-still-1 {
+  z-index: 1;
+  --duo-x: var(--duo-spread);
+}
+
+/*
+ * In a fight: the lead stands in front, toward the enemies; the partner steps back behind them,
+ * smaller, darker and a little blurred, so the one in front reads clearly.
+ */
+.duo-art > img.duo-front {
+  z-index: 2;
+  --duo-x: calc(var(--duo-spread) * 0.8);
+}
+
+.duo-art > img.duo-back {
+  z-index: 1;
+  --duo-x: calc(var(--duo-spread) * -1.1);
+  scale: 0.92;
+  filter: brightness(0.6) saturate(0.75) blur(1.5px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .duo-art > img.duo-partner {
+    transition: opacity 0.4s ease-out;
+  }
+}

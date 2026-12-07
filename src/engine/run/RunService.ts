@@ -332,9 +332,17 @@ export default class RunService {
     const tier = DIFFICULTY_TIERS[RunService.difficulty(run)];
     const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : [])
       .map((enemy) => scaleEnemy(enemy, tier));
+    const partners = findHero(run.heroId)?.partners?.map((partner) => partner.id);
     let builder = BattleBuilder.initial()
       .withSeed(run.battleSeed || 1)
-      .withHero({characterType: CharacterType.HERO, name: run.heroName, health: run.health, maxHealth: run.maxHealth})
+      .withHero({
+        characterType: CharacterType.HERO,
+        health: run.health,
+        // a duo's first partner leads the first turn
+        ...(partners && {lead: partners[0], partners}),
+        maxHealth: run.maxHealth,
+        name: run.heroName,
+      })
       .withMana(ENERGY, ENERGY);
     enemies.forEach((enemy) => { builder = builder.withEnemy(enemy); });
     run.deck.forEach((card) => { builder = builder.putCardInDeck(card); });

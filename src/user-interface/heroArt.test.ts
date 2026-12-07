@@ -1,4 +1,6 @@
-import {artAtHealth, HERO_ART, HERO_DAMAGED_ART, heroFit, isLowHealth, LOW_HEALTH_FRACTION} from './heroArt';
+import {
+  artAtHealth, DUO_ART, duoArt, HERO_ART, HERO_DAMAGED_ART, heroArtFiles, heroFit, isLowHealth, LOW_HEALTH_FRACTION,
+} from './heroArt';
 
 describe('hero art', () => {
   it('moves the rogue\'s shadow under her feet and leaves the others alone', () => {
@@ -31,5 +33,18 @@ describe('hero art', () => {
     expect(artAtHealth(HERO_ART.rogue, 24, 80)).toBe(HERO_DAMAGED_ART.rogue);
     expect(artAtHealth(HERO_DAMAGED_ART.rogue, 80, 80)).toBe(HERO_ART.rogue);
     expect(artAtHealth('unknown.webp', 1, 80)).toBe('unknown.webp');
+  });
+
+  it('draws a duo from both partners, damaged together at low health', () => {
+    const [paladin, priestess] = DUO_ART.oathbound;
+    expect(duoArt(HERO_ART.oathbound)?.map((p) => p.art)).toEqual([paladin.art, priestess.art]);
+    expect(duoArt(artAtHealth(HERO_ART.oathbound, 10, 75))?.map((p) => p.art)).toEqual([paladin.damaged, priestess.damaged]);
+    expect(duoArt(HERO_ART.fighter)).toBeUndefined();
+  });
+
+  it('lists both partners\' pictures, so both are fetched ahead', () => {
+    expect(heroArtFiles('oathbound', 'clean')).toEqual(expect.arrayContaining(DUO_ART.oathbound.map((p) => p.art)));
+    expect(heroArtFiles('oathbound', 'damaged')).toEqual(expect.arrayContaining(DUO_ART.oathbound.map((p) => p.damaged)));
+    expect(heroArtFiles('rogue', 'damaged')).toEqual([HERO_DAMAGED_ART.rogue]);
   });
 });

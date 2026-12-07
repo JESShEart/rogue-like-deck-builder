@@ -65,4 +65,12 @@ describe('one lunge per action', () => {
     const block = {effectType: EffectType.BLOCK_TARGET, amount: 5, sourceId: 1, targetId: 1, startsAction: true} as const;
     expect(strikeAlreadyLunged([block], {...strike})).toBe(false);
   });
+
+  it('bows with a crimson pulse for a sacrifice, never a lunge', () => {
+    const hero = {characterType: CharacterType.HERO, health: 50, id: 1, maxHealth: 75, name: 'Osric & Elara'} as IdentifiedCharacter;
+    const sacrifice = {
+      amount: 3, dealt: 3, effectType: EffectType.DAMAGE_TARGET, ignoresBlock: true, self: true, sourceId: 1, targetId: 1,
+    } as const;
+    expect(characterMotion(hero, sacrifice)).toBe('sacrifice');
+  });
 });

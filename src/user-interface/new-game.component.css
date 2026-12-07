@@ -116,12 +116,17 @@
   visibility: visible;
 }
 
-.new-game-hero img {
+.new-game-hero-art {
   flex: 0 0 auto;
   width: 88px;
   height: 122px;
-  object-fit: contain;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+}
+
+.new-game-hero-art > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .new-game-hero-text {

@@ -1,5 +1,5 @@
 import {BattleService} from '../engine/battle/BattleService';
-import {ICard, IdentifiedCard} from '../engine/battle/ICard';
+import {ICard, IdentifiedCard, playedSide} from '../engine/battle/ICard';
 import {EffectType, IEffect, IFightCounts, IScaling, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import {IStatusMap, StatusType} from '../engine/battle/IStatus';
 import StatusService from '../engine/battle/StatusService';
@@ -39,6 +39,8 @@ export interface IEffectLine {
 export interface ICardContext extends IFightCounts {
   /** The hero's statuses: Sharpen and Drunk add to every hit, and Last Call hits once per Drunk. */
   readonly statuses?: IStatusMap;
+  /** A duo hero: the partner in front, whose side of each flip card shows. */
+  readonly lead?: string;
 }
 
 const everyEnemy = (effect: IEffect) => 'allEnemies' in effect && !!effect.allEnemies;
@@ -67,7 +69,20 @@ function scalingRule(amount: number, scaling: IScaling): string {
   return scaling.per === 'block' ? '= block' : `${amount} +${scaling.amount}/${SCALING_WORDS[scaling.per].unit}`;
 }
 
+/** Health a duo's Paladin gives up to play a card. Nothing adds to it, and block doesn't stop it. */
+function sacrificeLine(effect: ITargetedAmountEffect): IEffectLine {
+  return {
+    amount: effect.amount,
+    help: 'Health given up to play the card. Block doesn\'t stop it.',
+    icon: 'sacrifice',
+    label: 'lose HP',
+    sentence: `Lose ${effect.amount} health.`,
+    theme: 'attack',
+  };
+}
+
 function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEffectLine {
+  if (effect.self) { return sacrificeLine(effect); }
   const random = !!effect.randomTarget;
   const where = everyEnemy(effect) ? ' to every enemy' : random ? ' to a random enemy' : '';
   const label = 'damage';
@@ -143,6 +158,8 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
       const sentence = all ? `Apply ${effect.amount} ${label} to every enemy.` : `Apply ${effect.amount} ${label}.`;
       return {icon, amount: effect.amount, everyEnemy: all, label, sentence, help, theme: 'debuff'};
     }
+    case EffectType.SWAP_LEAD:
+      return {icon: 'swap', label: 'Trade places', sentence: 'The partner behind steps in front now.', theme: 'skill'};
     case EffectType.DRAW_EFFECT:
       return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
     case EffectType.FORESIGHT:
@@ -168,8 +185,10 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
  * One line per effect, with repeated hits of the same size folded into one
  * (Twin Shot's 3 and 3 show as 3×2). A card's flavor words replace
  * the first line's icon and tooltip, so Shoot shows a bow and reads like a shot.
+ * A flip card shows the side of the partner in front.
  */
-export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] {
+export function effectLines(original: ICard, context?: ICardContext): IEffectLine[] {
+  const card = playedSide(original, context?.lead);
   const lines = card.effectList
     .map((effect) => effectLine(effect, context))
     .filter((line): line is IEffectLine => line !== undefined)

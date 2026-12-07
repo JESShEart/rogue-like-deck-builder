@@ -10,14 +10,22 @@ import rogueDamaged from './hero-rogue-damaged.webp';
 import sorceressDamaged from './hero-sorceress-damaged.webp';
 import tricksterDamaged from './hero-trickster-damaged.webp';
 import brawlerDamaged from './hero-brawler-damaged.webp';
+import paladin from './hero-paladin.webp';
+import priestess from './hero-priestess.webp';
+import paladinDamaged from './hero-paladin-damaged.webp';
+import priestessDamaged from './hero-priestess-damaged.webp';
 
-/** Full-body art for each hero id, used on hero select, the map, the camp and in battle. */
+/**
+ * Full-body art for each hero id, used on hero select, the map, the camp and in battle. A duo hero's
+ * art is their first partner's, and HeroImage draws both partners from DUO_ART.
+ */
 export const HERO_ART: {[heroId: string]: string} = {
   fighter,
   rogue,
   sorceress,
   trickster,
   brawler,
+  oathbound: paladin,
 };
 
 /**
@@ -30,6 +38,30 @@ export const HERO_DAMAGED_ART: {[heroId: string]: string} = {
   sorceress: sorceressDamaged,
   trickster: tricksterDamaged,
   brawler: brawlerDamaged,
+  oathbound: paladinDamaged,
+};
+
+/** One partner of a duo hero: their id (as on their cards and in battle) and their art. */
+export interface IPartnerArt {
+  readonly id: string;
+  readonly art: string;
+  /** Their most beaten-up look, lined up with their usual art. Missing means they keep their usual art. */
+  readonly damaged?: string;
+}
+
+/** A duo hero's partners, in the order they lead (the same order as the hero's partners). */
+export const DUO_ART: {[heroId: string]: readonly IPartnerArt[]} = {
+  oathbound: [
+    {art: paladin, damaged: paladinDamaged, id: 'paladin'},
+    {art: priestess, damaged: priestessDamaged, id: 'priestess'},
+  ],
+};
+
+/** Every picture of a hero, both partners of a duo included, clean or damaged. */
+export const heroArtFiles = (heroId: string, look: 'clean' | 'damaged'): string[] => {
+  const own = look === 'clean' ? HERO_ART[heroId] : HERO_DAMAGED_ART[heroId];
+  const partners = (DUO_ART[heroId] ?? []).map((p) => (look === 'clean' ? p.art : p.damaged ?? p.art));
+  return [...new Set([own, ...partners].filter((url): url is string => !!url))];
 };
 
 /** At or below this share of max health a hero shows their damaged art. */
@@ -55,12 +87,26 @@ export const artAtHealth = (art: string, health: number, maxHealth: number): str
   return isLowHealth(health, maxHealth) ? HERO_DAMAGED_ART[heroId] : HERO_ART[heroId];
 };
 
+/**
+ * A duo hero's partners as the hero's art stands: both damaged once it shows the damaged look.
+ * A solo hero's art, or art of no hero, has none.
+ */
+export const duoArt = (art: string): IPartnerArt[] | undefined => {
+  const heroId = heroIdOf(art);
+  const partners = heroId ? DUO_ART[heroId] : undefined;
+  if (!heroId || !partners) { return undefined; }
+  const damaged = art === HERO_DAMAGED_ART[heroId] && art !== HERO_ART[heroId];
+  return partners.map((p) => ({...p, art: damaged ? p.damaged ?? p.art : p.art}));
+};
+
 /** Art that needs tuning, by hero id; see IArtFit. */
 const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
   // her feet are left of the picture's middle
   rogue: {shadowX: -40},
   // a wide stance with the back boot planted higher: the shadow widens and rises to sit under both boots
   brawler: {shadowX: -20, shadowY: 28, shadowWidth: 1.5},
+  // two of them, side by side: one wide shadow under both
+  oathbound: {shadowWidth: 1.7},
 };
 
 /** How to draw a hero's art, found by the art itself, which is what a battle is given. */
@@ -82,6 +128,8 @@ export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
   sorceress: {accent: '#a77bd6', crest: [-82, -43]},
   trickster: {accent: '#e0559b', crest: [-124, -46]},
   brawler: {accent: '#c0703a', crest: [-158, -150]},
+  // the Paladin's face, and the deep blue of his cape and her sash
+  oathbound: {accent: '#3d6fd1', crest: [-150, -20]},
 };
 
 export const heroLook = (heroId: string | undefined): IHeroLook => (heroId && HERO_LOOK[heroId]) || HERO_LOOK.fighter;
