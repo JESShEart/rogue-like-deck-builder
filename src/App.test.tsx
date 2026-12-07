@@ -5,6 +5,10 @@ import App from './App';
 import {readSlot} from './user-interface/saveSlots';
 import {TITLE_EXIT_MS} from './user-interface/title-screen.component';
 
+// jsdom lays nothing out, so it has no scrollIntoView of its own
+const scrollIntoView = vi.fn();
+Element.prototype.scrollIntoView = scrollIntoView;
+
 beforeEach(() => localStorage.clear());
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
@@ -70,6 +74,8 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('Fighter deck');
   fireEvent.click(screen.getByRole('button', {name: /Rogue/}));
   expect(nameField.value).toBe('Rowan');
+  // a clicked hero is scrolled fully into view, and one already in view stays put
+  expect(scrollIntoView).toHaveBeenCalledWith({block: 'nearest'});
   // the deck preview follows the chosen hero's class
   expect(screen.getByRole('region', {name: 'Starting deck'}).textContent).toContain('Rogue deck');
   // picking the same hero again offers a different one

@@ -37,7 +37,15 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
             {HEROES.map((h) => (
               <li key={h.id}>
                 {/* eslint-disable-next-line no-restricted-syntax -- one-off: a hero card */}
-                <button className='new-game-hero' aria-pressed={h === hero} onClick={() => chooseHero(h)}>
+                <button
+                  className='new-game-hero'
+                  aria-pressed={h === hero}
+                  onClick={(e) => {
+                    // a mouse click doesn't scroll a part-hidden card into view the way tabbing to it does
+                    e.currentTarget.scrollIntoView({block: 'nearest'});
+                    chooseHero(h);
+                  }}
+                >
                   <img src={HERO_ART[h.id]} alt=''/>
                   <span className='new-game-hero-text'>
                     <strong>{h.title}</strong>
