@@ -195,6 +195,25 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     noise(ctx, out, 'bandpass', 7000, 3500, t, 0.45, 0.5, 0.04);
     [0.03, 0.09, 0.16, 0.22, 0.31].forEach((at) => noise(ctx, out, 'highpass', 5000, 8000, t + at, 0.012, 0.35));
   },
+  /**
+   * A heal: a gentle shimmer of warmth, about a second. A soft breath of air swells up under
+   * four quiet bell notes climbing an E major chord, which settle into a held, chorused chord
+   * with two faint glints on top. Sines only, so nothing in it lands like a blow.
+   */
+  heal: (ctx, out, t) => {
+    // the breath: airy noise drifting upward, swelling in slowly
+    noise(ctx, out, 'bandpass', 1800, 5200, t, 0.6, 0.25, 0.25);
+    // the bells: E5 G#5 B5 E6, each with a faint octave on top
+    [7, 11, 14, 19].forEach((n, i) => {
+      const at = t + i * 0.07;
+      tone(ctx, out, 'sine', note(n), at, 0.45, 0.28);
+      tone(ctx, out, 'sine', note(n + 12), at, 0.25, 0.07);
+    });
+    // the glow: the chord, held and shimmering
+    [7, 11, 14].forEach((n) => swell(ctx, out, note(n), t + 0.2, 0.2, 0.85, 0.08));
+    // the glints
+    [[26, 0.36], [31, 0.5]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.3, 0.07));
+  },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
     noise(ctx, out, 'bandpass', 2200, 4500, t, 0.07, 0.9);
@@ -225,6 +244,7 @@ export const playCardSound = (): void => play('playCard');
 export const hitSound = (delay = 0.12): void => play('hit', delay);
 export const blockSound = (delay = 0): void => play('block', delay);
 export const poisonSound = (): void => play('poison');
+export const healSound = (): void => play('heal');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');

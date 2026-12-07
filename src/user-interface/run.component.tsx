@@ -21,7 +21,7 @@ import GameButton from './game-button.component';
 import Icon from './icon.component';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
-import {clickSound, pickSound} from './sound';
+import {clickSound, healSound, pickSound} from './sound';
 import {RunAction, runReducer} from './runReducer';
 import {usePreloadBounty} from './runAssets';
 import Shop from './shop.component';
@@ -234,7 +234,11 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         <h2>A quiet campfire. Choose one.</h2>
         <div className='rest-choices' inert={!!restHeal}>
           {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
-          <button className='rest-choice' onClick={() => { pickSound(); dispatch({type: 'REST'}); }}>
+          <button
+            className='rest-choice'
+            // resting heals with the same shimmer as in battle, as the green number rises; at full HP it is just a choice
+            onClick={() => { if (heal > 0) { healSound(); } else { pickSound(); } dispatch({type: 'REST'}); }}
+          >
             <Icon name='heal'/>
             <strong>Rest</strong>
             <span>{heal > 0 ? `Recover ${heal} HP` : 'Already at full HP'}</span>
