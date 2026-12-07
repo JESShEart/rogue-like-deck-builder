@@ -4,7 +4,7 @@
  *
  * - From the title screen: hero select, the tavern and its bounty board, and the map's parchment.
  * - Once a bounty is picked: every place on its map, every enemy its fights can bring (and the
- *   ones they summon), the hero's beaten-up look, the payout, and the music its battles play.
+ *   ones they summon), its shopkeeper, the hero's beaten-up look, the payout, and the music its battles play.
  *
  * Shops and camps add themselves through the map: each node names its place.
  */
@@ -24,6 +24,7 @@ import {BOUNTY_ART, COIN_ART, PURSE_ART} from './goldArt';
 import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
 import {MusicTrack, preloadMusic} from './music';
 import {preloadImages} from './preload';
+import {shopkeeper} from './shopkeepers';
 import bountiesSign from './signs/bounties.webp';
 
 /** Pictures for the screens between the title and a bounty's map. */
@@ -48,7 +49,8 @@ export function bountyArt(map: IRunMap, bounty: IBounty, heroId: string): string
   const enemies = nodes.flatMap((node) => encounterPool(node, bounty))
     .flatMap((encounter) => encounter.enemies).flatMap(withSummons)
     .map((enemy) => enemyArt(enemy.name));
-  const art = [...places, ...enemies, HERO_DAMAGED_ART[heroId], BOUNTY_ART].filter((url): url is string => !!url);
+  const keepers = nodes.map((node) => shopkeeper(node.background)?.art);
+  const art = [...places, ...keepers, ...enemies, HERO_DAMAGED_ART[heroId], BOUNTY_ART].filter((url): url is string => !!url);
   return [...new Set(art)];
 }
 

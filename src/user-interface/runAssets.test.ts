@@ -7,6 +7,7 @@ import {enemyArt, ENEMY_ART} from './enemyArt';
 import {BOUNTY_ART} from './goldArt';
 import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
 import {bountyArt, bountyMusic, MENU_ART} from './runAssets';
+import {shopkeeper} from './shopkeepers';
 
 describe('what to fetch ahead', () => {
   it('fetches every hero for hero select from the menus', () => {
@@ -26,6 +27,11 @@ describe('what to fetch ahead', () => {
         places.forEach((id) => expect(art).toContain(BACKGROUND_ART[id]));
         const types = map.floors.flat().filter((node) => node.background).map((node) => node.type);
         expect(types).toEqual(expect.arrayContaining([NodeType.SHOP, NodeType.REST]));
+      });
+
+      it('fetches its shopkeeper', () => {
+        const shop = map.floors.flat().find((node) => node.type === NodeType.SHOP)!;
+        expect(art).toContain(shopkeeper(shop.background)!.art);
       });
 
       it('fetches its boss and elites, the everyday enemies and the ones the boss summons', () => {
