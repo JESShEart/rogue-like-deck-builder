@@ -1,7 +1,7 @@
 import {IRun, RunScreen} from '../engine/run/IRun';
 
 /**
- * Shortcuts to states that take a lot of play to reach, for trying the game out with `npm start`.
+ * Shortcuts to states that take a lot of play to reach, and developer tools, for trying the game out with `npm start`.
  * Each is read from a VITE_DEV_* variable, set in a `.env.development.local` file (see README.md).
  * A production build never reads them.
  */
@@ -12,6 +12,8 @@ export interface IDevSettings {
   readonly startGold?: number;
   /** How many of the board's bounties a new run starts with cleared, in order. All of them starts it with every bounty cleared. */
   readonly startBountiesCleared?: number;
+  /** Shows the battle's time travel panel, for rewinding and replaying a fight. Players never see it. */
+  readonly timeTravel?: boolean;
 }
 
 type Env = Readonly<Record<string, unknown>>;
@@ -23,11 +25,18 @@ function count(env: Env, name: string): number | undefined {
   return Number(value);
 }
 
+/** True when the variable is `true`, otherwise undefined. */
+function flag(env: Env, name: string): true | undefined {
+  const value = env[name];
+  return typeof value === 'string' && value.trim() === 'true' ? true : undefined;
+}
+
 export function readDevSettings(env: Env): IDevSettings {
   return {
     heroesHired: count(env, 'VITE_DEV_HEROES_HIRED'),
     startBountiesCleared: count(env, 'VITE_DEV_START_BOUNTIES_CLEARED'),
     startGold: count(env, 'VITE_DEV_START_GOLD'),
+    timeTravel: flag(env, 'VITE_DEV_TIME_TRAVEL'),
   };
 }
 

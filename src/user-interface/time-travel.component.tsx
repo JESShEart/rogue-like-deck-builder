@@ -16,7 +16,8 @@ interface IProps {
 
 /**
  * A small corner panel for stepping back and forth through the battle's
- * history. It's a tech demo rather than a game feature, so it stays out of the way.
+ * history. It's a developer tool rather than a game feature, so the battle only
+ * shows it when the dev settings turn it on (VITE_DEV_TIME_TRAVEL, see README.md).
  * Instead of floating tooltips, a button's help shows in the panel's own status line.
  */
 export default function TimeTravelComponent({history, timeTravel, goBack, goForward, resume}: IProps) {

@@ -26,8 +26,8 @@ Node.js 20.19 or newer (22 LTS recommended).
 
 ## Dev settings
 
-Some states take a lot of play to reach. When you run the game with `npm start`, you can skip ahead by
-creating a `.env.development.local` file in the project folder (git ignores it) with any of these:
+Some states take a lot of play to reach. When you run the game with `npm start`, you can skip ahead, or turn on
+developer tools, by creating a `.env.development.local` file in the project folder (git ignores it) with any of these:
 
 ```
 # heroes hired at the bounty board, in order: 1 brawler, 2 and the trickster, 3 and the oathbound
@@ -36,6 +36,8 @@ VITE_DEV_HEROES_HIRED=3
 VITE_DEV_START_GOLD=500
 # bounties a new run starts with cleared; 3 starts at the finished board, ready to hire
 VITE_DEV_START_BOUNTIES_CLEARED=2
+# show the time travel panel in battles, to rewind and replay a fight
+VITE_DEV_TIME_TRAVEL=true
 ```
 
 Restart `npm start` after changing the file. While `VITE_DEV_HEROES_HIRED` is set, it stands in for the

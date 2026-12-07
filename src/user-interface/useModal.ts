@@ -1,6 +1,6 @@
 import {RefObject, useEffect, useRef} from 'react';
 
-/** Marks an element that stays usable above every overlay, like the music button and the time travel panel. */
+/** Marks an element that stays usable above every overlay, like the music button and the dev-only time travel panel. */
 export const ABOVE_OVERLAY_ATTRIBUTE = 'data-above-overlay';
 const FOCUSABLE = 'button:not(:disabled), a[href], input:not(:disabled), select, textarea, [tabindex]:not([tabindex="-1"])';
 
