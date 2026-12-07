@@ -1,8 +1,8 @@
-import {blessedWard, holyFire, judgment, oathStrike, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
+import {blessedAegis, holyFire, judgment, oathStrike, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
 import BattleBuilder from './BattleBuilder';
 import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
-import {ICard, playedSide} from './ICard';
+import {ICard, playedSide, turnedTo} from './ICard';
 import {CharacterType, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
 import {EffectType} from './IEffect';
 
@@ -88,9 +88,9 @@ describe('Oathbound', () => {
   });
 
   it('takes a sacrifice through block, as health given up', () => {
-    const battle = withHand('paladin', blessedWard, judgment);
+    const battle = withHand('paladin', blessedAegis, judgment);
     const [a] = battle.enemyList;
-    const after = play(play(battle, 'Blessed Ward'), 'Judgment', a);
+    const after = play(play(battle, 'Blessed Aegis'), 'Judgment', a);
     expect(health(battle) - health(after)).toBe(2);
     expect(after.characterMap[after.hero].block).toBe(5);
   });
@@ -135,6 +135,17 @@ describe('Oathbound', () => {
     expect(playedSide(judgment, 'priestess')).toMatchObject({partner: 'priestess', effectList: judgment.flip!.effectList});
     expect(playedSide(judgment)).toBe(judgment);
     expect(playedSide(oathStrike, 'priestess')).toBe(oathStrike);
+  });
+
+  it('turns a flip card over to either side, keeping the other side as its flip', () => {
+    const turned = turnedTo(judgment, 'priestess');
+    expect(turned).toMatchObject({effectList: judgment.flip!.effectList, name: 'Judgment', partner: 'priestess'});
+    expect(turned.flip).toEqual({effectList: judgment.effectList, flavor: judgment.flavor, partner: 'paladin'});
+    // turned back, it plays as the original whoever leads
+    expect(turnedTo(turned, 'paladin')).toMatchObject({effectList: judgment.effectList, flip: judgment.flip, partner: 'paladin'});
+    expect(playedSide(turned, 'paladin').effectList).toBe(judgment.effectList);
+    expect(turnedTo(judgment, 'paladin')).toBe(judgment);
+    expect(turnedTo(oathStrike, 'priestess')).toBe(oathStrike);
   });
 
   it('keeps each flip card\'s Paladin side harder hitting, and its Priestess side healing', () => {

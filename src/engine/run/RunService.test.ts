@@ -246,7 +246,7 @@ describe('RunService', () => {
     expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
     expect(names('trickster')).toEqual(new Set(['Wand Flick', 'Sidestep', 'Bag of Tricks', 'Befuddle']));
     expect(names('brawler')).toEqual(new Set(['Punch', 'Duck', 'Ale', 'Brawl']));
-    expect(names('oathbound')).toEqual(new Set(['Oath Strike', 'Blessed Ward', 'Judgment', 'Guardian\'s Vow']));
+    expect(names('oathbound')).toEqual(new Set(['Oath Strike', 'Blessed Aegis', 'Judgment', 'Guardian\'s Vow']));
   });
 
   it('a reward can be skipped for a little gold, and a card that was not offered is refused', () => {

@@ -1,5 +1,5 @@
 import {
-  artAtHealth, DUO_ART, duoArt, HERO_ART, HERO_DAMAGED_ART, heroArtFiles, heroFit, isLowHealth, LOW_HEALTH_FRACTION,
+  artAtHealth, crestArt, DUO_ART, duoArt, HERO_ART, HERO_DAMAGED_ART, HERO_LOOK, heroArtFiles, heroFit, isLowHealth, LOW_HEALTH_FRACTION,
 } from './heroArt';
 
 describe('hero art', () => {
@@ -51,5 +51,13 @@ describe('hero art', () => {
     expect(heroArtFiles('oathbound', 'clean')).toEqual(expect.arrayContaining(DUO_ART.oathbound.map((p) => p.art)));
     expect(heroArtFiles('oathbound', 'damaged')).toEqual(expect.arrayContaining(DUO_ART.oathbound.map((p) => p.damaged)));
     expect(heroArtFiles('rogue', 'damaged')).toEqual([HERO_DAMAGED_ART.rogue]);
+  });
+
+  it('gives each partner of a duo their own crest, the first partner by default', () => {
+    const [paladin, priestess] = DUO_ART.oathbound;
+    expect(crestArt('oathbound')).toMatchObject({art: paladin.art, crest: paladin.crest});
+    expect(crestArt('oathbound', 'priestess')).toMatchObject({art: priestess.art, crest: priestess.crest});
+    expect(crestArt('rogue')).toEqual({art: HERO_ART.rogue, crest: HERO_LOOK.rogue.crest});
+    expect(crestArt('unknown')).toEqual(crestArt('fighter'));
   });
 });
