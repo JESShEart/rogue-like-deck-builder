@@ -3,8 +3,9 @@
   position: relative;
   width: 1600px;
   height: 900px;
-  background: #1a0f08 url('./backgrounds/field.webp') no-repeat center / cover;
   overflow: hidden;
+  /* keeps the background layer (drunk-haze.css) behind everything here but inside the battlefield */
+  isolation: isolate;
 }
 
 .battle-top-bar {

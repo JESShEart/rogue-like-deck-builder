@@ -8,6 +8,7 @@ import {IEffect} from '../engine/battle/IEffect';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
 import './time-travel-overlay.css';
+import './drunk-haze.css';
 import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CardChoice from './card-choice.component';
@@ -26,6 +27,7 @@ const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile
 import {tip} from './tooltip';
 import {useModal} from './useModal';
 import {backgroundStyle} from './battleBackgrounds';
+import {drunkHaze} from './drunkHaze';
 
 /** The character an effect came from, if any. */
 const sourceOf = (effect?: IEffect): number | undefined => (effect && 'sourceId' in effect ? effect.sourceId : undefined);
@@ -142,14 +144,20 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   // without touching the save or handing out a reward.
   const showOutcome = battle.outcome && !battle.activeEffect && !history.timeTraveling;
   useBattleSounds(battle, !!showOutcome, history.timeTraveling);
+  const haze = drunkHaze(battle.characterMap[battle.hero].statuses);
 
   return (
     <div
       className='battlefield'
-      style={backgroundStyle(background)}
       // dropping an untargeted card anywhere on the battlefield plays it on the hero
       {...{[DROP_TARGET_ATTRIBUTE]: battle.hero}}
     >
+      {/* the background picture, which the hero's Drunk blurs and sways */}
+      <div
+        className={['battle-backdrop', haze].filter(Boolean).join(' ')}
+        style={backgroundStyle(background)}
+        aria-hidden='true'
+      />
       <div className='battle-top-bar'>
         <span className='battle-title'>{title}</span>
         <span className='battle-turn'>Turn {battle.turn}</span>
