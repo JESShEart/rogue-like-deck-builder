@@ -149,7 +149,7 @@ function sync(): void {
   if (current) { fadeIn(current); }
 }
 
-onAudioReady((ctx) => {
+const cancelAudioReady = onAudioReady((ctx) => {
   const bus = ctx.createGain();
   bus.gain.value = musicLevel(settings.volume);
   bus.connect(ctx.destination);
@@ -161,6 +161,28 @@ onAudioReady((ctx) => {
   upcoming.forEach((track) => player(track));
   upcoming.clear();
 });
+
+/**
+ * Stops every track for good and lets go of the audio. Vite's hot reload calls it before it
+ * replaces this module: the new copy starts its own players, and without this the old copy's
+ * <audio> elements would carry on playing underneath them, out of reach of the new one.
+ */
+export function disposeMusic(): void {
+  cancelAudioReady();
+  document.removeEventListener('visibilitychange', sync);
+  players.forEach((p) => {
+    window.clearTimeout(p.pauseTimer);
+    p.element.pause();
+    p.gain.disconnect();
+  });
+  players.clear();
+  audio?.bus.disconnect();
+  audio = undefined;
+  current = undefined;
+  upcoming.clear();
+}
+
+import.meta.hot?.dispose(disposeMusic);
 
 /** Sets the track for the current screen. It starts once the player has first pressed something. */
 export function playMusic(track: MusicTrack | undefined): void {
