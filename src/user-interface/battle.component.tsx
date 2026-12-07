@@ -222,7 +222,11 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           handlersFor={handlersFor}
           isPlayable={isPlayable}
           resolving={resolving}
-          context={{...BattleService.fightCounts(battle), statuses: battle.characterMap[battle.hero].statuses}}
+          context={{
+            ...BattleService.fightCounts(battle),
+            lead: BattleService.lead(battle),
+            statuses: battle.characterMap[battle.hero].statuses,
+          }}
         />
       </div>
       {battle.choice && !history.timeTraveling && (

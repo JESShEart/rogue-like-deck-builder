@@ -18,6 +18,8 @@ export enum EffectType {
   CHOOSE_CARD,
   /** An enemy shuffles cards into the hero's draw pile, such as the Bog Witch's curses. */
   ADD_TO_DRAW_PILE,
+  /** A duo hero's partners trade places: the one behind steps in front and leads. */
+  SWAP_LEAD,
 }
 
 /** Damage or block that grows with something in the fight, worked out when the card is played. */
@@ -42,7 +44,7 @@ export interface IFightCounts {
 }
 
 export interface IUnTargetedEffect {
-  readonly effectType: EffectType.UN_TARGETED | EffectType.DRAW_EFFECT | EffectType.FORESIGHT;
+  readonly effectType: EffectType.UN_TARGETED | EffectType.DRAW_EFFECT | EffectType.FORESIGHT | EffectType.SWAP_LEAD;
 }
 
 export interface ITargetedEffect {
@@ -66,6 +68,11 @@ export interface ITargetedAmountEffect {
   readonly repeatPer?: StatusType;
   /** On an untargeted card: hits every living enemy instead of one. */
   readonly allEnemies?: boolean;
+  /**
+   * On a card's damage: the hero who played it takes it instead, such as the Paladin's sacrifice.
+   * Mark it ignoresBlock too, as it is health given up, not a blow to stop.
+   */
+  readonly self?: boolean;
   /** On an untargeted card: hits one living enemy picked at random as it lands. */
   readonly randomTarget?: boolean;
   /** A status the hit also applies to whoever it hits, such as 1 Poison per arrow. */

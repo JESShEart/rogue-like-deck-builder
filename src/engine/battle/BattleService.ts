@@ -1,7 +1,7 @@
 import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
-import {CardType, costOf, ICard, IIdentifiedCardMap} from './ICard';
-import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
+import {CardType, costOf, ICard, IIdentifiedCardMap, playedSide} from './ICard';
+import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
 import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
 import {nextInt, shuffled} from './Random';
@@ -213,12 +213,36 @@ export class BattleService {
     // poison hurts at the start of the hero's turn, and Delayed Blasts land
     battle = StatusService.tickPoison(battle, [battle.hero]);
     battle = StatusService.detonateBlasts(battle, battle.enemyList);
+    // a duo's partners take turns in front
+    battle = BattleService.swapLead(battle);
     return {
       ...battle,
       mana,
       phase,
       turn,
     };
+  }
+
+  /** A duo hero's partners trade places: the next one in their order steps in front. A solo hero is unchanged. */
+  public static swapLead(battle: IBattle): IBattle {
+    const hero = battle.characterMap[battle.hero];
+    if (hero.characterType !== CharacterType.HERO || !hero.partners?.length) { return battle; }
+    const lead = BattleService.nextPartner(hero);
+    return {...battle, characterMap: {...battle.characterMap, [hero.id]: {...hero, lead}}};
+  }
+
+  /** The partner who leads after this one, in turn. */
+  public static nextPartner(hero: IHeroCharacter): string | undefined {
+    const partners = hero.partners ?? [];
+    if (!partners.length) { return undefined; }
+    const index = hero.lead === undefined ? -1 : partners.indexOf(hero.lead);
+    return partners[(index + 1) % partners.length];
+  }
+
+  /** The partner in front, for a duo hero. A solo hero has none. */
+  public static lead(battle: IBattle): string | undefined {
+    const hero = battle.characterMap[battle.hero];
+    return hero && hero.characterType === CharacterType.HERO ? hero.lead : undefined;
   }
 
   /**
@@ -363,7 +387,9 @@ export class BattleService {
     let struck = false;
     return groups.flatMap(([first, ...rest]): IEffect[] => {
       if (!first) { return []; }
-      if (first.effectType !== EffectType.DAMAGE_TARGET || (volley && struck)) { return [first, ...rest]; }
+      // a sacrifice is health given up, not a strike: the hero doesn't lunge for it
+      const strike = first.effectType === EffectType.DAMAGE_TARGET && !first.self;
+      if (!strike || (volley && struck)) { return [first, ...rest]; }
       struck = true;
       return [{...first, startsStrike: true}, ...rest];
     });
@@ -393,13 +419,14 @@ export class BattleService {
   }
 
   /**
-   * A card's effects as it is played: an effect repeated per status (Last Call's hit per Drunk)
-   * appears that many times, and scaling damage and block get their amount for now.
+   * A card's effects as it is played: a flip card plays the leading partner's side, an effect
+   * repeated per status (Last Call's hit per Drunk) appears that many times, and scaling damage
+   * and block get their amount for now.
    */
   private static resolveCardEffects(battle: IBattle, card: ICard): ICardEffect[] {
     const hero = battle.characterMap[battle.hero];
     const counts = BattleService.fightCounts(battle);
-    return card.effectList.flatMap((effect): ICardEffect[] => {
+    return playedSide(card, BattleService.lead(battle)).effectList.flatMap((effect): ICardEffect[] => {
       const scaled = 'scaling' in effect && effect.scaling
         ? {...effect, amount: BattleService.scaledAmount(effect.amount, effect.scaling, counts)}
         : effect;
@@ -409,14 +436,16 @@ export class BattleService {
   }
 
   /**
-   * Fills in targets. Block always goes to the hero who played the card. Effects
+   * Fills in targets. Block, heals and sacrifices always go to the hero who played the card. Effects
    * marked for all enemies hit every living enemy. Other effects of a targeted
    * card hit the chosen target; on an untargeted card they apply to the hero.
    */
   private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[][] {
     const heroId = battle.hero;
     return BattleService.resolveCardEffects(battle, card).map((effect): IEffect[] => {
-      if (effect.effectType === EffectType.BLOCK_TARGET) {
+      const onHero = effect.effectType === EffectType.BLOCK_TARGET || effect.effectType === EffectType.HEAL_TARGET
+        || (effect.effectType === EffectType.DAMAGE_TARGET && !!effect.self);
+      if (onHero) {
         return [{...effect, sourceId: heroId, targetId: heroId}];
       }
       if ('randomTarget' in effect && effect.randomTarget) {

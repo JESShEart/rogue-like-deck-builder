@@ -3,6 +3,7 @@ import {IRun, IShop} from '../engine/run/IRun';
 import {fitStyle, NO_FIT} from './artFit';
 import './character.component.css';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
+import HeroImage from './hero-image.component';
 import './shop-stage.component.css';
 import {broke, IShopkeeper, IShopTally, IStandSpot, keeperLine, KeeperMoment, lineMs, shopMoment, shopTally} from './shopkeepers';
 
@@ -83,7 +84,7 @@ export default function ShopStage({run, shop, keeper}: IProps) {
       <figure className='character-hero shop-figure shop-hero' style={{...fitStyle(heroFit(art)), ...standAt(keeper.heroSpot)}}>
         <div className='portrait'>
           <span className='ground-shadow' aria-hidden='true'/>
-          <img src={art} alt={run.heroName} draggable={false}/>
+          <HeroImage art={art} alt={run.heroName}/>
         </div>
       </figure>
       <figure className='character-hero shop-figure shop-keeper' style={{...keeperFit, ...standAt(keeper.keeperSpot)}}>

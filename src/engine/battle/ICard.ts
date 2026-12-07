@@ -46,10 +46,28 @@ interface ICardKeywords {
 /** How hard a card is to come by. Common cards leave it out. */
 export type Rarity = 'rare';
 
+/** The other side of a duo's flip card: what it does while the other partner leads. */
+export interface ICardSide {
+  /** The partner whose side this is. */
+  readonly partner: string;
+  readonly effectList: ICardEffect[];
+  readonly flavor?: string;
+}
+
 /** What every card can carry besides its rules: who it belongs to and how it looks. */
 interface ICardLook {
   /** The hero id (such as 'rogue') whose class card this is. Neutral cards leave it out. */
   readonly heroClass?: string;
+  /**
+   * For a duo's class card: the partner (such as 'paladin') whose card it is. On a flip card, the
+   * partner whose side the card's own effects are.
+   */
+  readonly partner?: string;
+  /**
+   * A duo's flip card: what it does instead while the other partner leads. It keeps its name, cost
+   * and how it is aimed; only its effects change.
+   */
+  readonly flip?: ICardSide;
   /** Rare cards are stronger, come from elite fights, and get a gold frame. */
   readonly rarity?: Rarity;
   /** The first effect's tooltip in the card's own words, such as "Loose an arrow for 6 damage." */
@@ -89,4 +107,13 @@ export const CHILL_COST = 1;
 /** What a card costs to play right now: more while it is chilled. */
 export function costOf(card: ICard | IdentifiedCard): number {
   return card.cost + ('chilled' in card && card.chilled ? CHILL_COST : 0);
+}
+
+/**
+ * The card as it plays with this partner in front: a flip card shows and plays the leading
+ * partner's side. Any other card, or no lead (a solo hero, or outside a fight), is unchanged.
+ */
+export function playedSide<T extends ICard>(card: T, lead?: string): T {
+  if (!card.flip || !lead || card.flip.partner !== lead) { return card; }
+  return {...card, effectList: card.flip.effectList, flavor: card.flip.flavor, partner: card.flip.partner};
 }

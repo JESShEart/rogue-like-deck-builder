@@ -7,7 +7,8 @@ export type CharacterMotion =
   | 'lunge-left' // an enemy attacking the hero
   | 'hit' // took direct damage: a shake
   | 'blocked' // a hit that block fully absorbed: a shield flash, no shake
-  | 'poison'; // damage over time: a tint pulse, no shake
+  | 'poison' // damage over time: a tint pulse, no shake
+  | 'sacrifice'; // health a hero gives up to play a card: a crimson pulse and a small bow, no shake
 
 /**
  * The motion for this character during the active effect, if any. Acting on
@@ -24,6 +25,7 @@ export function characterMotion(
     return character.characterType === CharacterType.ENEMY ? 'lunge-left' : 'lunge-right';
   }
   if (effect.targetId !== character.id || effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
+  if (effect.self) { return 'sacrifice'; }
   if (effect.ignoresBlock) { return 'poison'; }
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }
   if ((effect.blocked ?? 0) > 0) { return 'blocked'; }

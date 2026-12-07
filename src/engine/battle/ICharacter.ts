@@ -26,6 +26,13 @@ export interface IHeroCharacter {
   /** Absorbs damage before health. Missing means 0. */
   readonly block?: number;
   readonly statuses?: IStatusMap;
+  /**
+   * A duo hero: the two partners who share this health and take turns in front, in the order
+   * they lead. A solo hero leaves it out.
+   */
+  readonly partners?: readonly string[];
+  /** A duo hero: the partner in front right now. Their side of each flip card is the one played. */
+  readonly lead?: string;
 }
 
 export interface IEnemyCharacter {

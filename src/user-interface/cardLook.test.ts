@@ -2,7 +2,7 @@ import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
-  ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse,
+  ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse, judgment, tradePlaces,
 } from '../engine/data/Cards';
 import {
   amountText, cardClass, cardKeywords, cardTheme, CURSE, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
@@ -163,5 +163,23 @@ describe('the Brawler\'s cards', () => {
     expect(effectLines(lastCall, fight({[StatusType.DRUNK]: 4}))[0]).toMatchObject({amount: 7, label: 'damage', times: 4});
     expect(effectLines(lastCall, fight())[0].times).toBe(0);
     expect(hitsRandomEnemies(lastCall)).toBe(true);
+  });
+});
+
+describe('the Oathbound\'s cards', () => {
+  it('shows the leading partner\'s side of a flip card, the Paladin\'s outside a fight', () => {
+    const counts = {block: 0, cardsPlayed: 0, enemies: 1};
+    const read = (lead?: string) => effectLines(judgment, lead ? {...counts, lead} : undefined)
+      .map((line) => `${line.amount} ${line.label}`);
+    expect(read()).toEqual(['10 damage', '2 lose HP']);
+    expect(read('paladin')).toEqual(['10 damage', '2 lose HP']);
+    expect(read('priestess')).toEqual(['5 damage', '2 heal']);
+  });
+
+  it('reads a sacrifice as health given up, and Trade Places as a swap', () => {
+    const [, sacrifice] = effectLines(judgment);
+    expect(sacrifice).toMatchObject({icon: 'sacrifice', sentence: 'Lose 2 health.'});
+    expect(effectLines(tradePlaces)[0]).toMatchObject({icon: 'swap', label: 'Trade places'});
+    expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound');
   });
 });

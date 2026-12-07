@@ -12,6 +12,7 @@ import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
 import {artAtHealth, heroArt} from './heroArt';
+import HeroImage from './hero-image.component';
 import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {useMusic} from './music';
@@ -60,7 +61,7 @@ function useRestHeal(run: IRun): number | undefined {
 function MapHero({run}: {run: IRun}) {
   return (
     <figure className='run-map-hero'>
-      <img src={artAtHealth(heroArt(run.heroId), run.health, run.maxHealth)} alt={run.heroName} draggable={false}/>
+      <HeroImage art={artAtHealth(heroArt(run.heroId), run.health, run.maxHealth)} alt={run.heroName}/>
     </figure>
   );
 }

@@ -116,6 +116,17 @@ describe('RunService', () => {
     expect(battle.phase).toBe(Phase.UPKEEP);
   });
 
+  it('starts a duo\'s fight with their first partner in front, and a solo hero with no lead', () => {
+    const fight = (hero: IHero) => {
+      const run = huntingRun(1, hero);
+      return RunService.createBattle(RunService.chooseNode(run, run.map!.floors[0][0].id)).battle;
+    };
+    const duo = fight(findHero('oathbound')!);
+    expect(duo.characterMap[duo.hero]).toMatchObject({lead: 'paladin', partners: ['paladin', 'priestess']});
+    const solo = fight(fighter);
+    expect(solo.characterMap[solo.hero]).not.toHaveProperty('lead');
+  });
+
   const atRest = (health: number) => {
     const run = huntingRun(1);
     const rest = firstOfType(run, NodeType.REST);
@@ -228,13 +239,14 @@ describe('RunService', () => {
   });
 
   it('gives each hero their own starting deck and health', () => {
-    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 70, 75]);
+    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 70, 75, 80]);
     const names = (heroId: string) => new Set(huntingRun(1, findHero(heroId)!).deck.map((card) => card.name));
     expect(names('fighter')).toEqual(new Set(['Strike', 'Defend', 'Sunder', 'Shield Slam']));
     expect(names('rogue')).toEqual(new Set(['Shoot', 'Evade', 'Twin Shot', 'Poison Arrow']));
     expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
     expect(names('trickster')).toEqual(new Set(['Wand Flick', 'Sidestep', 'Bag of Tricks', 'Befuddle']));
     expect(names('brawler')).toEqual(new Set(['Punch', 'Duck', 'Ale', 'Brawl']));
+    expect(names('oathbound')).toEqual(new Set(['Oath Strike', 'Blessed Ward', 'Judgment', 'Guardian\'s Vow']));
   });
 
   it('a reward can be skipped for a little gold, and a card that was not offered is refused', () => {

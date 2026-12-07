@@ -21,7 +21,7 @@ import tavern from './backgrounds/tavern.webp';
 import {nodeArt} from './battleBackgrounds';
 import {enemyArt} from './enemyArt';
 import {BOUNTY_ART, COIN_ART, PURSE_ART} from './goldArt';
-import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
+import {heroArtFiles, HERO_ART} from './heroArt';
 import {MusicTrack, preloadMusic} from './music';
 import {preloadImages} from './preload';
 import {shopkeeper} from './shopkeepers';
@@ -29,7 +29,8 @@ import bountiesSign from './signs/bounties.webp';
 
 /** Pictures for the screens between the title and a bounty's map. */
 export const MENU_ART: readonly string[] = [
-  ...Object.values(HERO_ART), tavern, bountyBoard, bountiesSign, COIN_ART, PURSE_ART, mapParchment,
+  ...Object.keys(HERO_ART).flatMap((heroId) => heroArtFiles(heroId, 'clean')),
+  tavern, bountyBoard, bountiesSign, COIN_ART, PURSE_ART, mapParchment,
 ];
 
 /** Music for the screens after the menus: the map's. */
@@ -50,7 +51,7 @@ export function bountyArt(map: IRunMap, bounty: IBounty, heroId: string): string
     .flatMap((encounter) => encounter.enemies).flatMap(withSummons)
     .map((enemy) => enemyArt(enemy.name));
   const keepers = nodes.map((node) => shopkeeper(node.background)?.art);
-  const art = [...places, ...keepers, ...enemies, HERO_DAMAGED_ART[heroId], BOUNTY_ART].filter((url): url is string => !!url);
+  const art = [...places, ...keepers, ...enemies, ...heroArtFiles(heroId, 'damaged'), BOUNTY_ART].filter((url): url is string => !!url);
   return [...new Set(art)];
 }
 

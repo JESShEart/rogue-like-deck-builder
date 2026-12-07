@@ -1,9 +1,9 @@
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, NEUTRAL_CARDS} from './Cards';
 import {findHero, heroClassPool, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
 
-it('has the fighter, rogue, sorceress, trickster and brawler', () => {
-  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster', 'brawler']);
-  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel', 'Barley']);
+it('has the fighter, rogue, sorceress, trickster, brawler and oathbound', () => {
+  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster', 'brawler', 'oathbound']);
+  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel', 'Barley', 'Osric & Elara']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });

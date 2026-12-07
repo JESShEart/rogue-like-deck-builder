@@ -3,6 +3,7 @@ import {HEROES, IHero, randomDefaultName} from '../engine/data/Heroes';
 import {cleanHeroName, HERO_NAME_MAX_LENGTH} from '../engine/run/RunService';
 import DeckViewer from './deck-viewer.component';
 import {HERO_ART} from './heroArt';
+import HeroImage from './hero-image.component';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './new-game.component.css';
@@ -46,7 +47,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
                     chooseHero(h);
                   }}
                 >
-                  <img src={HERO_ART[h.id]} alt=''/>
+                  <span className='new-game-hero-art'><HeroImage art={HERO_ART[h.id]} alt=''/></span>
                   <span className='new-game-hero-text'>
                     <strong>{h.title}</strong>
                     <span>{h.description}</span>

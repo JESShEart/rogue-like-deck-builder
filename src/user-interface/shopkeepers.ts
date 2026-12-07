@@ -63,6 +63,10 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
         'No ale here, friend. Only tea and patience.',
         'Mind your fists. The relics are very old.',
       ],
+      oathbound: [
+        'Two oaths, one road. The shrine welcomes you both.',
+        'A paladin and a priestess. Kneel, if you like.',
+      ],
     },
     lines: {
       greet: [
@@ -117,6 +121,10 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
         'Ale breath! My kind of visitor.',
         'No brawling! Fine. A little brawling.',
       ],
+      oathbound: [
+        'Two of you! Twice the coin? Please?',
+        'Holy folk! Don\'t bless the jars. They fizz.',
+      ],
     },
     lines: {
       greet: [
@@ -167,6 +175,10 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
       brawler: [
         'A dwarf. Good. You won\'t mind the cold.',
         'The ale\'s frozen solid. Don\'t ask.',
+      ],
+      oathbound: [
+        'Two of you. Good. Keep each other warm.',
+        'Pray quietly up here. Avalanches listen.',
       ],
     },
     lines: {

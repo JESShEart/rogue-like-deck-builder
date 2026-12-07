@@ -12,6 +12,7 @@ import Icon from './icon.component';
 import {enemyArt, enemyFit, enemyFlies, enemyIsLarge, enemyIsSmall} from './enemyArt';
 import {fitStyle} from './artFit';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
+import HeroImage from './hero-image.component';
 import {useArtFade} from './artFade';
 import {useImageReady} from './preload';
 import './art-fade.css';
@@ -208,23 +209,47 @@ export default function CharacterComponent(
           aria-hidden='true'
         />
         {/* a new key restarts the animation for each effect */}
-        <img
-          key={motion ? `${effectKey}-${motion}` : 'still'}
-          className={[motion && `motion-${motion}`, !artReady && 'art-pending'].filter(Boolean).join(' ') || undefined}
-          src={src}
-          alt={character.name}
-          draggable={false}
-        />
+        {isEnemy
+          ? (
+            <img
+              key={motion ? `${effectKey}-${motion}` : 'still'}
+              className={[motion && `motion-${motion}`, !artReady && 'art-pending'].filter(Boolean).join(' ') || undefined}
+              src={src}
+              alt={character.name}
+              draggable={false}
+            />
+          )
+          : (
+            <HeroImage
+              key={motion ? `${effectKey}-${motion}` : 'still'}
+              className={[motion && `motion-${motion}`, !artReady && 'art-pending'].filter(Boolean).join(' ') || undefined}
+              art={src}
+              alt={character.name}
+              lead={character.lead}
+            />
+          )}
         {fade && (
           // the art shown before, fading out over the new one; it moves with the same motion
           <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
-            <img
-              key={motion ? `${effectKey}-${motion}` : 'still'}
-              className={motion ? `motion-${motion}` : undefined}
-              src={fade.from}
-              alt=''
-              draggable={false}
-            />
+            {isEnemy
+              ? (
+                <img
+                  key={motion ? `${effectKey}-${motion}` : 'still'}
+                  className={motion ? `motion-${motion}` : undefined}
+                  src={fade.from}
+                  alt=''
+                  draggable={false}
+                />
+              )
+              : (
+                <HeroImage
+                  key={motion ? `${effectKey}-${motion}` : 'still'}
+                  className={motion ? `motion-${motion}` : undefined}
+                  art={fade.from}
+                  alt=''
+                  lead={character.lead}
+                />
+              )}
           </span>
         )}
         {renderEffect(character, effect)}
