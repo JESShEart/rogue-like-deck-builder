@@ -1,4 +1,4 @@
-import {blessedWard, holyFire, judgment, oathStrike, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
+import {blessedAegis, holyFire, judgment, oathStrike, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
 import BattleBuilder from './BattleBuilder';
 import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
@@ -88,9 +88,9 @@ describe('Oathbound', () => {
   });
 
   it('takes a sacrifice through block, as health given up', () => {
-    const battle = withHand('paladin', blessedWard, judgment);
+    const battle = withHand('paladin', blessedAegis, judgment);
     const [a] = battle.enemyList;
-    const after = play(play(battle, 'Blessed Ward'), 'Judgment', a);
+    const after = play(play(battle, 'Blessed Aegis'), 'Judgment', a);
     expect(health(battle) - health(after)).toBe(2);
     expect(after.characterMap[after.hero].block).toBe(5);
   });

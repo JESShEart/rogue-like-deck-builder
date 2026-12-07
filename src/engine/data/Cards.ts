@@ -476,13 +476,13 @@ export const oathStrike: ICard = {
   name: 'Oath Strike',
 };
 
-export const blessedWard: ICard = {
+export const blessedAegis: ICard = {
   ...priestess,
   cardType: CardType.UN_TARGETED,
   cost: 1,
   effectList: [block(5)],
-  flavor: 'Raise a ward of holy light. Gain 5 block.',
-  name: 'Blessed Ward',
+  flavor: 'Raise an aegis of holy light. Gain 5 block.',
+  name: 'Blessed Aegis',
 };
 
 /** The duo's signature: the Paladin's side hits hard and costs him; the Priestess's is softer and heals. */
@@ -654,7 +654,7 @@ export const ROGUE_DECK = basics(shoot, evade, twinShot, poisonArrow);
 export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
 export const TRICKSTER_DECK = basics(wandFlick, sidestep, bagOfTricks, befuddle);
 export const BRAWLER_DECK = basics(punch, duck, ale, brawl);
-export const OATHBOUND_DECK = basics(oathStrike, blessedWard, judgment, guardiansVow);
+export const OATHBOUND_DECK = basics(oathStrike, blessedAegis, judgment, guardiansVow);
 
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];

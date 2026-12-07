@@ -9,7 +9,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -121,6 +121,17 @@ const MIGRATIONS: {[from: number]: Migration} = {
   // version 9 adds shops. Older saves have none in their stock or on their maps, so only the version changes:
   // a map from before shops plays out without one, and the next bounty's map has its shop
   8: (save) => ({...save, version: 9}),
+  // version 10 renames the Oathbound's Blessed Ward to Blessed Aegis, so "Ward" is only the Sorceress's card
+  9: (save) => {
+    const run = save.run;
+    if (!isObject(run)) { return save; }
+    const renamed = (name: unknown) => (name === 'Blessed Ward' ? 'Blessed Aegis' : name);
+    const names = (list: unknown) => (Array.isArray(list) ? list.map(renamed) : list);
+    const shop = isObject(run.shop) && Array.isArray(run.shop.offers)
+      ? {...run.shop, offers: run.shop.offers.map((offer) => (isObject(offer) ? {...offer, card: renamed(offer.card)} : offer))}
+      : run.shop;
+    return {...save, run: {...run, deck: names(run.deck), rewardChoices: names(run.rewardChoices), shop}, version: 10};
+  },
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
