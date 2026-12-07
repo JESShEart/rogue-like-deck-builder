@@ -58,8 +58,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   // tall and slender: less growth keeps her face below her name and statuses (her antlers and staff may rise behind them),
   // and her gown pools on the ground around her bare feet
   'bog-witch': {scale: 1.15, shadowX: -20, shadowY: 20, shadowWidth: 1.2},
-  // floats on the wisp of its tail, a little above the ground
-  'ice-wraith': {scale: 1.1, lift: 40, shadowX: 60},
+  // floats on the wisp of its tail just above the ground: tall art, so it sits lower than a usual flier to keep its hood clear of its name
+  'ice-wraith': {scale: 1.1, lift: -80, shadowX: 60},
   // a giant: as big as the boss's art allows with his crown clear of his name
   'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
 };
