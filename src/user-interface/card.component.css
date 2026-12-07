@@ -257,7 +257,7 @@
   cursor: pointer;
 }
 
-/* a rule for where the card goes once it leaves the hand, such as Ethereal, under its effects */
+/* a rule under the card's effects, such as Ethereal or Unique */
 .card-keyword {
   display: flex;
   align-items: center;

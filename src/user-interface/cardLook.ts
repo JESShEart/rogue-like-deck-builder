@@ -162,7 +162,7 @@ function onHitLine(status: StatusType, amount: number): IEffectLine {
   };
 }
 
-/** A rule for where a card goes once it leaves the hand, shown under its effects. */
+/** A rule shown under a card's effects, such as where it goes once it leaves the hand. */
 export interface IKeyword {
   readonly icon: IconName;
   readonly label: string;
@@ -181,10 +181,22 @@ export const EXHAUST: IKeyword = {
   label: 'Exhaust',
 };
 
+export const UNIQUE: IKeyword = {
+  help: 'Only one per deck: rewards don\'t offer it while it is in your deck. Remove it and it can be offered again.',
+  icon: 'unique',
+  label: 'Unique',
+};
+
 /** The card's keywords. Ethereal already means it is used up when played, so it never shows Exhaust too. */
 export function cardKeywords(card: ICard): IKeyword[] {
-  if (card.ethereal) { return [ETHEREAL]; }
-  return card.exhaust ? [EXHAUST] : [];
+  const keywords: IKeyword[] = [];
+  if (card.ethereal) {
+    keywords.push(ETHEREAL);
+  } else if (card.exhaust) {
+    keywords.push(EXHAUST);
+  }
+  if (card.unique) { keywords.push(UNIQUE); }
+  return keywords;
 }
 
 /** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */

@@ -8,7 +8,7 @@ import {CardType, ICard} from '../battle/ICard';
 import {CharacterType, IdentifiedEnemy} from '../battle/ICharacter';
 import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
-import {FIGHTER_DECK as STARTER_DECK} from '../data/Cards';
+import {FIGHTER_DECK as STARTER_DECK, foresight, SORCERESS_DECK} from '../data/Cards';
 import {fighter, heroRewardPool} from '../data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
@@ -205,14 +205,14 @@ describe('RunService', () => {
   it('always offers a class card, and an elite fight a rare card too', () => {
     HEROES.forEach((hero) => {
       for (let seed = 1; seed < 40; seed++) {
-        const [normal] = RunService.rewardCards(hero, false, seed);
+        const [normal] = RunService.rewardCards(hero, [], false, seed);
         expect(normal).toHaveLength(3);
         expect(new Set(normal).size).toBe(3);
         expect(normal.some((card) => card.heroClass === hero.id && card.rarity !== 'rare')).toBe(true);
         expect(normal.every((card) => !card.heroClass || card.heroClass === hero.id)).toBe(true);
         expect(normal.some((card) => card.rarity === 'rare')).toBe(false);
 
-        const [elite] = RunService.rewardCards(hero, true, seed);
+        const [elite] = RunService.rewardCards(hero, [], true, seed);
         expect(elite).toHaveLength(3);
         expect(new Set(elite).size).toBe(3);
         expect(elite.filter((card) => card.rarity === 'rare')).toHaveLength(1);
@@ -435,8 +435,26 @@ describe('hero names', () => {
 
   it('offers Bag of Tricks less often than the Trickster\'s other class cards', () => {
     const trickster = findHero('trickster')!;
-    const offered = (name: string) => Array.from({length: 2000}, (_, seed) => RunService.rewardCards(trickster, false, seed + 1)[0])
+    const offered = (name: string) => Array.from({length: 2000}, (_, seed) => RunService.rewardCards(trickster, [], false, seed + 1)[0])
       .filter((cards) => cards.some((card) => card.name === name)).length;
     expect(offered('Bag of Tricks')).toBeLessThan(offered('Befuddle') * 0.6);
+  });
+
+  it('never offers a Unique card the deck already has, but offers it again once removed', () => {
+    const sorceress = findHero('sorceress')!;
+    const seeds = Array.from({length: 300}, (_, seed) => seed + 1);
+    const offersForesight = (deck: readonly ICard[], elite: boolean) =>
+      seeds.some((seed) => RunService.rewardCards(sorceress, deck, elite, seed)[0].includes(foresight));
+    expect(offersForesight(SORCERESS_DECK, false)).toBe(false);
+    expect(offersForesight(SORCERESS_DECK, true)).toBe(false);
+    const removed = SORCERESS_DECK.filter((card) => card !== foresight);
+    expect(offersForesight(removed, false)).toBe(true);
+
+    // a bounty payout leaves it out too
+    const uniqueRare: ICard = {...foresight, name: 'One of a Kind', rarity: 'rare'};
+    const hero = {...sorceress, rareCards: [uniqueRare]};
+    const paysOut = (deck: readonly ICard[]) => seeds.some((seed) => RunService.rareCards(hero, deck, seed)[0].includes(uniqueRare));
+    expect(paysOut([uniqueRare])).toBe(false);
+    expect(paysOut([])).toBe(true);
   });
 });

@@ -22,7 +22,7 @@ export interface IUnTargetedCard {
   readonly effectList: ICardEffect[];
 }
 
-/** Rules for where a card goes once it leaves the hand. Most cards leave them out and go to the discard pile. */
+/** Rules a card shows as keywords under its effects. Most cards have none. */
 interface ICardKeywords {
   /** Used up when played: gone for the rest of the fight instead of going to the discard pile. */
   readonly exhaust?: boolean;
@@ -31,6 +31,11 @@ interface ICardKeywords {
    * Ethereal cards are made during a fight (Bag of Tricks) and never join the deck.
    */
   readonly ethereal?: boolean;
+  /**
+   * One copy per deck: card rewards don't offer it while a copy is in the deck.
+   * Once it is removed, rewards can offer it again.
+   */
+  readonly unique?: boolean;
 }
 
 /** How hard a card is to come by. Common cards leave it out. */
