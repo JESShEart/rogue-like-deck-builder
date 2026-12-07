@@ -243,7 +243,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     const heal = RunService.restHealAmount(run);
     const canRemove = RunService.canRemoveCard(run);
     return (
-      <div className='run run-panel run-backdrop run-rest-screen'>
+      <div className='run run-panel run-backdrop run-rest-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
         {status}
         <h2>A quiet campfire. Choose one.</h2>
         <div className='rest-choices'>

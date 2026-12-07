@@ -25,7 +25,7 @@ export const BOUNTIES: IBounty[] = [
   {
     id: 'overlord-1',
     places: {
-      boss: 'dark-throne', elite: 'war-camp', shop: 'roadside-shrine',
+      boss: 'dark-throne', elite: 'war-camp', shop: 'roadside-shrine', rest: 'overlord-camp',
       fights: ['scorched-village', 'fortress-gate', 'dungeon', 'volcano'],
     },
     boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100,
@@ -33,7 +33,7 @@ export const BOUNTIES: IBounty[] = [
   {
     id: 'bog-witch',
     places: {
-      boss: 'witch-den', elite: 'troll-bridge', shop: 'hermits-hut',
+      boss: 'witch-den', elite: 'troll-bridge', shop: 'hermits-hut', rest: 'bog-camp',
       fights: ['swamp', 'graveyard', 'fen-meadow', 'mire-cave', 'drowned-village', 'witch-grove'],
     },
     boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125,
@@ -41,7 +41,7 @@ export const BOUNTIES: IBounty[] = [
   {
     id: 'frost-giant',
     places: {
-      boss: 'frozen-throne', elite: 'frozen-yard', shop: 'hunters-lodge',
+      boss: 'frozen-throne', elite: 'frozen-yard', shop: 'hunters-lodge', rest: 'frost-camp',
       fights: ['frozen-cathedral', 'snowfield', 'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village'],
     },
     boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150,

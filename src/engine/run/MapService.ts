@@ -83,7 +83,7 @@ function placeShop(sizes: readonly number[], mapSeed: number): {floor: number; c
 }
 
 /**
- * Gives every fight and the shop on the map a background from its pool, in the places given. Each pool
+ * Gives every fight, the shop and every camp on the map a background from its pool, in the places given. Each pool
  * deals from its own shuffled deck and reshuffles when it runs out, so a run sees them all
  * before any repeats. Elites without an arena of their own share the bounty's places with its
  * later battles, so a map spreads its fights over every place. Nodes that already have one keep it.

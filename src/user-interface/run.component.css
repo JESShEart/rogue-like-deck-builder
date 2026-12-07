@@ -123,11 +123,20 @@
   color: #cfd8dc;
 }
 
+/* the camp shows clearly, with its campfire in the middle, and the choices sit below the fire */
+.run-backdrop.run-rest-screen {
+  --backdrop-blur: 1px;
+  --backdrop-dim: 0.8;
+  display: flex;
+  flex-direction: column;
+}
+
 .rest-choices {
   display: flex;
   justify-content: center;
   gap: 80px;
-  margin-top: 140px;
+  margin-top: auto;
+  margin-bottom: 24px;
 }
 
 .rest-choice {
