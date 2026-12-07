@@ -340,34 +340,7 @@
   user-select: none;
 }
 
-/*
- * A heal on the map, such as from resting: a green number rises over the hero,
- * like the ones in battle, while a soft green glow washes over them and the HP
- * readout flashes green.
- */
-.run-map-hero img.run-map-hero-healed {
-  animation: map-hero-heal-glow 1.4s ease-out;
-}
-
-@keyframes map-hero-heal-glow {
-  0% { filter: drop-shadow(6px 10px 12px rgba(0, 0, 0, 0.6)); }
-  25% { filter: drop-shadow(0 0 18px rgba(105, 240, 174, 0.95)) brightness(1.15); }
-  100% { filter: drop-shadow(6px 10px 12px rgba(0, 0, 0, 0.6)); }
-}
-
-.map-heal-pop.effect-amount {
-  animation: map-heal-rise 1.6s ease-out forwards;
-  pointer-events: none;
-}
-
-@keyframes map-heal-rise {
-  0% { bottom: 40%; opacity: 0; transform: scale(0.7); }
-  15% { opacity: 1; transform: scale(1.1); }
-  30% { transform: scale(1); }
-  75% { opacity: 1; }
-  100% { bottom: 62%; opacity: 0; }
-}
-
+/* a rest's heal flashes the HP readout green while it plays on the hero at the camp */
 .run-hp-healed {
   animation: run-hp-heal 1.4s ease-out;
 }
@@ -375,19 +348,6 @@
 @keyframes run-hp-heal {
   0%, 100% { color: inherit; text-shadow: none; }
   25% { color: #69f0ae; text-shadow: 0 0 10px rgba(105, 240, 174, 0.8); }
-}
-
-/* no movement for reduced motion: the number fades in and out where it stands */
-@media (prefers-reduced-motion: reduce) {
-  .map-heal-pop.effect-amount {
-    animation-name: map-heal-fade;
-    bottom: 50%;
-  }
-
-  @keyframes map-heal-fade {
-    0%, 100% { opacity: 0; }
-    15%, 75% { opacity: 1; }
-  }
 }
 
 /* the reward screen's header lines get room to breathe: what the fight paid, then the choice */

@@ -11,7 +11,7 @@ import sorceressDamaged from './hero-sorceress-damaged.webp';
 import tricksterDamaged from './hero-trickster-damaged.webp';
 import brawlerDamaged from './hero-brawler-damaged.webp';
 
-/** Full-body art for each hero id, used on hero select, the map and in battle. */
+/** Full-body art for each hero id, used on hero select, the map, the camp and in battle. */
 export const HERO_ART: {[heroId: string]: string} = {
   fighter,
   rogue,
@@ -22,7 +22,7 @@ export const HERO_ART: {[heroId: string]: string} = {
 
 /**
  * Each hero's most beaten-up look, drawn to line up with their usual art (same size and
- * framing), shown in battle and on the map once their health is low.
+ * framing), shown in battle, on the map and at the camp once their health is low.
  */
 export const HERO_DAMAGED_ART: {[heroId: string]: string} = {
   fighter: fighterDamaged,
