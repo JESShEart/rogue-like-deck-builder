@@ -22,6 +22,7 @@ import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
 import {RunAction, runReducer} from './runReducer';
+import {usePreloadBounty} from './runAssets';
 import Shop from './shop.component';
 
 interface IProps {
@@ -96,6 +97,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
   useMusic(run.screen === RunScreen.BATTLE ? RunService.battleMusic(run) : 'map');
   const restHeal = useRestHeal(run);
+  usePreloadBounty(run);
   const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healed={restHeal}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,

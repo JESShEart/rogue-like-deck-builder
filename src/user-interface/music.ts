@@ -97,6 +97,8 @@ let wanted: MusicTrack | undefined;
 let audio: {readonly ctx: AudioContext, readonly bus: GainNode} | undefined;
 const players = new Map<MusicTrack, IPlayer>();
 let current: IPlayer | undefined;
+/** Tracks asked for ahead of time, before there was audio to load them into. */
+const upcoming = new Set<MusicTrack>();
 
 function player(track: MusicTrack): IPlayer | undefined {
   if (!audio) { return undefined; }
@@ -155,12 +157,26 @@ onAudioReady((ctx) => {
   // let the music rest while the game is in a background tab
   document.addEventListener('visibilitychange', sync);
   sync();
+  // after the track that is wanted now, so it loads first
+  upcoming.forEach((track) => player(track));
+  upcoming.clear();
 });
 
 /** Sets the track for the current screen. It starts once the player has first pressed something. */
 export function playMusic(track: MusicTrack | undefined): void {
   wanted = track;
   sync();
+}
+
+/**
+ * Starts loading tracks the player is likely to hear soon, such as a bounty's battle music
+ * once it is picked, so each is ready to fade in when its screen comes. Each track gets its
+ * silent player now (see player), whose <audio> element buffers ahead.
+ */
+export function preloadMusic(tracks: Iterable<MusicTrack>): void {
+  for (const track of tracks) {
+    if (audio) { player(track); } else { upcoming.add(track); }
+  }
 }
 
 /** Plays a track while the calling component is on screen. */

@@ -13,6 +13,7 @@ import {enemyArt, enemyFit, enemyFlies, enemyIsLarge, enemyIsSmall} from './enem
 import {fitStyle} from './artFit';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
 import {useArtFade} from './artFade';
+import {useImageReady} from './preload';
 import './art-fade.css';
 import {intentParts} from './intentParts';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
@@ -157,6 +158,7 @@ export default function CharacterComponent(
   // a hero at low health shows their damaged art
   const src = isEnemy ? enemyArt(character.name) : artAtHealth(art ?? heroArt(undefined), character.health, character.maxHealth);
   const fade = useArtFade(src);
+  const artReady = useImageReady(src);
   return (
     <div
       className={classes.join(' ')}
@@ -208,7 +210,7 @@ export default function CharacterComponent(
         {/* a new key restarts the animation for each effect */}
         <img
           key={motion ? `${effectKey}-${motion}` : 'still'}
-          className={motion ? `motion-${motion}` : undefined}
+          className={[motion && `motion-${motion}`, !artReady && 'art-pending'].filter(Boolean).join(' ') || undefined}
           src={src}
           alt={character.name}
           draggable={false}
