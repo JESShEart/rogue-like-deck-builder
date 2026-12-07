@@ -1,7 +1,7 @@
 import {huntingRun} from '../run/testRuns';
-import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, strike} from '../data/Cards';
+import {ALL_CARDS, blessedAegis, FIGHTER_CARDS as REWARD_POOL, smite, strike} from '../data/Cards';
 import {BOUNTIES} from '../data/Bounties';
-import {HEROES} from '../data/Heroes';
+import {findHero, HEROES} from '../data/Heroes';
 import {IMapNode, NodeType, RunScreen} from '../run/IRun';
 import RunService from '../run/RunService';
 import {fromSave, SAVE_VERSION, summarize, toSave} from './SaveFormat';
@@ -49,6 +49,23 @@ describe('save format', () => {
     const loaded = roundTrip({...toSave(old, 0), version: 8})!.run;
     expect(loaded).toEqual(old);
     expect(loaded.shop).toBeUndefined();
+  });
+
+  it('finds Blessed Aegis where a version 9 save has Blessed Ward, in the deck, the rewards and the shop', () => {
+    const run = {...huntingRun(3, findHero('oathbound')!), rewardChoices: [blessedAegis, smite], screen: RunScreen.REWARD};
+    const save = toSave(run, 0);
+    const oldName = (name: string) => (name === 'Blessed Aegis' ? 'Blessed Ward' : name);
+    const shop = {offers: [{card: 'Blessed Ward', price: 50, sold: false}], removalSold: false};
+    const v9 = {
+      ...save,
+      run: {...save.run, deck: save.run.deck.map(oldName), rewardChoices: save.run.rewardChoices!.map(oldName), shop},
+      version: 9,
+    };
+    expect(v9.run.deck).toContain('Blessed Ward');
+    const loaded = roundTrip(v9)!.run;
+    expect(loaded.deck).toEqual(run.deck);
+    expect(loaded.rewardChoices).toEqual([blessedAegis, smite]);
+    expect(loaded.shop!.offers[0].card).toBe(blessedAegis);
   });
 
   it('stores cards by name and the version number', () => {
