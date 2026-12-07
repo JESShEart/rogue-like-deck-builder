@@ -65,6 +65,8 @@ export interface IStatusEffect {
   readonly sourceId?: number;
   /** On an untargeted card: applies to every living enemy instead of one. */
   readonly allEnemies?: boolean;
+  /** Filled in once it resolves: the target had vanished, so the status didn't land. */
+  readonly resisted?: boolean;
 }
 
 /**

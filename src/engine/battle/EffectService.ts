@@ -98,7 +98,7 @@ export default class EffectService {
       return battle;
     }
 
-    const vanished = StatusService.amount(target, StatusType.VANISH) > 0;
+    const vanished = EffectService.isVanished(target);
     const hit = effect.ignoresBlock ? effect.amount : StatusService.attackDamage(effect.amount, source, target);
     const amount = vanished ? 0 : hit;
     const currentBlock = target.block || 0;
@@ -110,8 +110,8 @@ export default class EffectService {
       health: target.health - damage,
     };
 
-    // a status the hit carries, such as an arrow's poison, lands with it
-    const hitCharacter = effect.onHit && newCharacter.health > 0
+    // a status the hit carries, such as an arrow's poison, lands with it, unless the target vanished
+    const hitCharacter = effect.onHit && newCharacter.health > 0 && !vanished
       ? StatusService.add(newCharacter, effect.onHit.status, effect.onHit.amount)
       : newCharacter;
     const resolved = {...this.updateCharacter(battle, hitCharacter), activeEffect: {...effect, blocked, dealt: damage}};
@@ -157,8 +157,17 @@ export default class EffectService {
     if (effect.sourceId !== undefined && !BattleService.isAlive(battle.characterMap[effect.sourceId])) {
       return battle;
     }
+    // a vanished character can't be touched: statuses from anyone else don't land, though their own still do
+    if (EffectService.isVanished(target) && effect.sourceId !== target.id) {
+      return {...battle, activeEffect: {...effect, resisted: true}};
+    }
 
     return this.updateCharacter(battle, StatusService.add(target, effect.status, effect.amount));
+  }
+
+  /** Vanished: takes no damage and no statuses from others until the hero's next turn. */
+  private static isVanished(character: IdentifiedCharacter): boolean {
+    return StatusService.amount(character, StatusType.VANISH) > 0;
   }
 
   /**

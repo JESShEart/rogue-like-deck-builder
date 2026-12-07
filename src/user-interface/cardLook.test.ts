@@ -101,6 +101,6 @@ describe('statusHelp', () => {
     // two draws show as one line
     expect(effectLines(rabbit).map(({amount, sentence}) => ({amount, sentence}))).toEqual([{amount: 2, sentence: 'Draw 2 cards.'}]);
     expect(effectLines(bagOfTricks)[0].label).toBe('Pick 1 of 3');
-    expect(effectLines(vanish)[0].sentence).toBe('Take no damage until your next turn.');
+    expect(effectLines(vanish)[0].sentence).toBe('Take no damage or debuffs until your next turn.');
   });
 });

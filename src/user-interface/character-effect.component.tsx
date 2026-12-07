@@ -31,7 +31,10 @@ function popUpFor(effect: ITargetedAmountEffect | IStatusEffect): IPopUp {
     case EffectType.BLOCK_TARGET:
       return {amount: effect.amount, className: 'block-gain', icon: 'block'};
     case EffectType.APPLY_STATUS:
-      return {amount: effect.amount, className: 'status', icon: STATUS_ICON[effect.status]};
+      // a vanished hero shrugs it off: nothing lands
+      return effect.resisted
+        ? {amount: 0, className: 'status', icon: STATUS_ICON.VANISH}
+        : {amount: effect.amount, className: 'status', icon: STATUS_ICON[effect.status]};
   }
 }
 
