@@ -6,7 +6,9 @@ import {fighter, heroRewardPool} from '../engine/data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE} from '../engine/run/RunService';
+import RunService, {
+  MAX_DECK_SIZE, MIN_DECK_SIZE, SHOP_CARD_PRICE, SHOP_RARE_PRICE, SHOP_REMOVAL_PRICE,
+} from '../engine/run/RunService';
 import {CROSS_OUT_MS} from './bounty-payout.component';
 import RunComponent from './run.component';
 
@@ -249,6 +251,60 @@ describe('RunComponent', () => {
       expect(screen.getByRole('img', {name: 'Bounties'})).toBeTruthy();
       expect(screen.getByText('10 cards')).toBeTruthy();
       expect(screen.getByLabelText('165 gold', {selector: '.purse'})).toBeTruthy();
+    });
+  });
+
+  describe('a shop', () => {
+    /** A run on the Bog Witch's map, in its shop. */
+    const inShop = (gold: number, deck = fresh().deck): IRun => {
+      const run = RunService.chooseBounty(RunService.create(4), 'bog-witch');
+      const shop = run.map!.floors.flat().find((n) => n.type === NodeType.SHOP)!;
+      const [stock] = RunService.shopStock(fighter, deck, 9);
+      return {...run, currentNodeId: shop.id, deck, gold, path: [shop.id], screen: RunScreen.SHOP, shop: stock};
+    };
+
+    it('shows its picture and name, its cards with prices, and its card removal', () => {
+      const run = inShop(60);
+      const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+      expect(screen.getByRole('heading', {name: 'The Hermit\'s Hut'})).toBeTruthy();
+      expect(container.querySelector<HTMLElement>('.shop-screen')!.style.backgroundImage).toContain('hermits-hut');
+      const [classCard, , , rare] = run.shop!.offers;
+      expect((screen.getByRole('button', {name: `Buy ${classCard.card.name} for ${SHOP_CARD_PRICE} gold`}) as HTMLButtonElement)
+        .disabled).toBe(false);
+      // a rare costs more than the purse holds
+      expect((screen.getByRole('button', {name: `Buy ${rare.card.name} for ${SHOP_RARE_PRICE} gold`}) as HTMLButtonElement)
+        .disabled).toBe(true);
+      // the starter deck is at its smallest
+      expect((screen.getByRole('button', {name: /Remove a card/}) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('sells a card, takes the gold, and marks it sold', () => {
+      const run = inShop(60);
+      const offer = run.shop!.offers[0];
+      render(<RunComponent initialRun={run} onExit={() => {}}/>);
+      fireEvent.click(screen.getByRole('button', {name: `Buy ${offer.card.name} for ${SHOP_CARD_PRICE} gold`}));
+      expect(screen.getByText(`${offer.card.name} added to your deck for ${SHOP_CARD_PRICE} gold.`)).toBeTruthy();
+      expect(screen.getByText('11 cards')).toBeTruthy();
+      expect(screen.getByLabelText(`${60 - SHOP_CARD_PRICE} gold`, {selector: '.purse'})).toBeTruthy();
+      expect(screen.getByText('Sold')).toBeTruthy();
+    });
+
+    it('sells one card removal, picked from the deck', () => {
+      render(<RunComponent initialRun={inShop(100, [...fresh().deck, REWARD_POOL[0]])} onExit={() => {}}/>);
+      fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
+      fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Yes, remove', description: 'Remove one Strike from your deck?'}));
+      expect(screen.getByText(`Strike removed from your deck for ${SHOP_REMOVAL_PRICE} gold.`)).toBeTruthy();
+      expect(screen.getByText('10 cards')).toBeTruthy();
+      expect(screen.getByLabelText(`${100 - SHOP_REMOVAL_PRICE} gold`, {selector: '.purse'})).toBeTruthy();
+      expect(screen.getByText('Sold. One per shop.')).toBeTruthy();
+      expect((screen.getByRole('button', {name: /Remove a card/}) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    it('leaves for the map', () => {
+      render(<RunComponent initialRun={inShop(10)} onExit={() => {}}/>);
+      fireEvent.click(screen.getByRole('button', {name: 'Leave the shop'}));
+      expect(screen.getByText('Choose your next stop')).toBeTruthy();
     });
   });
 });

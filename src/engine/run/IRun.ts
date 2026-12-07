@@ -4,6 +4,8 @@ export enum NodeType {
   BATTLE = 'BATTLE',
   ELITE = 'ELITE',
   REST = 'REST',
+  /** A shop selling cards and a card removal for gold. A map has one, on its middle floors. */
+  SHOP = 'SHOP',
   BOSS = 'BOSS',
 }
 
@@ -14,7 +16,7 @@ export interface IMapNode {
   readonly type: NodeType;
   /** Ids of the nodes on the next floor this node leads to. */
   readonly next: string[];
-  /** Background id for a fight on this node (see data/Backgrounds). Rest stops have none. */
+  /** Background id for the place on this node, a fight's or a shop's (see data/Backgrounds). Rest stops have none. */
   readonly background?: string;
 }
 
@@ -31,6 +33,8 @@ export enum RunScreen {
   REWARD = 'REWARD',
   /** At a rest stop, choosing to heal or to remove a card. */
   REST = 'REST',
+  /** In a shop, buying cards or a card removal. */
+  SHOP = 'SHOP',
   /** A bounty's boss has fallen: its payout, gold and a rare card to pick. */
   BOUNTY = 'BOUNTY',
   /** Every bounty on the board is cleared. */
@@ -43,6 +47,21 @@ export interface IBountyPosting {
   /** Which bounty (see data/Bounties). */
   readonly id: string;
   readonly cleared: boolean;
+}
+
+/** A card for sale in a shop. */
+export interface IShopOffer {
+  readonly card: ICard;
+  /** Its price in gold. */
+  readonly price: number;
+  /** Bought already: the slot stays, marked sold. */
+  readonly sold: boolean;
+}
+
+/** The shop the player is in: its cards, and whether its one card removal is used up. */
+export interface IShop {
+  readonly offers: IShopOffer[];
+  readonly removalSold: boolean;
 }
 
 /** Everything about a run outside of a single battle. Every change makes a new object. */
@@ -77,6 +96,8 @@ export interface IRun {
   readonly rewardChoices?: ICard[];
   /** Gold the fight or bounty just won paid out, shown with its card choices. */
   readonly rewardGold?: number;
+  /** The shop's stock, while on the shop screen. */
+  readonly shop?: IShop;
   /** A short note for the player, such as how much a rest healed. */
   readonly message?: string;
 }

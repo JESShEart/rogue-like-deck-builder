@@ -138,6 +138,7 @@
 /* each kind of stop keeps a hint of its old color, deepened to read as ink */
 .node-icon-elite { color: #9c2a1c; }
 .node-icon-rest { color: #b35f00; }
+.node-icon-shop { color: #2e6b3a; }
 .node-icon-boss { color: #8a6400; }
 
 @keyframes map-node-pulse {

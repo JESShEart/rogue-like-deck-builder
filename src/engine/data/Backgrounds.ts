@@ -15,6 +15,17 @@ export const BATTLE_BACKGROUNDS = [
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
 
 /**
+ * Shop pictures, by id, with the shop front and center: nobody fights in front of them.
+ * They live beside the battle backgrounds, in user-interface/backgrounds/<id>.webp.
+ */
+export const SHOP_BACKGROUNDS = ['hermits-hut', 'hunters-lodge', 'roadside-shrine'] as const;
+
+export type ShopBackground = typeof SHOP_BACKGROUNDS[number];
+
+/** Every place a map node can show: a fight's background or a shop's. */
+export type Background = BattleBackground | ShopBackground;
+
+/**
  * How many floors at the start of every map hold everyday battles, in the shared places.
  * Elites and rest stops begin after them, and from there on a map's battles are in its bounty's own places.
  */
@@ -30,20 +41,22 @@ export const BOSS_BACKGROUNDS: readonly BattleBackground[] = ['throneroom', 'voi
 
 /**
  * A bounty's own places: the backgrounds its map deals to battles past the shared floors,
- * and the arenas for its elites and its boss. Elites without an arena fight in its places.
- * Each left out falls back to the shared places or the grand boss places.
+ * the arenas for its elites and its boss, and its shop. Elites without an arena fight in its places.
+ * Each fight place left out falls back to the shared places or the grand boss places; a shop
+ * left out has no picture of its own.
  */
 export interface IPlaces {
   readonly fights?: readonly BattleBackground[];
   readonly elite?: BattleBackground;
   readonly boss?: BattleBackground;
+  readonly shop?: ShopBackground;
 }
 
 /**
- * Which backgrounds a fight on this node can use, on a map with these places. Battles on the
- * shared floors use the shared places; elites and the boss always use their own. Rest stops have none.
+ * Which backgrounds a node can use, on a map with these places. Battles on the shared floors
+ * use the shared places; elites, the boss and the shop always use their own. Rest stops have none.
  */
-export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: IPlaces = {}): readonly BattleBackground[] {
+export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: IPlaces = {}): readonly Background[] {
   const fights = places.fights ?? SHARED_BACKGROUNDS;
   switch (node.type) {
     case NodeType.BOSS:
@@ -52,6 +65,8 @@ export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: I
       return places.elite ? [places.elite] : fights;
     case NodeType.BATTLE:
       return node.floor < SHARED_FLOORS ? SHARED_BACKGROUNDS : fights;
+    case NodeType.SHOP:
+      return places.shop ? [places.shop] : [];
     default:
       return [];
   }
