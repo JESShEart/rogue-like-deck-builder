@@ -59,6 +59,8 @@ export const artAtHealth = (art: string, health: number, maxHealth: number): str
 const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
   // her feet are left of the picture's middle
   rogue: {shadowX: -40},
+  // a wide stance with the back boot planted higher: the shadow widens and rises to sit under both boots
+  brawler: {shadowX: -20, shadowY: 28, shadowWidth: 1.5},
 };
 
 /** How to draw a hero's art, found by the art itself, which is what a battle is given. */
