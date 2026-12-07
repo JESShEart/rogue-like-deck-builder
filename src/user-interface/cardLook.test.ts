@@ -2,8 +2,11 @@ import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
+  ale, backToTheWall, brawl, lastCall,
 } from '../engine/data/Cards';
-import {cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies, UNIQUE} from './cardLook';
+import {
+  amountText, cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies, UNIQUE,
+} from './cardLook';
 import {statusHelp} from './statusLabels';
 
 describe('cardLook', () => {
@@ -51,7 +54,7 @@ describe('class flavor', () => {
     expect(line(arrowStorm)).toMatchObject({amount: 3, icon: 'attack', times: 4});
     expect(effectLines(arrowStorm)[1]).toMatchObject({amount: 1, icon: 'poison', label: 'Poison per hit'});
     expect(effectLines(twinShot).map((l) => [l.amount, l.label, l.times])).toEqual([[3, 'damage', 2], [1, 'Poison per hit', undefined]]);
-    expect(effectLines(arrowStorm, {block: 0, cardsPlayed: 0})[0].sentence).toBe('Deal 3 damage to a random enemy, 4 times.');
+    expect(effectLines(arrowStorm, {block: 0, cardsPlayed: 0, enemies: 1})[0].sentence).toBe('Deal 3 damage to a random enemy, 4 times.');
     expect(hitsRandomEnemies(arrowStorm)).toBe(true);
     expect(hitsRandomEnemies(twinShot)).toBe(false);
   });
@@ -60,19 +63,20 @@ describe('class flavor', () => {
     expect(effectLines(sharpen)[0]).toMatchObject({
       amount: 2, icon: 'sharpen', label: 'per hit', sentence: 'This turn, each hit deals 2 more damage.',
     });
-    expect(line(twinShot, {block: 0, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 5, times: 2});
-    expect(line(shieldSlam, {block: 5, cardsPlayed: 0, sharpen: 2})).toMatchObject({amount: 7});
+    const sharpened = {cardsPlayed: 0, enemies: 1, statuses: {[StatusType.SHARPEN]: 2}};
+    expect(line(twinShot, {...sharpened, block: 0})).toMatchObject({amount: 5, times: 2});
+    expect(line(shieldSlam, {...sharpened, block: 5})).toMatchObject({amount: 7});
   });
 
   it('shows the rule for scaling damage, and the real number in a fight', () => {
     expect(line(shieldSlam)).toMatchObject({amount: undefined, label: '= block'});
-    expect(line(shieldSlam, {block: 9, cardsPlayed: 0})).toMatchObject({amount: 9, label: 'damage'});
-    expect(line(flurry, {block: 0, cardsPlayed: 3})).toMatchObject({amount: 9});
+    expect(line(shieldSlam, {block: 9, cardsPlayed: 0, enemies: 1})).toMatchObject({amount: 9, label: 'damage'});
+    expect(line(flurry, {block: 0, cardsPlayed: 3, enemies: 1})).toMatchObject({amount: 9});
   });
 
   it('describes hit-all, Delayed Blast and Foresight', () => {
     expect(line(chainLightning)).toMatchObject({amount: 7, icon: 'attack', label: 'damage'});
-    expect(effectLines(chainLightning, {block: 0, cardsPlayed: 0})[0].sentence).toBe('Deal 7 damage to every enemy.');
+    expect(effectLines(chainLightning, {block: 0, cardsPlayed: 0, enemies: 1})[0].sentence).toBe('Deal 7 damage to every enemy.');
     expect(hitsEveryEnemy(chainLightning)).toBe(true);
     expect(hitsEveryEnemy(shoot)).toBe(false);
     expect(line(delayedBlast)).toMatchObject({
@@ -102,5 +106,40 @@ describe('statusHelp', () => {
     expect(effectLines(rabbit).map(({amount, sentence}) => ({amount, sentence}))).toEqual([{amount: 2, sentence: 'Draw 2 cards.'}]);
     expect(effectLines(bagOfTricks)[0].label).toBe('Pick 1 of 3');
     expect(effectLines(vanish)[0].sentence).toBe('Take no damage until your next turn.');
+  });
+});
+
+describe('the Brawler\'s cards', () => {
+  const fight = (statuses = {}, enemies = 3) => ({block: 0, cardsPlayed: 0, enemies, statuses});
+
+  it('shows Ale as Drunk for the hero, with what Drunk does', () => {
+    expect(effectLines(ale)[0]).toMatchObject({amount: 2, icon: 'drunk', label: 'Drunk', theme: 'skill'});
+    expect(effectLines(ale, fight())[0].sentence).toBe('Gain 2 Drunk.');
+    expect(effectLines(ale)[0].help).toBe('Each hit deals 2 more damage. Goes down by 1 at the end of each turn.');
+  });
+
+  it('shows Brawl\'s damage range, folded into one line, and adds Drunk in a fight', () => {
+    expect(effectLines(brawl)).toHaveLength(1);
+    expect(effectLines(brawl)[0]).toMatchObject({amount: 2, maxAmount: 5, random: true, times: 3});
+    expect(amountText(effectLines(brawl)[0])).toBe('2–5');
+    expect(effectLines(brawl, fight({[StatusType.DRUNK]: 3}))[0]).toMatchObject({
+      amount: 5, maxAmount: 8, sentence: 'Deal 5–8 damage to a random enemy, 3 times.',
+    });
+  });
+
+  it('shows Back to the Wall\'s rule, and its block for the enemies standing in a fight', () => {
+    expect(effectLines(backToTheWall)[0].amount).toBeUndefined();
+    expect(effectLines(backToTheWall)[0]).toMatchObject({
+      label: '4 +3/enemy', sentence: 'Gain 4 block, plus 3 for each enemy still standing.', theme: 'defend',
+    });
+    expect(effectLines(backToTheWall, fight({}, 2))[0]).toMatchObject({amount: 10, label: 'block'});
+  });
+
+  it('shows Last Call as a hit per Drunk, and how many hits it has now', () => {
+    expect(effectLines(lastCall)[0]).toMatchObject({amount: 3, label: 'per Drunk'});
+    expect(effectLines(lastCall)[0].times).toBeUndefined();
+    expect(effectLines(lastCall, fight({[StatusType.DRUNK]: 4}))[0]).toMatchObject({amount: 7, label: 'damage', times: 4});
+    expect(effectLines(lastCall, fight())[0].times).toBe(0);
+    expect(hitsRandomEnemies(lastCall)).toBe(true);
   });
 });

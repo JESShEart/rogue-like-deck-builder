@@ -14,7 +14,8 @@ export default class EffectService {
     switch (battle.activeEffect.effectType) {
 
       case EffectType.DAMAGE_TARGET: {
-        const aimed = EffectService.aimConfused(EffectService.pickRandomTarget(battle, battle.activeEffect));
+        const rolled = EffectService.rollDamage(battle, battle.activeEffect);
+        const aimed = EffectService.aimConfused(EffectService.pickRandomTarget(rolled, rolled.activeEffect as ITargetedAmountEffect));
         return EffectService.damage(aimed, aimed.activeEffect as ITargetedAmountEffect);
       }
 
@@ -47,6 +48,16 @@ export default class EffectService {
       default:
         return battle;
     }
+  }
+
+  /**
+   * A hit with a damage range (Brawl's 2 to 5) rolls its damage now, as it lands, using the
+   * battle's seed so history replays the same way. The rolled amount replaces the range.
+   */
+  private static rollDamage(battle: IBattle, effect: ITargetedAmountEffect): IBattle {
+    if (effect.maxAmount === undefined) { return battle; }
+    const [roll, seed] = nextInt(battle.seed, effect.maxAmount - effect.amount + 1);
+    return {...battle, activeEffect: {...effect, amount: effect.amount + roll, maxAmount: undefined}, seed};
   }
 
   /**

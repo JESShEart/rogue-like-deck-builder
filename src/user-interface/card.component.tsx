@@ -15,7 +15,7 @@ interface IProps {
   drag?: ICardDrag;
   /** False when the card costs more energy than is left, or it is not the player's turn. */
   playable?: boolean;
-  /** In a fight: the hero's block and cards played, so scaling damage shows its real number. */
+  /** In a fight: what scaling cards count and the hero's statuses, so the card shows its real numbers. */
   context?: ICardContext;
 }
 

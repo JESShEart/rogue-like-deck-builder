@@ -1,7 +1,8 @@
 import {BattleService} from '../engine/battle/BattleService';
 import {ICard} from '../engine/battle/ICard';
-import {EffectType, IEffect, ITargetedAmountEffect} from '../engine/battle/IEffect';
-import {StatusType} from '../engine/battle/IStatus';
+import {EffectType, IEffect, IFightCounts, IScaling, ITargetedAmountEffect} from '../engine/battle/IEffect';
+import {IStatusMap, StatusType} from '../engine/battle/IStatus';
+import StatusService from '../engine/battle/StatusService';
 import {IconName} from './icons';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 
@@ -12,6 +13,8 @@ export type CardTheme = 'attack' | 'defend' | 'debuff' | 'skill';
 export interface IEffectLine {
   readonly icon: IconName;
   readonly amount?: number;
+  /** The top of a damage range: Brawl's hits show as 2–5. */
+  readonly maxAmount?: number;
   readonly label: string;
   /** The full sentence, for tooltips and screen readers. */
   readonly sentence: string;
@@ -27,44 +30,85 @@ export interface IEffectLine {
 }
 
 /**
- * What a card's numbers are right now, in a fight: damage that scales with the
- * hero's block or the cards played this turn shows its real amount. Left out
+ * What a card's numbers are right now, in a fight: damage and block that scale with
+ * the fight show their real amount, and the hero's statuses add to every hit. Left out
  * (in the deck viewer or on the reward screen), the card shows its base rules.
  */
-export interface ICardContext {
-  readonly block: number;
-  readonly cardsPlayed: number;
-  /** The hero's Sharpen: extra damage on every hit this turn. */
-  readonly sharpen?: number;
+export interface ICardContext extends IFightCounts {
+  /** The hero's statuses: Sharpen and Drunk add to every hit, and Last Call hits once per Drunk. */
+  readonly statuses?: IStatusMap;
 }
 
 const everyEnemy = (effect: IEffect) => 'allEnemies' in effect && !!effect.allEnemies;
 
+/** A line's number as words: 6, or a range such as 2–5. */
+export const amountText = (line: Pick<IEffectLine, 'amount' | 'maxAmount'>): string =>
+  line.maxAmount === undefined ? `${line.amount}` : `${line.amount}–${line.maxAmount}`;
+
+/** What a scaling card counts, in its sentence and in its short rule. */
+const SCALING_WORDS: {[per in IScaling['per']]: {each: string; unit: string}} = {
+  block: {each: 'for each point of your block', unit: 'block'},
+  cardPlayed: {each: 'for each other card played this turn', unit: 'card'},
+  enemy: {each: 'for each enemy still standing', unit: 'enemy'},
+};
+
+/** The rules of damage or block that scales, such as "Gain 4 block, plus 3 for each enemy still standing." */
+function scalingSentence(verb: 'Deal' | 'Gain', noun: 'damage' | 'block', amount: number, scaling: IScaling): string {
+  if (scaling.per === 'block') {
+    return `${verb} ${noun} equal to your block${amount ? ` plus ${amount}` : ''}.`;
+  }
+  return `${verb} ${amount} ${noun}, plus ${scaling.amount} ${SCALING_WORDS[scaling.per].each}.`;
+}
+
+/** The short form of a scaling rule, shown in place of a number outside a fight: "= block" or "4 +3/enemy". */
+function scalingRule(amount: number, scaling: IScaling): string {
+  return scaling.per === 'block' ? '= block' : `${amount} +${scaling.amount}/${SCALING_WORDS[scaling.per].unit}`;
+}
+
 function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEffectLine {
-  const all = everyEnemy(effect);
   const random = !!effect.randomTarget;
+  const where = everyEnemy(effect) ? ' to every enemy' : random ? ' to a random enemy' : '';
   const label = 'damage';
-  const sentence = (amount: number) => {
-    if (all) { return `Deal ${amount} damage to every enemy.`; }
-    return random ? `Deal ${amount} damage to a random enemy.` : `Deal ${amount} damage.`;
-  };
-  const extras = {onHit: effect.onHit, random};
-  // in a fight, Sharpen adds to every hit
-  const sharpen = context?.sharpen ?? 0;
+  const extras = {icon: 'attack', onHit: effect.onHit, random, theme: 'attack'} as const;
+  // in a fight, Sharpen and Drunk add to every hit
+  const perHit = StatusService.perHitBonus(context?.statuses);
+  if (effect.repeatPer) {
+    const status = STATUS_LABEL[effect.repeatPer];
+    const base = `Deal ${effect.amount} damage${where} for each ${status} you have.`;
+    if (!context) { return {...extras, amount: effect.amount, label: `per ${status}`, sentence: base}; }
+    const amount = effect.amount + perHit;
+    const times = context.statuses?.[effect.repeatPer] ?? 0;
+    return {...extras, amount, label, sentence: `${base} Now: ${times} × ${amount}.`, times};
+  }
+  if (effect.maxAmount !== undefined) {
+    const range = {amount: effect.amount + perHit, maxAmount: effect.maxAmount + perHit};
+    return {...extras, ...range, label, sentence: `Deal ${amountText(range)} damage${where}.`};
+  }
   const scaling = effect.scaling;
   if (!scaling) {
-    const amount = effect.amount + sharpen;
-    return {...extras, icon: 'attack', amount, label, sentence: sentence(amount), theme: 'attack'};
+    const amount = effect.amount + perHit;
+    return {...extras, amount, label, sentence: `Deal ${amount} damage${where}.`};
   }
-  const base = scaling.per === 'block'
-    ? `Deal damage equal to your block${effect.amount ? ` plus ${effect.amount}` : ''}.`
-    : `Deal ${effect.amount} damage, plus ${scaling.amount} for each other card played this turn.`;
+  const base = scalingSentence('Deal', 'damage', effect.amount, scaling);
   if (context) {
-    const amount = BattleService.scaledAmount(effect.amount, scaling, context.block, context.cardsPlayed) + sharpen;
-    return {...extras, icon: 'attack', amount, label, sentence: `${base} Now: ${amount}.`, theme: 'attack'};
+    const amount = BattleService.scaledAmount(effect.amount, scaling, context) + perHit;
+    return {...extras, amount, label, sentence: `${base} Now: ${amount}.`};
   }
-  const rule = scaling.per === 'block' ? '= block' : `${effect.amount} +${scaling.amount}/card`;
-  return {...extras, icon: 'attack', label: rule, sentence: base, theme: 'attack'};
+  return {...extras, label: scalingRule(effect.amount, scaling), sentence: base};
+}
+
+function blockLine(effect: ITargetedAmountEffect, context?: ICardContext): IEffectLine {
+  const look = {icon: 'block', theme: 'defend'} as const;
+  const scaling = effect.scaling;
+  if (!scaling) {
+    return {...look, amount: effect.amount, label: 'block', sentence: `Gain ${effect.amount} block.`};
+  }
+  const base = scalingSentence('Gain', 'block', effect.amount, scaling);
+  if (context) {
+    const amount = BattleService.scaledAmount(effect.amount, scaling, context);
+    return {...look, amount, label: 'block', sentence: `${base} Now: ${amount}.`};
+  }
+  return {...look, label: scalingRule(effect.amount, scaling), sentence: base};
 }
 
 function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | undefined {
@@ -72,7 +116,7 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
     case EffectType.DAMAGE_TARGET:
       return damageLine(effect, context);
     case EffectType.BLOCK_TARGET:
-      return {icon: 'block', amount: effect.amount, label: 'block', sentence: `Gain ${effect.amount} block.`, theme: 'defend'};
+      return blockLine(effect, context);
     case EffectType.HEAL_TARGET:
       return {icon: 'heal', amount: effect.amount, label: 'heal', sentence: `Heal ${effect.amount}.`, theme: 'skill'};
     case EffectType.APPLY_STATUS: {
@@ -81,6 +125,9 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
       if (effect.status === StatusType.SHARPEN) {
         const sentence = `This turn, each hit deals ${effect.amount} more damage.`;
         return {icon, amount: effect.amount, label: 'per hit', sentence, help, theme: 'skill'};
+      }
+      if (effect.status === StatusType.DRUNK) {
+        return {icon, amount: effect.amount, label: 'Drunk', sentence: `Gain ${effect.amount} Drunk.`, help, theme: 'skill'};
       }
       if (effect.status === StatusType.VANISH) {
         return {icon, label: 'Vanish', sentence: 'Take no damage until your next turn.', help, theme: 'defend'};
@@ -131,12 +178,13 @@ export function effectLines(card: ICard, context?: ICardContext): IEffectLine[] 
         return [...folded.slice(0, -1), {...last, amount, sentence: `Draw ${amount} cards.`}];
       }
       const same = last && line.icon === 'attack' && last.icon === 'attack' && last.amount === line.amount
-        && last.label === line.label && last.random === line.random && last.onHit?.amount === line.onHit?.amount;
+        && last.maxAmount === line.maxAmount && last.label === line.label && last.random === line.random
+        && last.onHit?.amount === line.onHit?.amount;
       if (same) {
         const times = (last.times ?? 1) + 1;
         const sentence = last.random
-          ? `Deal ${last.amount} damage to a random enemy, ${times} times.`
-          : `Deal ${last.amount} damage ${times} times.`;
+          ? `Deal ${amountText(last)} damage to a random enemy, ${times} times.`
+          : `Deal ${amountText(last)} damage ${times} times.`;
         return [...folded.slice(0, -1), {...last, sentence, times}];
       }
       return [...folded, line];

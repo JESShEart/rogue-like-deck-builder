@@ -1,7 +1,7 @@
 import IBattle from './IBattle';
 import {ICharacter, IdentifiedCharacter} from './ICharacter';
 import {EffectType, ITargetedAmountEffect} from './IEffect';
-import {StatusType} from './IStatus';
+import {IStatusMap, StatusType} from './IStatus';
 
 export const VULNERABLE_MULTIPLIER = 1.5;
 export const WEAK_MULTIPLIER = 0.75;
@@ -11,9 +11,14 @@ export default class StatusService {
     return (character && character.statuses && character.statuses[status]) || 0;
   }
 
-  /** Attack damage after the attacker's Sharpen and Weak and the defender's Vulnerable. */
+  /** Extra damage on each of an attacker's hits, from their Sharpen and Drunk. */
+  public static perHitBonus(statuses: IStatusMap = {}): number {
+    return (statuses[StatusType.SHARPEN] ?? 0) + (statuses[StatusType.DRUNK] ?? 0);
+  }
+
+  /** Attack damage after the attacker's Sharpen, Drunk and Weak and the defender's Vulnerable. */
   public static attackDamage(base: number, attacker?: ICharacter, defender?: ICharacter): number {
-    let damage = base + StatusService.amount(attacker, StatusType.SHARPEN);
+    let damage = base + StatusService.perHitBonus(attacker?.statuses);
     if (StatusService.amount(attacker, StatusType.WEAK) > 0) {
       damage = Math.floor(damage * WEAK_MULTIPLIER);
     }
@@ -39,13 +44,13 @@ export default class StatusService {
     return {...battle, characterMap};
   }
 
-  /** Counts Weak, Vulnerable and Confuse down by one for these characters, at the end of their turn. Sharpen wears off. */
+  /** Counts Weak, Vulnerable, Confuse and Drunk down by one for these characters, at the end of their turn. Sharpen wears off. */
   public static tickDurations(battle: IBattle, ids: number[]): IBattle {
     const characterMap = {...battle.characterMap};
     ids.forEach((id) => {
       let character = characterMap[id];
       if (!character) { return; }
-      [StatusType.WEAK, StatusType.VULNERABLE, StatusType.CONFUSE].forEach((status) => {
+      [StatusType.WEAK, StatusType.VULNERABLE, StatusType.CONFUSE, StatusType.DRUNK].forEach((status) => {
         if (StatusService.amount(character, status) > 0) {
           character = StatusService.add(character, status, -1);
         }

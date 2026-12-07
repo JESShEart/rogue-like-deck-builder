@@ -16,6 +16,11 @@ export enum StatusType {
   CONFUSE = 'CONFUSE',
   /** Takes no damage at all until the hero's next turn starts, then it is gone. From Vanish. */
   VANISH = 'VANISH',
+  /**
+   * Each of its attacks deals this much more damage per hit. Goes down by 1 at the end of its
+   * owner's turn, so it wears off unless the Brawler keeps drinking. From Ale.
+   */
+  DRUNK = 'DRUNK',
 }
 
 export type IStatusMap = {

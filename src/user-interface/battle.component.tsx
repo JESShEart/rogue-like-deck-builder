@@ -2,8 +2,6 @@ import {useCallback, useEffect, useMemo, useReducer, useRef} from 'react';
 import BattleTesterService from '../engine/battle/BattleTesterService';
 import {BattleService} from '../engine/battle/BattleService';
 import {incomingDamage} from '../engine/battle/Forecast';
-import {StatusType} from '../engine/battle/IStatus';
-import StatusService from '../engine/battle/StatusService';
 import {BattleOutcome, Phase} from '../engine/battle/IBattle';
 import {CardType} from '../engine/battle/ICard';
 import {IEffect} from '../engine/battle/IEffect';
@@ -213,11 +211,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
           handlersFor={handlersFor}
           isPlayable={isPlayable}
           resolving={resolving}
-          context={{
-            block: battle.characterMap[battle.hero].block ?? 0,
-            cardsPlayed: battle.cardsPlayed ?? 0,
-            sharpen: StatusService.amount(battle.characterMap[battle.hero], StatusType.SHARPEN),
-          }}
+          context={{...BattleService.fightCounts(battle), statuses: battle.characterMap[battle.hero].statuses}}
         />
       </div>
       {battle.choice && !history.timeTraveling && (

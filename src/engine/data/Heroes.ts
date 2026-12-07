@@ -1,6 +1,7 @@
 import {ICard} from '../battle/ICard';
 import {
-  FIGHTER_CARDS, FIGHTER_DECK, FIGHTER_RARES, NEUTRAL_CARDS, NEUTRAL_RARES, ROGUE_CARDS, ROGUE_DECK, ROGUE_RARES,
+  BRAWLER_CARDS, BRAWLER_DECK, BRAWLER_RARES, FIGHTER_CARDS, FIGHTER_DECK, FIGHTER_RARES, NEUTRAL_CARDS, NEUTRAL_RARES,
+  ROGUE_CARDS, ROGUE_DECK, ROGUE_RARES,
   SORCERESS_CARDS, SORCERESS_DECK, SORCERESS_RARES, TRICKSTER_CARDS, TRICKSTER_DECK, TRICKSTER_RARES,
 } from './Cards';
 
@@ -84,7 +85,19 @@ export const trickster: IHero = {
   unlockableCards: [],
 };
 
-export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, trickster];
+export const brawler: IHero = {
+  cardPool: BRAWLER_CARDS,
+  deck: BRAWLER_DECK,
+  defaultNames: ['Barley', 'Grog', 'Mugsy', 'Rumbold', 'Hamish'],
+  description: 'A dwarf bar fighter who brawls best outnumbered and a few ales in.',
+  id: 'brawler',
+  maxHealth: 75,
+  rareCards: BRAWLER_RARES,
+  title: 'Brawler',
+  unlockableCards: [],
+};
+
+export const HEROES: readonly IHero[] = [fighter, rogue, sorceress, trickster, brawler];
 
 /**
  * One of the hero's default names, chosen at random. Never the name the field already
