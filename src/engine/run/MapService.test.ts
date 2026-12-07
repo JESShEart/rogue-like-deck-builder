@@ -1,5 +1,6 @@
 import {NodeType} from './IRun';
 import {backgroundPool, isBattleBackground} from '../data/Backgrounds';
+import {BOUNTIES} from '../data/Bounties';
 import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap} from './MapService';
 
 describe('generateMap', () => {
@@ -49,16 +50,21 @@ describe('generateMap', () => {
     }
   });
 
-  it('keeps a boss\'s own arena out of every other fight', () => {
-    const pools = [NodeType.BATTLE, NodeType.ELITE, NodeType.BOSS].flatMap((type) => backgroundPool(type));
-    expect(['witch-den', 'frozen-throne', 'frozen-yard'].some((arena) => pools.includes(arena as typeof pools[number]))).toBe(false);
-    const [map] = generateMap(3, {boss: 'witch-den'});
-    const nodes = map.floors.flat();
-    expect(nodes.filter((n) => n.background === 'witch-den').map((n) => n.type)).toEqual([NodeType.BOSS]);
-    const [frozen] = generateMap(11, {boss: 'frozen-throne', elite: 'frozen-yard'});
-    const elites = frozen.floors.flat().filter((n) => n.type === NodeType.ELITE);
-    expect(elites.length).toBeGreaterThan(0);
-    expect(elites.every((n) => n.background === 'frozen-yard')).toBe(true);
+  it('puts a map\'s fights in its bounty\'s places: its pool for battles, its arenas for elites and the boss', () => {
+    const places = {boss: 'frozen-throne', elite: 'frozen-yard', fights: ['frozen-cathedral', 'snowfield']} as const;
+    const nodes = generateMap(11, places)[0].floors.flat();
+    const where = (type: NodeType) => [...new Set(nodes.filter((n) => n.type === type).map((n) => n.background))].sort();
+    expect(where(NodeType.BOSS)).toEqual(['frozen-throne']);
+    expect(where(NodeType.ELITE)).toEqual(['frozen-yard']);
+    expect(where(NodeType.BATTLE)).toEqual(['frozen-cathedral', 'snowfield']);
+  });
+
+  it('keeps every bounty\'s own places out of the usual pools', () => {
+    const usual = [NodeType.BATTLE, NodeType.ELITE, NodeType.BOSS].flatMap((type) => backgroundPool(type));
+    const own = BOUNTIES.flatMap(({places}) => (places ? [places.boss, places.elite] : [])).filter((id) => id !== undefined);
+    expect(own.length).toBeGreaterThan(0);
+    expect(own.filter((id) => usual.includes(id))).toEqual([]);
+    expect(usual).not.toContain('frozen-cathedral');
   });
 
   it('deals fight backgrounds without repeats until the pool runs out', () => {

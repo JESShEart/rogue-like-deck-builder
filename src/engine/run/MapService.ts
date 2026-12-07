@@ -1,5 +1,5 @@
 import {nextInt, shuffled} from '../battle/Random';
-import {backgroundPool, IArenas} from '../data/Backgrounds';
+import {backgroundPool, IPlaces} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -26,24 +26,11 @@ function connections(i: number, from: number, to: number): number[] {
   return Array.from({length: last - first + 1}, (_, k) => first + k);
 }
 
-/** Where a node's fight takes place when its bounty has an arena for that kind of fight. */
-function arenaFor(type: NodeType, arenas: IArenas): string | undefined {
-  switch (type) {
-    case NodeType.BOSS:
-      return arenas.boss;
-    case NodeType.ELITE:
-      return arenas.elite;
-    default:
-      return undefined;
-  }
-}
-
 /**
- * Builds a map of floors with two to four choices each, ending in one boss. The boss and
- * elite fights take place in the arenas given; the rest get backgrounds dealt at random.
- * Returns the next seed too.
+ * Builds a map of floors with two to four choices each, ending in one boss, with its fights
+ * in the places given. Returns the next seed too.
  */
-export function generateMap(seed: number, arenas: IArenas = {}): [IRunMap, number] {
+export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, number] {
   const startSeed = seed;
   const sizes: number[] = [];
   for (let floor = 0; floor < FLOORS_BEFORE_BOSS; floor++) {
@@ -61,7 +48,6 @@ export function generateMap(seed: number, arenas: IArenas = {}): [IRunMap, numbe
   }));
 
   const floors: IMapNode[][] = sizes.map((size, floor) => Array.from({length: size}, (_, column) => ({
-    background: arenaFor(types[floor][column], arenas),
     column,
     floor,
     id: nodeId(floor, column),
@@ -71,34 +57,35 @@ export function generateMap(seed: number, arenas: IArenas = {}): [IRunMap, numbe
     type: types[floor][column],
   })));
 
-  return [assignBackgrounds({floors}, startSeed), seed];
+  return [assignBackgrounds({floors}, startSeed, places), seed];
 }
 
 /**
- * Gives every fight on the map a background. Each kind of node deals from its
- * own shuffled pool and reshuffles when it runs out, so a run sees them all
- * before any repeats. Nodes that already have one keep it.
+ * Gives every fight on the map a background from its pool, in the places given. Each pool
+ * deals from its own shuffled deck and reshuffles when it runs out, so a run sees them all
+ * before any repeats. Battles and elites share a pool unless the elites have an arena of their
+ * own, so a map spreads its fights over every place. Nodes that already have one keep it.
  *
  * It uses its own seed made from the map's seed, so adding backgrounds didn't
  * change the maps, fights or rewards that a seed gives.
  */
-export function assignBackgrounds(map: IRunMap, mapSeed: number): IRunMap {
+export function assignBackgrounds(map: IRunMap, mapSeed: number, places: IPlaces = {}): IRunMap {
   let seed = (mapSeed ^ 0x5bd1e995) | 0;
   const decks = new Map<string, string[]>();
-  const deal = (pool: string[], key: string): string => {
+  const deal = (pool: readonly string[]): string => {
+    const key = pool.join(' ');
     let deck = decks.get(key) ?? [];
     if (deck.length === 0) {
-      [deck, seed] = shuffled(pool, seed);
+      [deck, seed] = shuffled([...pool], seed);
     }
     decks.set(key, deck.slice(1));
     return deck[0];
   };
   return {
     floors: map.floors.map((floor) => floor.map((node) => {
-      const pool = backgroundPool(node.type);
+      const pool = backgroundPool(node.type, places);
       if (node.background || pool.length === 0) { return node; }
-      // battles and elites deal from one deck, so a run spreads them over every place
-      return {...node, background: deal(pool, node.type === NodeType.BOSS ? 'boss' : 'fight')};
+      return {...node, background: deal(pool)};
     })),
   };
 }

@@ -105,7 +105,7 @@ export default class RunService {
     if (run.screen !== RunScreen.BOARD) { return run; }
     const bounty = RunService.openBounties(run).find((open) => open.id === bountyId);
     if (!bounty) { return run; }
-    const [map, seed] = generateMap(run.seed, bounty.arenas);
+    const [map, seed] = generateMap(run.seed, bounty.places);
     return {
       ...run,
       bountyId,

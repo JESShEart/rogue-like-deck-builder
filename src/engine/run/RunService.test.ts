@@ -357,6 +357,9 @@ describe('RunService', () => {
     const giant = BOUNTIES.find((bounty) => bounty.id === 'frost-giant')!;
     const giantFloors = RunService.chooseBounty(RunService.create(5), giant.id).map!.floors;
     expect(giantFloors[giantFloors.length - 1][0].background).toBe('frozen-throne');
+    // the rest of his map is frozen too
+    const giantFights = new Set(giantFloors.flat().filter((n) => n.type === NodeType.BATTLE).map((n) => n.background));
+    expect([...giantFights].filter((id) => !(giant.places!.fights as readonly string[]).includes(id!))).toEqual([]);
     expect(giant.elites.map((e) => e.name)).toEqual(['The Ice Wraith']);
     // a bounty without an arena still fights its boss somewhere grand
     const overlord = RunService.chooseBounty(RunService.create(5), BOUNTIES[0].id).map!.floors;
