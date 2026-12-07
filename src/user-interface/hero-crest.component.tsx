@@ -4,7 +4,7 @@ import './hero-crest.component.css';
 
 interface IProps {
   readonly heroId: string;
-  /** A duo hero: whose face to show. Left out, both partners show, split down the middle. */
+  /** A duo hero: whose face to show. Left out, both partners show, split by a slanted line. */
   readonly partner?: string;
 }
 
@@ -15,8 +15,8 @@ const ART_HEIGHT = 720;
 /** A split crest draws each face this much smaller, so a whole face fits in half the crest. */
 const SPLIT_SCALE = 0.7;
 
-/** Where each face of a split crest centers: the middle of its half, nudged a little toward the line. */
-const SPLIT_CENTERS: readonly (readonly [number, number])[] = [[CREST / 4 + 2, CREST / 2], [CREST * 3 / 4 - 2, CREST / 2]];
+/** Where each face of a split crest centers: the middle of its side of the slanted line (see the CSS). */
+const SPLIT_CENTERS: readonly (readonly [number, number])[] = [[CREST / 4 + 3, CREST / 2], [CREST * 3 / 4 + 1, CREST / 2]];
 
 /**
  * A face as a crest's background, centered on a point in the crest (its middle by default),

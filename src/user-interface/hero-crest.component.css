@@ -11,10 +11,15 @@
 }
 
 /*
- * A duo's crest with no partner picked shows both faces, each in its own half,
- * cut by a straight line in the class color rather than fitted around each other.
+ * A duo's crest with no partner picked shows both faces, each on its own side of a slanted
+ * line in the class color, rather than fitted around each other. The line leans like a "/"
+ * and sits right of the middle, giving the first partner's broader face more room.
  */
 .hero-crest-split {
+  --split-top: 66%;
+  --split-bottom: 40%;
+  --split-line: 3px;
+
   position: relative;
   overflow: hidden;
 }
@@ -25,22 +30,23 @@
   background-repeat: no-repeat;
 }
 
-.hero-crest-half-first {
-  clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
-}
-
+/* the second face covers the first right of the line */
 .hero-crest-half-second {
-  clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+  z-index: 2;
+  clip-path: polygon(var(--split-top) 0, 100% 0, 100% 100%, var(--split-bottom) 100%);
 }
 
+/* the line: the second face's shape pushed left by its width, showing between the two faces */
 .hero-crest-split::after {
   content: '';
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: calc(50% - 1.5px);
-  width: 3px;
+  inset: 0;
+  z-index: 1;
   background: var(--class-accent);
+  clip-path: polygon(
+    calc(var(--split-top) - var(--split-line)) 0, 100% 0,
+    100% 100%, calc(var(--split-bottom) - var(--split-line)) 100%
+  );
 }
 
 /* a small pill in the class color, such as "Fighter deck" */
