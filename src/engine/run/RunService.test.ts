@@ -22,6 +22,7 @@ import RunService, {
 import {findHero, HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {MAX_ENEMIES} from '../battle/BattleService';
+import {EVERYDAY_BATTLE_MUSIC} from '../data/Music';
 import {cogwisp, raider} from '../data/Enemies';
 
 const firstOfType = (run: IRun, type: NodeType) =>
@@ -438,6 +439,16 @@ describe('encounters', () => {
     const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Cogwisp swarm')!.enemies);
     expect(named.map((e) => e.name)).toEqual(['Cogwisp 1', 'Cogwisp 2', 'Cogwisp 3']);
     expect(nameEnemies([raider, cogwisp]).map((e) => e.name)).toEqual(['Raider', 'Cogwisp']);
+  });
+});
+
+describe('battle music', () => {
+  it("plays the hunted bounty's elite and boss music, and the everyday battle music elsewhere", () => {
+    const run = huntingRun(7);
+    const on = (type: NodeType) => ({...standOn(run, firstOfType(run, type).id), screen: RunScreen.BATTLE});
+    expect(RunService.battleMusic(on(NodeType.ELITE))).toBe(BOUNTIES[0].music?.elite);
+    expect(RunService.battleMusic(on(NodeType.BOSS))).toBe(BOUNTIES[0].music?.boss);
+    expect(RunService.battleMusic(on(NodeType.BATTLE))).toBe(EVERYDAY_BATTLE_MUSIC);
   });
 });
 

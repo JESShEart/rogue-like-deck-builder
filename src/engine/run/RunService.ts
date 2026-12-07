@@ -9,6 +9,7 @@ import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
 import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {BattleMusic, battleMusic} from '../data/Music';
 import {IMapNode, IRun, IShop, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
@@ -109,6 +110,11 @@ export default class RunService {
   /** The bounty being hunted. */
   public static currentBounty(run: IRun): IBounty | undefined {
     return findBounty(run.bountyId);
+  }
+
+  /** What the fight on the current node plays: its bounty's elite or boss music, or the everyday battle music. */
+  public static battleMusic(run: IRun): BattleMusic {
+    return battleMusic(RunService.currentNode(run)?.type, RunService.currentBounty(run)?.music);
   }
 
   /** The bounties still to clear, in the order they hang on the board. */

@@ -2,6 +2,7 @@ import {IPlaces} from './Backgrounds';
 import {
   IEncounter, THE_BOG_WITCH, THE_FROST_GIANT, THE_ICE_WRAITH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD,
 } from './Encounters';
+import {IBountyMusic} from './Music';
 
 /**
  * A job posted on the tavern's bounty board: one map, ending in its boss. The
@@ -18,6 +19,8 @@ export interface IBounty {
   readonly gold: number;
   /** Where its map's fights take place after the shared first floors. Left out, the shared places. */
   readonly places?: IPlaces;
+  /** What its elites and its boss fight to. Left out, the everyday battle music. */
+  readonly music?: IBountyMusic;
 }
 
 /** The bounties a new run finds on the board, each with its own boss and elite. */
@@ -28,6 +31,7 @@ export const BOUNTIES: IBounty[] = [
       boss: 'dark-throne', elite: 'war-camp', shop: 'roadside-shrine', rest: 'overlord-camp',
       fights: ['scorched-village', 'fortress-gate', 'dungeon', 'volcano'],
     },
+    music: {elite: 'call-to-war', boss: 'army-of-darkness'},
     boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100,
   },
   {
@@ -36,6 +40,7 @@ export const BOUNTIES: IBounty[] = [
       boss: 'witch-den', elite: 'troll-bridge', shop: 'hermits-hut', rest: 'bog-camp',
       fights: ['swamp', 'graveyard', 'fen-meadow', 'mire-cave', 'drowned-village', 'witch-grove'],
     },
+    music: {elite: 'witch-kesiah', boss: 'evil-battle'},
     boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125,
   },
   {
@@ -44,6 +49,7 @@ export const BOUNTIES: IBounty[] = [
       boss: 'frozen-throne', elite: 'frozen-yard', shop: 'hunters-lodge', rest: 'frost-camp',
       fights: ['frozen-cathedral', 'snowfield', 'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village'],
     },
+    music: {elite: 'relic-under-the-ice', boss: 'winter-courtyard'},
     boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150,
   },
 ];

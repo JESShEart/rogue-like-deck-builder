@@ -1,4 +1,5 @@
-import {DEFAULT_MUSIC_SETTINGS, MUSIC_SETTINGS_KEY, musicLevel, readMusicSettings, writeMusicSettings} from './music';
+import {BATTLE_MUSIC} from '../engine/data/Music';
+import {DEFAULT_MUSIC_SETTINGS, MUSIC_SETTINGS_KEY, musicLevel, readMusicSettings, TRACK_URL, writeMusicSettings} from './music';
 
 function memoryStorage(): Storage {
   const items = new Map<string, string>();
@@ -45,5 +46,12 @@ describe('musicLevel', () => {
     expect(musicLevel(0.5)).toBeLessThan(musicLevel(1));
     expect(musicLevel(1)).toBeLessThan(1);
     expect(musicLevel(5)).toBe(musicLevel(1));
+  });
+});
+
+describe('TRACK_URL', () => {
+  it('has a file for the menus, the map and every battle track', () => {
+    (['menu', 'map', ...BATTLE_MUSIC] as const).forEach((track) => expect(TRACK_URL[track]).toEqual(expect.any(String)));
+    expect(new Set(Object.values(TRACK_URL)).size).toBe(BATTLE_MUSIC.length + 2);
   });
 });
