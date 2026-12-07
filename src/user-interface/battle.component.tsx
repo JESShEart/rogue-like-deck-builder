@@ -29,6 +29,8 @@ import {useModal} from './useModal';
 import {BACKGROUND_ART, battleBackdropStyle} from './battleBackgrounds';
 import {useImageReady} from './preload';
 import {drunkHaze} from './drunkHaze';
+import WeatherComponent from './weather.component';
+import {Weather} from '../engine/data/Backgrounds';
 
 /** The character an effect came from, if any. */
 const sourceOf = (effect?: IEffect): number | undefined => (effect && 'sourceId' in effect ? effect.sourceId : undefined);
@@ -43,6 +45,8 @@ interface IProps {
   title?: React.ReactNode;
   /** Background id from the map node (see data/Backgrounds). Without one the battle shows the field. */
   background?: string;
+  /** Rain or snow falling over the background, from the map node. Without it the sky is dry. */
+  weather?: Weather;
   /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
 }
@@ -68,7 +72,7 @@ function Outcome({won, finishLabel, onFinish}: {won: boolean, finishLabel: strin
   );
 }
 
-export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background, heroArt}: IProps) {
+export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background, weather, heroArt}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -161,6 +165,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
         style={battleBackdropStyle(background)}
         aria-hidden='true'
       />
+      {weather && <WeatherComponent weather={weather}/>}
       <div className='battle-top-bar'>
         <span className='battle-title'>{title}</span>
         <span className='battle-turn'>Turn {battle.turn}</span>

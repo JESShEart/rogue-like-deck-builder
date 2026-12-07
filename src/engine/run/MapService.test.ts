@@ -1,9 +1,10 @@
 import {NodeType} from './IRun';
 import {
-  backgroundPool, CAMP_BACKGROUNDS, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS, SHOP_BACKGROUNDS,
+  BACKGROUND_WEATHER, backgroundPool, BattleBackground, CAMP_BACKGROUNDS, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS,
+  SHOP_BACKGROUNDS,
 } from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
-import {assignBackgrounds, ELITE_FLOORS, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
+import {assignBackgrounds, assignWeather, ELITE_FLOORS, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
 
 describe('generateMap', () => {
   it('is the same for the same seed and differs between seeds', () => {
@@ -130,5 +131,44 @@ describe('generateMap', () => {
   it('keeps backgrounds a map already has', () => {
     const [map] = generateMap(9);
     expect(assignBackgrounds(map, 1234)).toEqual(map);
+  });
+
+  describe('weather', () => {
+    const seeds = Array.from({length: 200}, (_, i) => i + 1);
+    const maps = BOUNTIES.flatMap(({places}) => seeds.map((seed) => generateMap(seed, places)[0]));
+    const nodes = maps.flatMap((map) => map.floors.flat());
+    const canHaveWeather = nodes.filter((n) => isBattleBackground(n.background) && BACKGROUND_WEATHER[n.background]);
+
+    it('falls only in places that have it, and only the weather they have', () => {
+      for (const node of nodes.filter((n) => n.weather)) {
+        expect(node.weather).toBe(BACKGROUND_WEATHER[node.background as BattleBackground]);
+      }
+    });
+
+    it('falls on about half the fights whose place can have it', () => {
+      const share = canHaveWeather.filter((n) => n.weather).length / canHaveWeather.length;
+      expect(share).toBeGreaterThan(0.45);
+      expect(share).toBeLessThan(0.55);
+    });
+
+    it('rains in the swamp and snows in the frost lands, but never in a cave', () => {
+      expect(nodes.some((n) => n.background === 'swamp' && n.weather === 'rain')).toBe(true);
+      expect(nodes.some((n) => n.background === 'snowfield' && n.weather === 'snow')).toBe(true);
+      expect(BACKGROUND_WEATHER['mire-cave']).toBeUndefined();
+      expect(BACKGROUND_WEATHER['ice-cave']).toBeUndefined();
+    });
+
+    it('is saved with the map, so the same seed always gives the same weather', () => {
+      const [map] = generateMap(42, BOUNTIES[1].places);
+      expect(generateMap(42, BOUNTIES[1].places)[0]).toEqual(map);
+      expect(assignWeather(map, 42)).toEqual(map);
+    });
+
+    it('leaves the backgrounds as they were', () => {
+      const [map] = generateMap(7, BOUNTIES[2].places);
+      const dry = {floors: map.floors.map((floor) => floor.map((node) => ({...node, weather: undefined})))};
+      expect(assignBackgrounds(dry, 7, BOUNTIES[2].places)).toEqual(dry);
+      expect(dry.floors.flat().map((n) => n.background)).toEqual(map.floors.flat().map((n) => n.background));
+    });
   });
 });

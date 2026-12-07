@@ -33,6 +33,30 @@ export type CampBackground = typeof CAMP_BACKGROUNDS[number];
 /** Every place a map node can show: a fight's background, a shop's or a camp's. */
 export type Background = BattleBackground | ShopBackground | CampBackground;
 
+/** Weather that can fall over a battle, drawn over its background and behind everyone. */
+export type Weather = 'rain' | 'snow';
+
+/**
+ * The weather each outdoor battle background can have. Only places under an open, cloudy sky
+ * get rain: the swamp's caves and its clear moonlit nights stay dry. Light snow falls on the
+ * frost lands' open places, moonlit or not, but never in a cave or under a roof.
+ */
+export const BACKGROUND_WEATHER: Partial<Record<BattleBackground, Weather>> = {
+  'swamp': 'rain',
+  'fen-meadow': 'rain',
+  'witch-grove': 'rain',
+  'troll-bridge': 'rain',
+  'snowfield': 'snow',
+  'frozen-lake': 'snow',
+  'glacier-pass': 'snow',
+  'snowbound-village': 'snow',
+  'frozen-yard': 'snow',
+  'frozen-throne': 'snow',
+};
+
+/** The chance, out of 100, that a battle in a place with weather has it. */
+export const WEATHER_CHANCE = 50;
+
 /**
  * How many floors at the start of every map hold everyday battles, in the shared places.
  * Elites and rest stops begin after them, and from there on a map's battles are in its bounty's own places.
