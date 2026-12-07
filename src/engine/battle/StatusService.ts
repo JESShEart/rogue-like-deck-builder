@@ -1,6 +1,7 @@
 import IBattle from './IBattle';
 import {CharacterType, ICharacter, IdentifiedCharacter} from './ICharacter';
 import {EffectType, ITargetedAmountEffect} from './IEffect';
+import {shuffled} from './Random';
 import {IStatusMap, StatusType} from './IStatus';
 
 export const VULNERABLE_MULTIPLIER = 1.5;
@@ -119,5 +120,20 @@ export default class StatusService {
       if (lost) { characterMap[id] = {...character, healthLostSinceTurn: 0}; }
     });
     return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...heals]};
+  }
+
+  /**
+   * As the hero's turn starts, with the hand drawn, their Chill chills that many cards in it,
+   * picked at random with the battle's seed so history replays the same way. The Chill is used up.
+   */
+  public static chillHand(battle: IBattle): IBattle {
+    const hero = battle.characterMap[battle.hero];
+    const chill = StatusService.amount(hero, StatusType.CHILL);
+    if (chill <= 0) { return battle; }
+    const [order, seed] = shuffled(battle.hand.filter((id) => !battle.cardMap[id].chilled), battle.seed);
+    const cardMap = {...battle.cardMap};
+    order.slice(0, chill).forEach((id) => { cardMap[id] = {...cardMap[id], chilled: true}; });
+    const characterMap = {...battle.characterMap, [battle.hero]: StatusService.add(hero, StatusType.CHILL, -chill)};
+    return {...battle, cardMap, characterMap, seed};
   }
 }

@@ -6,7 +6,7 @@ import {NodeType} from '../run/IRun';
  */
 export const BATTLE_BACKGROUNDS = [
   'field', 'desert', 'seaside', 'castletown', 'snowfield', 'swamp', 'cave',
-  'graveyard', 'dungeon', 'volcano', 'throneroom', 'void', 'witch-den',
+  'graveyard', 'dungeon', 'volcano', 'throneroom', 'void', 'witch-den', 'frozen-throne', 'frozen-yard',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
@@ -14,8 +14,14 @@ export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
 /** Grander places for the boss. */
 const BOSS_BACKGROUNDS: BattleBackground[] = ['throneroom', 'void'];
 
-/** A boss's own lair, named as its bounty's arena (see data/Bounties). Never dealt to any other fight. */
-const ARENA_BACKGROUNDS: BattleBackground[] = ['witch-den'];
+/** A bounty's own places for its boss or elite, named in its arenas (see data/Bounties). Never dealt to any other fight. */
+const ARENA_BACKGROUNDS: BattleBackground[] = ['witch-den', 'frozen-throne', 'frozen-yard'];
+
+/** Where a bounty's boss and elite fights take place, when they have places of their own. */
+export interface IArenas {
+  readonly boss?: BattleBackground;
+  readonly elite?: BattleBackground;
+}
 
 /** Which backgrounds a fight on this kind of node can use. Rest stops have none. */
 export function backgroundPool(type: NodeType): BattleBackground[] {

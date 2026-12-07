@@ -9,7 +9,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -50,6 +50,23 @@ const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
 type Migration = (save: Record<string, unknown>) => Record<string, unknown>;
+
+/**
+ * A migration for a bounty that gets its own boss in place of a copy of the Overlord's. Its
+ * posting takes the new id. A run out hunting it keeps its map, and a fight it saved there
+ * against the Overlord or the Warlord is against the new boss or elite instead.
+ */
+const newBoss = (oldId: string, newId: string, boss: string, elite: string, version: number): Migration => (save) => {
+  const run = save.run;
+  if (!isObject(run) || !Array.isArray(run.bounties)) { return save; }
+  const renamed = (id: unknown) => (id === oldId ? newId : id);
+  const bounties = run.bounties.map((posting) => (isObject(posting) ? {...posting, id: renamed(posting.id)} : posting));
+  const fights: {[name: string]: string} = {'The Overlord': boss, 'The Warlord': elite};
+  const encounterName = run.bountyId === oldId && typeof run.encounterName === 'string'
+    ? fights[run.encounterName] ?? run.encounterName
+    : run.encounterName;
+  return {...save, run: {...run, bounties, bountyId: renamed(run.bountyId), encounterName}, version};
+};
 
 /** MIGRATIONS[n] turns a version n save into version n + 1. */
 const MIGRATIONS: {[from: number]: Migration} = {
@@ -93,21 +110,10 @@ const MIGRATIONS: {[from: number]: Migration} = {
     };
     return {...save, run: won ? atBoard : hunting, version: 6};
   },
-  // version 7 gives the second bounty its own boss, the Bog Witch, and her elite, the Mire Troll.
-  // A run out hunting it keeps its map, and a fight it saved against the Overlord or the Warlord
-  // there is against her or the troll instead.
-  6: (save) => {
-    const run = save.run;
-    if (!isObject(run) || !Array.isArray(run.bounties)) { return save; }
-    const renamed = (id: unknown) => (id === 'overlord-2' ? 'bog-witch' : id);
-    const bounties = run.bounties.map((posting) => (isObject(posting) ? {...posting, id: renamed(posting.id)} : posting));
-    const hunting = run.bountyId === 'overlord-2';
-    const fights: {[name: string]: string} = {'The Overlord': 'The Bog Witch', 'The Warlord': 'The Mire Troll'};
-    const encounterName = hunting && typeof run.encounterName === 'string'
-      ? fights[run.encounterName] ?? run.encounterName
-      : run.encounterName;
-    return {...save, run: {...run, bounties, bountyId: renamed(run.bountyId), encounterName}, version: 7};
-  },
+  // version 7 gives the second bounty its own boss, the Bog Witch, and her elite, the Mire Troll
+  6: newBoss('overlord-2', 'bog-witch', 'The Bog Witch', 'The Mire Troll', 7),
+  // version 8 gives the third bounty its own boss, the Frost Giant, and his elite, the Ice Wraith
+  7: newBoss('overlord-3', 'frost-giant', 'The Frost Giant', 'The Ice Wraith', 8),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));

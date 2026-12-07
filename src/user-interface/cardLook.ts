@@ -1,5 +1,5 @@
 import {BattleService} from '../engine/battle/BattleService';
-import {ICard} from '../engine/battle/ICard';
+import {ICard, IdentifiedCard} from '../engine/battle/ICard';
 import {EffectType, IEffect, IFightCounts, IScaling, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import {IStatusMap, StatusType} from '../engine/battle/IStatus';
 import StatusService from '../engine/battle/StatusService';
@@ -280,11 +280,12 @@ export function cardTheme(card: ICard): CardTheme {
   return effectLines(card)[0]?.theme ?? 'skill';
 }
 
-/** The class names for a card element, including its theme tint, rarity and class. */
-export function cardClass(card: ICard, ...extra: string[]): string {
+/** The class names for a card element, including its theme tint, rarity, class and whether it is chilled. */
+export function cardClass(card: ICard | IdentifiedCard, ...extra: string[]): string {
   const classes = ['card', `card-${cardTheme(card)}`];
   if (card.rarity === 'rare') { classes.push('card-rare'); }
   if (card.heroClass) { classes.push('card-class', `card-class-${card.heroClass}`); }
   if (card.ethereal) { classes.push('card-ethereal'); }
+  if ('chilled' in card && card.chilled) { classes.push('card-chilled'); }
   return [...classes, ...extra].join(' ');
 }

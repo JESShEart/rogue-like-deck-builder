@@ -29,6 +29,11 @@ export enum StatusType {
    * its last turn: only a big blow stops it. Never wears off. From the Mire Troll.
    */
   REGENERATE = 'REGENERATE',
+  /**
+   * As the hero's next turn starts, this many cards in their hand are chilled: each costs 1 more
+   * until the end of that turn. Then the Chill is used up. From the Ice Wraith.
+   */
+  CHILL = 'CHILL',
 }
 
 export type IStatusMap = {

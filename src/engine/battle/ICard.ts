@@ -63,11 +63,25 @@ interface ICardLook {
 
 export type ICard = (ITargetedCard | IUnTargetedCard) & ICardKeywords & ICardLook;
 
-export type IdentifiedTargetedCard = IIdentified & ITargetedCard & ICardKeywords & ICardLook;
-export type IdentifiedUnTargetedCard = IIdentified & IUnTargetedCard & ICardKeywords & ICardLook;
+/** What has happened to one card in a fight. */
+interface IFightCardState {
+  /** Chilled by Chill: costs CHILL_COST more until the end of this turn. */
+  readonly chilled?: boolean;
+}
+
+export type IdentifiedTargetedCard = IIdentified & ITargetedCard & ICardKeywords & ICardLook & IFightCardState;
+export type IdentifiedUnTargetedCard = IIdentified & IUnTargetedCard & ICardKeywords & ICardLook & IFightCardState;
 
 export type IdentifiedCard = IdentifiedTargetedCard | IdentifiedUnTargetedCard;
 
 export interface IIdentifiedCardMap {
   [id: number]: IdentifiedCard;
+}
+
+/** How much more a chilled card costs. */
+export const CHILL_COST = 1;
+
+/** What a card costs to play right now: more while it is chilled. */
+export function costOf(card: ICard | IdentifiedCard): number {
+  return card.cost + ('chilled' in card && card.chilled ? CHILL_COST : 0);
 }

@@ -184,7 +184,7 @@ describe('RunComponent', () => {
     expect(posters.map((poster) => poster.getAttribute('aria-label'))).toEqual([
       'Hunt: The Overlord, 100 gold',
       'Hunt: The Bog Witch, 125 gold',
-      'Hunt: The Overlord, 150 gold',
+      'Hunt: The Frost Giant, 150 gold',
     ]);
     expect(posters[1].textContent).toContain('Poisons you and curses your deck.');
     fireEvent.click(posters[1]);
