@@ -1,4 +1,5 @@
 import {CharacterType, IdentifiedCharacter} from '../engine/battle/ICharacter';
+import {StatusType} from '../engine/battle/IStatus';
 import {overlord, stinger} from '../engine/data/Enemies';
 import {intentParts} from './intentParts';
 
@@ -21,5 +22,11 @@ describe('intent parts', () => {
       {icon: 'summon', amount: 2, kind: 'summon', times: 1},
       {icon: 'block', amount: 8, kind: 'block', times: 1},
     ]);
+  });
+
+  it('marks a confused enemy\'s attacks as aimed at random', () => {
+    const doubleStrike = overlord.intents!.find((i) => i.name === 'Double Strike')!;
+    const confused = {...as(overlord), statuses: {[StatusType.CONFUSE]: 1}};
+    expect(intentParts(doubleStrike, confused)).toEqual([{icon: 'attack', amount: 7, kind: 'attack', times: 2, randomTarget: true}]);
   });
 });

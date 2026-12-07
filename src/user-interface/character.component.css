@@ -94,6 +94,12 @@
 .intent-status-sharpen { color: #eeeeee; }
 .intent-status-confuse { color: #f8bbd0; }
 
+/* the "?" after a confused enemy's attack: it may hit anyone */
+.intent-random {
+  margin-left: 2px;
+  color: #f48fb1;
+}
+
 .character .vitals {
   width: fit-content;
   min-width: 220px;

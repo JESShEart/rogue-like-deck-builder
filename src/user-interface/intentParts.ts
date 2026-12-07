@@ -1,5 +1,6 @@
 import {IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
+import {StatusType} from '../engine/battle/IStatus';
 import StatusService from '../engine/battle/StatusService';
 import {IconName} from './icons';
 import {STATUS_ICON} from './statusLabels';
@@ -13,12 +14,17 @@ export interface IIntentPart {
   readonly kind: IntentKind;
   /** How many times in a row it hits: 7 twice shows as 7×2. */
   readonly times: number;
+  /** An attack by a confused enemy: it hits a random target, so it may miss the hero. */
+  readonly randomTarget?: boolean;
 }
 
 function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): IIntentPart | undefined {
   switch (effect.effectType) {
-    case EffectType.DAMAGE_TARGET:
-      return {icon: 'attack', amount: StatusService.attackDamage(effect.amount, enemy, hero), kind: 'attack', times: 1};
+    case EffectType.DAMAGE_TARGET: {
+      const amount = StatusService.attackDamage(effect.amount, enemy, hero);
+      const randomTarget = StatusService.amount(enemy, StatusType.CONFUSE) > 0;
+      return {icon: 'attack', amount, kind: 'attack', times: 1, ...(randomTarget && {randomTarget})};
+    }
     case EffectType.APPLY_STATUS:
       return {icon: STATUS_ICON[effect.status], amount: effect.amount, kind: `status-${effect.status.toLowerCase()}`, times: 1};
     case EffectType.BLOCK_TARGET:

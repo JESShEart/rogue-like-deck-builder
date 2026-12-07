@@ -36,16 +36,16 @@ const withHero = (battle: IBattle, changes: object): IBattle => ({
 
 describe('incoming damage', () => {
   it('adds up every enemy attack', () => {
-    expect(incomingDamage(playerTurn([attack(4), attack(2)]))).toBe(6);
+    expect(incomingDamage(playerTurn([attack(4), attack(2)]))).toEqual({sure: 6, worst: 6});
   });
 
   it('takes block off first', () => {
-    expect(incomingDamage(withHero(playerTurn([attack(4), attack(2)]), {block: 5}))).toBe(1);
+    expect(incomingDamage(withHero(playerTurn([attack(4), attack(2)]), {block: 5}))).toEqual({sure: 1, worst: 1});
   });
 
   it('counts Vulnerable (as it stands after ticking down) and the poison that ticks next turn', () => {
     const battle = withHero(playerTurn([attack(4)]), {statuses: {[StatusType.VULNERABLE]: 2, [StatusType.POISON]: 3}});
-    expect(incomingDamage(battle)).toBe(6 + 3);
+    expect(incomingDamage(battle)).toEqual({sure: 6 + 3, worst: 6 + 3});
   });
 
   it('is nothing to show outside the player turn, and leaves the battle alone', () => {
@@ -54,5 +54,18 @@ describe('incoming damage', () => {
     incomingDamage(battle);
     expect(battle.characterMap[battle.hero].health).toBe(health);
     expect(incomingDamage({...battle, phase: Phase.ENEMY_ACTION})).toBeUndefined();
+  });
+
+  it('does not give away where a confused enemy\'s attack will land', () => {
+    const battle = playerTurn([attack(4), attack(2)]);
+    const [first] = battle.enemyList;
+    const confused: IBattle = {
+      ...battle,
+      characterMap: {...battle.characterMap, [first]: {...battle.characterMap[first], statuses: {[StatusType.CONFUSE]: 1}}},
+    };
+    // the same for every seed: only the other enemy's 2 is sure, and the 4 might land too
+    [1, 2, 3, 4, 5, 6].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: 2, worst: 6}));
+    // block soaks the sure hit first, and then what it can of the rest
+    expect(incomingDamage(withHero(confused, {block: 3}))).toEqual({sure: 0, worst: 3});
   });
 });

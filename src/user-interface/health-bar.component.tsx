@@ -1,25 +1,40 @@
+import {IForecast} from '../engine/battle/Forecast';
 import {ICharacter} from '../engine/battle/ICharacter';
 import './health-bar.component.css';
 
 interface IProps {
   character: ICharacter;
-  /** Health about to be lost (the enemies' planned moves), shown as a striped end of the bar. */
-  incoming?: number;
+  /**
+   * Health about to be lost (the enemies' planned moves). What is sure to go is striped at the end
+   * of the bar; what might go too, if confused enemies hit the hero, is striped faintly before it.
+   */
+  incoming?: IForecast;
 }
 
 const percentOf = (value: number, max: number) => (max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0);
 
+/** What the bar says is about to go: "−6", or "−6 to 16" (or "up to −16") when confused enemies might hit too. */
+function lossText(loss: number, worst: number): string {
+  if (worst === loss) { return `−${loss}`; }
+  return loss > 0 ? `−${loss} to ${worst}` : `up to −${worst}`;
+}
+
 /**
  * Health as a bar that does not rely on telling colors apart: the filled part
  * is bright, the empty part near black, a white edge marks where health ends,
- * and the whole bar is outlined. Health about to be lost is striped.
+ * and the whole bar is outlined. Health about to be lost is striped, and health
+ * that might be lost is striped faintly.
  */
-export default function HealthBarComponent({character, incoming = 0}: IProps) {
+export default function HealthBarComponent({character, incoming}: IProps) {
   const {health, maxHealth} = character;
-  const loss = Math.max(0, Math.min(incoming, health));
+  const loss = Math.max(0, Math.min(incoming?.sure ?? 0, health));
+  const worst = Math.max(loss, Math.min(incoming?.worst ?? 0, health));
   const lethal = loss > 0 && loss >= health;
   const percent = percentOf(health - loss, maxHealth);
   const lossPercent = percentOf(loss, maxHealth);
+  const maybePercent = percentOf(worst - loss, maxHealth);
+  const sure = loss > 0 ? `about to lose ${loss}` : '';
+  const about = worst > loss ? [sure, `maybe up to ${worst}`].filter((part) => part).join(', ') : sure;
   return (
     <div>
       <div
@@ -29,14 +44,17 @@ export default function HealthBarComponent({character, incoming = 0}: IProps) {
         aria-valuemin={0}
         aria-valuemax={maxHealth}
         aria-valuenow={health}
-        aria-valuetext={loss > 0 ? `${health} of ${maxHealth}, about to lose ${loss}` : undefined}
+        aria-valuetext={worst > 0 ? `${health} of ${maxHealth}, ${about}` : undefined}
       >
         <div className={percent < 100 && percent > 0 ? 'health-fill with-edge' : 'health-fill'} style={{width: `${percent}%`}}/>
+        {worst > loss && (
+          <div className='health-maybe-bar' style={{left: `${percent - maybePercent}%`, width: `${maybePercent}%`}}/>
+        )}
         {loss > 0 && <div className='health-incoming-bar' style={{left: `${percent}%`, width: `${lossPercent}%`}}/>}
       </div>
       <div className='health-text'>
         {health}/{maxHealth} HP
-        {loss > 0 && <span className='health-incoming'>−{loss}</span>}
+        {worst > 0 && <span className='health-incoming'>{lossText(loss, worst)}</span>}
       </div>
     </div>
   );

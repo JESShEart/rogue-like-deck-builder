@@ -1,4 +1,5 @@
 import {BattleService, MAX_ENEMIES} from '../engine/battle/BattleService';
+import {IForecast} from '../engine/battle/Forecast';
 import {CharacterType, IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
@@ -35,7 +36,7 @@ interface IProps {
   /** Art for the hero; enemies ignore it. */
   art?: string;
   /** Hero only: health the enemies' plans will take this turn. */
-  incoming?: number;
+  incoming?: IForecast;
   /** Enemy only: its plan is up next, or firing now. */
   planCue?: 'next' | 'acting';
   /** Enemy only, once Foresight is played: its plan for the turn after this one. */
@@ -85,9 +86,11 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
 
 /** A short summary of an enemy's plan, an icon and number per effect, with Weak and Vulnerable counted in. */
 function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter) {
-  return intentParts(intent, enemy, hero).map(({icon, amount, kind, times}, i) => (
+  return intentParts(intent, enemy, hero).map(({icon, amount, kind, times, randomTarget}, i) => (
     <span key={i} className={`intent-part intent-${kind}`}>
       <Icon name={icon}/> {amount}{times > 1 && <span className='intent-times'>×{times}</span>}
+      {/* a confused attack may hit anyone, the hero included */}
+      {randomTarget && <span className='intent-random'>?</span>}
     </span>
   ));
 }
