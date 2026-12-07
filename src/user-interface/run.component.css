@@ -68,6 +68,18 @@
   text-shadow: 0 2px 4px black;
 }
 
+/*
+ * A screen's heading gets room to breathe: right under the status bar it sits as
+ * far down as the reward screen's gold line, and under that line a little less.
+ */
+.run-panel > h2 {
+  margin-top: 20px;
+}
+
+.run-panel > .run-status + h2 {
+  margin-top: 28px;
+}
+
 .run-panel p {
   font-size: 26px;
 }
@@ -348,9 +360,4 @@
 @keyframes run-hp-heal {
   0%, 100% { color: inherit; text-shadow: none; }
   25% { color: #69f0ae; text-shadow: 0 0 10px rgba(105, 240, 174, 0.8); }
-}
-
-/* the reward screen's header lines get room to breathe: what the fight paid, then the choice */
-.run-panel.run-reward-screen h2 {
-  margin-top: 20px;
 }
