@@ -1,3 +1,4 @@
+import {SHARED_FLOORS} from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
 import {huntingRun} from './testRuns';
 import BattleHistoryService from '../battle/BattleHistoryService';
@@ -347,7 +348,7 @@ describe('RunService', () => {
     expect(encounterPool(node(NodeType.ELITE), bounty)).toEqual(bounty.elites);
   });
 
-  it('fights the Bog Witch in her den and the Frost Giant on his throne, each with their own elite', () => {
+  it('fights each boss in its own arena: the Bog Witch in her den, the Frost Giant and the Overlord on their thrones', () => {
     const witch = BOUNTIES.find((bounty) => bounty.id === 'bog-witch')!;
     const run = RunService.chooseBounty(RunService.create(5), witch.id);
     const floors = run.map!.floors;
@@ -357,13 +358,13 @@ describe('RunService', () => {
     const giant = BOUNTIES.find((bounty) => bounty.id === 'frost-giant')!;
     const giantFloors = RunService.chooseBounty(RunService.create(5), giant.id).map!.floors;
     expect(giantFloors[giantFloors.length - 1][0].background).toBe('frozen-throne');
-    // the rest of his map is frozen too
-    const giantFights = new Set(giantFloors.flat().filter((n) => n.type === NodeType.BATTLE).map((n) => n.background));
+    // past the shared first floors, the rest of his map is frozen too
+    const giantFights = new Set(giantFloors.flat()
+      .filter((n) => n.type === NodeType.BATTLE && n.floor >= SHARED_FLOORS).map((n) => n.background));
     expect([...giantFights].filter((id) => !(giant.places!.fights as readonly string[]).includes(id!))).toEqual([]);
     expect(giant.elites.map((e) => e.name)).toEqual(['The Ice Wraith']);
-    // a bounty without an arena still fights its boss somewhere grand
     const overlord = RunService.chooseBounty(RunService.create(5), BOUNTIES[0].id).map!.floors;
-    expect(['throneroom', 'void']).toContain(overlord[overlord.length - 1][0].background);
+    expect(overlord[overlord.length - 1][0].background).toBe('dark-throne');
   });
 });
 

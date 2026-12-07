@@ -16,21 +16,25 @@ export interface IBounty {
   readonly elites: IEncounter[];
   /** Gold paid for clearing it. */
   readonly gold: number;
-  /** Where its map's fights take place. Left out, the usual backgrounds. */
+  /** Where its map's fights take place after the shared first floors. Left out, the shared places. */
   readonly places?: IPlaces;
 }
 
 /** The bounties a new run finds on the board, each with its own boss and elite. */
 export const BOUNTIES: IBounty[] = [
-  {id: 'overlord-1', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100},
+  {
+    id: 'overlord-1',
+    places: {boss: 'dark-throne', elite: 'war-camp', fights: ['scorched-village', 'fortress-gate', 'dungeon', 'volcano']},
+    boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100,
+  },
   {
     id: 'bog-witch',
-    places: {boss: 'witch-den', fights: ['swamp', 'graveyard', 'cave', 'field']},
+    places: {boss: 'witch-den', fights: ['swamp', 'graveyard']},
     boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125,
   },
   {
     id: 'frost-giant',
-    places: {boss: 'frozen-throne', elite: 'frozen-yard', fights: ['frozen-cathedral', 'snowfield', 'cave']},
+    places: {boss: 'frozen-throne', elite: 'frozen-yard', fights: ['frozen-cathedral', 'snowfield']},
     boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150,
   },
 ];

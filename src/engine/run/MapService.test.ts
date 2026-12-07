@@ -1,5 +1,5 @@
 import {NodeType} from './IRun';
-import {backgroundPool, isBattleBackground} from '../data/Backgrounds';
+import {backgroundPool, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS} from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
 import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap} from './MapService';
 
@@ -44,32 +44,42 @@ describe('generateMap', () => {
           expect(node.background).toBeUndefined();
         } else {
           expect(isBattleBackground(node.background)).toBe(true);
-          expect(backgroundPool(node.type)).toContain(node.background);
+          expect(backgroundPool(node)).toContain(node.background);
         }
       });
     }
   });
 
-  it('puts a map\'s fights in its bounty\'s places: its pool for battles, its arenas for elites and the boss', () => {
+  it('puts a map\'s first battles in the shared places, and the rest in its bounty\'s places and arenas', () => {
     const places = {boss: 'frozen-throne', elite: 'frozen-yard', fights: ['frozen-cathedral', 'snowfield']} as const;
     const nodes = generateMap(11, places)[0].floors.flat();
-    const where = (type: NodeType) => [...new Set(nodes.filter((n) => n.type === type).map((n) => n.background))].sort();
-    expect(where(NodeType.BOSS)).toEqual(['frozen-throne']);
-    expect(where(NodeType.ELITE)).toEqual(['frozen-yard']);
-    expect(where(NodeType.BATTLE)).toEqual(['frozen-cathedral', 'snowfield']);
+    const where = (keep: (n: typeof nodes[number]) => boolean) => [...new Set(nodes.filter(keep).map((n) => n.background))].sort();
+    expect(where((n) => n.type === NodeType.BOSS)).toEqual(['frozen-throne']);
+    expect(where((n) => n.type === NodeType.ELITE)).toEqual(['frozen-yard']);
+    expect(where((n) => n.type === NodeType.BATTLE && n.floor >= SHARED_FLOORS)).toEqual(['frozen-cathedral', 'snowfield']);
+    const early = where((n) => n.floor < SHARED_FLOORS);
+    expect(early.length).toBeGreaterThan(0);
+    early.forEach((id) => expect(SHARED_BACKGROUNDS).toContain(id));
   });
 
-  it('keeps every bounty\'s own places out of the usual pools', () => {
-    const usual = [NodeType.BATTLE, NodeType.ELITE, NodeType.BOSS].flatMap((type) => backgroundPool(type));
-    const own = BOUNTIES.flatMap(({places}) => (places ? [places.boss, places.elite] : [])).filter((id) => id !== undefined);
+  it('keeps elites and the boss in their own arenas, even on the shared floors', () => {
+    const places = {boss: 'witch-den', elite: 'war-camp', fights: ['swamp']} as const;
+    expect(backgroundPool({type: NodeType.ELITE, floor: 0}, places)).toEqual(['war-camp']);
+    expect(backgroundPool({type: NodeType.BOSS, floor: 0}, places)).toEqual(['witch-den']);
+    expect(backgroundPool({type: NodeType.ELITE, floor: 0}, {fights: ['swamp']})).toEqual(['swamp']);
+  });
+
+  it('gives every bounty places of its own, apart from the shared ones and each other\'s', () => {
+    const own = BOUNTIES.flatMap(({places}) => (places ? [...places.fights ?? [], places.elite, places.boss] : []))
+      .filter((id) => id !== undefined);
     expect(own.length).toBeGreaterThan(0);
-    expect(own.filter((id) => usual.includes(id))).toEqual([]);
-    expect(usual).not.toContain('frozen-cathedral');
+    expect(own.filter((id) => SHARED_BACKGROUNDS.includes(id))).toEqual([]);
+    expect(new Set(own).size).toBe(own.length);
   });
 
   it('deals fight backgrounds without repeats until the pool runs out', () => {
     const fights = generateMap(3)[0].floors.flat().filter((n) => n.type === NodeType.BATTLE || n.type === NodeType.ELITE);
-    const poolSize = backgroundPool(NodeType.BATTLE).length;
+    const poolSize = SHARED_BACKGROUNDS.length;
     const first = fights.slice(0, poolSize).map((n) => n.background);
     expect(new Set(first).size).toBe(first.length);
   });
