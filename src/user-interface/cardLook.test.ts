@@ -2,10 +2,11 @@ import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
-  ale, backToTheWall, brawl, lastCall,
+  ale, backToTheWall, brawl, lastCall, smokeAndMirrors,
 } from '../engine/data/Cards';
 import {
-  amountText, cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsRandomEnemies, UNIQUE,
+  amountText, cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies,
+  UNIQUE,
 } from './cardLook';
 import {statusHelp} from './statusLabels';
 
@@ -74,11 +75,18 @@ describe('class flavor', () => {
     expect(line(flurry, {block: 0, cardsPlayed: 3, enemies: 1})).toMatchObject({amount: 9});
   });
 
+  it('marks only the lines that hit every enemy when the rest are for the hero', () => {
+    expect(hitsEveryEnemy(smokeAndMirrors)).toBe(false);
+    expect(hitsEveryEnemyInPart(smokeAndMirrors)).toBe(true);
+    expect(effectLines(smokeAndMirrors).map((l) => l.everyEnemy)).toEqual([undefined, true]);
+  });
+
   it('describes hit-all, Delayed Blast and Foresight', () => {
     expect(line(chainLightning)).toMatchObject({amount: 7, icon: 'attack', label: 'damage'});
     expect(effectLines(chainLightning, {block: 0, cardsPlayed: 0, enemies: 1})[0].sentence).toBe('Deal 7 damage to every enemy.');
     expect(hitsEveryEnemy(chainLightning)).toBe(true);
     expect(hitsEveryEnemy(shoot)).toBe(false);
+    expect(hitsEveryEnemyInPart(chainLightning)).toBe(false);
     expect(line(delayedBlast)).toMatchObject({
       amount: 13, icon: 'blast', label: 'next turn', sentence: 'At the start of your next turn, deal 13 damage.',
     });

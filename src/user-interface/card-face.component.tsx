@@ -1,7 +1,7 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
+import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies, ICardContext} from './cardLook';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -28,6 +28,7 @@ interface IProps {
  */
 export default function CardFace({card, context}: IProps) {
   const hero = findHero(card.heroClass);
+  const markEveryEnemy = hitsEveryEnemyInPart(card);
   return (
     <>
       <div className='card-cost'>{card.cost}</div>
@@ -54,6 +55,7 @@ export default function CardFace({card, context}: IProps) {
               </span>
             )}
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
+            {markEveryEnemy && line.everyEnemy && <span className='card-effect-scope' aria-hidden='true'>every enemy</span>}
             <span className='visually-hidden'>{line.sentence}</span>
           </div>
         ))}
