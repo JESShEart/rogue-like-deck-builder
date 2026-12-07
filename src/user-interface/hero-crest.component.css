@@ -7,8 +7,40 @@
   border: 3px solid var(--class-accent);
   background-color: rgba(0, 0, 0, 0.35);
   background-repeat: no-repeat;
-  background-size: auto 720px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+/*
+ * A duo's crest with no partner picked shows both faces, each in its own half,
+ * cut by a straight line in the class color rather than fitted around each other.
+ */
+.hero-crest-split {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-crest-half {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+}
+
+.hero-crest-half-first {
+  clip-path: polygon(0 0, 50% 0, 50% 100%, 0 100%);
+}
+
+.hero-crest-half-second {
+  clip-path: polygon(50% 0, 100% 0, 100% 100%, 50% 100%);
+}
+
+.hero-crest-split::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  background: var(--class-accent);
 }
 
 /* a small pill in the class color, such as "Fighter deck" */
