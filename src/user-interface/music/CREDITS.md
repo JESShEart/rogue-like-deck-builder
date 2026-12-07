@@ -4,7 +4,8 @@ Every track is from [OpenGameArt](https://opengameart.org) and dedicated to
 the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 CC0 needs no credit, but the composers deserve it, so here it is.
 
-Which battle track plays where is data: everyday battles play `EVERYDAY_BATTLE_MUSIC`,
+Which battle track plays where is data: each everyday battle plays one of `EVERYDAY_BATTLE_MUSIC`
+(in `src/engine/data/Music.ts`), picked by the battle's seed,
 and each bounty names its elite and boss music in `src/engine/data/Bounties.ts`.
 The credits panel groups them the same way.
 
@@ -20,6 +21,8 @@ The credits panel groups them the same way.
 | File | Plays on | Track | Composer | License |
 | --- | --- | --- | --- | --- |
 | `battle-heartfelt.mp3` | Everyday battles | [Heartfelt Battle (loopable fantasy strings, piano and horn)](https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn), loop section | request | CC0 1.0 |
+| `battle-hope.mp3` | Everyday battles | [Hope (Orchestral battle music)](https://opengameart.org/content/hopeorchestral-battle-music) | MintoDog | CC0 1.0 |
+| `battle-theme-b.mp3` | Everyday battles | [Battle Theme B for RPG](https://opengameart.org/content/battle-theme-b-for-rpg) | cynicmusic | CC0 1.0 |
 
 ## The Overlord
 
@@ -47,8 +50,8 @@ The credits panel groups them the same way.
 - Re-encoded to MP3 (LAME VBR, about 100 kbps, 44.1 kHz stereo), which every browser plays, to keep the files small.
 - Loudness matched to about -21 LUFS so no track jumps out over another.
 - The town theme's 1.7 s and the grasslands track's 6.8 s of trailing silence trimmed off, with a short fade, so they loop without a long gap.
-- Likewise the silence after the last note's ring-out trimmed off Call to War (from 75.5 s), Army of Darkness (from 65.8 s) and Witch Kesiah (from 250.9 s), each with a 0.3 s fade.
-- The heartfelt battle track is the composer's own loop section, and Evil Battle, The Relic Under the Ice and Winter Courtyard Battle loop as they are: each is unchanged apart from the re-encode.
+- Likewise the silence after the last note's ring-out trimmed off Call to War (from 75.5 s), Army of Darkness (from 65.8 s), Witch Kesiah (from 250.9 s) and Battle Theme B (from 65.7 s), each with a 0.3 s fade.
+- The heartfelt battle track is the composer's own loop section, and Hope, Evil Battle, The Relic Under the Ice and Winter Courtyard Battle loop as they are: each is unchanged apart from the re-encode.
 
 ## Where the files came from
 
@@ -61,6 +64,8 @@ checked against each mirror's manifest:
 | `CalmTownTheme_0.mp3` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `52920d544a144a6a90c59e44a7601bdd265322aad3eb78aebb9d3eecf47935ac` |
 | `game_-_grassland.mp3` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `0af1cfe88db2ff38927753a9f8a8e4f2c1533bad0ff6cd5283748ddd59a4ae35` |
 | `heartfelt-battle_loop.ogg` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `fbe7e37515e0e17a0c3b46df7c5c2977cd1b607e70d6f9494b09f1795a3ae4d3` |
+| `hope_orchestral_battle_music_bpm165.flac` | [opengameart-music-18](https://github.com/zuujis-cc0/opengameart-music-18) | `5da6876e90fb07cd6e7a28fb03b436bbd1ada4d24b9f6cf6284a2104063c4cc3` |
+| `battleThemeB.mp3` | [opengameart-music-67](https://github.com/zuujis-cc0/opengameart-music-67) | `8476ce29692d8d317a7d79628af967448ec09d9f66efe692a597336c5cea2629` |
 | `call_to_war.wav` | [opengameart-music-30](https://github.com/zuujis-cc0/opengameart-music-30) | `59279450b7145f13c008288d2bbffa955c59ad90e881de837812f696f69bfc32` |
 | `Army of Darkness (Dark Castle).flac` | [opengameart-music-62](https://github.com/zuujis-cc0/opengameart-music-62) | `fefee3a210852d173c2f6935c357a192fb030a35fd6b5bace1c0ae2d2d1e36d5` |
 | `witch_kesiah_0.mp3` | [opengameart-music-10](https://github.com/zuujis-cc0/opengameart-music-10) | `8cfdf8e77fbafc19378ffc2c2caa03d406afda9694ac2b805238524a149f8ebf` |

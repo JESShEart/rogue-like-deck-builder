@@ -52,7 +52,10 @@ it('credits every track in full, grouped by where it plays', () => {
   const overlord = screen.getByRole('heading', {name: 'The Overlord'}).parentElement!;
   expect(overlord.textContent).toContain('Elite: Call to War by Umplix');
   expect(overlord.textContent).toContain('Boss: Army of Darkness (Castle) by KarateStudios');
+  const battles = screen.getByRole('heading', {name: 'Battles'}).parentElement!;
+  expect(battles.textContent).toContain('Hope (Orchestral battle music) by MintoDog');
+  expect(battles.textContent).toContain('Battle Theme B for RPG by cynicmusic');
   expect(screen.getByRole('link', {name: 'Winter Courtyard Battle'}).getAttribute('href'))
     .toBe('https://opengameart.org/content/winter-courtyard-battle');
-  expect(screen.getAllByRole('listitem')).toHaveLength(9);
+  expect(screen.getAllByRole('listitem')).toHaveLength(11);
 });
