@@ -347,11 +347,11 @@ describe('RunService', () => {
     expect(encounterPool(node(NodeType.ELITE), bounty)).toEqual(bounty.elites);
   });
 
-  it('fights the Bog Witch in her swamp, with the Mire Troll as her elite', () => {
+  it('fights the Bog Witch in her den, with the Mire Troll as her elite', () => {
     const witch = BOUNTIES.find((bounty) => bounty.id === 'bog-witch')!;
     const run = RunService.chooseBounty(RunService.create(5), witch.id);
     const floors = run.map!.floors;
-    expect(floors[floors.length - 1][0].background).toBe('swamp');
+    expect(floors[floors.length - 1][0].background).toBe('witch-den');
     expect(encounterPool(floors[floors.length - 1][0], witch).map((e) => e.name)).toEqual(['The Bog Witch']);
     expect(witch.elites.map((e) => e.name)).toEqual(['The Mire Troll']);
     // a bounty without an arena still fights its boss somewhere grand

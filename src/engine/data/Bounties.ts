@@ -24,7 +24,7 @@ export interface IBounty {
  */
 export const BOUNTIES: IBounty[] = [
   {id: 'overlord-1', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100},
-  {arena: 'swamp', id: 'bog-witch', boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125},
+  {arena: 'witch-den', id: 'bog-witch', boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125},
   {id: 'overlord-3', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 150},
 ];
 
