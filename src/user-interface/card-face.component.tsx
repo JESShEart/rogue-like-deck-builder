@@ -1,7 +1,7 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {cardKeywords, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
+import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -17,7 +17,7 @@ function cardKind(card: ICard) {
 
 interface IProps {
   card: ICard | IdentifiedCard;
-  /** In a fight: the hero's block and cards played, so scaling damage shows its real number. */
+  /** In a fight: what scaling cards count and the hero's statuses, so the card shows its real numbers. */
   context?: ICardContext;
 }
 
@@ -49,7 +49,8 @@ export default function CardFace({card, context}: IProps) {
             <span className='card-effect-icon' aria-hidden='true'><Icon name={line.icon}/></span>
             {line.amount !== undefined && (
               <span className='card-effect-amount' aria-hidden='true'>
-                {line.amount}{line.times && <span className='card-effect-times'>×{line.times}</span>}
+                {amountText(line)}
+                {line.times !== undefined && <span className='card-effect-times'>×{line.times}</span>}
               </span>
             )}
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>

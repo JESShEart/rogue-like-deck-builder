@@ -1,9 +1,9 @@
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, NEUTRAL_CARDS} from './Cards';
 import {findHero, heroClassPool, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
 
-it('has the fighter, rogue, sorceress and trickster', () => {
-  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster']);
-  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel']);
+it('has the fighter, rogue, sorceress, trickster and brawler', () => {
+  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster', 'brawler']);
+  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel', 'Barley']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });
@@ -12,6 +12,7 @@ it('keeps every hero card findable by saves', () => {
   const names = new Set(ALL_CARDS.map((c) => c.name));
   HEROES.flatMap((h) => [...h.deck, ...h.cardPool, ...h.unlockableCards])
     .forEach((card) => expect(names).toContain(card.name));
+  HEROES.flatMap((h) => h.rareCards).forEach((card) => expect(names).toContain(card.name));
 });
 
 it('adds only the unlocked cards to a hero reward pool', () => {
@@ -31,6 +32,8 @@ it('gives every hero five different short default names', () => {
   findHero('sorceress')!.defaultNames.forEach((n) => expect(n[0]).not.toMatch(/[FR]/));
   // the trickster has one name starting with T
   expect(findHero('trickster')!.defaultNames.filter((n) => n.startsWith('T'))).toHaveLength(1);
+  // and the brawler one starting with B
+  expect(findHero('brawler')!.defaultNames.filter((n) => n.startsWith('B'))).toHaveLength(1);
 });
 
 it('offers a random default name, never the one already shown', () => {

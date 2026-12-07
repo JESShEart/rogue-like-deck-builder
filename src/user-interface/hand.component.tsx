@@ -14,7 +14,7 @@ interface IProps {
   isPlayable: (cardId: number) => boolean;
   /** True while the last card played is still resolving: the hand dims and can't be grabbed. */
   resolving?: boolean;
-  /** The hero's block and cards played this turn, so scaling cards show their real damage. */
+  /** What scaling cards count and the hero's statuses, so cards show their real numbers. */
   context?: ICardContext;
 }
 

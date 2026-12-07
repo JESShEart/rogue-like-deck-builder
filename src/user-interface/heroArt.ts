@@ -4,10 +4,12 @@ import fighter from './hero-fighter.webp';
 import rogue from './hero-rogue.webp';
 import sorceress from './hero-sorceress.webp';
 import trickster from './hero-trickster.webp';
+import brawler from './hero-brawler.webp';
 import fighterDamaged from './hero-fighter-damaged.webp';
 import rogueDamaged from './hero-rogue-damaged.webp';
 import sorceressDamaged from './hero-sorceress-damaged.webp';
 import tricksterDamaged from './hero-trickster-damaged.webp';
+import brawlerDamaged from './hero-brawler-damaged.webp';
 
 /** Full-body art for each hero id, used on hero select, the map and in battle. */
 export const HERO_ART: {[heroId: string]: string} = {
@@ -15,6 +17,7 @@ export const HERO_ART: {[heroId: string]: string} = {
   rogue,
   sorceress,
   trickster,
+  brawler,
 };
 
 /**
@@ -26,6 +29,7 @@ export const HERO_DAMAGED_ART: {[heroId: string]: string} = {
   rogue: rogueDamaged,
   sorceress: sorceressDamaged,
   trickster: tricksterDamaged,
+  brawler: brawlerDamaged,
 };
 
 /** At or below this share of max health a hero shows their damaged art. */
@@ -75,6 +79,7 @@ export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
   rogue: {accent: '#5cb85c', crest: [-111, -16]},
   sorceress: {accent: '#a77bd6', crest: [-82, -43]},
   trickster: {accent: '#e0559b', crest: [-124, -46]},
+  brawler: {accent: '#c0703a', crest: [-158, -150]},
 };
 
 export const heroLook = (heroId: string | undefined): IHeroLook => (heroId && HERO_LOOK[heroId]) || HERO_LOOK.fighter;
