@@ -11,11 +11,11 @@ import {BOUNTY_ART} from './goldArt';
 import Icon from './icon.component';
 import {reducedMotion} from './motion';
 import {GoldAmount} from './purse.component';
-import {clickSound, hitSound, pickSound} from './sound';
+import {clickSound, crossOutSound, pickSound} from './sound';
 import {useModal} from './useModal';
 
-/** When each stroke of the red X lands, matching bounty-payout.component.css. */
-const STROKES_LAND_MS = [500, 900];
+/** When each stroke of the red X starts to be drawn, matching bounty-payout.component.css. */
+const STROKES_START_MS = [200, 600];
 /** How long the boss stays on show, crossed out, before the payout opens. */
 export const CROSS_OUT_MS = 1600;
 
@@ -93,8 +93,8 @@ export default function BountyCleared(props: IProps) {
   const [paying, setPaying] = useState(false);
   useEffect(() => {
     const still = reducedMotion();
-    // the thud of each stroke landing
-    const strokes = still ? [] : STROKES_LAND_MS.map((ms) => window.setTimeout(() => hitSound(0), ms));
+    // the marker scratching out each stroke as it is drawn
+    const strokes = still ? [] : STROKES_START_MS.map((ms) => window.setTimeout(crossOutSound, ms));
     const open = window.setTimeout(() => setPaying(true), still ? CROSS_OUT_MS / 3 : CROSS_OUT_MS);
     return () => { [...strokes, open].forEach((timer) => window.clearTimeout(timer)); };
   }, []);
