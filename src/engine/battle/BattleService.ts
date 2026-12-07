@@ -2,7 +2,7 @@ import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
-import {EffectType, IEffect, IScaling, IUnTargetedEffect} from './IEffect';
+import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
 import {shuffled} from './Random';
 import StatusService from './StatusService';
@@ -328,13 +328,38 @@ export class BattleService {
   }
 
   /**
-   * Damage that grows with the hero's block or the cards played before this one
-   * this turn, worked out now, as the card is played.
+   * Damage or block that grows with the hero's block, the cards played before this one
+   * this turn or the enemies still standing, worked out now, as the card is played.
    */
-  public static scaledAmount(amount: number, scaling: IScaling | undefined, block: number, cardsPlayed: number): number {
+  public static scaledAmount(amount: number, scaling: IScaling | undefined, counts: IFightCounts): number {
     if (!scaling) { return amount; }
-    const count = scaling.per === 'block' ? block : cardsPlayed;
+    const count = {block: counts.block, cardPlayed: counts.cardsPlayed, enemy: counts.enemies}[scaling.per];
     return amount + scaling.amount * count;
+  }
+
+  /** What scaling cards count right now. */
+  public static fightCounts(battle: IBattle): IFightCounts {
+    return {
+      block: battle.characterMap[battle.hero]?.block ?? 0,
+      cardsPlayed: battle.cardsPlayed ?? 0,
+      enemies: BattleService.livingEnemies(battle).length,
+    };
+  }
+
+  /**
+   * A card's effects as it is played: an effect repeated per status (Last Call's hit per Drunk)
+   * appears that many times, and scaling damage and block get their amount for now.
+   */
+  private static resolveCardEffects(battle: IBattle, card: ICard): ICardEffect[] {
+    const hero = battle.characterMap[battle.hero];
+    const counts = BattleService.fightCounts(battle);
+    return card.effectList.flatMap((effect): ICardEffect[] => {
+      const scaled = 'scaling' in effect && effect.scaling
+        ? {...effect, amount: BattleService.scaledAmount(effect.amount, effect.scaling, counts)}
+        : effect;
+      const times = 'repeatPer' in effect && effect.repeatPer ? StatusService.amount(hero, effect.repeatPer) : 1;
+      return Array.from({length: times}, () => scaled);
+    });
   }
 
   /**
@@ -344,12 +369,7 @@ export class BattleService {
    */
   private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
     const heroId = battle.hero;
-    const hero = battle.characterMap[heroId];
-    return card.effectList.flatMap((effect): IEffect[] => {
-      if (effect.effectType === EffectType.DAMAGE_TARGET && effect.scaling) {
-        const amount = BattleService.scaledAmount(effect.amount, effect.scaling, hero?.block ?? 0, battle.cardsPlayed ?? 0);
-        effect = {...effect, amount};
-      }
+    return BattleService.resolveCardEffects(battle, card).flatMap((effect): IEffect[] => {
       if (effect.effectType === EffectType.BLOCK_TARGET) {
         return [{...effect, sourceId: heroId, targetId: heroId}];
       }

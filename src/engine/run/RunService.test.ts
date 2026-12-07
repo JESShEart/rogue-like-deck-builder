@@ -222,12 +222,13 @@ describe('RunService', () => {
   });
 
   it('gives each hero their own starting deck and health', () => {
-    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 70]);
+    expect(HEROES.map((hero) => huntingRun(1, hero).maxHealth)).toEqual([80, 70, 65, 70, 75]);
     const names = (heroId: string) => new Set(huntingRun(1, findHero(heroId)!).deck.map((card) => card.name));
     expect(names('fighter')).toEqual(new Set(['Strike', 'Defend', 'Sunder', 'Shield Slam']));
     expect(names('rogue')).toEqual(new Set(['Shoot', 'Evade', 'Twin Shot', 'Poison Arrow']));
     expect(names('sorceress')).toEqual(new Set(['Arcane Bolt', 'Ward', 'Delayed Blast', 'Foresight']));
     expect(names('trickster')).toEqual(new Set(['Wand Flick', 'Sidestep', 'Bag of Tricks', 'Befuddle']));
+    expect(names('brawler')).toEqual(new Set(['Punch', 'Duck', 'Ale', 'Brawl']));
   });
 
   it('a reward can be skipped for a little gold, and a card that was not offered is refused', () => {

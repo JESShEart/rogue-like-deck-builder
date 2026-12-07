@@ -9,6 +9,7 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.SHARPEN]: 'Sharpen',
   [StatusType.CONFUSE]: 'Confused',
   [StatusType.VANISH]: 'Vanished',
+  [StatusType.DRUNK]: 'Drunk',
 };
 
 export const STATUS_ICON: {[status in StatusType]: IconName} = {
@@ -19,6 +20,7 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.SHARPEN]: 'sharpen',
   [StatusType.CONFUSE]: 'confuse',
   [StatusType.VANISH]: 'vanish',
+  [StatusType.DRUNK]: 'drunk',
 };
 
 const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
@@ -43,5 +45,7 @@ export function statusHelp(status: StatusType, amount: number): string {
       return `Its attacks hit a random target: you, another enemy or itself. Lasts ${turns(amount)} of its own.`;
     case StatusType.VANISH:
       return 'Takes no damage and no new debuffs until your next turn starts.';
+    case StatusType.DRUNK:
+      return `Each hit deals ${amount} more damage. Goes down by 1 at the end of each turn.`;
   }
 }

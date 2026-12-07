@@ -18,12 +18,25 @@ export enum EffectType {
   CHOOSE_CARD,
 }
 
-/** Damage that grows with something in the fight, worked out when the card is played. */
+/** Damage or block that grows with something in the fight, worked out when the card is played. */
 export interface IScaling {
-  /** 'block': the hero's block. 'cardPlayed': other cards played this turn before this one. */
-  readonly per: 'block' | 'cardPlayed';
-  /** Extra damage for each one. */
+  /**
+   * 'block': the hero's block. 'cardPlayed': other cards played this turn before this one.
+   * 'enemy': enemies still standing.
+   */
+  readonly per: 'block' | 'cardPlayed' | 'enemy';
+  /** Extra damage or block for each one. */
   readonly amount: number;
+}
+
+/** What scaling cards count, as a card is played. */
+export interface IFightCounts {
+  /** The hero's block. */
+  readonly block: number;
+  /** Cards played this turn so far. */
+  readonly cardsPlayed: number;
+  /** Enemies still standing. */
+  readonly enemies: number;
 }
 
 export interface IUnTargetedEffect {
@@ -43,8 +56,12 @@ export interface ITargetedAmountEffect {
   readonly sourceId?: number;
   /** Damage that skips block and is not changed by Weak or Vulnerable, such as poison. */
   readonly ignoresBlock?: boolean;
-  /** On a card: damage that grows with the hero's block or the cards played this turn. */
+  /** On a card: damage or block that grows with something in the fight, such as the hero's block. */
   readonly scaling?: IScaling;
+  /** On a card's damage: each hit rolls its damage, from amount up to this, as it lands. */
+  readonly maxAmount?: number;
+  /** On a card: happens once for each of this status the hero has as the card is played, such as a hit per Drunk. */
+  readonly repeatPer?: StatusType;
   /** On an untargeted card: hits every living enemy instead of one. */
   readonly allEnemies?: boolean;
   /** On an untargeted card: hits one living enemy picked at random as it lands. */

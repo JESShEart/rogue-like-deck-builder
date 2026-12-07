@@ -361,6 +361,96 @@ export const bagOfTricks: ICard = {
   rewardWeight: 0.4,
 };
 
+// ---------------------------------------------------------------- Brawler
+
+export const punch: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(6)],
+  flavor: 'Throw a punch for 6 damage.',
+  heroClass: 'brawler',
+  name: 'Punch',
+};
+
+export const duck: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [block(5)],
+  flavor: 'Duck under a swing. Gain 5 block.',
+  heroClass: 'brawler',
+  name: 'Duck',
+};
+
+/** Drunk adds to every hit and wears off a point a turn, so the Brawler keeps drinking to stay strong. */
+export const ale: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [status(StatusType.DRUNK, 2)],
+  flavor: 'Down an ale. Gain 2 Drunk.',
+  heroClass: 'brawler',
+  name: 'Ale',
+};
+
+/** Three wild swings at random enemies. Drunk adds to each one. */
+const wildSwing = {...damage(2), maxAmount: 5, randomTarget: true};
+
+export const brawl: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [wildSwing, wildSwing, wildSwing],
+  flavor: 'Swing wildly three times: 2 to 5 damage each, at random enemies.',
+  heroClass: 'brawler',
+  name: 'Brawl',
+};
+
+/** The more enemies crowd him, the harder he digs in. */
+export const backToTheWall: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [{...block(4), scaling: {amount: 3, per: 'enemy'}}],
+  heroClass: 'brawler',
+  name: 'Back to the Wall',
+};
+
+export const chairSwing: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 2,
+  effectList: [{...damage(6), allEnemies: true}],
+  flavor: 'Swing a bar stool through the crowd. Deal 6 damage to every enemy.',
+  heroClass: 'brawler',
+  name: 'Chair Swing',
+};
+
+export const hairOfTheDog: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 0,
+  effectList: [status(StatusType.DRUNK, 1), draw],
+  heroClass: 'brawler',
+  name: 'Hair of the Dog',
+};
+
+/** One hit per Drunk, so it's the finisher after a few rounds. Used up once played: it's the last call. */
+export const lastCall: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [{...damage(3), randomTarget: true, repeatPer: StatusType.DRUNK}],
+  exhaust: true,
+  heroClass: 'brawler',
+  name: 'Last Call',
+  rarity: 'rare',
+};
+
+export const kegStand: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  effectList: [status(StatusType.DRUNK, 5)],
+  exhaust: true,
+  flavor: 'Drink straight from the keg. Gain 5 Drunk.',
+  heroClass: 'brawler',
+  name: 'Keg Stand',
+  rarity: 'rare',
+};
+
 // ---------------------------------------------------------------- Any hero
 
 export const quickJab: ICard = {
@@ -412,12 +502,14 @@ export const FIGHTER_DECK = basics(strike, defend, sunder, shieldSlam);
 export const ROGUE_DECK = basics(shoot, evade, twinShot, poisonArrow);
 export const SORCERESS_DECK = basics(arcaneBolt, ward, delayedBlast, foresight);
 export const TRICKSTER_DECK = basics(wandFlick, sidestep, bagOfTricks, befuddle);
+export const BRAWLER_DECK = basics(punch, duck, ale, brawl);
 
 /** Class cards each hero can win after a fight. */
 export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
 export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry, sharpen];
 export const SORCERESS_CARDS = [delayedBlast, foresight, hobble, hex, chainLightning];
 export const TRICKSTER_CARDS = [bagOfTricks, befuddle, pieInTheFace, jugglingKnives, smokeAndMirrors];
+export const BRAWLER_CARDS = [ale, brawl, backToTheWall, chairSwing, hairOfTheDog];
 
 /** Cards any hero can win. */
 export const NEUTRAL_CARDS = [quickJab, secondWind, brace];
@@ -428,10 +520,11 @@ export const FIGHTER_RARES = [quake];
 export const ROGUE_RARES = [arrowStorm];
 export const SORCERESS_RARES = [meteor, hexStorm];
 export const TRICKSTER_RARES = [vanish, massHysteria];
+export const BRAWLER_RARES = [lastCall, kegStand];
 
 /** Every card in the game, so a save can store card names and find the cards again. */
 export const ALL_CARDS = [...new Set([
-  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK, ...TRICKSTER_DECK,
-  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...TRICKSTER_CARDS, ...NEUTRAL_CARDS,
-  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES, ...TRICKSTER_RARES,
+  ...FIGHTER_DECK, ...ROGUE_DECK, ...SORCERESS_DECK, ...TRICKSTER_DECK, ...BRAWLER_DECK,
+  ...FIGHTER_CARDS, ...ROGUE_CARDS, ...SORCERESS_CARDS, ...TRICKSTER_CARDS, ...BRAWLER_CARDS, ...NEUTRAL_CARDS,
+  ...NEUTRAL_RARES, ...FIGHTER_RARES, ...ROGUE_RARES, ...SORCERESS_RARES, ...TRICKSTER_RARES, ...BRAWLER_RARES,
 ])];

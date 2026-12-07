@@ -19,6 +19,11 @@ export enum StatusType {
    * then it is gone. Statuses already on it stay. From Vanish.
    */
   VANISH = 'VANISH',
+  /**
+   * Each of its attacks deals this much more damage per hit. Goes down by 1 at the end of its
+   * owner's turn, so it wears off unless the Brawler keeps drinking. From Ale.
+   */
+  DRUNK = 'DRUNK',
 }
 
 export type IStatusMap = {

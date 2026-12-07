@@ -71,11 +71,13 @@
 .card-skill { background: #e3f6e3; }
 
 /* one row per effect: big icon and number, then a short word */
+/* a line too wide for the card, such as Brawl's 2–5×3, puts its label on a second row */
 .card-effect {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 5px;
+  gap: 0 5px;
   padding: 2px 4px;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.7);
@@ -158,6 +160,7 @@
 .card-class-rogue { --class-accent: #4cae4c; }
 .card-class-sorceress { --class-accent: #9b6fd0; }
 .card-class-trickster { --class-accent: #d6488f; }
+.card-class-brawler { --class-accent: #b8692e; }
 
 .card.card-class {
   border-color: var(--class-accent);
