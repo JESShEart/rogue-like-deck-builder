@@ -1,5 +1,5 @@
 import {nextInt, shuffled} from '../battle/Random';
-import {backgroundPool, IPlaces} from '../data/Backgrounds';
+import {BACKGROUND_WEATHER, backgroundPool, IPlaces, isBattleBackground, WEATHER_CHANCE} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -76,7 +76,7 @@ export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, numbe
     type: types[floor][column],
   })));
 
-  return [assignBackgrounds({floors}, startSeed, places), seed];
+  return [assignWeather(assignBackgrounds({floors}, startSeed, places), startSeed), seed];
 }
 
 /**
@@ -133,6 +133,25 @@ export function assignBackgrounds(map: IRunMap, mapSeed: number, places: IPlaces
       const pool = backgroundPool(node, places);
       if (node.background || pool.length === 0) { return node; }
       return {...node, background: deal(pool)};
+    })),
+  };
+}
+
+/**
+ * Rolls the weather for every fight on the map whose place can have it, about half of them
+ * (WEATHER_CHANCE). It's saved with the map, so a battle keeps its weather when the game is
+ * reloaded. It uses its own seed made from the map's seed, so adding weather didn't change the
+ * maps, fights or rewards that a seed gives.
+ */
+export function assignWeather(map: IRunMap, mapSeed: number): IRunMap {
+  let seed = (mapSeed ^ 0x3c6ef372) | 0;
+  return {
+    floors: map.floors.map((floor) => floor.map((node) => {
+      const weather = isBattleBackground(node.background) ? BACKGROUND_WEATHER[node.background] : undefined;
+      if (!weather) { return node; }
+      const [roll, next] = nextInt(seed, 100);
+      seed = next;
+      return roll < WEATHER_CHANCE ? {...node, weather} : node;
     })),
   };
 }

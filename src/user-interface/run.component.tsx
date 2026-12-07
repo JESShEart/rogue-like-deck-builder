@@ -149,6 +149,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
           title={<>{node && <Icon name={NODE_ICON[node.type]}/>} {run.encounterName || ''}</>}
           initialState={battle}
           background={node?.background}
+          weather={node?.weather}
           heroArt={heroArt(run.heroId)}
           onFinish={(finished) => dispatch({type: 'FINISH_BATTLE', battle: finished.battle})}
         />

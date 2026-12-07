@@ -1,3 +1,4 @@
+import {Weather} from '../data/Backgrounds';
 import {ICard} from '../battle/ICard';
 
 export enum NodeType {
@@ -18,6 +19,8 @@ export interface IMapNode {
   readonly next: string[];
   /** Background id for the place on this node, a fight's, a shop's or a camp's (see data/Backgrounds). */
   readonly background?: string;
+  /** Weather falling over this node's battle, if its place has any and it was rolled (see data/Backgrounds). */
+  readonly weather?: Weather;
 }
 
 export interface IRunMap {
