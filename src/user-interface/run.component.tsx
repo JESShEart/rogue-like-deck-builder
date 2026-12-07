@@ -3,7 +3,7 @@ import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
-import BountyBoard, {BountiesSign} from './bounty-board.component';
+import BountyBoard, {BountiesSign, DangerNote} from './bounty-board.component';
 import BountyCleared from './bounty-payout.component';
 import {backdropStyle, nodeArt} from './battleBackgrounds';
 import './card.component.css';
@@ -321,6 +321,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         {status}
         <BountiesSign/>
         <BountyBoard run={run} onChoose={(bountyId) => dispatch({type: 'CHOOSE_BOUNTY', bountyId})}/>
+        <DangerNote run={run}/>
         {run.message && <p className='run-message'>{run.message}</p>}
         {deckViewer}
       </div>

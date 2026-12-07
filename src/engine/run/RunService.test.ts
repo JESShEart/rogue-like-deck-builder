@@ -19,11 +19,12 @@ import RunService, {
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
-import {findHero, HEROES} from '../data/Heroes';
+import {findHero, HEROES, IHero} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {MAX_ENEMIES} from '../battle/BattleService';
 import {EVERYDAY_BATTLE_MUSIC} from '../data/Music';
 import {cogwisp, raider} from '../data/Enemies';
+import {DIFFICULTY_TIERS} from './Difficulty';
 
 const firstOfType = (run: IRun, type: NodeType) =>
   run.map!.floors.flat().find((n) => n.type === type)!;
@@ -50,7 +51,9 @@ const blockOf = (card: ICard) => card.effectList
 export const autoBattle = (state: IBattleHistory): IBattleHistory => {
   for (let steps = 0; steps < 20000 && !state.battle.outcome; steps++) {
     const {battle} = state;
-    if (battle.activeEffect || battle.effectQueue.length) {
+    if (battle.choice) {
+      state = BattleHistoryService.chooseCard(state, 0);
+    } else if (battle.activeEffect || battle.effectQueue.length) {
       state = BattleHistoryService.run(state);
     } else if (battle.phase !== Phase.PLAYER_ACTION) {
       state = BattleHistoryService.advancePhase(state);
@@ -288,6 +291,25 @@ describe('RunService', () => {
     return RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON});
   };
 
+  it('fights get tougher with each bounty cleared, whichever bounty it was', () => {
+    const bossHealth = (run: IRun) => {
+      const {battle} = RunService.createBattle(run);
+      return battle.enemyList.map((id) => battle.characterMap[id].maxHealth);
+    };
+    const run = atTheBoss(1);
+    const base = BOUNTIES[0].boss.enemies.map((enemy) => enemy.maxHealth);
+    expect(RunService.difficulty(run)).toBe(0);
+    expect(bossHealth(run)).toEqual(base);
+    [0, 1, 2].forEach((cleared) => {
+      const bounties = run.bounties.map((posting, i) => ({...posting, cleared: i === cleared}));
+      const after = {...run, bounties};
+      expect(RunService.difficulty(after)).toBe(1);
+      expect(bossHealth(after)).toEqual(base.map((health) => Math.round(health * DIFFICULTY_TIERS[1].health)));
+    });
+    const twoCleared = {...run, bounties: run.bounties.map((posting, i) => ({...posting, cleared: i > 0}))};
+    expect(RunService.difficulty(twoCleared)).toBe(2);
+  });
+
   it('beating a bounty\'s boss pays its gold and offers a choice of rare cards', () => {
     const paid = beatBoss({...atTheBoss(1), gold: 20, health: 9});
     expect(paid.screen).toBe(RunScreen.BOUNTY);
@@ -372,8 +394,8 @@ describe('RunService', () => {
 });
 
 describe('whole runs', () => {
-  const playRun = (seed: number): IRun => {
-    let run = RunService.create(seed);
+  const playRun = (seed: number, hero: IHero): IRun => {
+    let run = RunService.create(seed, hero);
     for (let steps = 0; steps < 150; steps++) {
       if (run.screen === RunScreen.BOARD) {
         run = RunService.chooseBounty(run, RunService.openBounties(run)[0].id);
@@ -402,12 +424,15 @@ describe('whole runs', () => {
   };
 
   it('always ends in clearing every bounty or a loss, and a simple strategy can sometimes win', () => {
+    // later bounties are tougher, so the simple strategy only wins now and then, and not with every hero
     const endings: RunScreen[] = [];
-    for (let seed = 1; seed <= 30; seed++) {
-      const end = playRun(seed);
-      expect([RunScreen.WON, RunScreen.LOST]).toContain(end.screen);
-      endings.push(end.screen);
-    }
+    HEROES.forEach((hero) => {
+      for (let seed = 1; seed <= 30; seed++) {
+        const end = playRun(seed, hero);
+        expect([RunScreen.WON, RunScreen.LOST]).toContain(end.screen);
+        endings.push(end.screen);
+      }
+    });
     expect(endings).toContain(RunScreen.WON);
     expect(endings).toContain(RunScreen.LOST);
   });

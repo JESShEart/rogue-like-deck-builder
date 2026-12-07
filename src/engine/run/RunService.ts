@@ -10,6 +10,7 @@ import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} fr
 import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {BattleMusic, battleMusic} from '../data/Music';
+import {DIFFICULTY_TIERS, difficultyTier, scaleEnemy} from './Difficulty';
 import {IMapNode, IRun, IShop, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
@@ -105,6 +106,11 @@ export default class RunService {
       screen: RunScreen.BOARD,
       seed,
     };
+  }
+
+  /** How tough the run's enemies are now: one tier up for each bounty cleared (see DIFFICULTY_TIERS). */
+  public static difficulty(run: IRun): number {
+    return difficultyTier(run.bounties.filter((posting) => posting.cleared).length);
   }
 
   /** The bounty being hunted. */
@@ -317,10 +323,15 @@ export default class RunService {
     return encounterPool(node, bounty).find((e) => e.name === run.encounterName);
   }
 
-  /** Sets up the fight for the current node, with the run's deck and the hero's current health. */
+  /**
+   * Sets up the fight for the current node, with the run's deck and the hero's current health.
+   * Its enemies are as tough as the run's difficulty.
+   */
   public static createBattle(run: IRun): IBattleHistory {
     const encounter = RunService.encounter(run);
-    const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : []);
+    const tier = DIFFICULTY_TIERS[RunService.difficulty(run)];
+    const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : [])
+      .map((enemy) => scaleEnemy(enemy, tier));
     let builder = BattleBuilder.initial()
       .withSeed(run.battleSeed || 1)
       .withHero({characterType: CharacterType.HERO, name: run.heroName, health: run.health, maxHealth: run.maxHealth})
