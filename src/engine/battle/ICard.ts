@@ -22,6 +22,17 @@ export interface IUnTargetedCard {
   readonly effectList: ICardEffect[];
 }
 
+/** Rules for where a card goes once it leaves the hand. Most cards leave them out and go to the discard pile. */
+interface ICardKeywords {
+  /** Used up when played: gone for the rest of the fight instead of going to the discard pile. */
+  readonly exhaust?: boolean;
+  /**
+   * Gone for good once it leaves the hand, played or not: it vanishes when played or when the turn ends.
+   * Ethereal cards are made during a fight (Bag of Tricks) and never join the deck.
+   */
+  readonly ethereal?: boolean;
+}
+
 /** How hard a card is to come by. Common cards leave it out. */
 export type Rarity = 'rare';
 
@@ -35,10 +46,10 @@ interface ICardLook {
   readonly flavor?: string;
 }
 
-export type ICard = (ITargetedCard | IUnTargetedCard) & ICardLook;
+export type ICard = (ITargetedCard | IUnTargetedCard) & ICardKeywords & ICardLook;
 
-export type IdentifiedTargetedCard = IIdentified & ITargetedCard & ICardLook;
-export type IdentifiedUnTargetedCard = IIdentified & IUnTargetedCard & ICardLook;
+export type IdentifiedTargetedCard = IIdentified & ITargetedCard & ICardKeywords & ICardLook;
+export type IdentifiedUnTargetedCard = IIdentified & IUnTargetedCard & ICardKeywords & ICardLook;
 
 export type IdentifiedCard = IdentifiedTargetedCard | IdentifiedUnTargetedCard;
 

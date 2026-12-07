@@ -157,6 +157,7 @@
 .card-class-fighter { --class-accent: #d9534f; }
 .card-class-rogue { --class-accent: #4cae4c; }
 .card-class-sorceress { --class-accent: #9b6fd0; }
+.card-class-trickster { --class-accent: #d6488f; }
 
 .card.card-class {
   border-color: var(--class-accent);
@@ -228,4 +229,51 @@
 
 @media (prefers-reduced-motion: reduce) {
   .card.card-rare::after { animation: none; }
+}
+
+/*
+ * A card to pick, as a button: a fight's reward cards and Bag of Tricks' picks. The button is just
+ * the card, drawn 1.4 times its size, so the focus ring follows its rounded corners and is drawn
+ * thinner to match the rest.
+ */
+.reward-card {
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  background: none;
+  border: none;
+  border-radius: 8px;
+  padding: 0;
+  cursor: pointer;
+  color: black;
+  transform: scale(1.4);
+  transition: transform 120ms;
+}
+
+.reward-card:hover {
+  transform: scale(1.5) translateY(-6px);
+}
+
+.reward-card .card {
+  cursor: pointer;
+}
+
+/* a rule for where the card goes once it leaves the hand, such as Ethereal, under its effects */
+.card-keyword {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #4a3a66;
+}
+
+/* an Ethereal card is a ghost of a card: see-through, with a cold shimmer at its edge */
+.card.card-ethereal {
+  border-style: solid;
+  background-color: rgba(236, 230, 255, 0.72);
+  box-shadow: 0 0 12px rgba(190, 220, 255, 0.85), inset 0 0 18px rgba(180, 200, 255, 0.6);
+  opacity: 0.88;
 }

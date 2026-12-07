@@ -55,12 +55,18 @@ function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
   }
 }
 
-/** An enemy's plan in words, for its tooltip: "Attacks for 2. Applies 2 Poison." */
+/**
+ * An enemy's plan in words, for its tooltip: "Attacks for 2. Applies 2 Poison." A confused
+ * enemy's attacks go to a random target, and the damage shown is what the hero would take.
+ */
 function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): string {
+  const confused = StatusService.amount(enemy, StatusType.CONFUSE) > 0;
   return intent.effectList.map((effect) => {
     switch (effect.effectType) {
-      case EffectType.DAMAGE_TARGET:
-        return `Attacks for ${StatusService.attackDamage(effect.amount, enemy, hero)}.`;
+      case EffectType.DAMAGE_TARGET: {
+        const amount = StatusService.attackDamage(effect.amount, enemy, hero);
+        return confused ? `Attacks a random target for ${amount}.` : `Attacks for ${amount}.`;
+      }
       case EffectType.APPLY_STATUS:
         return `Applies ${effect.amount} ${STATUS_LABEL[effect.status]}.`;
       case EffectType.BLOCK_TARGET:
@@ -135,6 +141,7 @@ export default function CharacterComponent(
   if (isEnemy && enemyFlies(character.name)) { classes.push('character-flying'); }
   if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
   if (isEnemy && enemyIsSmall(character.name)) { classes.push('character-small'); }
+  if (StatusService.amount(character, StatusType.VANISH) > 0) { classes.push('character-vanished'); }
   const intent = isEnemy && !defeated ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
   // a hero at low health shows their damaged art

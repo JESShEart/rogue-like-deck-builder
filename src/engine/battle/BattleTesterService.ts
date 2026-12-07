@@ -9,10 +9,9 @@ export default class BattleTesterService {
     return !!battle.effectQueue.length;
   }
 
+  /** An effect finishes on its own, unless it is waiting for the player to pick a card. */
   public static shouldCompleteEffect(battle: IBattle): boolean {
-    if (!battle.activeEffect) { return false; }
-    // TODO determine if the effect requires user feedback and reject
-    return true;
+    return !!battle.activeEffect && !BattleTesterService.waitingForPlayerChoice(battle);
   }
 
   public static canPlayCard(battle: IBattle): boolean {
@@ -47,10 +46,9 @@ export default class BattleTesterService {
     return BattleTesterService.canAfford(battle, cardId) && BattleTesterService.isValidTarget(battle, cardId, targetId);
   }
 
+  /** Whether the battle is waiting for the player to pick one of the cards on offer (Bag of Tricks). */
   public static waitingForPlayerChoice(battle: IBattle): boolean {
-    if (!battle.activeEffect) { return false; }
-    // TODO determine if the effect requires user feedback
-    return false;
+    return !!battle.choice;
   }
 
   public static isOver(battle: IBattle): boolean {

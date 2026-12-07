@@ -92,6 +92,7 @@
 .intent-status-poison { color: #c5e1a5; }
 .intent-status-blast { color: #ffcc80; }
 .intent-status-sharpen { color: #eeeeee; }
+.intent-status-confuse { color: #f8bbd0; }
 
 .character .vitals {
   width: fit-content;
@@ -140,6 +141,8 @@
 .status-poison { color: #aed581; }
 .status-blast { color: #ffb74d; }
 .status-sharpen { color: #e0e0e0; }
+.status-confuse { color: #f48fb1; }
+.status-vanish { color: #b3e5fc; }
 .tag-tethered { color: #ffd180; }
 
 .portrait {
@@ -475,4 +478,12 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #d1b3ff;
+}
+
+/* a vanished hero is still there, but ghostly: see-through with a cold glow, until their next turn */
+.character-vanished .portrait > img,
+.character-vanished .art-fade-out {
+  opacity: 0.35;
+  filter: drop-shadow(0 0 12px rgba(179, 229, 252, 0.9));
+  transition: opacity 0.4s, filter 0.4s;
 }

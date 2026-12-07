@@ -1,7 +1,7 @@
 import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
+import {cardKeywords, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext} from './cardLook';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -54,6 +54,11 @@ export default function CardFace({card, context}: IProps) {
             )}
             <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
             <span className='visually-hidden'>{line.sentence}</span>
+          </div>
+        ))}
+        {cardKeywords(card).map((keyword) => (
+          <div key={keyword.label} className='card-keyword' {...tip(keyword.help, keyword.label, BESIDE_CARD)}>
+            <Icon name={keyword.icon}/> {keyword.label}
           </div>
         ))}
       </div>
