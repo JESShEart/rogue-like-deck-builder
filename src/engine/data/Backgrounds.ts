@@ -7,30 +7,39 @@ import {NodeType} from '../run/IRun';
 export const BATTLE_BACKGROUNDS = [
   'field', 'desert', 'seaside', 'castletown', 'snowfield', 'swamp', 'cave',
   'graveyard', 'dungeon', 'volcano', 'throneroom', 'void', 'witch-den', 'frozen-throne', 'frozen-yard',
+  'frozen-cathedral',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
 
-/** Grander places for the boss. */
-const BOSS_BACKGROUNDS: BattleBackground[] = ['throneroom', 'void'];
+/** Where fights on a map take place, unless its bounty names its own places. */
+export const FIGHT_BACKGROUNDS: readonly BattleBackground[] = [
+  'field', 'desert', 'seaside', 'castletown', 'snowfield', 'swamp', 'cave', 'graveyard', 'dungeon', 'volcano',
+];
 
-/** A bounty's own places for its boss or elite, named in its arenas (see data/Bounties). Never dealt to any other fight. */
-const ARENA_BACKGROUNDS: BattleBackground[] = ['witch-den', 'frozen-throne', 'frozen-yard'];
+/** Grander places for a boss, unless its bounty names its arena. */
+export const BOSS_BACKGROUNDS: readonly BattleBackground[] = ['throneroom', 'void'];
 
-/** Where a bounty's boss and elite fights take place, when they have places of their own. */
-export interface IArenas {
-  readonly boss?: BattleBackground;
+/**
+ * Where a bounty's fights take place: the backgrounds its map deals to battles and elites,
+ * and the one arena for its elites or its boss. Each left out falls back to the usual pool.
+ */
+export interface IPlaces {
+  readonly fights?: readonly BattleBackground[];
   readonly elite?: BattleBackground;
+  readonly boss?: BattleBackground;
 }
 
-/** Which backgrounds a fight on this kind of node can use. Rest stops have none. */
-export function backgroundPool(type: NodeType): BattleBackground[] {
+/** Which backgrounds a fight on this kind of node can use, on a map with these places. Rest stops have none. */
+export function backgroundPool(type: NodeType, places: IPlaces = {}): readonly BattleBackground[] {
+  const fights = places.fights ?? FIGHT_BACKGROUNDS;
   switch (type) {
     case NodeType.BOSS:
-      return BOSS_BACKGROUNDS;
-    case NodeType.BATTLE:
+      return places.boss ? [places.boss] : BOSS_BACKGROUNDS;
     case NodeType.ELITE:
-      return BATTLE_BACKGROUNDS.filter((id) => !BOSS_BACKGROUNDS.includes(id) && !ARENA_BACKGROUNDS.includes(id));
+      return places.elite ? [places.elite] : fights;
+    case NodeType.BATTLE:
+      return fights;
     default:
       return [];
   }
