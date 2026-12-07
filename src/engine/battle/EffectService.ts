@@ -15,7 +15,7 @@ export default class EffectService {
 
       case EffectType.DAMAGE_TARGET: {
         const rolled = EffectService.rollDamage(battle, battle.activeEffect);
-        const aimed = EffectService.aimConfused(EffectService.pickRandomTarget(rolled, rolled.activeEffect as ITargetedAmountEffect));
+        const aimed = EffectService.pickRandomTarget(rolled, rolled.activeEffect as ITargetedAmountEffect);
         return EffectService.damage(aimed, aimed.activeEffect as ITargetedAmountEffect);
       }
 
@@ -74,23 +74,6 @@ export default class EffectService {
     if (!enemies.length) { return battle; }
     const [index, seed] = nextInt(battle.seed, enemies.length);
     return {...battle, activeEffect: {...effect, targetId: enemies[index].id}, seed};
-  }
-
-  /**
-   * A confused enemy's attack goes to a random target as it lands: the hero, any living
-   * enemy, or the attacker itself. Each hit picks again. Damage that ignores block, such
-   * as poison, is not an attack and is left alone.
-   */
-  private static aimConfused(battle: IBattle): IBattle {
-    const effect = battle.activeEffect as ITargetedAmountEffect;
-    if (effect.ignoresBlock || effect.sourceId === undefined) { return battle; }
-    const attacker = battle.characterMap[effect.sourceId];
-    if (attacker?.characterType !== CharacterType.ENEMY || StatusService.amount(attacker, StatusType.CONFUSE) <= 0) {
-      return battle;
-    }
-    const targets = [battle.hero, ...BattleService.livingEnemies(battle).map((enemy) => enemy.id)];
-    const [index, seed] = nextInt(battle.seed, targets.length);
-    return {...battle, activeEffect: {...effect, targetId: targets[index]}, seed};
   }
 
   /**

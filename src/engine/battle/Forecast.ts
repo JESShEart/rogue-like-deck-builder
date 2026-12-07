@@ -1,6 +1,5 @@
 import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
-import {EffectType} from './IEffect';
 import {StatusType} from './IStatus';
 import StatusService from './StatusService';
 
@@ -12,7 +11,7 @@ import StatusService from './StatusService';
 export interface IForecast {
   /** What the hero will lose whatever the confused enemies hit. */
   readonly sure: number;
-  /** What the hero loses if every confused enemy's attack hits them. The same as sure when no enemy is confused. */
+  /** What the hero loses if every confused enemy's move lands on them. The same as sure when no enemy is confused. */
   readonly worst: number;
 }
 
@@ -37,17 +36,17 @@ function healthLost(battle: IBattle): number {
 
 const isConfused = (battle: IBattle, id: number) => StatusService.amount(battle.characterMap[id], StatusType.CONFUSE) > 0;
 
-/** The battle as if no enemy were confused: every attack goes to the hero. */
+/** The battle as if no enemy were confused: every move goes to the hero. */
 function confusedAttacksHit(battle: IBattle): IBattle {
   return StatusService.clear(battle, battle.enemyList, StatusType.CONFUSE);
 }
 
-/** The battle as if every confused enemy's attacks went elsewhere: they keep their other moves. */
+/** The battle as if every confused enemy's move went elsewhere: its hits and statuses miss the hero, its block and heals stay. */
 function confusedAttacksMiss(battle: IBattle): IBattle {
   const characterMap = {...battle.characterMap};
   BattleService.livingEnemies(battle).forEach((enemy) => {
     if (!isConfused(battle, enemy.id) || !enemy.intent) { return; }
-    const effectList = enemy.intent.effectList.filter((effect) => effect.effectType !== EffectType.DAMAGE_TARGET);
+    const effectList = enemy.intent.effectList.filter((effect) => !BattleService.hitsHero(effect));
     characterMap[enemy.id] = {...enemy, intent: {...enemy.intent, effectList}};
   });
   return {...battle, characterMap};

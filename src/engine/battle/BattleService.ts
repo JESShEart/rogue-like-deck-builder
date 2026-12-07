@@ -4,7 +4,7 @@ import {CardType, costOf, ICard, IIdentifiedCardMap} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
 import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
-import {shuffled} from './Random';
+import {nextInt, shuffled} from './Random';
 import StatusService from './StatusService';
 
 export const HAND_SIZE = 5;
@@ -283,19 +283,37 @@ export class BattleService {
     battle = BattleService.clearBlock(battle, battle.enemyList);
     battle = StatusService.tickPoison(battle, battle.enemyList);
     battle = StatusService.regenerate(battle, battle.enemyList);
-    const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
-      BattleService.markActionStart(BattleService.markStrikes((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect[] => [
+    let seed = battle.seed;
+    const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) => {
+      const [target, next] = BattleService.moveTarget(battle, enemy, seed);
+      seed = next;
+      const moves = enemy.intent ? enemy.intent.effectList : [];
+      return BattleService.markActionStart(BattleService.markStrikes(moves.map((effect): IEffect[] => [
         effect.effectType === EffectType.SUMMON || effect.effectType === EffectType.ADD_TO_DRAW_PILE
           ? {...effect, sourceId: enemy.id}
-          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id},
-      ]))),
-    );
+          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? target : enemy.id},
+      ])));
+    });
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {
       ...battle,
       effectQueue,
       phase,
+      seed,
     };
+  }
+
+  /**
+   * Who an enemy's move is aimed at: the hero, unless the enemy is confused. A confused
+   * enemy's move goes to one target picked at random from the hero, the living enemies
+   * and itself, and everything in the move that would have gone to the hero goes there
+   * instead: its hits and the statuses it applies. Its block and heals are still its own.
+   */
+  private static moveTarget(battle: IBattle, enemy: IdentifiedEnemy, seed: number): [number, number] {
+    if (StatusService.amount(enemy, StatusType.CONFUSE) <= 0) { return [battle.hero, seed]; }
+    const targets = [battle.hero, ...BattleService.livingEnemies(battle).map((other) => other.id)];
+    const [index, next] = nextInt(seed, targets.length);
+    return [targets[index], next];
   }
 
   /** The hand is drawn: the hero's Chill, if any, chills cards in it. Then the player acts. */
@@ -318,7 +336,7 @@ export class BattleService {
   }
 
   /** Enemy attacks and statuses go to the hero; their block and heals are for themselves. */
-  private static hitsHero(effect: IEffect): boolean {
+  public static hitsHero(effect: IEffect): boolean {
     return effect.effectType === EffectType.DAMAGE_TARGET || effect.effectType === EffectType.APPLY_STATUS;
   }
 

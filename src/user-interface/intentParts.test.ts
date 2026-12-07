@@ -36,4 +36,10 @@ describe('intent parts', () => {
     const confused = {...as(overlord), statuses: {[StatusType.CONFUSE]: 1}};
     expect(intentParts(doubleStrike, confused)).toEqual([{icon: 'attack', amount: 7, kind: 'attack', times: 2, randomTarget: true}]);
   });
+
+  it('marks a confused enemy\'s statuses as aimed at random too', () => {
+    const sting = stinger.intents![0];
+    const confused = {...as(stinger), statuses: {[StatusType.CONFUSE]: 1}};
+    expect(intentParts(sting, confused).every((part) => part.randomTarget)).toBe(true);
+  });
 });

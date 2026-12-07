@@ -10,8 +10,9 @@ export enum StatusType {
   /** Each of its attacks deals this much more damage per hit, until the end of its turn. From Sharpen. */
   SHARPEN = 'SHARPEN',
   /**
-   * Each of its attacks hits a random target: the hero, another enemy or itself. Its block and
-   * other moves are unchanged. Counts down at the end of its owner's turn. From the Trickster.
+   * Each of its moves goes to one random target: the hero, another enemy or itself. Everything in
+   * the move that would hit the hero, its attacks and the statuses it applies, goes there. Its block
+   * and heals are unchanged. Counts down at the end of its owner's turn. From the Trickster.
    */
   CONFUSE = 'CONFUSE',
   /**

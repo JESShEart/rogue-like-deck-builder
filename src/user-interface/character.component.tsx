@@ -56,18 +56,20 @@ function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
   }
 }
 
+/** What a confused enemy's plan tooltip adds: where its move will land. */
+const CONFUSED_MOVE = 'Confused, so its attacks and debuffs all go to one random target: you, another enemy or itself.';
+
 /**
  * An enemy's plan in words, for its tooltip: "Attacks for 2. Applies 2 Poison." A confused
- * enemy's attacks go to a random target, and the damage shown is what the hero would take.
+ * enemy's move goes to a random target, and the damage shown is what the hero would take.
  */
 function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): string {
-  const confused = StatusService.amount(enemy, StatusType.CONFUSE) > 0;
-  return intent.effectList.map((effect) => {
+  const confused = StatusService.amount(enemy, StatusType.CONFUSE) > 0
+    && intent.effectList.some((effect) => BattleService.hitsHero(effect));
+  const parts = intent.effectList.map((effect) => {
     switch (effect.effectType) {
-      case EffectType.DAMAGE_TARGET: {
-        const amount = StatusService.attackDamage(effect.amount, enemy, hero);
-        return confused ? `Attacks a random target for ${amount}.` : `Attacks for ${amount}.`;
-      }
+      case EffectType.DAMAGE_TARGET:
+        return `Attacks for ${StatusService.attackDamage(effect.amount, enemy, hero)}.`;
       case EffectType.APPLY_STATUS:
         return `Applies ${effect.amount} ${STATUS_LABEL[effect.status]}.`;
       case EffectType.BLOCK_TARGET:
@@ -85,7 +87,8 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
       default:
         return '';
     }
-  }).filter((part) => part).join(' ');
+  }).filter((part) => part);
+  return [...parts, ...(confused ? [CONFUSED_MOVE] : [])].join(' ');
 }
 
 /** A short summary of an enemy's plan, an icon and number per effect, with Weak and Vulnerable counted in. */
@@ -93,7 +96,7 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
   return intentParts(intent, enemy, hero).map(({icon, amount, kind, times, randomTarget}, i) => (
     <span key={i} className={`intent-part intent-${kind}`}>
       <Icon name={icon}/> {amount}{times > 1 && <span className='intent-times'>×{times}</span>}
-      {/* a confused attack may hit anyone, the hero included */}
+      {/* a confused enemy's move may land on anyone, the hero included */}
       {randomTarget && <span className='intent-random'>?</span>}
     </span>
   ));
