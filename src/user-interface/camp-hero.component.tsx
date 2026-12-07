@@ -55,8 +55,7 @@ export default function CampHero({run, healed}: IProps) {
   return (
     <figure className='character-hero camp-hero' style={{...fitStyle(heroFit(art)), ...campSpot(run)}}>
       <div className='portrait'>
-        <span className='ground-shadow' aria-hidden='true'/>
-        <HeroImage className={healed ? 'camp-hero-healed' : undefined} art={art} alt={run.heroName}/>
+        <HeroImage className={healed ? 'camp-hero-healed' : undefined} art={art} alt={run.heroName} grounded/>
         {fade && (
           <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
             <HeroImage art={fade.from} alt=''/>

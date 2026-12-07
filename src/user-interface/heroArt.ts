@@ -49,13 +49,18 @@ export interface IPartnerArt {
   readonly damaged?: string;
   /** Where their face sits for a round crest; see IHeroLook. */
   readonly crest: readonly [number, number];
+  /** Where their own ground shadow sits under their feet, as for a solo hero (see IArtFit). */
+  readonly shadow?: Partial<Pick<IArtFit, 'shadowX' | 'shadowY' | 'shadowWidth'>>;
 }
 
 /** A duo hero's partners, in the order they lead (the same order as the hero's partners). */
 export const DUO_ART: {[heroId: string]: readonly IPartnerArt[]} = {
   oathbound: [
-    {art: paladin, crest: [-180, -24], damaged: paladinDamaged, id: 'paladin'},
-    {art: priestess, crest: [-182, -84], damaged: priestessDamaged, id: 'priestess'},
+    // boots span x 128-422 of the 499px art, the back one planted 30px above the front:
+    // a shadow as wide as a solo hero's under both, raised between them
+    {art: paladin, crest: [-180, -24], damaged: paladinDamaged, id: 'paladin', shadow: {shadowX: 22, shadowY: 14, shadowWidth: 1}},
+    // boots span x 211-300 of the 496px art under a wider hem: a narrow shadow centered on the boots, raised the same
+    {art: priestess, crest: [-182, -84], damaged: priestessDamaged, id: 'priestess', shadow: {shadowX: 8, shadowY: 14, shadowWidth: 0.65}},
   ],
 };
 
@@ -107,8 +112,7 @@ const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
   rogue: {shadowX: -40},
   // a wide stance with the back boot planted higher: the shadow widens and rises to sit under both boots
   brawler: {shadowX: -20, shadowY: 28, shadowWidth: 1.5},
-  // two of them, side by side: one wide shadow under both
-  oathbound: {shadowWidth: 1.7},
+  // a duo's partners each cast their own shadow: see DUO_ART
 };
 
 /** How to draw a hero's art, found by the art itself, which is what a battle is given. */

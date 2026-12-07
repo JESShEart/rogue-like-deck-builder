@@ -203,11 +203,14 @@ export default function CharacterComponent(
         </div>
       )}
       <div className='portrait'>
-        <span
-          key={motion ? `shadow-${effectKey}-${motion}` : 'shadow'}
-          className={motion ? `ground-shadow motion-${motion}` : 'ground-shadow'}
-          aria-hidden='true'
-        />
+        {/* a hero's shadow comes with their picture, a duo's partners casting one each */}
+        {isEnemy && (
+          <span
+            key={motion ? `shadow-${effectKey}-${motion}` : 'shadow'}
+            className={motion ? `ground-shadow motion-${motion}` : 'ground-shadow'}
+            aria-hidden='true'
+          />
+        )}
         {/* a new key restarts the animation for each effect */}
         {isEnemy
           ? (
@@ -226,6 +229,8 @@ export default function CharacterComponent(
               art={src}
               alt={character.name}
               lead={character.lead}
+              grounded
+              shadowClassName={motion && `motion-${motion}`}
             />
           )}
         {fade && (

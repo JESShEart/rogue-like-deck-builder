@@ -83,8 +83,7 @@ export default function ShopStage({run, shop, keeper}: IProps) {
     <div className='shop-stage'>
       <figure className='character-hero shop-figure shop-hero' style={{...fitStyle(heroFit(art)), ...standAt(keeper.heroSpot)}}>
         <div className='portrait'>
-          <span className='ground-shadow' aria-hidden='true'/>
-          <HeroImage art={art} alt={run.heroName}/>
+          <HeroImage art={art} alt={run.heroName} grounded/>
         </div>
       </figure>
       <figure className='character-hero shop-figure shop-keeper' style={{...keeperFit, ...standAt(keeper.keeperSpot)}}>
