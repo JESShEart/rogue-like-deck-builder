@@ -40,7 +40,10 @@ export enum RunScreen {
   SHOP = 'SHOP',
   /** A bounty's boss has fallen: its payout, gold and a rare card to pick. */
   BOUNTY = 'BOUNTY',
-  /** Every bounty on the board is cleared. */
+  /**
+   * Every bounty on the board is cleared: back at the board with each one crossed out, where a
+   * hero waits to be hired. A finished run can still be loaded back to it.
+   */
   WON = 'WON',
   LOST = 'LOST',
 }
@@ -103,6 +106,8 @@ export interface IRun {
   readonly bountyRemovalsLeft?: number;
   /** The shop's stock, while on the shop screen. */
   readonly shop?: IShop;
+  /** The hero this run hired once every bounty was cleared. A run hires one at most. */
+  readonly hiredHeroId?: string;
   /** A short note for the player, such as how much a rest healed. */
   readonly message?: string;
 }

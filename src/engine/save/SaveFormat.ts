@@ -10,7 +10,7 @@ import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -139,6 +139,8 @@ const MIGRATIONS: {[from: number]: Migration} = {
     if (!isObject(run) || run.screen !== RunScreen.BOUNTY) { return {...save, version: 11}; }
     return {...save, run: {...run, bountyRemovalsLeft: BOUNTY_FREE_REMOVALS}, version: 11};
   },
+  // version 12 lets a run that cleared every bounty hire a hero. Older runs haven't hired one, so only the version changes
+  11: (save) => ({...save, version: 12}),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -190,7 +192,8 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
   const run = save.run;
   if (!isObject(run)) { return undefined; }
   const map = run.map;
-  const atBoard = run.screen === RunScreen.BOARD;
+  // at the board between bounties, or back at it with every bounty cleared: no map either way
+  const atBoard = run.screen === RunScreen.BOARD || run.screen === RunScreen.WON;
   const valid = typeof run.seed === 'number'
     && typeof run.health === 'number'
     && typeof run.gold === 'number'

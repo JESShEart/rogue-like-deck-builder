@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {HEROES, IHero, randomDefaultName} from '../engine/data/Heroes';
+import {IHero, randomDefaultName} from '../engine/data/Heroes';
 import {cleanHeroName, HERO_NAME_MAX_LENGTH} from '../engine/run/RunService';
 import DeckViewer from './deck-viewer.component';
 import {HERO_ART} from './heroArt';
@@ -11,14 +11,16 @@ import {clickSound, pickSound} from './sound';
 
 interface IProps {
   readonly slot: number;
+  /** The heroes the player has unlocked, in the order to show them. Locked ones stay a surprise. */
+  readonly heroes: readonly IHero[];
   readonly onStart: (hero: IHero, name: string) => void;
   readonly onBack: () => void;
 }
 
 /** Pick a hero, see their starting deck, and name them. */
-export default function NewGame({slot, onStart, onBack}: IProps) {
-  const [hero, setHero] = useState(HEROES[0]);
-  const [name, setName] = useState(() => randomDefaultName(HEROES[0]));
+export default function NewGame({slot, heroes, onStart, onBack}: IProps) {
+  const [hero, setHero] = useState(heroes[0]);
+  const [name, setName] = useState(() => randomDefaultName(heroes[0]));
   const cleaned = cleanHeroName(name);
 
   const chooseHero = (next: IHero) => {
@@ -35,7 +37,7 @@ export default function NewGame({slot, onStart, onBack}: IProps) {
         <div className='new-game-setup'>
           <h2>Choose your hero</h2>
           <ul className='new-game-heroes'>
-            {HEROES.map((h) => (
+            {heroes.map((h) => (
               <li key={h.id}>
                 {/* eslint-disable-next-line no-restricted-syntax -- one-off: a hero card */}
                 <button

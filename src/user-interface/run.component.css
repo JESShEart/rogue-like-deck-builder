@@ -39,13 +39,6 @@
   filter: blur(var(--backdrop-blur, 6px)) brightness(var(--backdrop-dim, 0.5)) saturate(0.85);
 }
 
-/* the final victory shows the sunrise from the title, clearly */
-.run-backdrop.run-won {
-  --backdrop: url('./backgrounds/title.webp');
-  --backdrop-blur: 2px;
-  --backdrop-dim: 0.7;
-}
-
 .run-backdrop.run-lost {
   --backdrop-dim: 0.35;
 }

@@ -56,6 +56,13 @@ export const SHOP_CARD_PRICE = 45;
 export const SHOP_RARE_PRICE = 150;
 export const SHOP_REMOVAL_PRICE = 75;
 
+/**
+ * What hiring a hero costs once every bounty is cleared. A run that wins its fights earns about
+ * 500 to 680 gold if it never shops, but ends with about 150 to 450 if it buys most of what two or
+ * three shops sell (HirePrice.test.ts plays both). So a player has to hold back at the shops to hire.
+ */
+export const HIRE_PRICE = 400;
+
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
 
@@ -444,6 +451,22 @@ export default class RunService {
       rewardChoices: undefined,
       rewardGold: undefined,
       screen: done ? RunScreen.WON : RunScreen.BOARD,
+    };
+  }
+
+  /** Whether this run can hire a hero now: every bounty cleared, no hero hired yet, and enough gold. */
+  public static canHire(run: IRun): boolean {
+    return run.screen === RunScreen.WON && !run.hiredHeroId && run.gold >= HIRE_PRICE;
+  }
+
+  /** Hires the hero for HIRE_PRICE. Unlocking them for every run is up to whoever keeps the player's unlocks. */
+  public static hire(run: IRun, hero: IHero): IRun {
+    if (!RunService.canHire(run)) { return run; }
+    return {
+      ...run,
+      gold: run.gold - HIRE_PRICE,
+      hiredHeroId: hero.id,
+      message: `The ${hero.title} joins you for ${HIRE_PRICE} gold. Start a new run to play them.`,
     };
   }
 

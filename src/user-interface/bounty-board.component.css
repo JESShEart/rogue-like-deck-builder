@@ -198,3 +198,24 @@
   margin-top: 30px;
   color: #f6e7c4;
 }
+
+/* every bounty cleared: a word on the win under the posters, and the deck to look over one last time */
+.bounty-board-won {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 22px auto 0;
+  max-width: 1000px;
+  font-size: 22px;
+  text-shadow: 0 2px 4px black;
+}
+
+.bounty-board-won p {
+  margin: 0;
+}
+
+.run-panel.bounty-board-screen .bounty-board-won .run-message {
+  margin: 0;
+  font-size: 18px;
+}

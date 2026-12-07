@@ -2,7 +2,11 @@
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {vi} from 'vitest';
 import App from './App';
-import {readSlot} from './user-interface/saveSlots';
+import {BOUNTIES} from './engine/data/Bounties';
+import {RunScreen} from './engine/run/IRun';
+import RunService, {HIRE_PRICE} from './engine/run/RunService';
+import {readSlot, writeSlot} from './user-interface/saveSlots';
+import {readHeroesHired} from './user-interface/unlocks';
 import {TITLE_EXIT_MS} from './user-interface/title-screen.component';
 
 // jsdom lays nothing out, so it has no scrollIntoView of its own
@@ -136,4 +140,37 @@ it('asks before deleting a save', () => {
   fireEvent.click(screen.getByRole('button', {name: /Yes, delete/}));
   expect(readSlot(1).kind).toBe('empty');
   expect(screen.getAllByRole('button', {name: /New game in Slot/})).toHaveLength(3);
+});
+
+const heroChoices = () => screen.getAllByRole('button', {pressed: undefined})
+  .filter((button) => button.classList.contains('new-game-hero'))
+  .map((button) => button.querySelector('strong')!.textContent);
+
+it('offers only the starting heroes until more are hired', () => {
+  renderAtSlots();
+  fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
+  expect(heroChoices()).toEqual(['Fighter', 'Rogue', 'Sorceress']);
+});
+
+it('loads a run that cleared every bounty back to its board, where hiring a hero unlocks them for every slot', () => {
+  const won = {
+    ...RunService.create(1, undefined, 'Ada'),
+    bounties: BOUNTIES.map((bounty) => ({cleared: true, id: bounty.id})),
+    gold: HIRE_PRICE + 10,
+    screen: RunScreen.WON,
+  };
+  writeSlot(0, won);
+  renderAtSlots();
+  const slot = screen.getByText('Slot 1').closest('li')!;
+  expect(within(slot).getByText('Cleared every bounty')).toBeTruthy();
+  fireEvent.click(within(slot).getByRole('button', {name: 'Continue Slot 1'}));
+  const spot = screen.getByRole('complementary', {name: 'Hero for hire'});
+  fireEvent.click(within(spot).getByRole('button', {name: /Hire/}));
+  expect(readHeroesHired()).toBe(1);
+  const saved = readSlot(0);
+  expect(saved.kind === 'saved' && saved.run.hiredHeroId).toBe('brawler');
+
+  fireEvent.click(screen.getByText('Save & quit'));
+  fireEvent.click(screen.getByRole('button', {name: 'New game in Slot 2'}));
+  expect(heroChoices()).toEqual(['Fighter', 'Rogue', 'Sorceress', 'Brawler']);
 });

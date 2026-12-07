@@ -5,7 +5,9 @@ import './character.component.css';
 import {artAtHealth, heroArt, heroFit} from './heroArt';
 import HeroImage from './hero-image.component';
 import './shop-stage.component.css';
-import {broke, IShopkeeper, IShopTally, IStandSpot, keeperLine, KeeperMoment, lineMs, shopMoment, shopTally} from './shopkeepers';
+import {broke, IShopkeeper, IShopTally, IStandSpot, keeperLine, KeeperMoment, shopMoment, shopTally} from './shopkeepers';
+import SpeechBubble from './speech-bubble.component';
+import {lineMs} from './speechBubble';
 
 /** How long the hero takes to walk in from the left, and so how long the greeting waits for them. */
 export const HERO_ARRIVE_MS = 700;
@@ -92,15 +94,7 @@ export default function ShopStage({run, shop, keeper}: IProps) {
           <img src={keeper.art} alt={keeper.name} draggable={false}/>
         </div>
         <p className='shop-keeper-line' role='status'>
-          {said.text && (
-            <span
-              key={said.key}
-              className='shop-keeper-bubble'
-              style={{'--bubble-ms': `${lineMs(said.text)}ms`, '--bubble-wait': `${said.wait}ms`} as CSSProperties}
-            >
-              {said.text}
-            </span>
-          )}
+          {said.text && <SpeechBubble key={said.key} text={said.text} wait={said.wait}/>}
         </p>
       </figure>
     </div>

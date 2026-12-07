@@ -1,9 +1,11 @@
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, NEUTRAL_CARDS} from './Cards';
-import {findHero, heroClassPool, HEROES, heroRewardPool, IHero, randomDefaultName} from './Heroes';
+import {
+  findHero, heroClassPool, heroForHire, HEROES, heroRewardPool, IHero, randomDefaultName, unlockedHeroes,
+} from './Heroes';
 
-it('has the fighter, rogue, sorceress, trickster, brawler and oathbound', () => {
-  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'trickster', 'brawler', 'oathbound']);
-  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Tinsel', 'Barley', 'Osric & Elara']);
+it('has the fighter, rogue and sorceress, then the brawler, trickster and oathbound in the order they are hired', () => {
+  expect(HEROES.map((h) => h.id)).toEqual(['fighter', 'rogue', 'sorceress', 'brawler', 'trickster', 'oathbound']);
+  expect(HEROES.map((h) => h.defaultNames[0])).toEqual(['Fiona', 'Rowan', 'Seraphina', 'Barley', 'Tinsel', 'Osric & Elara']);
   expect(findHero('rogue')?.title).toBe('Rogue');
   expect(findHero('nobody')).toBeUndefined();
 });
@@ -42,4 +44,19 @@ it('offers a random default name, never the one already shown', () => {
   expect(randomDefaultName(hero, '', () => 0.999)).toBe('Finn');
   expect(randomDefaultName(hero, 'Rowan', () => 0)).toBe('Wren');
   for (let i = 0; i < 20; i++) { expect(randomDefaultName(hero, 'Jace')).not.toBe('Jace'); }
+});
+
+it('starts with the fighter, rogue and sorceress, and adds the hired heroes one at a time, in order', () => {
+  const ids = (hired: number) => unlockedHeroes(hired).map((h) => h.id);
+  expect(ids(0)).toEqual(['fighter', 'rogue', 'sorceress']);
+  expect(heroForHire(0)?.id).toBe('brawler');
+  expect(ids(1)).toEqual(['fighter', 'rogue', 'sorceress', 'brawler']);
+  expect(heroForHire(1)?.id).toBe('trickster');
+  expect(heroForHire(2)?.id).toBe('oathbound');
+  expect(ids(3)).toEqual(HEROES.map((h) => h.id));
+  expect(heroForHire(3)).toBeUndefined();
+  // out of range either way
+  expect(ids(-1)).toEqual(ids(0));
+  expect(heroForHire(-1)?.id).toBe('brawler');
+  expect(ids(9)).toEqual(ids(3));
 });

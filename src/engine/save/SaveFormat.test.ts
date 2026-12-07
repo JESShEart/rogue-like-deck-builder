@@ -152,6 +152,27 @@ describe('save format', () => {
     expect(roundTrip(toSave(run, 0))!.run).toEqual(run);
   });
 
+  it('round-trips a run that cleared every bounty, back at the board without a map, and one that hired a hero', () => {
+    const hunting = huntingRun(3, HEROES[0], 'Ada');
+    const onLastPayout = {
+      ...hunting, bounties: hunting.bounties.map((posting, i) => ({...posting, cleared: i > 0})), screen: RunScreen.BOUNTY,
+    };
+    const won = RunService.collectBounty(onLastPayout);
+    expect(won.screen).toBe(RunScreen.WON);
+    expect(won.map).toBeUndefined();
+    expect(roundTrip(toSave(won, 0))!.run).toEqual(won);
+    const hired = {...won, hiredHeroId: 'brawler'};
+    expect(roundTrip(toSave(hired, 0))!.run).toEqual(hired);
+  });
+
+  it('loads a version 11 run that cleared every bounty, which that version saved but could not load', () => {
+    const hunting = huntingRun(3);
+    const won = RunService.collectBounty({
+      ...hunting, bounties: hunting.bounties.map((posting, i) => ({...posting, cleared: i > 0})), screen: RunScreen.BOUNTY,
+    });
+    expect(roundTrip({...toSave(won, 0), version: 11})!.run).toEqual(won);
+  });
+
   it('refuses a run away from the board without a bounty or a map', () => {
     const save = toSave(huntingRun(3), 0);
     expect(roundTrip({...save, run: {...save.run, bountyId: 'nowhere'}})).toBeUndefined();

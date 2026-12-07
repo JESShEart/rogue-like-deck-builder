@@ -24,6 +24,24 @@ Node.js 20.19 or newer (22 LTS recommended).
 | `npm run build` | Type check and build for production into `dist/` |
 | `npm run preview` | Serve the production build locally |
 
+## Dev settings
+
+Some states take a lot of play to reach. When you run the game with `npm start`, you can skip ahead by
+creating a `.env.development.local` file in the project folder (git ignores it) with any of these:
+
+```
+# heroes hired at the bounty board, in order: 1 brawler, 2 and the trickster, 3 and the oathbound
+VITE_DEV_HEROES_HIRED=3
+# gold a new run starts with
+VITE_DEV_START_GOLD=500
+# bounties a new run starts with cleared; 3 starts at the finished board, ready to hire
+VITE_DEV_START_BOUNTIES_CLEARED=2
+```
+
+Restart `npm start` after changing the file. While `VITE_DEV_HEROES_HIRED` is set, it stands in for the
+heroes this browser has really hired: a hire in the game counts until you reload, and the real count is
+left alone. Leave a line out to play normally. A production build (`npm run build`) ignores all of them.
+
 ## Credits
 
 The same credits are in the game, behind the info button next to the music button (`src/user-interface/credits.component.tsx`).
