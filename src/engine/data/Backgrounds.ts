@@ -9,7 +9,7 @@ export const BATTLE_BACKGROUNDS = [
   'graveyard', 'dungeon', 'volcano', 'throneroom', 'void', 'witch-den', 'frozen-throne', 'frozen-yard',
   'frozen-cathedral', 'scorched-village', 'fortress-gate', 'war-camp', 'dark-throne',
   'mire-cave', 'fen-meadow', 'drowned-village', 'witch-grove', 'troll-bridge',
-  'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village',
+  'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village', 'forest-road', 'hill-path', 'river-ford',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
@@ -21,7 +21,9 @@ export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
 export const SHARED_FLOORS = 2;
 
 /** Everyday places that belong to no bounty: where every map's first battles take place. */
-export const SHARED_BACKGROUNDS: readonly BattleBackground[] = ['field', 'desert', 'seaside', 'castletown', 'cave'];
+export const SHARED_BACKGROUNDS: readonly BattleBackground[] = [
+  'field', 'desert', 'seaside', 'castletown', 'cave', 'forest-road', 'hill-path', 'river-ford',
+];
 
 /** Grander places for a boss, unless its bounty names its arena. */
 export const BOSS_BACKGROUNDS: readonly BattleBackground[] = ['throneroom', 'void'];
