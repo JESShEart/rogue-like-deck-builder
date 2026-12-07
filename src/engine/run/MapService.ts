@@ -1,5 +1,5 @@
 import {nextInt, shuffled} from '../battle/Random';
-import {BattleBackground, backgroundPool} from '../data/Backgrounds';
+import {backgroundPool, IArenas} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -26,11 +26,24 @@ function connections(i: number, from: number, to: number): number[] {
   return Array.from({length: last - first + 1}, (_, k) => first + k);
 }
 
+/** Where a node's fight takes place when its bounty has an arena for that kind of fight. */
+function arenaFor(type: NodeType, arenas: IArenas): string | undefined {
+  switch (type) {
+    case NodeType.BOSS:
+      return arenas.boss;
+    case NodeType.ELITE:
+      return arenas.elite;
+    default:
+      return undefined;
+  }
+}
+
 /**
- * Builds a map of floors with two to four choices each, ending in one boss, fought in the
- * arena given or else in a grand place of the map's choosing. Returns the next seed too.
+ * Builds a map of floors with two to four choices each, ending in one boss. The boss and
+ * elite fights take place in the arenas given; the rest get backgrounds dealt at random.
+ * Returns the next seed too.
  */
-export function generateMap(seed: number, arena?: BattleBackground): [IRunMap, number] {
+export function generateMap(seed: number, arenas: IArenas = {}): [IRunMap, number] {
   const startSeed = seed;
   const sizes: number[] = [];
   for (let floor = 0; floor < FLOORS_BEFORE_BOSS; floor++) {
@@ -48,6 +61,7 @@ export function generateMap(seed: number, arena?: BattleBackground): [IRunMap, n
   }));
 
   const floors: IMapNode[][] = sizes.map((size, floor) => Array.from({length: size}, (_, column) => ({
+    background: arenaFor(types[floor][column], arenas),
     column,
     floor,
     id: nodeId(floor, column),
@@ -55,7 +69,6 @@ export function generateMap(seed: number, arena?: BattleBackground): [IRunMap, n
       ? connections(column, size, sizes[floor + 1]).map((c) => nodeId(floor + 1, c))
       : [],
     type: types[floor][column],
-    ...(arena && types[floor][column] === NodeType.BOSS && {background: arena}),
   })));
 
   return [assignBackgrounds({floors}, startSeed), seed];

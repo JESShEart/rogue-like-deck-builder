@@ -127,3 +127,27 @@ export const bogWitch = enemy('Bog Witch', 120, [
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
   ]},
 ]);
+
+/** Drifts on a frozen wind and chills the hero's hand, so their cards cost more. */
+export const iceWraith = enemy('Ice Wraith', 64, [
+  {name: 'Frost Touch', effectList: [
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.CHILL},
+  ]},
+  attack('Reap', 11),
+  {name: 'Grave Chill', effectList: [
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.CHILL},
+    {amount: 6, effectType: EffectType.BLOCK_TARGET},
+  ]},
+]);
+
+/** Every other turn he raises heavy armor, then swings his ice hammer for a huge blow. */
+export const frostGiant = enemy('Frost Giant', 110, [
+  guard('Ice Armor', 14),
+  attack('Glacier Smash', 22),
+  {name: 'Hoarfrost', effectList: [
+    {amount: 14, effectType: EffectType.BLOCK_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+  attack('Avalanche', 26),
+]);

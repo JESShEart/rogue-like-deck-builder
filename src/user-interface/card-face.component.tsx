@@ -1,4 +1,4 @@
-import {CardType, IdentifiedCard, ICard} from '../engine/battle/ICard';
+import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard} from '../engine/battle/ICard';
 import {findHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
 import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies, ICardContext} from './cardLook';
@@ -31,7 +31,13 @@ export default function CardFace({card, context}: IProps) {
   const markEveryEnemy = hitsEveryEnemyInPart(card);
   return (
     <>
-      <div className='card-cost'>{card.cost}</div>
+      {'chilled' in card && card.chilled
+        ? (
+          <div className='card-cost card-cost-chilled' {...tip(`Costs ${CHILL_COST} more this turn.`, 'Chilled', BESIDE_CARD)}>
+            {costOf(card)}
+          </div>
+        )
+        : <div className='card-cost'>{card.cost}</div>}
       {hero && (
         <span
           className='card-class-gem'

@@ -1,5 +1,7 @@
-import {BattleBackground} from './Backgrounds';
-import {IEncounter, THE_BOG_WITCH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD} from './Encounters';
+import {IArenas} from './Backgrounds';
+import {
+  IEncounter, THE_BOG_WITCH, THE_FROST_GIANT, THE_ICE_WRAITH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD,
+} from './Encounters';
 
 /**
  * A job posted on the tavern's bounty board: one map, ending in its boss. The
@@ -14,18 +16,15 @@ export interface IBounty {
   readonly elites: IEncounter[];
   /** Gold paid for clearing it. */
   readonly gold: number;
-  /** Where the boss is fought. Left out, the map picks one of the grand boss backgrounds. */
-  readonly arena?: BattleBackground;
+  /** Where the boss and the elites are fought. Each left out is dealt from the usual backgrounds. */
+  readonly arenas?: IArenas;
 }
 
-/**
- * The bounties a new run finds on the board. The third hunts the Overlord again
- * until its own boss's art arrives.
- */
+/** The bounties a new run finds on the board, each with its own boss and elite. */
 export const BOUNTIES: IBounty[] = [
   {id: 'overlord-1', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100},
-  {arena: 'witch-den', id: 'bog-witch', boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125},
-  {id: 'overlord-3', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 150},
+  {arenas: {boss: 'witch-den'}, id: 'bog-witch', boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125},
+  {arenas: {boss: 'frozen-throne', elite: 'frozen-yard'}, id: 'frost-giant', boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150},
 ];
 
 export function findBounty(id?: string): IBounty | undefined {

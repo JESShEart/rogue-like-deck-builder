@@ -1,6 +1,6 @@
 import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
-import {CardType, ICard} from './ICard';
+import {CardType, costOf, ICard, IIdentifiedCardMap} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent} from './ICharacter';
 import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
@@ -58,7 +58,8 @@ export class BattleService {
 
   public static playCard(battle: IBattle, cardId: number, targetId?: number): IBattle {
     const card = battle.cardMap[cardId];
-    if (battle.mana < card.cost) {
+    const cost = costOf(card);
+    if (battle.mana < cost) {
       // TODO fire an event to show a 'not enough mana' message
       return battle;
     }
@@ -67,7 +68,7 @@ export class BattleService {
     const hand = battle.hand.filter((id) => id !== cardId);
     // an exhausted or ethereal card is gone for the rest of the fight
     const discardPile = BattleService.leavesForGood(card) ? battle.discardPile : [...battle.discardPile, cardId];
-    const mana = battle.mana - card.cost;
+    const mana = battle.mana - cost;
     return {
       ...battle,
       cardsPlayed: (battle.cardsPlayed ?? 0) + 1,
@@ -173,6 +174,8 @@ export class BattleService {
     const hand: number[] = [];
     battle = {
       ...battle,
+      // chilled cards thaw as the turn ends
+      cardMap: BattleService.thaw(battle.cardMap),
       discardPile,
       hand,
     };
@@ -295,13 +298,23 @@ export class BattleService {
     };
   }
 
+  /** The hand is drawn: the hero's Chill, if any, chills cards in it. Then the player acts. */
   private static beginPlayerAction(battle: IBattle): IBattle {
     const phase = Phase.PLAYER_ACTION;
     return {
-      ...battle,
+      ...StatusService.chillHand(battle),
       cardsPlayed: 0,
       phase,
     };
+  }
+
+  /** Every chilled card back to its own cost. */
+  private static thaw(cardMap: IIdentifiedCardMap): IIdentifiedCardMap {
+    const thawed = {...cardMap};
+    Object.values(cardMap).forEach((card) => {
+      if (card.chilled) { thawed[card.id] = {...card, chilled: undefined}; }
+    });
+    return thawed;
   }
 
   /** Enemy attacks and statuses go to the hero; their block and heals are for themselves. */

@@ -37,6 +37,18 @@
   font-size: 18px;
 }
 
+/* a chilled card costs more this turn: frost creeps in from its edges, and its cost is frosted over */
+.card.card-chilled {
+  box-shadow: 0 0 12px rgba(129, 212, 250, 0.9), inset 0 0 22px rgba(179, 229, 252, 0.95);
+}
+
+.card-cost-chilled {
+  background: linear-gradient(#ffffff, #e1f5fe 45%, #b3e5fc);
+  border-color: #4fc3f7;
+  color: #01579b;
+  box-shadow: 0 0 8px #81d4fa;
+}
+
 .card-name {
   /* the box keeps its height whatever the title's size, so the rules below never move */
   box-sizing: border-box;

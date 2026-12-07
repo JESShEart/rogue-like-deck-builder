@@ -1,6 +1,6 @@
 import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
-import {CardType} from './ICard';
+import {CardType, costOf} from './ICard';
 import {CharacterType} from './ICharacter';
 
 export default class BattleTesterService {
@@ -20,7 +20,7 @@ export default class BattleTesterService {
   }
 
   public static canAfford(battle: IBattle, cardId: number): boolean {
-    return battle.mana >= battle.cardMap[cardId].cost;
+    return battle.mana >= costOf(battle.cardMap[cardId]);
   }
 
   /** Whether any card in hand can still be paid for. */

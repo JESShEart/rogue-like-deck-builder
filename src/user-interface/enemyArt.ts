@@ -28,7 +28,7 @@ const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
 export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? SILHOUETTE;
 
 /** Elites and bosses, who fight alone: drawn larger than everyone else, rising into the space above them. */
-const LARGE = new Set(['warlord', 'overlord', 'mire-troll', 'bog-witch']);
+const LARGE = new Set(['warlord', 'overlord', 'mire-troll', 'bog-witch', 'ice-wraith', 'frost-giant']);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
@@ -57,6 +57,10 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'mire-troll': {scale: 1.12, shadowX: 10, shadowY: 20, shadowWidth: 1.3},
   // her gown pools on the ground around her bare feet
   'bog-witch': {shadowX: -20, shadowY: 20, shadowWidth: 1.2},
+  // floats on the wisp of its tail, a little above the ground
+  'ice-wraith': {scale: 1.1, lift: 40, shadowX: 60},
+  // a giant: as big as the boss's art allows with his crown clear of his name
+  'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
 };
 
 /** How to draw an enemy's art: its size and where its shadow falls. */
@@ -67,7 +71,7 @@ export const enemyFit = (name: string): IArtFit => ({
 });
 
 /** Enemies drawn in the air: they hover above the ground, over a smaller, fainter shadow. */
-const FLYING = new Set(['stinger', 'cogwisp']);
+const FLYING = new Set(['stinger', 'cogwisp', 'ice-wraith']);
 
 export const enemyFlies = (name: string): boolean => FLYING.has(enemyArtId(name));
 
@@ -85,6 +89,7 @@ interface IPortraitFrame {
 const PORTRAIT: {[id: string]: IPortraitFrame} = {
   overlord: {height: 270, left: -80, top: 3},
   'bog-witch': {height: 330, left: -32, top: -14},
+  'frost-giant': {height: 300, left: -42, top: 4},
 };
 
 /** The CSS variables boss-portrait.component.css reads to frame a boss's art. */

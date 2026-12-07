@@ -124,16 +124,16 @@ describe('save format', () => {
     expect(loaded.map).toBeUndefined();
   });
 
-  describe('a run from before the Bog Witch', () => {
+  describe('a run from before the Bog Witch and the Frost Giant', () => {
     const v6 = (run: object) => {
       const save = toSave(huntingRun(4), 0);
       const bounties = save.run.bounties.map((b, i) => ({...b, id: ['overlord-1', 'overlord-2', 'overlord-3'][i]}));
       return {...save, run: {...save.run, bounties, ...run}, version: 6};
     };
 
-    it('finds her bounty where the second Overlord bounty was', () => {
+    it('finds her bounty and his where the second and third Overlord bounties were', () => {
       const loaded = roundTrip(v6({}))!.run;
-      expect(loaded.bounties.map((b) => b.id)).toEqual(['overlord-1', 'bog-witch', 'overlord-3']);
+      expect(loaded.bounties.map((b) => b.id)).toEqual(['overlord-1', 'bog-witch', 'frost-giant']);
       expect(loaded.bountyId).toBe('overlord-1');
     });
 
@@ -145,6 +145,14 @@ describe('save format', () => {
       expect(elite.encounterName).toBe('The Mire Troll');
       const fight = roundTrip(v6({bountyId: 'overlord-2', encounterName: 'Ambush', screen: RunScreen.BATTLE}))!.run;
       expect(fight.encounterName).toBe('Ambush');
+    });
+
+    it('carries on hunting the Frost Giant on its map, fighting him and his wraith in place of the Overlord and the Warlord', () => {
+      const boss = roundTrip(v6({bountyId: 'overlord-3', encounterName: 'The Overlord', screen: RunScreen.BATTLE}))!.run;
+      expect(boss.bountyId).toBe('frost-giant');
+      expect(boss.encounterName).toBe('The Frost Giant');
+      const elite = roundTrip(v6({bountyId: 'overlord-3', encounterName: 'The Warlord', screen: RunScreen.BATTLE}))!.run;
+      expect(elite.encounterName).toBe('The Ice Wraith');
     });
 
     it('leaves a fight with the Overlord on his own bounties alone', () => {
