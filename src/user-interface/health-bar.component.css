@@ -46,6 +46,18 @@ div.health-text {
   transition: left 0.5s ease-out, width 0.5s ease-out;
 }
 
+/*
+ * Health that might go too, if a confused enemy's attack lands on the hero: the same stripes,
+ * faint and still, over the end of the fill, just before what is sure to go.
+ */
+.health-maybe-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(-45deg, rgba(255, 138, 128, 0.55) 0 4px, rgba(142, 27, 27, 0.55) 4px 8px);
+  transition: left 0.5s ease-out, width 0.5s ease-out;
+}
+
 .health-bar-lethal {
   border-color: #ff5252;
   box-shadow: 0 0 8px rgba(255, 82, 82, 0.8), 0 1px 4px rgba(0, 0, 0, 0.8);

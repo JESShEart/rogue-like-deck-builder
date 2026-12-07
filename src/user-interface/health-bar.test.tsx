@@ -9,7 +9,7 @@ const hero = {characterType: CharacterType.HERO, name: 'Hero', health: 20, maxHe
 
 describe('health bar', () => {
   it('stripes the health about to be lost and says how much', () => {
-    const {container} = render(<HealthBarComponent character={hero} incoming={6}/>);
+    const {container} = render(<HealthBarComponent character={hero} incoming={{sure: 6, worst: 6}}/>);
     expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('35%');
     const stripe = container.querySelector('.health-incoming-bar') as HTMLElement;
     expect(stripe.style.left).toBe('35%');
@@ -19,9 +19,26 @@ describe('health bar', () => {
   });
 
   it('marks a lethal turn and shows nothing when no damage is coming', () => {
-    const {container, rerender} = render(<HealthBarComponent character={hero} incoming={25}/>);
+    const {container, rerender} = render(<HealthBarComponent character={hero} incoming={{sure: 25, worst: 25}}/>);
     expect(container.querySelector('.health-bar-lethal')).not.toBeNull();
-    rerender(<HealthBarComponent character={hero} incoming={0}/>);
+    rerender(<HealthBarComponent character={hero} incoming={{sure: 0, worst: 0}}/>);
     expect(container.querySelector('.health-incoming-bar')).toBeNull();
+  });
+
+  it('faintly stripes what confused enemies might take too, without saying whether they will', () => {
+    const {container} = render(<HealthBarComponent character={hero} incoming={{sure: 6, worst: 10}}/>);
+    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('35%');
+    const maybe = container.querySelector('.health-maybe-bar') as HTMLElement;
+    expect(maybe.style.left).toBe('25%');
+    expect(maybe.style.width).toBe('10%');
+    expect(screen.getByText('−6 to 10')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, about to lose 6, maybe up to 10');
+    expect(container.querySelector('.health-bar-lethal')).toBeNull();
+  });
+
+  it('says "up to" when only confused enemies might hit', () => {
+    render(<HealthBarComponent character={hero} incoming={{sure: 0, worst: 10}}/>);
+    expect(screen.getByText('up to −10')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, maybe up to 10');
   });
 });
