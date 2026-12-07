@@ -87,6 +87,7 @@
 .intent-block { color: #90caf9; }
 .intent-heal { color: #a5d6a7; }
 .intent-summon { color: #ffd180; }
+.intent-curse { color: #b39ddb; }
 .intent-status-weak { color: #cfd8dc; }
 .intent-status-vulnerable { color: #ffab91; }
 .intent-status-poison { color: #c5e1a5; }
@@ -150,6 +151,7 @@
 .status-confuse { color: #f48fb1; }
 .status-vanish { color: #b3e5fc; }
 .status-drunk { color: #ffcc66; }
+.status-regenerate { color: #a5d6a7; }
 .tag-tethered { color: #ffd180; }
 
 .portrait {

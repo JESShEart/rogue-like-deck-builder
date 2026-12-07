@@ -1,4 +1,4 @@
-import {IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
+import {IAddToDrawPileEffect, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
 import IIdentified from './IIdentified';
 import {IStatusMap} from './IStatus';
 
@@ -13,7 +13,7 @@ export enum CharacterType {
  */
 export interface IEnemyIntent {
   readonly name: string;
-  readonly effectList: (ITargetedAmountEffect | IStatusEffect | ISummonEffect)[];
+  readonly effectList: (ITargetedAmountEffect | IStatusEffect | ISummonEffect | IAddToDrawPileEffect)[];
   /** Used the first time through the enemy's moves only, then skipped. */
   readonly once?: boolean;
 }
@@ -43,6 +43,8 @@ export interface IEnemyCharacter {
   readonly arrivedOnTurn?: number;
   /** For a summoned enemy bound to its summoner: the summoner's id. It leaves the fight when the summoner falls. */
   readonly boundTo?: number;
+  /** For an enemy with Regenerate: health lost since its last turn began, which can stop it healing. */
+  readonly healthLostSinceTurn?: number;
 }
 
 export type ICharacter = IHeroCharacter | IEnemyCharacter;

@@ -36,6 +36,11 @@ interface ICardKeywords {
    * Once it is removed, rewards can offer it again.
    */
   readonly unique?: boolean;
+  /**
+   * Junk an enemy puts into the draw pile during a fight, such as the Bog Witch's curses. It does
+   * nothing, and only playing it (with Exhaust) clears it out. It never joins the deck.
+   */
+  readonly curse?: boolean;
 }
 
 /** How hard a card is to come by. Common cards leave it out. */

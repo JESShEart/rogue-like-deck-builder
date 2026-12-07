@@ -274,6 +274,19 @@ export const ICONS = {
     ['path', {d: 'm5 22 14-4'}],
     ['path', {d: 'm5 18 14 4'}],
   ],
+  // lucide: sprout
+  regenerate: [
+    ['path', {d: 'M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3'}],
+    ['path', {d: 'M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4'}],
+    ['path', {d: 'M5 21h14'}],
+  ],
+  // lucide: skull
+  curse: [
+    ['path', {d: 'm12.5 17-.5-1-.5 1z'}],
+    ['path', {d: 'M15 22a1 1 0 0 0 1-1v-1a2 2 0 0 0 1.56-3.25 8 8 0 1 0-11.12 0A2 2 0 0 0 8 20v1a1 1 0 0 0 1 1z'}],
+    ['circle', {cx: '15', cy: '12', r: '1'}],
+    ['circle', {cx: '9', cy: '12', r: '1'}],
+  ],
 } satisfies Record<string, IconNode>;
 
 export type IconName = keyof typeof ICONS;

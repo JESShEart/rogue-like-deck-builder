@@ -49,6 +49,13 @@ describe('generateMap', () => {
     }
   });
 
+  it('keeps a boss\'s own arena out of every other fight', () => {
+    expect([NodeType.BATTLE, NodeType.ELITE, NodeType.BOSS].some((type) => backgroundPool(type).includes('witch-den'))).toBe(false);
+    const [map] = generateMap(3, 'witch-den');
+    const nodes = map.floors.flat();
+    expect(nodes.filter((n) => n.background === 'witch-den').map((n) => n.type)).toEqual([NodeType.BOSS]);
+  });
+
   it('deals fight backgrounds without repeats until the pool runs out', () => {
     const fights = generateMap(3)[0].floors.flat().filter((n) => n.type === NodeType.BATTLE || n.type === NodeType.ELITE);
     const poolSize = backgroundPool(NodeType.BATTLE).length;

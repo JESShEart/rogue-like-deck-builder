@@ -2,11 +2,11 @@ import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
-  ale, backToTheWall, brawl, lastCall, smokeAndMirrors,
+  ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse,
 } from '../engine/data/Cards';
 import {
-  amountText, cardClass, cardKeywords, cardTheme, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies,
-  UNIQUE,
+  amountText, cardClass, cardKeywords, cardTheme, CURSE, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
+  hitsRandomEnemies, UNIQUE,
 } from './cardLook';
 import {statusHelp} from './statusLabels';
 
@@ -92,6 +92,20 @@ describe('class flavor', () => {
     });
     expect(effectLines(foresight).map((l) => l.icon)).toEqual(['foresight', 'draw']);
     expect(effectLines(foresight)[0].label).toBe('See next plans');
+  });
+});
+
+describe('curses', () => {
+  it('shows a curse as junk with no effects, that Exhausts when played', () => {
+    expect(effectLines(bogCurse)).toEqual([]);
+    expect(cardKeywords(bogCurse)).toEqual([CURSE, EXHAUST]);
+    expect(cardTheme(bogCurse)).toBe('curse');
+    expect(hitsEveryEnemy(bogCurse)).toBe(false);
+  });
+
+  it('explains Regenerate with the wound that stops it', () => {
+    expect(statusHelp(StatusType.REGENERATE, 6))
+      .toBe('Heals 6 at the start of its turn, unless it lost 12 or more health since its last turn.');
   });
 });
 

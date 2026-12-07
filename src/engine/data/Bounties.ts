@@ -1,4 +1,5 @@
-import {IEncounter, THE_OVERLORD, THE_WARLORD} from './Encounters';
+import {BattleBackground} from './Backgrounds';
+import {IEncounter, THE_BOG_WITCH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD} from './Encounters';
 
 /**
  * A job posted on the tavern's bounty board: one map, ending in its boss. The
@@ -13,16 +14,17 @@ export interface IBounty {
   readonly elites: IEncounter[];
   /** Gold paid for clearing it. */
   readonly gold: number;
+  /** Where the boss is fought. Left out, the map picks one of the grand boss backgrounds. */
+  readonly arena?: BattleBackground;
 }
 
 /**
- * The bounties a new run finds on the board. For now all three hunt the
- * Overlord on the same kind of map, each with its own map and payout; they get
- * their own bosses as the art for them arrives.
+ * The bounties a new run finds on the board. The third hunts the Overlord again
+ * until its own boss's art arrives.
  */
 export const BOUNTIES: IBounty[] = [
   {id: 'overlord-1', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100},
-  {id: 'overlord-2', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 125},
+  {arena: 'witch-den', id: 'bog-witch', boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125},
   {id: 'overlord-3', boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 150},
 ];
 

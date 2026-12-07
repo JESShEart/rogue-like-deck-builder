@@ -1,6 +1,7 @@
 import {CharacterType, IEnemyCharacter, IEnemyIntent} from '../battle/ICharacter';
 import {EffectType} from '../battle/IEffect';
 import {StatusType} from '../battle/IStatus';
+import {bogCurse} from './Cards';
 
 const attack = (name: string, amount: number): IEnemyIntent =>
   ({name, effectList: [{amount, effectType: EffectType.DAMAGE_TARGET}]});
@@ -88,5 +89,41 @@ export const overlord = enemy('Overlord', 100, [
   {name: 'Double Strike', effectList: [
     {amount: 7, effectType: EffectType.DAMAGE_TARGET},
     {amount: 7, effectType: EffectType.DAMAGE_TARGET},
+  ]},
+]);
+
+/**
+ * Holds his ground in the swamp and regenerates every turn, unless the hero hits him hard
+ * enough in one go. Swings a ship's anchor on a chain.
+ */
+export const mireTroll: IEnemyCharacter = {
+  ...enemy('Mire Troll', 80, [
+    {name: 'Wallow', effectList: [
+      {amount: 10, effectType: EffectType.BLOCK_TARGET},
+    ]},
+    attack('Anchor Swing', 14),
+    {name: 'Mud Slam', effectList: [
+      {amount: 7, effectType: EffectType.DAMAGE_TARGET},
+      {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    ]},
+  ]),
+  statuses: {[StatusType.REGENERATE]: 6},
+};
+
+/** Wears the hero down: poison, and curses shuffled into the draw pile, so the fight drags on. */
+export const bogWitch = enemy('Bog Witch', 120, [
+  {name: 'Bog Curse', effectList: [
+    {amount: 2, card: bogCurse, effectType: EffectType.ADD_TO_DRAW_PILE},
+    {amount: 8, effectType: EffectType.BLOCK_TARGET},
+  ]},
+  {name: 'Miasma', effectList: [
+    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+  ]},
+  attack('Lantern Lash', 12),
+  {name: 'Rotting Touch', effectList: [
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
   ]},
 ]);

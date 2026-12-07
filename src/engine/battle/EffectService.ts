@@ -1,7 +1,7 @@
 import {BattleService, MAX_ENEMIES} from './BattleService';
 import IBattle from './IBattle';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
-import {EffectType, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
+import {EffectType, IAddToDrawPileEffect, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
 import {StatusType} from './IStatus';
 import {nextInt, shuffled} from './Random';
 import StatusService from './StatusService';
@@ -36,6 +36,9 @@ export default class EffectService {
 
       case EffectType.SUMMON:
         return EffectService.summon(battle, battle.activeEffect);
+
+      case EffectType.ADD_TO_DRAW_PILE:
+        return EffectService.addToDrawPile(battle, battle.activeEffect);
 
       case EffectType.CHOOSE_CARD: {
         const [cards, seed] = shuffled(battle.activeEffect.from, battle.seed);
@@ -115,11 +118,11 @@ export default class EffectService {
     const currentBlock = target.block || 0;
     const blocked = effect.ignoresBlock ? 0 : Math.min(currentBlock, amount);
     const damage = Math.min(amount - blocked, target.health);
-    const newCharacter = {
+    const newCharacter = EffectService.countLossForRegenerate({
       ...target,
       block: currentBlock - blocked,
       health: target.health - damage,
-    };
+    }, damage);
 
     // a status the hit carries, such as an arrow's poison, lands with it, unless the target vanished
     const hitCharacter = effect.onHit && newCharacter.health > 0 && !vanished
@@ -176,6 +179,15 @@ export default class EffectService {
     return this.updateCharacter(battle, StatusService.add(target, effect.status, effect.amount));
   }
 
+  /** A regenerating enemy keeps count of the health it loses, as a big enough loss stops its next heal. */
+  private static countLossForRegenerate(character: IdentifiedCharacter, lost: number): IdentifiedCharacter {
+    if (character.characterType !== CharacterType.ENEMY || lost <= 0
+      || StatusService.amount(character, StatusType.REGENERATE) <= 0) {
+      return character;
+    }
+    return {...character, healthLostSinceTurn: (character.healthLostSinceTurn ?? 0) + lost};
+  }
+
   /** Vanished: takes no damage and no statuses from others until the hero's next turn. */
   private static isVanished(character: IdentifiedCharacter): boolean {
     return StatusService.amount(character, StatusType.VANISH) > 0;
@@ -211,6 +223,19 @@ export default class EffectService {
       nextId++;
     }
     return {...battle, characterMap, enemyList, nextId};
+  }
+
+  /**
+   * Shuffles new copies of a card into the hero's draw pile, using the battle's seed so
+   * history replays the same way. They are cards of this fight only.
+   */
+  private static addToDrawPile(battle: IBattle, effect: IAddToDrawPileEffect): IBattle {
+    if (effect.amount <= 0) { return battle; }
+    const ids = Array.from({length: effect.amount}, (_, i) => battle.nextId + i);
+    const cardMap = {...battle.cardMap};
+    ids.forEach((id) => { cardMap[id] = {...effect.card, id}; });
+    const [deck, seed] = shuffled([...battle.deck, ...ids], battle.seed);
+    return {...battle, cardMap, deck, nextId: battle.nextId + ids.length, seed};
   }
 
   private static updateCharacter(battle: IBattle, character: IdentifiedCharacter): IBattle {

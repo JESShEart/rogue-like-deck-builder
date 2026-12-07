@@ -9,7 +9,7 @@ import {assignBackgrounds} from '../run/MapService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
@@ -92,6 +92,21 @@ const MIGRATIONS: {[from: number]: Migration} = {
       ...run, bounties, currentNodeId: undefined, health: run.maxHealth, map: undefined, path: [], screen: RunScreen.BOARD,
     };
     return {...save, run: won ? atBoard : hunting, version: 6};
+  },
+  // version 7 gives the second bounty its own boss, the Bog Witch, and her elite, the Mire Troll.
+  // A run out hunting it keeps its map, and a fight it saved against the Overlord or the Warlord
+  // there is against her or the troll instead.
+  6: (save) => {
+    const run = save.run;
+    if (!isObject(run) || !Array.isArray(run.bounties)) { return save; }
+    const renamed = (id: unknown) => (id === 'overlord-2' ? 'bog-witch' : id);
+    const bounties = run.bounties.map((posting) => (isObject(posting) ? {...posting, id: renamed(posting.id)} : posting));
+    const hunting = run.bountyId === 'overlord-2';
+    const fights: {[name: string]: string} = {'The Overlord': 'The Bog Witch', 'The Warlord': 'The Mire Troll'};
+    const encounterName = hunting && typeof run.encounterName === 'string'
+      ? fights[run.encounterName] ?? run.encounterName
+      : run.encounterName;
+    return {...save, run: {...run, bounties, bountyId: renamed(run.bountyId), encounterName}, version: 7};
   },
 };
 
