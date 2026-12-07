@@ -29,6 +29,8 @@ export interface IShopkeeper {
   readonly heroSpot: IStandSpot;
   /** A few short lines for each moment, in the keeper's voice. */
   readonly lines: Readonly<Record<KeeperMoment, readonly string[]>>;
+  /** Greetings for each hero, by hero id, said in place of the plain greetings when that hero walks in. */
+  readonly heroGreet: Readonly<Record<string, readonly string[]>>;
 }
 
 export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
@@ -40,6 +42,28 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
     fit: {shadowX: 17, shadowY: 14, shadowWidth: 0.75},
     keeperSpot: {x: 1400, ground: 870},
     heroSpot: {x: 720, ground: 870},
+    heroGreet: {
+      fighter: [
+        'Set down your sword, friend. Just for a moment.',
+        'A soldier\'s shoulders. Let them rest here.',
+      ],
+      rogue: [
+        'Step out of the shadows. Nobody bites here.',
+        'Quiet feet. The shrine approves.',
+      ],
+      sorceress: [
+        'Your power hums, sister. Let it rest a while.',
+        'Even the arcane needs stillness. Come.',
+      ],
+      trickster: [
+        'Welcome. Is that really you this time?',
+        'Leave your tricks at the door, child. Or don\'t.',
+      ],
+      brawler: [
+        'No ale here, friend. Only tea and patience.',
+        'Mind your fists. The relics are very old.',
+      ],
+    },
     lines: {
       greet: [
         'Peace, traveler. Rest your feet a moment.',
@@ -72,6 +96,28 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
     // little further back, nearer the hero and well in from the island's edge
     keeperSpot: {x: 1170, ground: 768},
     heroSpot: {x: 700, ground: 790},
+    heroGreet: {
+      fighter: [
+        'Big sword! Don\'t swing it near the jars.',
+        'Ooh, shiny armor. Shiny like a beetle.',
+      ],
+      rogue: [
+        'Sneaky one! Hands where I can see them.',
+        'Counting my jars? I count them too. Twice.',
+      ],
+      sorceress: [
+        'A witch? No, no, not like her. Come in!',
+        'Magic hands! Don\'t turn me into a prince.',
+      ],
+      trickster: [
+        'A trickster! I know all the tricks. Most.',
+        'Was that coin real? Show me again.',
+      ],
+      brawler: [
+        'Ale breath! My kind of visitor.',
+        'No brawling! Fine. A little brawling.',
+      ],
+    },
     lines: {
       greet: [
         'Visitors! Mind the jars, mind the jars.',
@@ -101,6 +147,28 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
     fit: {shadowX: 27, shadowY: 14, shadowWidth: 0.75},
     keeperSpot: {x: 1400, ground: 870},
     heroSpot: {x: 720, ground: 870},
+    heroGreet: {
+      fighter: [
+        'Steel holds up in the cold. Flesh doesn\'t.',
+        'A sword up the pass? Brave. Or stupid.',
+      ],
+      rogue: [
+        'Saw your tracks a mile back. Sloppy.',
+        'A fellow archer. Check your string. Ice snaps it.',
+      ],
+      sorceress: [
+        'Can you conjure fire? Good. Sit by the hearth.',
+        'Magic won\'t fill your belly up here.',
+      ],
+      trickster: [
+        'Illusions don\'t fool the cold. Come in.',
+        'Keep your hands still. I\'m counting my arrows.',
+      ],
+      brawler: [
+        'A dwarf. Good. You won\'t mind the cold.',
+        'The ale\'s frozen solid. Don\'t ask.',
+      ],
+    },
     lines: {
       greet: [
         'Shut the door. You\'re letting the cold in.',
@@ -158,9 +226,14 @@ export function broke(shop: IShop, gold: number): boolean {
   return prices.every((price) => gold < price);
 }
 
+/** What a keeper can say to a moment: a greeting meant for this hero if they have one, otherwise their usual lines. */
+export const keeperLines = (keeper: IShopkeeper, moment: KeeperMoment, heroId: string): readonly string[] => (
+  (moment === 'greet' && keeper.heroGreet[heroId]) || keeper.lines[moment]
+);
+
 /** The nth time a keeper speaks to a moment, they say its next line, so nothing repeats until all are said. */
-export const keeperLine = (keeper: IShopkeeper, moment: KeeperMoment, nth: number): string => {
-  const lines = keeper.lines[moment];
+export const keeperLine = (keeper: IShopkeeper, moment: KeeperMoment, heroId: string, nth: number): string => {
+  const lines = keeperLines(keeper, moment, heroId);
   // a run's seed can be any whole number, negative too
   return lines[((nth % lines.length) + lines.length) % lines.length];
 };

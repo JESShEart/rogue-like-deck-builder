@@ -339,13 +339,13 @@ describe('RunComponent', () => {
       const keeper = SHOPKEEPERS['hermits-hut'];
       const bubble = (container: HTMLElement) => container.querySelector('.shop-keeper-bubble')?.textContent;
 
-      it('stands across from the hero and greets them, and the greeting goes by itself', () => {
+      it('stands across from the hero and greets them by who they are, and the greeting goes by itself', () => {
         const run = inShop(60);
         const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
         expect(screen.getByRole('img', {name: keeper.name})).toBeTruthy();
         expect(screen.getByRole('img', {name: run.heroName})).toBeTruthy();
         const greeting = bubble(container)!;
-        expect(keeper.lines.greet).toContain(greeting);
+        expect(keeper.heroGreet[run.heroId]).toContain(greeting);
         act(() => { vi.advanceTimersByTime(HERO_ARRIVE_MS + lineMs(greeting)); });
         expect(bubble(container)).toBeUndefined();
       });
