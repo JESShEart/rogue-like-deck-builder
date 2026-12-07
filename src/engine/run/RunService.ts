@@ -30,6 +30,11 @@ export const REWARD_CHOICES = 3;
 export const MIN_DECK_SIZE = 10;
 /** A card can't be added once the deck is this big: the player has to remove one first. */
 export const MAX_DECK_SIZE = 40;
+/**
+ * Cards a bounty's payout lets the player remove for free. Capped, so a lean deck is still
+ * earned at rest stops and shops.
+ */
+export const BOUNTY_FREE_REMOVALS = 2;
 
 /** Gold a won fight pays, from the first number up to the second. */
 export const BATTLE_GOLD: readonly [number, number] = [10, 20];
@@ -222,21 +227,28 @@ export default class RunService {
   }
 
   /**
-   * Where a card can be removed: at a rest stop (instead of healing), after beating
-   * a boss or the last one (as many as the player likes), and on the reward screen when the deck is full.
+   * Where a card can be removed: at a rest stop (instead of healing), on a bounty's payout
+   * (up to BOUNTY_FREE_REMOVALS), after the last bounty (as many as the player likes),
+   * and on the reward screen when the deck is full.
    */
   public static removalAllowed(run: IRun): boolean {
     if (!RunService.canRemoveCard(run)) { return false; }
     switch (run.screen) {
       case RunScreen.REST:
-      case RunScreen.BOUNTY:
       case RunScreen.WON:
         return true;
+      case RunScreen.BOUNTY:
+        return RunService.bountyRemovalsLeft(run) > 0;
       case RunScreen.REWARD:
         return RunService.deckFull(run);
       default:
         return false;
     }
+  }
+
+  /** Free removals left on a bounty's payout, or 0 anywhere else. */
+  public static bountyRemovalsLeft(run: IRun): number {
+    return run.screen === RunScreen.BOUNTY ? run.bountyRemovalsLeft ?? 0 : 0;
   }
 
   /** Rest stop choice: heal, then back to the map. */
@@ -246,13 +258,19 @@ export default class RunService {
     return {...run, health: run.health + healed, message: `You rest and recover ${healed} HP.`, screen: RunScreen.MAP};
   }
 
-  /** Removes one copy of a card. A rest stop then goes back to the map; other screens stay put. */
+  /**
+   * Removes one copy of a card. A rest stop then goes back to the map; other screens stay put.
+   * A bounty's payout uses up one of its free removals.
+   */
   public static removeCard(run: IRun, cardName: string): IRun {
     if (!RunService.removalAllowed(run)) { return run; }
     const deck = withoutCard(run.deck, cardName);
     if (!deck) { return run; }
     const screen = run.screen === RunScreen.REST ? RunScreen.MAP : run.screen;
-    return {...run, deck, message: `${cardName} removed from your deck.`, screen};
+    const removed = {...run, deck, message: `${cardName} removed from your deck.`, screen};
+    return run.screen === RunScreen.BOUNTY
+      ? {...removed, bountyRemovalsLeft: RunService.bountyRemovalsLeft(run) - 1}
+      : removed;
   }
 
   /**
@@ -364,6 +382,7 @@ export default class RunService {
       const [rewardChoices, seed] = RunService.rareCards(hero, run.deck, run.seed);
       return {
         ...run,
+        bountyRemovalsLeft: BOUNTY_FREE_REMOVALS,
         encounterName: undefined,
         gold: run.gold + bounty.gold,
         health,
@@ -414,6 +433,7 @@ export default class RunService {
       ...run,
       bounties,
       bountyId: undefined,
+      bountyRemovalsLeft: undefined,
       currentNodeId: undefined,
       deck: valid ? [...run.deck, card] : run.deck,
       gold: valid ? run.gold : run.gold + RARE_SKIP_GOLD,

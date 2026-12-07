@@ -27,18 +27,21 @@ interface IProps {
   readonly cards: readonly ICard[];
   /** The deck is full, so a card can only be taken after removing one. */
   readonly deckFull: boolean;
+  /** Cards that can still be removed for free. */
+  readonly removalsLeft: number;
   /** Takes a card, or none, and goes back to the board. */
   readonly onCollect: (card?: ICard) => void;
-  readonly onManageDeck: () => void;
+  /** Opens the deck to pick a card to remove. */
+  readonly onRemoveCards: () => void;
 }
 
 /**
  * The payout: a dialog over the boss's crossed-out portrait with the bounty's
  * gold and a choice of rare cards. Picking one, or passing for a little more
- * gold, collects the bounty.
+ * gold, collects the bounty. Before that, a few cards can be removed for free.
  * The game opens it on its own, so its first button takes focus without the ring.
  */
-function Payout({bounty, gold, cards, deckFull, onCollect, onManageDeck}: Omit<IProps, 'background'>) {
+function Payout({bounty, gold, cards, deckFull, removalsLeft, onCollect, onRemoveCards}: Omit<IProps, 'background'>) {
   const ref = useRef<HTMLDivElement>(null);
   useModal(ref, {quiet: true});
   return (
@@ -56,7 +59,7 @@ function Payout({bounty, gold, cards, deckFull, onCollect, onManageDeck}: Omit<I
         {deckFull
           ? (
             <p className='bounty-payout-note'>
-              Your deck is full. It can hold at most {MAX_DECK_SIZE} cards. Manage your deck to make room, or pass on the card.
+              Your deck is full. It can hold at most {MAX_DECK_SIZE} cards. Remove a card to make room, or pass on the card.
             </p>
           )
           : <p className='bounty-payout-note'>Choose a rare card to add to your deck</p>}
@@ -74,7 +77,9 @@ function Payout({bounty, gold, cards, deckFull, onCollect, onManageDeck}: Omit<I
           ))}
         </div>
         <div className='bounty-payout-buttons'>
-          <GameButton onClick={() => { clickSound(); onManageDeck(); }}><Icon name='remove'/> Manage your deck</GameButton>
+          <GameButton disabled={removalsLeft === 0} onClick={() => { clickSound(); onRemoveCards(); }}>
+            <Icon name='remove'/> Remove a card ({removalsLeft} free left)
+          </GameButton>
           <GameButton onClick={() => { clickSound(); onCollect(); }}>
             Pass on the card <GoldAmount amount={RARE_SKIP_GOLD} sign/>
           </GameButton>

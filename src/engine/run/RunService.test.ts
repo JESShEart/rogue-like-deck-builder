@@ -15,7 +15,7 @@ import {fighter, heroClassPool, heroRarePool, heroRewardPool} from '../data/Hero
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
-  BATTLE_GOLD, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
+  BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
@@ -171,7 +171,7 @@ describe('RunService', () => {
     expect(RunService.removeCard(bigger, 'Not a card')).toBe(bigger);
   });
 
-  it('after beating the boss, removes as many cards as the player likes, down to the minimum', () => {
+  it('after the last bounty, removes as many cards as the player likes, down to the minimum', () => {
     let run = {...huntingRun(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
     run = RunService.removeCard(run, 'Strike');
     expect(run.screen).toBe(RunScreen.WON);
@@ -331,7 +331,33 @@ describe('RunService', () => {
     expect(paid.rewardChoices).toHaveLength(3);
     expect(new Set(paid.rewardChoices).size).toBe(3);
     paid.rewardChoices!.forEach((card) => expect(card.rarity).toBe('rare'));
+    expect(paid.bountyRemovalsLeft).toBe(BOUNTY_FREE_REMOVALS);
     expect(RunService.removalAllowed({...paid, deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)]})).toBe(true);
+  });
+
+  it(`lets a bounty's payout remove up to ${BOUNTY_FREE_REMOVALS} cards for free, and no more`, () => {
+    const paid = beatBoss(atTheBoss(1));
+    let run = {...paid, deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 5)]};
+    for (let left = BOUNTY_FREE_REMOVALS; left > 0; left--) {
+      expect(RunService.bountyRemovalsLeft(run)).toBe(left);
+      run = RunService.removeCard(run, 'Strike');
+      expect(run.screen).toBe(RunScreen.BOUNTY);
+    }
+    expect(run.deck).toHaveLength(STARTER_DECK.length + 5 - BOUNTY_FREE_REMOVALS);
+    expect(RunService.bountyRemovalsLeft(run)).toBe(0);
+    expect(RunService.removalAllowed(run)).toBe(false);
+    expect(RunService.removeCard(run, 'Strike')).toBe(run);
+    // collecting the bounty puts the free removals away
+    expect(RunService.collectBounty(run).bountyRemovalsLeft).toBeUndefined();
+  });
+
+  it(`makes room on a bounty's payout for its rare card in a ${MAX_DECK_SIZE} card deck`, () => {
+    const full = Array.from({length: MAX_DECK_SIZE}, (_, i) => STARTER_DECK[i % STARTER_DECK.length]);
+    const paid = {...beatBoss(atTheBoss(1)), deck: full};
+    const rare = paid.rewardChoices![0];
+    expect(RunService.collectBounty(paid, rare)).toBe(paid);
+    const trimmed = RunService.removeCard(paid, 'Strike');
+    expect(RunService.collectBounty(trimmed, rare).deck).toHaveLength(MAX_DECK_SIZE);
   });
 
   it('collecting a bounty crosses it off, heals fully and goes back to the board', () => {

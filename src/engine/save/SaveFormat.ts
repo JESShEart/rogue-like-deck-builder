@@ -4,12 +4,13 @@ import {BOUNTIES, findBounty} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
 import {IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
+import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
 
 /**
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -131,6 +132,12 @@ const MIGRATIONS: {[from: number]: Migration} = {
       ? {...run.shop, offers: run.shop.offers.map((offer) => (isObject(offer) ? {...offer, card: renamed(offer.card)} : offer))}
       : run.shop;
     return {...save, run: {...run, deck: names(run.deck), rewardChoices: names(run.rewardChoices), shop}, version: 10};
+  },
+  // version 11 caps a bounty's payout at a few free card removals. A run saved on a payout gets them all
+  10: (save) => {
+    const run = save.run;
+    if (!isObject(run) || run.screen !== RunScreen.BOUNTY) { return {...save, version: 11}; }
+    return {...save, run: {...run, bountyRemovalsLeft: BOUNTY_FREE_REMOVALS}, version: 11};
   },
 };
 
