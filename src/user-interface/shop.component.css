@@ -44,8 +44,10 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   width: 340px;
+  /* short enough to end above the shopkeeper's head (see SHOPKEEPERS) */
+  padding-bottom: 16px;
 }
 
 .run-panel .shop-wares h2 {
@@ -126,7 +128,7 @@
 
 .shop-removal.rest-choice {
   width: 100%;
-  padding: 24px 16px;
+  padding: 16px;
   font-size: 20px;
 }
 
@@ -138,7 +140,17 @@
   font-size: 56px;
 }
 
+/* what was just bought, in a pill under the status bar, so the services panel never grows down onto the shopkeeper */
 .run-panel .shop-message {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%);
   margin: 0;
+  padding: 4px 18px;
+  border-radius: 12px;
+  background: rgba(28, 17, 9, 0.86);
+  border: 1px solid rgba(255, 214, 150, 0.35);
+  white-space: nowrap;
   font-size: 20px;
 }

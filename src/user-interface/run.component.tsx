@@ -23,6 +23,8 @@ import './run.component.css';
 import {clickSound, pickSound} from './sound';
 import {RunAction, runReducer} from './runReducer';
 import Shop from './shop.component';
+import ShopStage from './shop-stage.component';
+import {shopkeeper} from './shopkeepers';
 
 interface IProps {
   readonly initialRun: IRun;
@@ -251,8 +253,10 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const shopNode = RunService.currentNode(run);
   if (run.screen === RunScreen.SHOP && shopNode) {
     const art = nodeArt(shopNode);
+    const keeper = shopkeeper(shopNode.background);
     return (
       <div className='run run-panel shop-screen' style={art ? {backgroundImage: `url('${art}')`} : undefined}>
+        {keeper && run.shop && <ShopStage run={run} shop={run.shop} keeper={keeper}/>}
         {status}
         <Shop
           run={run}

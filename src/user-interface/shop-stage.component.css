@@ -1,0 +1,112 @@
+/*
+ * The hero and the shopkeeper stand in front of the shop, drawn as in battle: the same 432px portrait,
+ * fit and ground shadow (character.component.css). Each stands with the middle of their feet on
+ * --stand-x, on the shop's ground line --shop-ground (see SHOPKEEPERS). They sit under the shop's
+ * panels, so the hero walks in behind the wares.
+ */
+.shop-stage {
+  position: absolute;
+  inset: 0;
+  /* its own stacking layer, so the art's z-index stays under the panels drawn after it */
+  z-index: 0;
+  pointer-events: none;
+}
+
+.shop-figure {
+  position: absolute;
+  left: calc(var(--stand-x) - 180px);
+  top: calc(var(--shop-ground) - 432px);
+  width: 360px;
+  height: 432px;
+  margin: 0;
+  display: flex;
+}
+
+/* the hero walks in from off the left edge as the shop opens; 0.7s is HERO_ARRIVE_MS */
+.shop-hero {
+  animation: shop-hero-arrive 0.7s ease-out both;
+}
+
+@keyframes shop-hero-arrive {
+  from { transform: translateX(calc(-1 * var(--stand-x) - 200px)); }
+}
+
+/*
+ * The keeper's speech bubble, beside their head on the side facing the hero, its tail pointing at them.
+ * It pops in, holds for --bubble-ms (lineMs) and fades by itself; the greeting waits --bubble-wait for the hero.
+ */
+.shop-keeper-line {
+  position: absolute;
+  z-index: 2;
+  top: 24px;
+  right: calc(100% - 64px);
+  width: 300px;
+  margin: 0;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.shop-keeper-bubble {
+  position: relative;
+  padding: 12px 18px;
+  border: 3px solid #2b1a0e;
+  border-radius: 20px;
+  background: #fff8e7;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  color: #2b1a0e;
+  font-family: var(--font-ui);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: center;
+  transform-origin: 100% 50%;
+  animation: shop-bubble var(--bubble-ms) ease-out var(--bubble-wait) both;
+}
+
+/* the tail: a dark triangle with a cream one inside it, pointing right at the keeper */
+.shop-keeper-bubble::before,
+.shop-keeper-bubble::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.shop-keeper-bubble::before {
+  right: -20px;
+  margin-top: -12px;
+  border-width: 12px 0 12px 20px;
+  border-left-color: #2b1a0e;
+}
+
+.shop-keeper-bubble::after {
+  right: -14px;
+  margin-top: -8px;
+  border-width: 8px 0 8px 14px;
+  border-left-color: #fff8e7;
+}
+
+@keyframes shop-bubble {
+  0% { opacity: 0; transform: scale(0.6); }
+  8% { opacity: 1; transform: scale(1.06); }
+  14% { transform: scale(1); }
+  88% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* reduced motion: the hero is already in place, and the bubble only fades in and out */
+@media (prefers-reduced-motion: reduce) {
+  .shop-hero {
+    animation: none;
+  }
+
+  .shop-keeper-bubble {
+    animation-name: shop-bubble-fade;
+  }
+
+  @keyframes shop-bubble-fade {
+    0%, 100% { opacity: 0; }
+    8%, 88% { opacity: 1; }
+  }
+}

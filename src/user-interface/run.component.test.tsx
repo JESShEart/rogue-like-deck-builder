@@ -12,6 +12,8 @@ import RunService, {
 import {CROSS_OUT_MS} from './bounty-payout.component';
 import {REST_HEAL_MS} from './camp-hero.component';
 import RunComponent from './run.component';
+import {HERO_ARRIVE_MS} from './shop-stage.component';
+import {lineMs, SHOPKEEPERS} from './shopkeepers';
 
 afterEach(cleanup);
 
@@ -328,6 +330,48 @@ describe('RunComponent', () => {
       expect(screen.getByLabelText(`${100 - SHOP_REMOVAL_PRICE} gold`, {selector: '.purse'})).toBeTruthy();
       expect(screen.getByText('Sold. One per shop.')).toBeTruthy();
       expect((screen.getByRole('button', {name: /Remove a card/}) as HTMLButtonElement).disabled).toBe(true);
+    });
+
+    describe('its keeper', () => {
+      beforeEach(() => { vi.useFakeTimers(); });
+      afterEach(() => { vi.useRealTimers(); });
+
+      const keeper = SHOPKEEPERS['hermits-hut'];
+      const bubble = (container: HTMLElement) => container.querySelector('.shop-keeper-bubble')?.textContent;
+
+      it('stands across from the hero and greets them, and the greeting goes by itself', () => {
+        const run = inShop(60);
+        const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+        expect(screen.getByRole('img', {name: keeper.name})).toBeTruthy();
+        expect(screen.getByRole('img', {name: run.heroName})).toBeTruthy();
+        const greeting = bubble(container)!;
+        expect(keeper.lines.greet).toContain(greeting);
+        act(() => { vi.advanceTimersByTime(HERO_ARRIVE_MS + lineMs(greeting)); });
+        expect(bubble(container)).toBeUndefined();
+      });
+
+      it('shrugs at a purse that can\'t pay for anything', () => {
+        const {container} = render(<RunComponent initialRun={inShop(10)} onExit={() => {}}/>);
+        expect(keeper.lines.broke).toContain(bubble(container));
+      });
+
+      it('has a word for each sale, which replaces whatever they were saying', () => {
+        const run = inShop(100, [...fresh().deck, REWARD_POOL[0]]);
+        const {container} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+        fireEvent.click(screen.getByRole('button', {name: `Buy ${run.shop!.offers[0].card.name} for ${SHOP_CARD_PRICE} gold`}));
+        expect(keeper.lines.buy).toContain(bubble(container));
+        expect(container.querySelectorAll('.shop-keeper-bubble')).toHaveLength(1);
+        act(() => { vi.advanceTimersByTime(4000); });
+        expect(bubble(container)).toBeUndefined();
+      });
+
+      it('has a word for a card removal', () => {
+        const {container} = render(<RunComponent initialRun={inShop(100, [...fresh().deck, REWARD_POOL[0]])} onExit={() => {}}/>);
+        fireEvent.click(screen.getByRole('button', {name: /Remove a card/}));
+        fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+        fireEvent.click(screen.getByRole('button', {name: 'Yes, remove', description: 'Remove one Strike from your deck?'}));
+        expect(keeper.lines.remove).toContain(bubble(container));
+      });
     });
 
     it('leaves for the map', () => {

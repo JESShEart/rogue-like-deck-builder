@@ -19,7 +19,8 @@ interface IProps {
 
 /**
  * The wares and services laid out on either side of the shop, which stands front and
- * center in its picture: cards to buy on the left, the card removal and the way out on the right.
+ * center in its picture: cards to buy on the left, the card removal and the way out on the right,
+ * above the shopkeeper. What was just bought shows under the status bar, clear of both.
  */
 export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
   const shop = run.shop;
@@ -57,6 +58,7 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
           ))}
         </ul>
       </section>
+      {run.message && <p className='run-message shop-message' role='status'>{run.message}</p>}
       <section className='shop-panel shop-services' aria-label='Services'>
         {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire-style choice card */}
         <button
@@ -73,7 +75,6 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
             </span>
           )}
         </button>
-        {run.message && <p className='run-message shop-message' role='status'>{run.message}</p>}
         <GameButton variant='primary' size='large' onClick={() => { clickSound(); onLeave(); }}>
           Leave the shop
         </GameButton>

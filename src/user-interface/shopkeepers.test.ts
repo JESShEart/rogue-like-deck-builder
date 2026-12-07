@@ -1,0 +1,50 @@
+import {keenEdge} from '../engine/data/Cards';
+import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
+import {IShop} from '../engine/run/IRun';
+import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
+import {broke, keeperLine, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+
+describe('shopkeepers', () => {
+  it('keeps every bounty\'s shop, and no shop without a picture of its own', () => {
+    SHOP_BACKGROUNDS.forEach((background) => expect(shopkeeper(background)).toBe(SHOPKEEPERS[background]));
+    expect(shopkeeper(undefined)).toBeUndefined();
+    expect(shopkeeper('tavern')).toBeUndefined();
+  });
+
+  it('keeps lines short and punchy', () => {
+    Object.values(SHOPKEEPERS).forEach((keeper) => Object.values(keeper.lines).flat().forEach((line) => {
+      expect(line.length).toBeLessThanOrEqual(52);
+    }));
+  });
+
+  it('holds a line about 2.5 seconds, longer for a longer one, never past 3.5', () => {
+    expect(lineMs('')).toBe(2500);
+    expect(lineMs('Dead weight. Gone.')).toBeGreaterThan(2500);
+    expect(lineMs('x'.repeat(200))).toBe(3500);
+  });
+
+  it('notices a card bought or removed, and nothing else', () => {
+    expect(shopMoment({sold: 0, removalSold: false}, {sold: 1, removalSold: false})).toBe('buy');
+    expect(shopMoment({sold: 1, removalSold: false}, {sold: 1, removalSold: true})).toBe('remove');
+    expect(shopMoment({sold: 1, removalSold: true}, {sold: 1, removalSold: true})).toBeUndefined();
+  });
+
+  it('goes through all of a moment\'s lines before repeating, from any seed', () => {
+    const keeper = SHOPKEEPERS['hunters-lodge'];
+    const count = keeper.lines.buy.length;
+    [0, -823659253, 376070891].forEach((seed) => {
+      const said = Array.from({length: count}, (_, n) => keeperLine(keeper, 'buy', seed + n));
+      expect(new Set(said).size).toBe(count);
+      expect(keeperLine(keeper, 'buy', seed + count)).toBe(said[0]);
+    });
+  });
+
+  it('calls a purse broke when it can pay for nothing still for sale', () => {
+    const shop: IShop = {offers: [{card: keenEdge, price: 45, sold: false}], removalSold: false};
+    expect(broke(shop, 44)).toBe(true);
+    expect(broke(shop, 45)).toBe(false);
+    const soldOut: IShop = {offers: [{...shop.offers[0], sold: true}], removalSold: false};
+    expect(broke(soldOut, SHOP_REMOVAL_PRICE - 1)).toBe(true);
+    expect(broke(soldOut, SHOP_REMOVAL_PRICE)).toBe(false);
+  });
+});
