@@ -27,6 +27,12 @@ const TRACKS: {readonly [track in MusicTrack]: ITrackCredit} = {
     composer: 'request',
     url: 'https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn',
   },
+  'hope': {
+    title: 'Hope (Orchestral battle music)',
+    composer: 'MintoDog',
+    url: 'https://opengameart.org/content/hopeorchestral-battle-music',
+  },
+  'theme-b': {title: 'Battle Theme B for RPG', composer: 'cynicmusic', url: 'https://opengameart.org/content/battle-theme-b-for-rpg'},
   'call-to-war': {title: 'Call to War', composer: 'Umplix', url: 'https://opengameart.org/content/call-to-war'},
   'army-of-darkness': {
     title: 'Army of Darkness (Castle)',
@@ -51,7 +57,7 @@ interface IMusicGroup {
 /** The music credits, grouped by where each track plays: the menus and map, everyday battles, then each bounty's own. */
 const MUSIC_GROUPS: readonly IMusicGroup[] = [
   {heading: 'Menus and map', tracks: [{track: 'menu'}, {track: 'map'}]},
-  {heading: 'Battles', tracks: [{track: EVERYDAY_BATTLE_MUSIC}]},
+  {heading: 'Battles', tracks: EVERYDAY_BATTLE_MUSIC.map((track) => ({track}))},
   ...BOUNTIES.filter((bounty) => bounty.music).map((bounty) => ({
     heading: bounty.boss.name,
     tracks: [
