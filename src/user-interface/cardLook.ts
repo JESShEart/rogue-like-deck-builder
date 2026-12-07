@@ -130,7 +130,7 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
         return {icon, amount: effect.amount, label: 'Drunk', sentence: `Gain ${effect.amount} Drunk.`, help, theme: 'skill'};
       }
       if (effect.status === StatusType.VANISH) {
-        return {icon, label: 'Vanish', sentence: 'Take no damage until your next turn.', help, theme: 'defend'};
+        return {icon, label: 'Vanish', sentence: 'Take no damage or debuffs until your next turn.', help, theme: 'defend'};
       }
       if (effect.status === StatusType.BLAST) {
         const sentence = `At the start of your next turn, deal ${effect.amount} damage.`;

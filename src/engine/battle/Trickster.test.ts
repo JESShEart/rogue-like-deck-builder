@@ -4,7 +4,7 @@ import {BattleService} from './BattleService';
 import BattleTesterService from './BattleTesterService';
 import IBattle, {Phase} from './IBattle';
 import {CardType, ICard} from './ICard';
-import {CharacterType, IEnemyIntent} from './ICharacter';
+import {CharacterType, IdentifiedEnemy, IEnemyIntent} from './ICharacter';
 import {EffectType} from './IEffect';
 import {StatusType} from './IStatus';
 import StatusService from './StatusService';
@@ -74,6 +74,29 @@ describe('Trickster', () => {
     const after = enemyTurn(battle);
     expect(health(after, after.hero)).toBe(50);
     expect(StatusService.amount(after.characterMap[after.hero], StatusType.VANISH)).toBe(0);
+  });
+
+  it('Vanish keeps enemy debuffs off too, and the poison already on the hero still ticks once it wears off', () => {
+    const sting: IEnemyIntent = {name: 'Sting', effectList: [
+      {amount: 4, effectType: EffectType.DAMAGE_TARGET, onHit: {amount: 2, status: StatusType.POISON}},
+      {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    ]};
+    let battle = play(withHand(vanish), vanish);
+    const stinging: IdentifiedEnemy = {...(battle.characterMap[A] as IdentifiedEnemy), intent: sting};
+    battle = {
+      ...battle,
+      characterMap: {
+        ...battle.characterMap,
+        [A]: stinging,
+        [battle.hero]: StatusService.add(battle.characterMap[battle.hero], StatusType.POISON, 3),
+      },
+    };
+    const after = enemyTurn(battle);
+    const hero = after.characterMap[after.hero];
+    expect(StatusService.amount(hero, StatusType.WEAK)).toBe(0);
+    // only the 3 poison she already had, ticking as her turn starts once Vanish is gone
+    expect(hero.health).toBe(50 - 3);
+    expect(StatusService.amount(hero, StatusType.POISON)).toBe(2);
   });
 
   it('Bag of Tricks waits for a pick of three different tricks, then puts the pick in hand as an Ethereal card', () => {

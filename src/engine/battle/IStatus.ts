@@ -14,7 +14,10 @@ export enum StatusType {
    * other moves are unchanged. Counts down at the end of its owner's turn. From the Trickster.
    */
   CONFUSE = 'CONFUSE',
-  /** Takes no damage at all until the hero's next turn starts, then it is gone. From Vanish. */
+  /**
+   * Takes no damage at all, and no statuses from anyone else, until the hero's next turn starts,
+   * then it is gone. Statuses already on it stay. From Vanish.
+   */
   VANISH = 'VANISH',
   /**
    * Each of its attacks deals this much more damage per hit. Goes down by 1 at the end of its
