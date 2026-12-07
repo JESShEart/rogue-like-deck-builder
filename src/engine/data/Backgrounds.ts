@@ -8,6 +8,7 @@ export const BATTLE_BACKGROUNDS = [
   'field', 'desert', 'seaside', 'castletown', 'snowfield', 'swamp', 'cave',
   'graveyard', 'dungeon', 'volcano', 'throneroom', 'void', 'witch-den', 'frozen-throne', 'frozen-yard',
   'frozen-cathedral', 'scorched-village', 'fortress-gate', 'war-camp', 'dark-throne',
+  'mire-cave', 'fen-meadow', 'drowned-village', 'witch-grove', 'troll-bridge',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
