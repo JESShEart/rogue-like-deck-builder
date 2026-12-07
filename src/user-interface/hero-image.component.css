@@ -41,17 +41,21 @@
   transition: translate 0.55s ease-in-out, scale 0.55s ease-in-out;
 }
 
-/* outside a fight: the Paladin in front on the left, the Priestess just behind him on the right */
+/*
+ * Outside a fight: the Priestess in front on the left, the Paladin just behind her on the right.
+ * This way round her staff stands clear on the left, where it would otherwise poke out behind
+ * his head, and her lit hand reaches across in front of him.
+ */
 .duo-art > .duo-still-0 {
-  --duo-x: calc(var(--duo-spread) * -1);
-}
-
-.duo-art > img.duo-still-0 {
-  z-index: 2;
+  --duo-x: var(--duo-spread);
 }
 
 .duo-art > .duo-still-1 {
-  --duo-x: var(--duo-spread);
+  --duo-x: calc(var(--duo-spread) * -1);
+}
+
+.duo-art > img.duo-still-1 {
+  z-index: 2;
 }
 
 /*
