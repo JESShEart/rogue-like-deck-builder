@@ -43,3 +43,16 @@ it('closes on a click outside the panel, but not inside it', () => {
   fireEvent.click(screen.getByRole('dialog'));
   expect(screen.queryByRole('dialog')).toBeNull();
 });
+
+it('credits every track in full, grouped by where it plays', () => {
+  render(<CreditsControl/>);
+  open();
+  const headings = screen.getAllByRole('heading', {level: 3}).map((h) => h.textContent);
+  expect(headings).toEqual(['Menus and map', 'Battles', 'The Overlord', 'The Bog Witch', 'The Frost Giant']);
+  const overlord = screen.getByRole('heading', {name: 'The Overlord'}).parentElement!;
+  expect(overlord.textContent).toContain('Elite: Call to War by Umplix');
+  expect(overlord.textContent).toContain('Boss: Army of Darkness (Castle) by KarateStudios');
+  expect(screen.getByRole('link', {name: 'Winter Courtyard Battle'}).getAttribute('href'))
+    .toBe('https://opengameart.org/content/winter-courtyard-battle');
+  expect(screen.getAllByRole('listitem')).toHaveLength(9);
+});

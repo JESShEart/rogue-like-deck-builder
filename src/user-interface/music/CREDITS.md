@@ -1,29 +1,69 @@
 # Music credits
 
-All three tracks are from [OpenGameArt](https://opengameart.org) and dedicated to
+Every track is from [OpenGameArt](https://opengameart.org) and dedicated to
 the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/).
 CC0 needs no credit, but the composers deserve it, so here it is.
+
+Which battle track plays where is data: everyday battles play `EVERYDAY_BATTLE_MUSIC`,
+and each bounty names its elite and boss music in `src/engine/data/Bounties.ts`.
+The credits panel groups them the same way.
+
+## Menus and map
 
 | File | Plays on | Track | Composer | License |
 | --- | --- | --- | --- | --- |
 | `menu-calm-town.mp3` | Title, save slots, new game | [Calming RPG Town Theme](https://opengameart.org/content/calming-rpg-town-theme) | Destin715 | CC0 1.0 |
 | `map-grasslands.mp3` | Map, rewards, rest, end of run | [Fantasy - Grasslands](https://opengameart.org/content/fantasy-grasslands) | Doge | CC0 1.0 |
-| `battle-heartfelt.mp3` | Battles | [Heartfelt Battle (loopable fantasy strings, piano and horn)](https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn), loop section | request | CC0 1.0 |
+
+## Battles
+
+| File | Plays on | Track | Composer | License |
+| --- | --- | --- | --- | --- |
+| `battle-heartfelt.mp3` | Everyday battles | [Heartfelt Battle (loopable fantasy strings, piano and horn)](https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn), loop section | request | CC0 1.0 |
+
+## The Overlord
+
+| File | Plays on | Track | Composer | License |
+| --- | --- | --- | --- | --- |
+| `battle-call-to-war.mp3` | Elite (The Warlord) | [Call to War](https://opengameart.org/content/call-to-war) | Umplix | CC0 1.0 |
+| `battle-army-of-darkness.mp3` | Boss | [Army of Darkness (Castle)](https://opengameart.org/content/army-of-darkness-castle) | KarateStudios | CC0 1.0 |
+
+## The Bog Witch
+
+| File | Plays on | Track | Composer | License |
+| --- | --- | --- | --- | --- |
+| `battle-witch-kesiah.mp3` | Elite (The Mire Troll) | [Witch Kesiah](https://opengameart.org/content/witch-kesiah) | ShggothSlave | CC0 1.0 |
+| `battle-evil-battle.mp3` | Boss | [Evil Battle](https://opengameart.org/content/evil-battle) | KarateStudios | CC0 1.0 |
+
+## The Frost Giant
+
+| File | Plays on | Track | Composer | License |
+| --- | --- | --- | --- | --- |
+| `battle-relic-under-the-ice.mp3` | Elite (The Ice Wraith) | [The Relic Under the Ice](https://opengameart.org/content/the-relic-under-the-ice) | Umplix | CC0 1.0 |
+| `battle-winter-courtyard.mp3` | Boss | [Winter Courtyard Battle](https://opengameart.org/content/winter-courtyard-battle) (the "wacky wicked" revamp) | Bobjt | CC0 1.0 |
 
 ## Changes made here
 
 - Re-encoded to MP3 (LAME VBR, about 100 kbps, 44.1 kHz stereo), which every browser plays, to keep the files small.
 - Loudness matched to about -21 LUFS so no track jumps out over another.
 - The town theme's 1.7 s and the grasslands track's 6.8 s of trailing silence trimmed off, with a short fade, so they loop without a long gap.
-- The battle track is the composer's own loop section, unchanged apart from the re-encode.
+- Likewise the silence after the last note's ring-out trimmed off Call to War (from 75.5 s), Army of Darkness (from 65.8 s) and Witch Kesiah (from 250.9 s), each with a 0.3 s fade.
+- The heartfelt battle track is the composer's own loop section, and Evil Battle, The Relic Under the Ice and Winter Courtyard Battle loop as they are: each is unchanged apart from the re-encode.
 
-The files were taken from the
-[zuujis-cc0 OpenGameArt CC0 mirror](https://github.com/zuujis-cc0/opengameart-music)
-(OpenGameArt itself was unreachable from the build machine). Their SHA-256 hashes
-matched that mirror's manifest:
+## Where the files came from
 
-| Original file | SHA-256 |
-| --- | --- |
-| `CalmTownTheme_0.mp3` | `52920d544a144a6a90c59e44a7601bdd265322aad3eb78aebb9d3eecf47935ac` |
-| `game_-_grassland.mp3` | `0af1cfe88db2ff38927753a9f8a8e4f2c1533bad0ff6cd5283748ddd59a4ae35` |
-| `heartfelt-battle_loop.ogg` | `fbe7e37515e0e17a0c3b46df7c5c2977cd1b607e70d6f9494b09f1795a3ae4d3` |
+OpenGameArt itself was unreachable from the build machine, so the files were taken
+from the zuujis-cc0 OpenGameArt CC0 mirrors on GitHub, and their SHA-256 hashes
+checked against each mirror's manifest:
+
+| Original file | Mirror | SHA-256 |
+| --- | --- | --- |
+| `CalmTownTheme_0.mp3` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `52920d544a144a6a90c59e44a7601bdd265322aad3eb78aebb9d3eecf47935ac` |
+| `game_-_grassland.mp3` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `0af1cfe88db2ff38927753a9f8a8e4f2c1533bad0ff6cd5283748ddd59a4ae35` |
+| `heartfelt-battle_loop.ogg` | [opengameart-music](https://github.com/zuujis-cc0/opengameart-music) | `fbe7e37515e0e17a0c3b46df7c5c2977cd1b607e70d6f9494b09f1795a3ae4d3` |
+| `call_to_war.wav` | [opengameart-music-30](https://github.com/zuujis-cc0/opengameart-music-30) | `59279450b7145f13c008288d2bbffa955c59ad90e881de837812f696f69bfc32` |
+| `Army of Darkness (Dark Castle).flac` | [opengameart-music-62](https://github.com/zuujis-cc0/opengameart-music-62) | `fefee3a210852d173c2f6935c357a192fb030a35fd6b5bace1c0ae2d2d1e36d5` |
+| `witch_kesiah_0.mp3` | [opengameart-music-10](https://github.com/zuujis-cc0/opengameart-music-10) | `8cfdf8e77fbafc19378ffc2c2caa03d406afda9694ac2b805238524a149f8ebf` |
+| `Battle- Reborn.flac` | [opengameart-music-63](https://github.com/zuujis-cc0/opengameart-music-63) | `e1d97238fe5883f71ed909b4ab200b430a433da3dced7c9cb42046015d41ba4b` |
+| `the_relic_under_the_ice_0.wav` | [opengameart-music-44](https://github.com/zuujis-cc0/opengameart-music-44) | `fb550d892a3833ebfca01781cc2d62afa05c01200e206cbea185f9d66943db5d` |
+| `winter_courtyard_boss_battle_wacky_wicked_revamp_0.mp3` | [opengameart-music-72](https://github.com/zuujis-cc0/opengameart-music-72) | `bade3eb9843ea229855ff26ff9b88fe29c0b3d13821e4b8a000b5ac7ee64f4f5` |

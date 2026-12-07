@@ -94,9 +94,20 @@
   margin-top: 4px;
 }
 
+.credits-music-group h3 {
+  margin: 0;
+  color: #b0bec5;
+  font-size: 15px;
+  font-weight: normal;
+}
+
 .credits-tracks {
-  margin: 0 0 4px;
+  margin: 0 0 6px;
   padding-left: 20px;
+}
+
+.credits-track-role {
+  color: #b0bec5;
 }
 
 .credits-panel a {

@@ -1,7 +1,8 @@
 /**
  * Background music: one looping track for the menus, one for the map and one
- * for battles, crossfading as the screen changes. See src/user-interface/music/CREDITS.md
- * for where the tracks come from and their licenses.
+ * for each battle, crossfading as the screen changes. Battles play the everyday
+ * battle music, or their bounty's own for its elites and boss (see engine/data/Music).
+ * See src/user-interface/music/CREDITS.md for where the tracks come from and their licenses.
  *
  * Browsers block audio until the player clicks or presses a key, so nothing
  * plays on the title screen until its Start button (or any other first press);
@@ -14,17 +15,25 @@
  * because iOS ignores an <audio> element's own volume.
  */
 import {useEffect, useSyncExternalStore} from 'react';
-import battleUrl from './music/battle-heartfelt.mp3';
+import {BATTLE_MUSIC, BattleMusic} from '../engine/data/Music';
 import mapUrl from './music/map-grasslands.mp3';
 import menuUrl from './music/menu-calm-town.mp3';
 import {onAudioReady} from './sound';
 
-export type MusicTrack = 'menu' | 'map' | 'battle';
+/** The menus' track, the map's, or a battle's (by its id). */
+export type MusicTrack = 'menu' | 'map' | BattleMusic;
 
-const TRACK_URL: {readonly [track in MusicTrack]: string} = {battle: battleUrl, map: mapUrl, menu: menuUrl};
+const battleFiles = import.meta.glob<string>('./music/battle-*.mp3', {eager: true, import: 'default', query: '?url'});
 
-/** Tracks that start over each time they come back, instead of carrying on where they left off. */
-const RESTARTS: readonly MusicTrack[] = ['battle'];
+/** The file for each track. */
+export const TRACK_URL: {readonly [track in MusicTrack]: string} = {
+  ...Object.fromEntries(BATTLE_MUSIC.map((id) => [id, battleFiles[`./music/battle-${id}.mp3`]])) as {[id in BattleMusic]: string},
+  map: mapUrl,
+  menu: menuUrl,
+};
+
+/** Tracks that start over each time they come back, instead of carrying on where they left off: every battle's. */
+const RESTARTS: readonly MusicTrack[] = BATTLE_MUSIC;
 
 /** The loudest the music gets, at full volume. Kept low so it sits under the sound effects. */
 const MUSIC_LEVEL = 0.7;

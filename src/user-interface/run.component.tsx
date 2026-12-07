@@ -118,7 +118,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [deckOpen, setDeckOpen] = useState(false);
   const [removing, setRemoving] = useState(false);
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
-  useMusic(run.screen === RunScreen.BATTLE ? 'battle' : 'map');
+  useMusic(run.screen === RunScreen.BATTLE ? RunService.battleMusic(run) : 'map');
   const healPop = useHealPop(run);
   const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healPop={healPop}/>;
 
