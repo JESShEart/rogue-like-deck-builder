@@ -33,7 +33,8 @@
 
 /*
  * The keeper's speech bubble, beside their head on the side facing the hero, its tail pointing at them.
- * It pops in, holds for --bubble-ms (lineMs) and fades by itself; the greeting waits --bubble-wait for the hero.
+ * It pops in, stays up for --bubble-ms (lineMs) and fades out at the end of it by itself; the greeting waits
+ * --bubble-wait for the hero. The pop and the fade take the same time however long the line stays up.
  */
 .shop-keeper-line {
   position: absolute;
@@ -61,7 +62,9 @@
   line-height: 1.25;
   text-align: center;
   transform-origin: 100% 50%;
-  animation: shop-bubble var(--bubble-ms) ease-out var(--bubble-wait) both;
+  animation:
+    shop-bubble-in 250ms ease-out var(--bubble-wait) both,
+    shop-bubble-out 400ms ease-in calc(var(--bubble-wait) + var(--bubble-ms) - 400ms) forwards;
 }
 
 /* the tail: a dark triangle with a cream one inside it, pointing right at the keeper */
@@ -88,12 +91,15 @@
   border-left-color: #fff8e7;
 }
 
-@keyframes shop-bubble {
+@keyframes shop-bubble-in {
   0% { opacity: 0; transform: scale(0.6); }
-  8% { opacity: 1; transform: scale(1.06); }
-  14% { transform: scale(1); }
-  88% { opacity: 1; }
-  100% { opacity: 0; }
+  60% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shop-bubble-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
 }
 
 /* reduced motion: the hero is already in place, and the bubble only fades in and out */
@@ -103,11 +109,11 @@
   }
 
   .shop-keeper-bubble {
-    animation-name: shop-bubble-fade;
+    animation-name: shop-bubble-fade-in, shop-bubble-out;
   }
 
-  @keyframes shop-bubble-fade {
-    0%, 100% { opacity: 0; }
-    8%, 88% { opacity: 1; }
+  @keyframes shop-bubble-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
   }
 }

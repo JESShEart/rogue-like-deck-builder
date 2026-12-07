@@ -379,7 +379,10 @@ describe('RunComponent', () => {
         fireEvent.click(screen.getByRole('button', {name: `Buy ${run.shop!.offers[0].card.name} for ${SHOP_CARD_PRICE} gold`}));
         expect(keeper.lines.buy).toContain(bubble(container));
         expect(container.querySelectorAll('.shop-keeper-bubble')).toHaveLength(1);
-        act(() => { vi.advanceTimersByTime(4000); });
+        const said = bubble(container)!;
+        act(() => { vi.advanceTimersByTime(lineMs(said) - 1); });
+        expect(bubble(container)).toBe(said);
+        act(() => { vi.advanceTimersByTime(1); });
         expect(bubble(container)).toBeUndefined();
       });
 
