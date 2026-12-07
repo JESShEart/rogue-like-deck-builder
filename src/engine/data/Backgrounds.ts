@@ -1,8 +1,8 @@
 import {IMapNode, NodeType} from '../run/IRun';
 
 /**
- * Battle backgrounds, by id. The id is what a run saves; the picture for each
- * id lives in user-interface/backgrounds/<id>.webp.
+ * Backgrounds for the map's places, battles and rest stops alike, by id. The id is what a run
+ * saves; the picture for each id lives in user-interface/backgrounds/<id>.webp.
  */
 export const BATTLE_BACKGROUNDS = [
   'field', 'desert', 'seaside', 'castletown', 'snowfield', 'swamp', 'cave',
@@ -10,6 +10,7 @@ export const BATTLE_BACKGROUNDS = [
   'frozen-cathedral', 'scorched-village', 'fortress-gate', 'war-camp', 'dark-throne',
   'mire-cave', 'fen-meadow', 'drowned-village', 'witch-grove', 'troll-bridge',
   'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village', 'forest-road', 'hill-path', 'river-ford',
+  'overlord-camp', 'bog-camp', 'frost-camp',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
@@ -30,18 +31,20 @@ export const BOSS_BACKGROUNDS: readonly BattleBackground[] = ['throneroom', 'voi
 
 /**
  * A bounty's own places: the backgrounds its map deals to battles past the shared floors,
- * and the arenas for its elites and its boss. Elites without an arena fight in its places.
- * Each left out falls back to the shared places or the grand boss places.
+ * the arenas for its elites and its boss, and the camp for its rest stops. Elites without an
+ * arena fight in its places. Fights left out fall back to the shared places or the grand boss
+ * places; rest stops without a camp have no background, and show the tavern.
  */
 export interface IPlaces {
   readonly fights?: readonly BattleBackground[];
   readonly elite?: BattleBackground;
   readonly boss?: BattleBackground;
+  readonly rest?: BattleBackground;
 }
 
 /**
- * Which backgrounds a fight on this node can use, on a map with these places. Battles on the
- * shared floors use the shared places; elites and the boss always use their own. Rest stops have none.
+ * Which backgrounds this node can use, on a map with these places. Battles on the shared
+ * floors use the shared places; elites, the boss and rest stops always use their own.
  */
 export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: IPlaces = {}): readonly BattleBackground[] {
   const fights = places.fights ?? SHARED_BACKGROUNDS;
@@ -52,6 +55,8 @@ export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: I
       return places.elite ? [places.elite] : fights;
     case NodeType.BATTLE:
       return node.floor < SHARED_FLOORS ? SHARED_BACKGROUNDS : fights;
+    case NodeType.REST:
+      return places.rest ? [places.rest] : [];
     default:
       return [];
   }

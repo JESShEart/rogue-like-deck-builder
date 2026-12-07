@@ -23,10 +23,10 @@ export function backdropStyle(id?: string): React.CSSProperties | undefined {
   return url ? {'--backdrop': `url('${url}')`} as React.CSSProperties : undefined;
 }
 
-/** Stands in for rest stops on the map until they get a place of their own, such as an inn. */
+/** Stands in for a rest stop that has no camp of its own, such as on a map saved before camps. */
 const REST_ART = files['./backgrounds/tavern.webp'];
 
-/** The picture a map node previews: its fight's background, or the placeholder for a rest stop. */
+/** The picture a map node previews: its fight's or camp's background, or the tavern for a rest stop without a camp. */
 export function nodeArt(node: IMapNode): string | undefined {
   if (node.background) { return BACKGROUND_ART[node.background]; }
   return node.type === NodeType.REST ? REST_ART : undefined;

@@ -21,9 +21,10 @@ describe('battle backgrounds', () => {
     expect(backdropStyle('nowhere')).toBeUndefined();
   });
 
-  it('previews each map node with its fight\'s background, and the tavern for a rest stop', () => {
+  it('previews each map node with its fight\'s or camp\'s background, and the tavern for a rest stop without a camp', () => {
     expect(nodeArt(node(NodeType.BATTLE, 'swamp'))).toBe(BACKGROUND_ART.swamp);
     expect(nodeArt(node(NodeType.BOSS, 'throneroom'))).toBe(BACKGROUND_ART.throneroom);
+    expect(nodeArt(node(NodeType.REST, 'bog-camp'))).toBe(BACKGROUND_ART['bog-camp']);
     expect(nodeArt(node(NodeType.REST))).toContain('tavern');
   });
 });

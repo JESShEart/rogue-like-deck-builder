@@ -62,6 +62,13 @@ describe('generateMap', () => {
     early.forEach((id) => expect(SHARED_BACKGROUNDS).toContain(id));
   });
 
+  it('puts rest stops in the bounty\'s camp, and leaves them without one when it has none', () => {
+    const nodes = generateMap(11, {rest: 'bog-camp'})[0].floors.flat().filter((n) => n.type === NodeType.REST);
+    expect(nodes.length).toBeGreaterThan(0);
+    nodes.forEach((n) => expect(n.background).toBe('bog-camp'));
+    expect(backgroundPool({type: NodeType.REST, floor: 5})).toEqual([]);
+  });
+
   it('keeps elites and the boss in their own arenas, even on the shared floors', () => {
     const places = {boss: 'witch-den', elite: 'war-camp', fights: ['swamp']} as const;
     expect(backgroundPool({type: NodeType.ELITE, floor: 0}, places)).toEqual(['war-camp']);
@@ -70,7 +77,7 @@ describe('generateMap', () => {
   });
 
   it('gives every bounty places of its own, apart from the shared ones and each other\'s', () => {
-    const own = BOUNTIES.flatMap(({places}) => (places ? [...places.fights ?? [], places.elite, places.boss] : []))
+    const own = BOUNTIES.flatMap(({places}) => (places ? [...places.fights ?? [], places.elite, places.boss, places.rest] : []))
       .filter((id) => id !== undefined);
     expect(own.length).toBeGreaterThan(0);
     expect(own.filter((id) => SHARED_BACKGROUNDS.includes(id))).toEqual([]);

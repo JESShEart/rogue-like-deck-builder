@@ -14,7 +14,7 @@ export interface IMapNode {
   readonly type: NodeType;
   /** Ids of the nodes on the next floor this node leads to. */
   readonly next: string[];
-  /** Background id for a fight on this node (see data/Backgrounds). Rest stops have none. */
+  /** Background id for this node's fight or camp (see data/Backgrounds). A rest stop without a camp has none. */
   readonly background?: string;
 }
 
