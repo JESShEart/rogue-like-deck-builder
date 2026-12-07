@@ -1,5 +1,7 @@
 import {findBounty} from '../engine/data/Bounties';
+import {DIFFICULTY_TIERS} from '../engine/run/Difficulty';
 import {IRun} from '../engine/run/IRun';
+import RunService from '../engine/run/RunService';
 import BossPortrait from './boss-portrait.component';
 import Icon from './icon.component';
 import {GoldAmount} from './purse.component';
@@ -10,6 +12,23 @@ import {pickSound} from './sound';
 /** The board's title: a wooden BOUNTIES sign hanging on chains from the top of the screen. */
 export function BountiesSign() {
   return <h1 className='bounty-board-sign'><img src={bountiesSign} alt='Bounties' draggable={false}/></h1>;
+}
+
+const percentMore = (multiplier: number) => `+${Math.round((multiplier - 1) * 100)}%`;
+
+/**
+ * A quiet line under the posters once a bounty is cleared: word has spread, so foes
+ * on the next map fight harder. Shows how much, from the run's difficulty tier.
+ */
+export function DangerNote({run}: {readonly run: IRun}) {
+  const level = RunService.difficulty(run);
+  if (!level) { return null; }
+  const tier = DIFFICULTY_TIERS[level];
+  return (
+    <p className='bounty-board-danger'>
+      Word of your deeds has spread. Foes fight harder: {percentMore(tier.health)} health, {percentMore(tier.damage)} damage.
+    </p>
+  );
 }
 
 interface IProps {

@@ -47,6 +47,17 @@
   z-index: 1;
 }
 
+/* once a bounty is cleared: how much harder foes fight now, quieter than the note below it */
+.bounty-board-danger {
+  margin: 22px auto 0;
+  max-width: 1000px;
+  font-size: 16px;
+  font-style: italic;
+  color: #f0c890;
+  text-align: center;
+  text-shadow: 0 2px 4px black;
+}
+
 /* a note under the posters, such as what the last bounty paid */
 .run-panel.bounty-board-screen .run-message {
   margin: 26px auto 0;

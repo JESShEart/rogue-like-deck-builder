@@ -208,6 +208,16 @@ describe('RunComponent', () => {
     expect(screen.getByText('Bounties 1/3')).toBeTruthy();
   });
 
+  it('says how much harder foes fight once a bounty is cleared', () => {
+    const run = RunService.create(4);
+    const {container, unmount} = render(<RunComponent initialRun={run} onExit={() => {}}/>);
+    expect(container.querySelector('.bounty-board-danger')).toBeNull();
+    unmount();
+    const bounties = run.bounties.map((b, i) => ({...b, cleared: i < 2}));
+    render(<RunComponent initialRun={{...run, bounties}} onExit={() => {}}/>);
+    expect(screen.getByText('Word of your deeds has spread. Foes fight harder: +40% health, +30% damage.')).toBeTruthy();
+  });
+
   describe('a cleared bounty', () => {
     beforeEach(() => { vi.useFakeTimers(); });
     afterEach(() => { vi.useRealTimers(); });
