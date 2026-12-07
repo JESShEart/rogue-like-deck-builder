@@ -12,7 +12,8 @@ export enum StatusType {
   /**
    * Each of its moves goes to one random target: the hero, another enemy or itself. Everything in
    * the move that would hit the hero, its attacks and the statuses it applies, goes there. Its block
-   * and heals are unchanged. Counts down at the end of its owner's turn. From the Trickster.
+   * and heals are unchanged. A status that does nothing to an enemy, such as Chill, doesn't land on
+   * one. Counts down at the end of its owner's turn. From the Trickster.
    */
   CONFUSE = 'CONFUSE',
   /**

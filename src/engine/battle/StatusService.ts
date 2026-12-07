@@ -10,7 +10,26 @@ export const WEAK_MULTIPLIER = 0.75;
 /** Health a regenerating character must lose in one round to stop its heal: this many times its Regenerate. */
 export const REGENERATE_BREAK = 2;
 
+/**
+ * Statuses that only do anything to one side. Chill chills the hero's hand, and Delayed Blast and
+ * Regenerate are only ever checked on enemies. Any other status works on everyone.
+ */
+const ONLY_AFFECTS: {readonly [status in StatusType]?: CharacterType} = {
+  [StatusType.CHILL]: CharacterType.HERO,
+  [StatusType.BLAST]: CharacterType.ENEMY,
+  [StatusType.REGENERATE]: CharacterType.ENEMY,
+};
+
 export default class StatusService {
+  /**
+   * Whether a status does anything to this character. One that doesn't, such as Chill on an
+   * enemy (a confused Ice Wraith can aim its move at itself), is immune to it and it never lands.
+   */
+  public static affects(character: ICharacter, status: StatusType): boolean {
+    const only = ONLY_AFFECTS[status];
+    return only === undefined || only === character.characterType;
+  }
+
   public static amount(character: ICharacter | undefined, status: StatusType): number {
     return (character && character.statuses && character.statuses[status]) || 0;
   }

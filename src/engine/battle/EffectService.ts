@@ -110,8 +110,9 @@ export default class EffectService {
       health: target.health - damage,
     }, damage);
 
-    // a status the hit carries, such as an arrow's poison, lands with it, unless the target vanished
+    // a status the hit carries, such as an arrow's poison, lands with it, unless the target vanished or is immune
     const hitCharacter = effect.onHit && newCharacter.health > 0 && !vanished
+      && StatusService.affects(newCharacter, effect.onHit.status)
       ? StatusService.add(newCharacter, effect.onHit.status, effect.onHit.amount)
       : newCharacter;
     const resolved = {...this.updateCharacter(battle, hitCharacter), activeEffect: {...effect, blocked, dealt: damage}};
@@ -160,6 +161,9 @@ export default class EffectService {
     // a vanished character can't be touched: statuses from anyone else don't land, though their own still do
     if (EffectService.isVanished(target) && effect.sourceId !== target.id) {
       return {...battle, activeEffect: {...effect, resisted: true}};
+    }
+    if (!StatusService.affects(target, effect.status)) {
+      return {...battle, activeEffect: {...effect, immune: true}};
     }
 
     return this.updateCharacter(battle, StatusService.add(target, effect.status, effect.amount));

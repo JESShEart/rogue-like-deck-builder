@@ -38,6 +38,29 @@ const health = (battle: IBattle, id: number) => battle.characterMap[id].health;
 const status = (battle: IBattle, id: number, s: StatusType) => StatusService.amount(battle.characterMap[id], s);
 
 describe('applying statuses', () => {
+  it('a status that does nothing to its target doesn\'t land, and is marked immune', () => {
+    const chillOnEnemy = BattleService.activateNextEffect({...base, effectQueue: [apply(StatusType.CHILL, 2, ENEMY, ENEMY)]});
+    expect(status(chillOnEnemy, ENEMY, StatusType.CHILL)).toBe(0);
+    expect(chillOnEnemy.activeEffect).toMatchObject({immune: true});
+    const blastOnHero = resolve(base, apply(StatusType.BLAST, 5, HERO, HERO));
+    expect(status(blastOnHero, HERO, StatusType.BLAST)).toBe(0);
+    // the side it is for still takes it
+    const chillOnHero = BattleService.activateNextEffect({...base, effectQueue: [apply(StatusType.CHILL, 2, ENEMY, HERO)]});
+    expect(status(chillOnHero, HERO, StatusType.CHILL)).toBe(2);
+    expect(chillOnHero.activeEffect).not.toHaveProperty('immune');
+  });
+
+  it('only Chill, Delayed Blast and Regenerate are one-sided', () => {
+    const hero = base.characterMap[HERO];
+    const enemy = base.characterMap[ENEMY];
+    Object.values(StatusType).forEach((s) => {
+      const heroOnly = s === StatusType.CHILL;
+      const enemyOnly = s === StatusType.BLAST || s === StatusType.REGENERATE;
+      expect(StatusService.affects(hero, s)).toBe(!enemyOnly);
+      expect(StatusService.affects(enemy, s)).toBe(!heroOnly);
+    });
+  });
+
   it('adds stacks to the target', () => {
     const result = resolve(base, apply(StatusType.VULNERABLE, 2, HERO, ENEMY), apply(StatusType.VULNERABLE, 1, HERO, ENEMY));
     expect(status(result, ENEMY, StatusType.VULNERABLE)).toBe(3);
