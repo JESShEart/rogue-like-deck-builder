@@ -7,7 +7,7 @@ import Icon from './icon.component';
 import {GoldAmount} from './purse.component';
 import './bounty-board.component.css';
 import bountiesSign from './signs/bounties.webp';
-import {pickSound} from './sound';
+import {bountySound} from './sound';
 
 /** The board's title: a wooden BOUNTIES sign hanging on chains from the top of the screen. */
 export function BountiesSign() {
@@ -53,7 +53,7 @@ export default function BountyBoard({run, onChoose}: IProps) {
             <button
               className={posting.cleared ? 'bounty-poster bounty-poster-cleared' : 'bounty-poster'}
               disabled={posting.cleared}
-              onClick={() => { pickSound(); onChoose(bounty.id); }}
+              onClick={() => { bountySound(); onChoose(bounty.id); }}
               aria-label={`${posting.cleared ? 'Cleared' : 'Hunt'}: ${bounty.boss.name}, ${bounty.gold} gold`}
             >
               <span className='bounty-poster-nail' aria-hidden='true'/>

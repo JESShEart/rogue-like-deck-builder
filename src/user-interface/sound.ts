@@ -155,6 +155,23 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     tone(ctx, out, 'triangle', note(26), t + 0.07, 0.3, 0.36);
   },
   /**
+   * Taking a bounty: about 0.7 seconds. A quick, ragged tear of parchment as the poster comes off
+   * its nail, then one deep war-drum thud to answer the call. The tear's crackles sit at uneven
+   * gaps, as real fibres give way, and the drum is a falling sine with a soft slap of the skin.
+   */
+  bounty: (ctx, out, t) => {
+    // the tear: a rasp of paper sliding down in pitch, crackling as the fibres snap
+    noise(ctx, out, 'bandpass', 3200, 1400, t, 0.2, 1.2, 0.02);
+    [0, 0.018, 0.031, 0.052, 0.07, 0.083, 0.104, 0.127, 0.141, 0.168].forEach((at, i) => {
+      noise(ctx, out, 'bandpass', 2600 - i * 90, 1800 - i * 60, t + at, 0.014, 1.2 - i * 0.06);
+    });
+    // the drum: a low boom falling in pitch, its overtone, and the beater on the skin
+    const drum = t + 0.24;
+    tone(ctx, out, 'sine', 95, drum, 0.6, 0.5, 42);
+    tone(ctx, out, 'sine', 150, drum, 0.18, 0.2, 70);
+    noise(ctx, out, 'lowpass', 1200, 180, drum, 0.1, 0.3);
+  },
+  /**
    * A poison tick: a short acid sizzle, about half a second. A bright hiss swells in and sinks
    * as it burns off, with a few tiny pops of fizz across it. Kept soft, as poison ticks often.
    */
@@ -194,6 +211,7 @@ export const blockSound = (delay = 0): void => play('block', delay);
 export const poisonSound = (): void => play('poison');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
+export const bountySound = (): void => play('bounty');
 export const startSound = (): void => play('start');
 export const drawSound = (): void => play('draw');
 export const victorySound = (): void => play('victory');
