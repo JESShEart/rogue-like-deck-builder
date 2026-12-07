@@ -112,9 +112,9 @@ export default class RunService {
     return findBounty(run.bountyId);
   }
 
-  /** What the fight on the current node plays: its bounty's elite or boss music, or the everyday battle music. */
+  /** What the fight on the current node plays: its bounty's elite or boss music, or one of the everyday battle tracks. */
   public static battleMusic(run: IRun): BattleMusic {
-    return battleMusic(RunService.currentNode(run)?.type, RunService.currentBounty(run)?.music);
+    return battleMusic(RunService.currentNode(run)?.type, RunService.currentBounty(run)?.music, run.battleSeed);
   }
 
   /** The bounties still to clear, in the order they hang on the board. */

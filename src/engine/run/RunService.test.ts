@@ -443,12 +443,12 @@ describe('encounters', () => {
 });
 
 describe('battle music', () => {
-  it("plays the hunted bounty's elite and boss music, and the everyday battle music elsewhere", () => {
+  it("plays the hunted bounty's elite and boss music, and an everyday track elsewhere", () => {
     const run = huntingRun(7);
     const on = (type: NodeType) => ({...standOn(run, firstOfType(run, type).id), screen: RunScreen.BATTLE});
     expect(RunService.battleMusic(on(NodeType.ELITE))).toBe(BOUNTIES[0].music?.elite);
     expect(RunService.battleMusic(on(NodeType.BOSS))).toBe(BOUNTIES[0].music?.boss);
-    expect(RunService.battleMusic(on(NodeType.BATTLE))).toBe(EVERYDAY_BATTLE_MUSIC);
+    expect(EVERYDAY_BATTLE_MUSIC).toContain(RunService.battleMusic(on(NodeType.BATTLE)));
   });
 });
 
