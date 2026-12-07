@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 495 880">
+  <!-- Stands in for a shopkeeper's art until it is drawn: a hooded figure facing left, feet on the bottom edge. -->
+  <g fill="#1b1410" fill-opacity="0.82" stroke="#f5deb3" stroke-opacity="0.35" stroke-width="4">
+    <path d="M250 70c-62 0-104 52-104 118 0 30 8 56 22 76l-38 10c-48 14-76 60-84 118l-20 190c-3 26 14 44 38 44h24l8 230h88l14-176h24l14 176h88l8-230h24c24 0 41-18 38-44l-20-190c-8-58-36-104-84-118l-38-10c14-20 22-46 22-76 0-66-42-118-104-118z"/>
+  </g>
+</svg>

@@ -88,3 +88,6 @@ export const isBattleBackground = (value: unknown): value is BattleBackground =>
 
 export const isCampBackground = (value: unknown): value is CampBackground =>
   (CAMP_BACKGROUNDS as readonly unknown[]).includes(value);
+
+export const isShopBackground = (value: unknown): value is ShopBackground =>
+  (SHOP_BACKGROUNDS as readonly unknown[]).includes(value);
