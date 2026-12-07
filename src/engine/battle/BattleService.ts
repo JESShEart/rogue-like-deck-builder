@@ -271,17 +271,18 @@ export class BattleService {
 
   /**
    * The hero's turn is over, so the hero's Weak and Vulnerable count down. Enemies
-   * lose last turn's block, take their poison, then carry out the moves they
-   * showed the player.
+   * lose last turn's block, take their poison and regenerate, then carry out the
+   * moves they showed the player.
    */
   private static queueEnemyActions(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_ACTION;
     battle = StatusService.tickDurations(battle, [battle.hero]);
     battle = BattleService.clearBlock(battle, battle.enemyList);
     battle = StatusService.tickPoison(battle, battle.enemyList);
+    battle = StatusService.regenerate(battle, battle.enemyList);
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
       BattleService.markActionStart((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => (
-        effect.effectType === EffectType.SUMMON
+        effect.effectType === EffectType.SUMMON || effect.effectType === EffectType.ADD_TO_DRAW_PILE
           ? {...effect, sourceId: enemy.id}
           : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id}
       ))),

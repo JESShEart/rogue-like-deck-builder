@@ -123,4 +123,33 @@ describe('save format', () => {
     expect(loaded.health).toBe(loaded.maxHealth);
     expect(loaded.map).toBeUndefined();
   });
+
+  describe('a run from before the Bog Witch', () => {
+    const v6 = (run: object) => {
+      const save = toSave(huntingRun(4), 0);
+      const bounties = save.run.bounties.map((b, i) => ({...b, id: ['overlord-1', 'overlord-2', 'overlord-3'][i]}));
+      return {...save, run: {...save.run, bounties, ...run}, version: 6};
+    };
+
+    it('finds her bounty where the second Overlord bounty was', () => {
+      const loaded = roundTrip(v6({}))!.run;
+      expect(loaded.bounties.map((b) => b.id)).toEqual(['overlord-1', 'bog-witch', 'overlord-3']);
+      expect(loaded.bountyId).toBe('overlord-1');
+    });
+
+    it('carries on hunting her on its map, fighting her and her troll in place of the Overlord and the Warlord', () => {
+      const boss = roundTrip(v6({bountyId: 'overlord-2', encounterName: 'The Overlord', screen: RunScreen.BATTLE}))!.run;
+      expect(boss.bountyId).toBe('bog-witch');
+      expect(boss.encounterName).toBe('The Bog Witch');
+      const elite = roundTrip(v6({bountyId: 'overlord-2', encounterName: 'The Warlord', screen: RunScreen.BATTLE}))!.run;
+      expect(elite.encounterName).toBe('The Mire Troll');
+      const fight = roundTrip(v6({bountyId: 'overlord-2', encounterName: 'Ambush', screen: RunScreen.BATTLE}))!.run;
+      expect(fight.encounterName).toBe('Ambush');
+    });
+
+    it('leaves a fight with the Overlord on his own bounties alone', () => {
+      const loaded = roundTrip(v6({encounterName: 'The Overlord', screen: RunScreen.BATTLE}))!.run;
+      expect(loaded.encounterName).toBe('The Overlord');
+    });
+  });
 });

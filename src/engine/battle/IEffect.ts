@@ -16,6 +16,8 @@ export enum EffectType {
   SUMMON,
   /** The player picks one of a few cards, drawn at random from a list, to put into their hand. */
   CHOOSE_CARD,
+  /** An enemy shuffles cards into the hero's draw pile, such as the Bog Witch's curses. */
+  ADD_TO_DRAW_PILE,
 }
 
 /** Damage or block that grows with something in the fight, worked out when the card is played. */
@@ -103,6 +105,20 @@ export interface ISummonEffect {
 }
 
 /**
+ * An enemy move that shuffles new cards into the hero's draw pile, such as the Bog
+ * Witch's curses. They are cards of this fight only and never join the deck.
+ */
+export interface IAddToDrawPileEffect {
+  readonly effectType: EffectType.ADD_TO_DRAW_PILE;
+  /** The card added. */
+  readonly card: ICard;
+  /** How many copies. */
+  readonly amount: number;
+  /** Set when queued: the enemy adding them. */
+  readonly sourceId?: number;
+}
+
+/**
  * Offers the player a pick of cards drawn at random from a list, such as Bag of Tricks.
  * The battle waits for the pick, then the chosen card goes into the hand.
  */
@@ -120,11 +136,12 @@ export type IEffect = (
   ITargetedAmountEffect |
   IStatusEffect |
   ISummonEffect |
+  IAddToDrawPileEffect |
   IChooseCardEffect
 ) & {
   /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
   readonly startsAction?: boolean;
 };
 
-/** What a card can do: anything but summon, which only enemies do. */
-export type ICardEffect = Exclude<IEffect, {readonly effectType: EffectType.SUMMON}>;
+/** What a card can do: anything but summon and adding cards to the draw pile, which only enemies do. */
+export type ICardEffect = Exclude<IEffect, {readonly effectType: EffectType.SUMMON | EffectType.ADD_TO_DRAW_PILE}>;

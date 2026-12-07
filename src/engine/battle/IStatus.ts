@@ -24,6 +24,11 @@ export enum StatusType {
    * owner's turn, so it wears off unless the Brawler keeps drinking. From Ale.
    */
   DRUNK = 'DRUNK',
+  /**
+   * Heals this much at the start of its turn, unless it lost at least twice as much health since
+   * its last turn: only a big blow stops it. Never wears off. From the Mire Troll.
+   */
+  REGENERATE = 'REGENERATE',
 }
 
 export type IStatusMap = {

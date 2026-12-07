@@ -103,8 +103,9 @@ export default class RunService {
   /** Takes a bounty off the board: a new map, ending in its boss. */
   public static chooseBounty(run: IRun, bountyId: string): IRun {
     if (run.screen !== RunScreen.BOARD) { return run; }
-    if (!RunService.openBounties(run).some((bounty) => bounty.id === bountyId)) { return run; }
-    const [map, seed] = generateMap(run.seed);
+    const bounty = RunService.openBounties(run).find((open) => open.id === bountyId);
+    if (!bounty) { return run; }
+    const [map, seed] = generateMap(run.seed, bounty.arena);
     return {
       ...run,
       bountyId,

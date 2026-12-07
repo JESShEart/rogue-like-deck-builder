@@ -1,10 +1,13 @@
 import IBattle from './IBattle';
-import {ICharacter, IdentifiedCharacter} from './ICharacter';
+import {CharacterType, ICharacter, IdentifiedCharacter} from './ICharacter';
 import {EffectType, ITargetedAmountEffect} from './IEffect';
 import {IStatusMap, StatusType} from './IStatus';
 
 export const VULNERABLE_MULTIPLIER = 1.5;
 export const WEAK_MULTIPLIER = 0.75;
+
+/** Health a regenerating character must lose in one round to stop its heal: this many times its Regenerate. */
+export const REGENERATE_BREAK = 2;
 
 export default class StatusService {
   public static amount(character: ICharacter | undefined, status: StatusType): number {
@@ -95,5 +98,26 @@ export default class StatusService {
       characterMap[id] = StatusService.add(character, StatusType.BLAST, -blast);
     });
     return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...blasts]};
+  }
+
+  /**
+   * At the start of their turn, regenerating enemies queue a heal of their Regenerate, unless
+   * they lost at least REGENERATE_BREAK times that much health since their last turn. Either way
+   * the count of health lost starts again.
+   */
+  public static regenerate(battle: IBattle, ids: number[]): IBattle {
+    const characterMap = {...battle.characterMap};
+    const heals: ITargetedAmountEffect[] = [];
+    ids.forEach((id) => {
+      const character = characterMap[id];
+      if (!character || character.characterType !== CharacterType.ENEMY || character.health <= 0) { return; }
+      const regenerate = StatusService.amount(character, StatusType.REGENERATE);
+      const lost = character.healthLostSinceTurn ?? 0;
+      if (regenerate > 0 && character.health < character.maxHealth && lost < regenerate * REGENERATE_BREAK) {
+        heals.push({amount: regenerate, effectType: EffectType.HEAL_TARGET, sourceId: id, targetId: id});
+      }
+      if (lost) { characterMap[id] = {...character, healthLostSinceTurn: 0}; }
+    });
+    return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...heals]};
   }
 }

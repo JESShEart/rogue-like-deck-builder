@@ -1,6 +1,6 @@
 import {IEncounter} from '../engine/data/Encounters';
 import {backgroundStyle} from './battleBackgrounds';
-import {enemyArt} from './enemyArt';
+import {enemyArt, portraitStyle} from './enemyArt';
 import Icon from './icon.component';
 import './boss-portrait.component.css';
 import {tip} from './tooltip';
@@ -25,7 +25,7 @@ export default function BossPortrait({boss, background, plain = false, crossed =
   return (
     <figure className='boss-portrait' {...(plain ? {} : tip(bounty, 'Bounty'))}>
       <span className='boss-portrait-window' style={backgroundStyle(background)}>
-        <img src={enemyArt(boss.enemies[0].name)} alt='' draggable={false}/>
+        <img src={enemyArt(boss.enemies[0].name)} style={portraitStyle(boss.enemies[0].name)} alt='' draggable={false}/>
       </span>
       {crossed && (
         <svg className='boss-portrait-cross' viewBox='0 0 100 100' aria-hidden='true'>

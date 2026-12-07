@@ -78,6 +78,10 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
         return effect.amount === 1
           ? `Calls in a ${effect.enemy.name}.`
           : `Calls in up to ${effect.amount} ${effect.enemy.name}s, with no more than ${MAX_ENEMIES} enemies at once.`;
+      case EffectType.ADD_TO_DRAW_PILE:
+        return effect.amount === 1
+          ? `Shuffles a ${effect.card.name} into your draw pile.`
+          : `Shuffles ${effect.amount} ${effect.card.name}s into your draw pile.`;
       default:
         return '';
     }

@@ -7,7 +7,7 @@ import {IconName} from './icons';
 import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 
 /** The broad kind of a card, used to tint it so cards in the hand are easy to tell apart. */
-export type CardTheme = 'attack' | 'defend' | 'debuff' | 'skill';
+export type CardTheme = 'attack' | 'defend' | 'debuff' | 'skill' | 'curse';
 
 /** One line of a card's rules text: a big icon and number, then a short word. */
 export interface IEffectLine {
@@ -232,6 +232,12 @@ export const EXHAUST: IKeyword = {
   label: 'Exhaust',
 };
 
+export const CURSE: IKeyword = {
+  help: 'Junk an enemy slipped into your draw pile. It does nothing: play it to be rid of it. It is gone after the fight.',
+  icon: 'curse',
+  label: 'Curse',
+};
+
 export const UNIQUE: IKeyword = {
   help: 'Only one per deck: rewards don\'t offer it while it is in your deck. Remove it and it can be offered again.',
   icon: 'unique',
@@ -241,6 +247,7 @@ export const UNIQUE: IKeyword = {
 /** The card's keywords. Ethereal already means it is used up when played, so it never shows Exhaust too. */
 export function cardKeywords(card: ICard): IKeyword[] {
   const keywords: IKeyword[] = [];
+  if (card.curse) { keywords.push(CURSE); }
   if (card.ethereal) {
     keywords.push(ETHEREAL);
   } else if (card.exhaust) {
@@ -250,8 +257,11 @@ export function cardKeywords(card: ICard): IKeyword[] {
   return keywords;
 }
 
-/** Whether all of a card's effects hit every enemy at once, which its play hint says instead of "Play anywhere". */
-export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.every(everyEnemy);
+/**
+ * Whether all of a card's effects hit every enemy at once, which its play hint says instead of "Play anywhere".
+ * A card with no effects, such as a curse, hits nobody.
+ */
+export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.length > 0 && card.effectList.every(everyEnemy);
 
 /**
  * Whether only some of a card's effects hit every enemy, as Smoke and Mirrors' Confused does
@@ -264,8 +274,9 @@ export const hitsEveryEnemyInPart = (card: ICard): boolean =>
 export const hitsRandomEnemies = (card: ICard): boolean =>
   card.effectList.some((effect) => 'randomTarget' in effect && !!effect.randomTarget);
 
-/** A card takes the look of its first effect: Shield Bash is an attack, Second Wind a defend. */
+/** A card takes the look of its first effect: Shield Bash is an attack, Second Wind a defend. A curse looks like one. */
 export function cardTheme(card: ICard): CardTheme {
+  if (card.curse) { return 'curse'; }
   return effectLines(card)[0]?.theme ?? 'skill';
 }
 

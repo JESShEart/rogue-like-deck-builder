@@ -1,6 +1,6 @@
 import {CharacterType, IdentifiedCharacter} from '../engine/battle/ICharacter';
 import {StatusType} from '../engine/battle/IStatus';
-import {overlord, stinger} from '../engine/data/Enemies';
+import {bogWitch, overlord, stinger} from '../engine/data/Enemies';
 import {intentParts} from './intentParts';
 
 const as = (enemy: typeof overlord): IdentifiedCharacter => ({...enemy, id: 1, characterType: CharacterType.ENEMY} as IdentifiedCharacter);
@@ -20,6 +20,13 @@ describe('intent parts', () => {
     const callTheSwarm = overlord.intents!.find((i) => i.name === 'Call the Swarm')!;
     expect(intentParts(callTheSwarm, as(overlord))).toEqual([
       {icon: 'summon', amount: 2, kind: 'summon', times: 1},
+      {icon: 'block', amount: 8, kind: 'block', times: 1},
+    ]);
+  });
+
+  it('shows the Bog Witch\'s curse as how many cards she adds', () => {
+    expect(intentParts(bogWitch.intents![0], as(bogWitch))).toEqual([
+      {icon: 'curse', amount: 2, kind: 'curse', times: 1},
       {icon: 'block', amount: 8, kind: 'block', times: 1},
     ]);
   });

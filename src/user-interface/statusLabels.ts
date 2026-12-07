@@ -1,4 +1,5 @@
 import {StatusType} from '../engine/battle/IStatus';
+import {REGENERATE_BREAK} from '../engine/battle/StatusService';
 import {IconName} from './icons';
 
 export const STATUS_LABEL: {[status in StatusType]: string} = {
@@ -10,6 +11,7 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.CONFUSE]: 'Confused',
   [StatusType.VANISH]: 'Vanished',
   [StatusType.DRUNK]: 'Drunk',
+  [StatusType.REGENERATE]: 'Regenerate',
 };
 
 export const STATUS_ICON: {[status in StatusType]: IconName} = {
@@ -21,6 +23,7 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.CONFUSE]: 'confuse',
   [StatusType.VANISH]: 'vanish',
   [StatusType.DRUNK]: 'drunk',
+  [StatusType.REGENERATE]: 'regenerate',
 };
 
 const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
@@ -47,5 +50,7 @@ export function statusHelp(status: StatusType, amount: number): string {
       return 'Takes no damage and no new debuffs until your next turn starts.';
     case StatusType.DRUNK:
       return `Each hit deals ${amount} more damage. Goes down by 1 at the end of each turn.`;
+    case StatusType.REGENERATE:
+      return `Heals ${amount} at the start of its turn, unless it lost ${amount * REGENERATE_BREAK} or more health since its last turn.`;
   }
 }

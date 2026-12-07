@@ -180,12 +180,19 @@ describe('RunComponent', () => {
   it('starts at the bounty board, and a poster takes you to its map', () => {
     render(<RunComponent initialRun={RunService.create(4)} onExit={() => {}}/>);
     expect(screen.getByText('Bounties 0/3')).toBeTruthy();
-    const posters = screen.getAllByRole('button', {name: /^Hunt: The Overlord/});
-    expect(posters).toHaveLength(3);
-    expect(posters[1].getAttribute('aria-label')).toBe('Hunt: The Overlord, 125 gold');
+    const posters = screen.getAllByRole('button', {name: /^Hunt: /});
+    expect(posters.map((poster) => poster.getAttribute('aria-label'))).toEqual([
+      'Hunt: The Overlord, 100 gold',
+      'Hunt: The Bog Witch, 125 gold',
+      'Hunt: The Overlord, 150 gold',
+    ]);
+    expect(posters[1].textContent).toContain('Poisons you and curses your deck.');
     fireEvent.click(posters[1]);
     expect(screen.getByText('Choose your path')).toBeTruthy();
     expect(screen.getByText('Stage 0/7')).toBeTruthy();
+    // the map's boss portrait is the Bog Witch, in her swamp, with her bounty's warning
+    const portrait = screen.getByText('The Bog Witch').closest('figure')!;
+    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Bog Witch at the end of the road. Poisons you and curses your deck.');
   });
 
   it('keeps cleared bounties on the board, crossed out', () => {

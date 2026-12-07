@@ -490,6 +490,23 @@ export const bulwark: ICard = {
   rarity: 'rare',
 };
 
+// ---------------------------------------------------------------- Curses
+
+/*
+ * Curses are junk that enemies shuffle into the hero's draw pile during a fight. They do nothing
+ * but take up a draw, and cost energy to clear out. They never join the deck and are never saved.
+ */
+
+/** The Bog Witch's curse. */
+export const bogCurse: ICard = {
+  cardType: CardType.UN_TARGETED,
+  cost: 1,
+  curse: true,
+  effectList: [],
+  exhaust: true,
+  name: 'Bog Curse',
+};
+
 // ---------------------------------------------------------------- Decks and pools
 
 const basics = (attack: ICard, guard: ICard, ...signatures: ICard[]): ICard[] => [

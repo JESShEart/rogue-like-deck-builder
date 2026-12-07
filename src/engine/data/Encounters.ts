@@ -1,5 +1,5 @@
 import {IEnemyCharacter} from '../battle/ICharacter';
-import {brute, cogwisp, hexer, overlord, raider, stinger, warlord} from './Enemies';
+import {bogWitch, brute, cogwisp, hexer, mireTroll, overlord, raider, stinger, warlord} from './Enemies';
 
 /** The battle screen has room for this many enemies. */
 export const MAX_ENEMIES = 3;
@@ -32,8 +32,13 @@ export const THE_WARLORD: IEncounter = {name: 'The Warlord', enemies: [warlord]}
 
 export const THE_OVERLORD: IEncounter = {name: 'The Overlord', enemies: [overlord], hint: 'Calls Cogwisps to his side.'};
 
+/** The Bog Witch's elite: he lurks on the road through her swamp. */
+export const THE_MIRE_TROLL: IEncounter = {name: 'The Mire Troll', enemies: [mireTroll]};
+
+export const THE_BOG_WITCH: IEncounter = {name: 'The Bog Witch', enemies: [bogWitch], hint: 'Poisons you and curses your deck.'};
+
 /** Every elite fight. Each belongs to a boss's map: see data/Bounties. */
-export const ELITE_ENCOUNTERS: IEncounter[] = [THE_WARLORD];
+export const ELITE_ENCOUNTERS: IEncounter[] = [THE_WARLORD, THE_MIRE_TROLL];
 
 /** Every boss fight. Each is the end of a bounty: see data/Bounties. */
-export const BOSS_ENCOUNTERS: IEncounter[] = [THE_OVERLORD];
+export const BOSS_ENCOUNTERS: IEncounter[] = [THE_OVERLORD, THE_BOG_WITCH];

@@ -1,3 +1,4 @@
+import {CSSProperties} from 'react';
 import {IArtFit, NO_FIT} from './artFit';
 
 const files = import.meta.glob<string>('./enemies/*.webp', {eager: true, import: 'default', query: '?url'});
@@ -27,7 +28,7 @@ const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
 export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? SILHOUETTE;
 
 /** Elites and bosses, who fight alone: drawn larger than everyone else, rising into the space above them. */
-const LARGE = new Set(['warlord', 'overlord']);
+const LARGE = new Set(['warlord', 'overlord', 'mire-troll', 'bog-witch']);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
@@ -52,6 +53,10 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
   overlord: {scale: 1.12, shadowX: 0, shadowY: 46, shadowWidth: 1.2},
+  // hunched and broad: a little less growth keeps his mossy back clear of his name
+  'mire-troll': {scale: 1.12, shadowX: 10, shadowY: 20, shadowWidth: 1.3},
+  // her gown pools on the ground around her bare feet
+  'bog-witch': {shadowX: -20, shadowY: 20, shadowWidth: 1.2},
 };
 
 /** How to draw an enemy's art: its size and where its shadow falls. */
@@ -65,3 +70,25 @@ export const enemyFit = (name: string): IArtFit => ({
 const FLYING = new Set(['stinger', 'cogwisp']);
 
 export const enemyFlies = (name: string): boolean => FLYING.has(enemyArtId(name));
+
+/**
+ * Where a boss's head and shoulders sit in their art, for the round portrait on the map and the
+ * bounty board: the art's height against the portrait, and how far its left and top edges sit
+ * from the portrait's, all in % of the portrait. Left out, the Overlord's framing.
+ */
+interface IPortraitFrame {
+  readonly height: number;
+  readonly left: number;
+  readonly top: number;
+}
+
+const PORTRAIT: {[id: string]: IPortraitFrame} = {
+  overlord: {height: 270, left: -80, top: 3},
+  'bog-witch': {height: 330, left: -32, top: -14},
+};
+
+/** The CSS variables boss-portrait.component.css reads to frame a boss's art. */
+export const portraitStyle = (name: string): CSSProperties => {
+  const {height, left, top} = PORTRAIT[enemyArtId(name)] ?? PORTRAIT.overlord;
+  return {'--portrait-art-height': `${height}%`, '--portrait-art-left': `${left}%`, '--portrait-art-top': `${top}%`} as CSSProperties;
+};

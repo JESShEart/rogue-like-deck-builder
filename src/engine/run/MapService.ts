@@ -1,5 +1,5 @@
 import {nextInt, shuffled} from '../battle/Random';
-import {backgroundPool} from '../data/Backgrounds';
+import {BattleBackground, backgroundPool} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -26,8 +26,11 @@ function connections(i: number, from: number, to: number): number[] {
   return Array.from({length: last - first + 1}, (_, k) => first + k);
 }
 
-/** Builds a map of floors with two to four choices each, ending in one boss. Returns the next seed too. */
-export function generateMap(seed: number): [IRunMap, number] {
+/**
+ * Builds a map of floors with two to four choices each, ending in one boss, fought in the
+ * arena given or else in a grand place of the map's choosing. Returns the next seed too.
+ */
+export function generateMap(seed: number, arena?: BattleBackground): [IRunMap, number] {
   const startSeed = seed;
   const sizes: number[] = [];
   for (let floor = 0; floor < FLOORS_BEFORE_BOSS; floor++) {
@@ -52,6 +55,7 @@ export function generateMap(seed: number): [IRunMap, number] {
       ? connections(column, size, sizes[floor + 1]).map((c) => nodeId(floor + 1, c))
       : [],
     type: types[floor][column],
+    ...(arena && types[floor][column] === NodeType.BOSS && {background: arena}),
   })));
 
   return [assignBackgrounds({floors}, startSeed), seed];
