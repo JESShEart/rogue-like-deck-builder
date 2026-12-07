@@ -85,6 +85,24 @@ describe('Trickster', () => {
     expect(hit).toEqual(new Set([base.hero, A, B]));
   });
 
+  it('a confused enemy\'s Chill only ever lands on the hero: enemies are immune, as it does nothing to them', () => {
+    const graveChill: IEnemyIntent = {name: 'Grave Chill', effectList: [
+      {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.CHILL},
+    ]};
+    let chilledHero = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      let battle = play({...withHand(befuddle), seed}, befuddle, A);
+      const chilling: IdentifiedEnemy = {...(battle.characterMap[A] as IdentifiedEnemy), intent: graveChill};
+      battle = {...battle, characterMap: {...battle.characterMap, [A]: chilling}};
+      const after = enemyTurn(battle);
+      [A, B].forEach((id) => expect(StatusService.amount(after.characterMap[id], StatusType.CHILL)).toBe(0));
+      if (StatusService.amount(after.characterMap[after.hero], StatusType.CHILL) > 0) { chilledHero++; }
+    }
+    // the hero is chilled only when the move goes their way, about a third of the time
+    expect(chilledHero).toBeGreaterThan(0);
+    expect(chilledHero).toBeLessThan(40);
+  });
+
   it('a confused enemy still guards itself', () => {
     const battle = play(withHand(befuddle), befuddle, B);
     expect(enemyTurn(battle).characterMap[B].block).toBe(3);

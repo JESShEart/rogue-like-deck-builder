@@ -93,6 +93,8 @@ export interface IStatusEffect {
   readonly allEnemies?: boolean;
   /** Filled in once it resolves: the target had vanished, so the status didn't land. */
   readonly resisted?: boolean;
+  /** Filled in once it resolves: the status does nothing to the target (see StatusService.affects), so it didn't land. */
+  readonly immune?: boolean;
 }
 
 /**

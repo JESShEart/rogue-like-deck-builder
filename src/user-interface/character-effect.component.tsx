@@ -34,9 +34,10 @@ function popUpFor(effect: ITargetedAmountEffect | IStatusEffect): IPopUp {
       return {amount: effect.amount, className: 'block-gain', icon: 'block'};
     case EffectType.APPLY_STATUS:
       // a vanished hero shrugs it off: nothing lands
-      return effect.resisted
-        ? {amount: 0, className: 'status', icon: STATUS_ICON.VANISH}
-        : {amount: effect.amount, className: 'status', icon: STATUS_ICON[effect.status]};
+      if (effect.resisted) { return {amount: 0, className: 'status', icon: STATUS_ICON.VANISH}; }
+      // a status that does nothing to the target, such as Chill on an enemy, doesn't land either
+      if (effect.immune) { return {amount: 0, className: 'status', icon: STATUS_ICON[effect.status]}; }
+      return {amount: effect.amount, className: 'status', icon: STATUS_ICON[effect.status]};
   }
 }
 
