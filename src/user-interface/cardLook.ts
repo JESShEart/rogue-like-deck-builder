@@ -25,6 +25,8 @@ export interface IEffectLine {
   readonly times?: number;
   /** A damage line's hits each go to a random enemy. */
   readonly random?: boolean;
+  /** It hits every enemy at once. */
+  readonly everyEnemy?: boolean;
   /** A status each hit of a damage line also applies, shown as its own line under it. */
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
 }
@@ -69,7 +71,7 @@ function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEff
   const random = !!effect.randomTarget;
   const where = everyEnemy(effect) ? ' to every enemy' : random ? ' to a random enemy' : '';
   const label = 'damage';
-  const extras = {icon: 'attack', onHit: effect.onHit, random, theme: 'attack'} as const;
+  const extras = {everyEnemy: everyEnemy(effect), icon: 'attack', onHit: effect.onHit, random, theme: 'attack'} as const;
   // in a fight, Sharpen and Drunk add to every hit
   const perHit = StatusService.perHitBonus(context?.statuses);
   if (effect.repeatPer) {
@@ -137,8 +139,9 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
         return {icon, amount: effect.amount, label: 'next turn', sentence, help, theme: 'attack'};
       }
       const label = STATUS_LABEL[effect.status];
-      const sentence = everyEnemy(effect) ? `Apply ${effect.amount} ${label} to every enemy.` : `Apply ${effect.amount} ${label}.`;
-      return {icon, amount: effect.amount, label, sentence, help, theme: 'debuff'};
+      const all = everyEnemy(effect);
+      const sentence = all ? `Apply ${effect.amount} ${label} to every enemy.` : `Apply ${effect.amount} ${label}.`;
+      return {icon, amount: effect.amount, everyEnemy: all, label, sentence, help, theme: 'debuff'};
     }
     case EffectType.DRAW_EFFECT:
       return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
@@ -247,8 +250,15 @@ export function cardKeywords(card: ICard): IKeyword[] {
   return keywords;
 }
 
-/** Whether a card hits every enemy at once, which its play hint says instead of "Play anywhere". */
-export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.some(everyEnemy);
+/** Whether all of a card's effects hit every enemy at once, which its play hint says instead of "Play anywhere". */
+export const hitsEveryEnemy = (card: ICard): boolean => card.effectList.every(everyEnemy);
+
+/**
+ * Whether only some of a card's effects hit every enemy, as Smoke and Mirrors' Confused does
+ * beside the hero's own block. Those lines then say so themselves, as the play hint can't.
+ */
+export const hitsEveryEnemyInPart = (card: ICard): boolean =>
+  card.effectList.some(everyEnemy) && !hitsEveryEnemy(card);
 
 /** Whether a card's hits go to random enemies, which its play hint says instead of "Play anywhere". */
 export const hitsRandomEnemies = (card: ICard): boolean =>

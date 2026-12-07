@@ -99,6 +99,14 @@
   color: #333;
 }
 
+/* on a card where only some effects hit every enemy, their own row says so, on a line of its own */
+.card-effect-scope {
+  flex-basis: 100%;
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

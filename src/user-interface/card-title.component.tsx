@@ -14,7 +14,7 @@ textWidth.canvas = undefined as HTMLCanvasElement | undefined;
 
 /**
  * A card's name, shrunk to fit on one line between the cost and the class gem,
- * and wrapped onto two lines only when even the smallest size is too wide.
+ * and wrapped onto two lines, shrunk to fit them, only when even the smallest one-line size is too wide.
  */
 export default function CardTitle({name}: {name: string}) {
   const ref = useRef<HTMLDivElement>(null);
@@ -29,8 +29,7 @@ export default function CardTitle({name}: {name: string}) {
       const style = getComputedStyle(element);
       const available = element.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       if (!live || available <= 0) { return; }
-      const longest = name.split(' ').reduce((a, b) => (b.length > a.length ? b : a), '');
-      setFit(fitTitle((size) => textWidth(element, name, size), (size) => textWidth(element, longest, size), available));
+      setFit(fitTitle(name, (text, size) => textWidth(element, text, size), available));
     };
     measure();
     // the game font may still be loading on the first render
