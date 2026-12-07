@@ -37,7 +37,10 @@ export const BOUNTIES: IBounty[] = [
   },
   {
     id: 'frost-giant',
-    places: {boss: 'frozen-throne', elite: 'frozen-yard', fights: ['frozen-cathedral', 'snowfield']},
+    places: {
+      boss: 'frozen-throne', elite: 'frozen-yard',
+      fights: ['frozen-cathedral', 'snowfield', 'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village'],
+    },
     boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150,
   },
 ];
