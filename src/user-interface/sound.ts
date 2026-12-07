@@ -154,6 +154,14 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     tone(ctx, out, 'triangle', note(19), t, 0.22, 0.4);
     tone(ctx, out, 'triangle', note(26), t + 0.07, 0.3, 0.36);
   },
+  /**
+   * A poison tick: a short acid sizzle, about half a second. A bright hiss swells in and sinks
+   * as it burns off, with a few tiny pops of fizz across it. Kept soft, as poison ticks often.
+   */
+  poison: (ctx, out, t) => {
+    noise(ctx, out, 'bandpass', 7000, 3500, t, 0.45, 0.5, 0.04);
+    [0.03, 0.09, 0.16, 0.22, 0.31].forEach((at) => noise(ctx, out, 'highpass', 5000, 8000, t + at, 0.012, 0.35));
+  },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
     noise(ctx, out, 'bandpass', 2200, 4500, t, 0.07, 0.9);
@@ -183,6 +191,7 @@ export const playCardSound = (): void => play('playCard');
 /** Timed to land as the attacker's lunge reaches its target. */
 export const hitSound = (delay = 0.12): void => play('hit', delay);
 export const blockSound = (delay = 0): void => play('block', delay);
+export const poisonSound = (): void => play('poison');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const startSound = (): void => play('start');

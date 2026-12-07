@@ -1,21 +1,23 @@
 import {useEffect, useRef} from 'react';
 import IBattle, {BattleOutcome} from '../engine/battle/IBattle';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
-import {blockSound, defeatSound, drawSound, hitSound, victorySound} from './sound';
+import {blockSound, defeatSound, drawSound, hitSound, poisonSound, victorySound} from './sound';
 
-export type EffectSound = 'hit' | 'block' | 'draw';
+export type EffectSound = 'hit' | 'block' | 'draw' | 'poison';
 
 /**
  * The sound for an effect as it plays: a hit for damage that got through, a
- * clank for damage block soaked up or for gaining block. Poison and other
- * effects stay quiet for now.
+ * clank for damage block soaked up or for gaining block, and a sizzle for a
+ * poison tick. Statuses and other effects stay quiet.
  */
 export function effectSound(effect?: IEffect): EffectSound | undefined {
   if (!effect) { return undefined; }
   // each card drawn is its own short step, so draws come out staggered
   if (effect.effectType === EffectType.DRAW_EFFECT) { return 'draw'; }
   if (effect.effectType === EffectType.BLOCK_TARGET) { return 'block'; }
-  if (effect.effectType !== EffectType.DAMAGE_TARGET || effect.ignoresBlock) { return undefined; }
+  if (effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
+  // poison is the only damage that ignores block
+  if (effect.ignoresBlock) { return 'poison'; }
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }
   if ((effect.blocked ?? 0) > 0) { return 'block'; }
   return undefined;
@@ -34,6 +36,8 @@ export function useBattleSounds(battle: IBattle, showOutcome: boolean, timeTrave
     // damage lands as the attacker's lunge reaches its target
     if (sound === 'hit') { hitSound(0.12); }
     if (sound === 'draw') { drawSound(); }
+    // poison has no lunge, so it sizzles straight away, with the portrait's green pulse
+    if (sound === 'poison') { poisonSound(); }
     if (sound === 'block') { blockSound(activeEffect?.effectType === EffectType.DAMAGE_TARGET ? 0.12 : 0); }
   // the step count matters too: the five opening draws share one effect object
   }, [activeEffect, stepCount, timeTraveling]);
