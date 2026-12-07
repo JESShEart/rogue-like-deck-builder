@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {ICard} from '../engine/battle/ICard';
 import {IBounty} from '../engine/data/Bounties';
-import {MAX_DECK_SIZE} from '../engine/run/RunService';
+import {MAX_DECK_SIZE, RARE_SKIP_GOLD} from '../engine/run/RunService';
 import BossPortrait from './boss-portrait.component';
 import './bounty-payout.component.css';
 import CardFace from './card-face.component';
@@ -34,7 +34,8 @@ interface IProps {
 
 /**
  * The payout: a dialog over the boss's crossed-out portrait with the bounty's
- * gold and a choice of rare cards. Picking one, or passing, collects the bounty.
+ * gold and a choice of rare cards. Picking one, or passing for a little more
+ * gold, collects the bounty.
  * The game opens it on its own, so its first button takes focus without the ring.
  */
 function Payout({bounty, gold, cards, deckFull, onCollect, onManageDeck}: Omit<IProps, 'background'>) {
@@ -74,7 +75,9 @@ function Payout({bounty, gold, cards, deckFull, onCollect, onManageDeck}: Omit<I
         </div>
         <div className='bounty-payout-buttons'>
           <GameButton onClick={() => { clickSound(); onManageDeck(); }}><Icon name='remove'/> Manage your deck</GameButton>
-          <GameButton onClick={() => { clickSound(); onCollect(); }}>Pass on the card</GameButton>
+          <GameButton onClick={() => { clickSound(); onCollect(); }}>
+            Pass on the card <GoldAmount amount={RARE_SKIP_GOLD} sign/>
+          </GameButton>
         </div>
       </div>
     </div>

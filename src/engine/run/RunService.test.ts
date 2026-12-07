@@ -15,7 +15,7 @@ const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH,
-  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, SKIP_GOLD,
+  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SKIP_GOLD,
 } from './RunService';
 import {findHero, HEROES} from '../data/Heroes';
 import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
@@ -312,8 +312,11 @@ describe('RunService', () => {
     expect(RunService.chooseBounty(cleared, BOUNTIES[0].id)).toBe(cleared);
     expect(RunService.collectBounty(cleared)).toBe(cleared);
 
-    // passing on the card, or offering one that wasn't on offer
-    expect(RunService.collectBounty(paid).deck).toEqual(paid.deck);
+    // passing on the card pays a little more gold, and one that wasn't on offer is refused
+    const passed = RunService.collectBounty(paid);
+    expect(passed.deck).toEqual(paid.deck);
+    expect(passed.gold).toBe(paid.gold + RARE_SKIP_GOLD);
+    expect(passed.message).toContain(`, ${RARE_SKIP_GOLD} more for passing on the card, and rested`);
     expect(RunService.collectBounty(paid, REWARD_POOL[0])).toBe(paid);
   });
 
