@@ -118,6 +118,7 @@ export const twinShot: ICard = {
   flavor: 'Loose two poisoned arrows: 3 damage and 1 Poison each.',
   heroClass: 'rogue',
   name: 'Twin Shot',
+  volley: true,
 };
 
 export const poisonArrow: ICard = {
@@ -175,6 +176,7 @@ export const arrowStorm: ICard = {
   heroClass: 'rogue',
   name: 'Arrow Storm',
   rarity: 'rare',
+  volley: true,
 };
 
 // ---------------------------------------------------------------- Sorceress

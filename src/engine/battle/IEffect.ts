@@ -141,6 +141,12 @@ export type IEffect = (
 ) & {
   /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
   readonly startsAction?: boolean;
+  /**
+   * Marks the first hit of each strike, so the attacker lunges once per strike: Juggling Knives
+   * lunges three times. One strike can hit several enemies (Chain Lightning), and a volley card's
+   * hits all fly as one strike (Twin Shot).
+   */
+  readonly startsStrike?: boolean;
 };
 
 /** What a card can do: anything but summon and adding cards to the draw pile, which only enemies do. */

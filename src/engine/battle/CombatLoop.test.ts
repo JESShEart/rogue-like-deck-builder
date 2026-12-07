@@ -4,7 +4,7 @@ import {BattleService} from './BattleService';
 import BattleTesterService from './BattleTesterService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import IBattleHistory from './IBattleHistory';
-import {CardType, ITargetedCard, IUnTargetedCard} from './ICard';
+import {CardType, ICard, ITargetedCard, IUnTargetedCard} from './ICard';
 import {CharacterType, IEnemyIntent} from './ICharacter';
 import {EffectType, ITargetedAmountEffect} from './IEffect';
 import {InitialHistory} from './IHistory';
@@ -140,6 +140,34 @@ describe('block', () => {
     expect(effects.map((effect) => !!effect.startsAction)).toEqual([true, false]);
   });
 
+  describe('strikes, one lunge each', () => {
+    const queuedEffects = (card: ICard, targetId?: number) => {
+      const battle = BattleBuilder.from(base).putCardInHand(card).withPhase(Phase.PLAYER_ACTION).build();
+      const played = BattleService.playCard(battle, battle.hand[0], targetId);
+      return [played.activeEffect, ...played.effectQueue].filter((effect) => effect !== undefined);
+    };
+    const hit = {amount: 3, effectType: EffectType.DAMAGE_TARGET} as const;
+
+    it('makes each hit of a multi-hit card its own strike', () => {
+      const knives: ITargetedCard = {...strike, effectList: [hit, hit, hit], name: 'Knives'};
+      expect(queuedEffects(knives, A).map((effect) => !!effect.startsStrike)).toEqual([true, true, true]);
+    });
+
+    it('makes a volley one strike', () => {
+      const twin: ICard = {...strike, effectList: [hit, hit], name: 'Twin', volley: true};
+      expect(queuedEffects(twin, A).map((effect) => !!effect.startsStrike)).toEqual([true, false]);
+    });
+
+    it('makes a hit on every enemy one strike', () => {
+      const sweep: IUnTargetedCard = {...defend, effectList: [{...hit, allEnemies: true}], name: 'Sweep'};
+      expect(queuedEffects(sweep).map((effect) => !!effect.startsStrike)).toEqual([true, false]);
+    });
+
+    it('leaves block and statuses off the strike count', () => {
+      expect(queuedEffects(bash, A).map((effect) => !!effect.startsStrike)).toEqual([true, false]);
+    });
+  });
+
   it("the hero's block lasts through the enemy turn and wears off at upkeep", () => {
     const battle = withCharacter({...base, phase: Phase.ENEMY_ACTION}, HERO, {block: 5});
     expect(BattleService.advanceNonPlayerPhase(battle).characterMap[HERO].block).toBe(0);
@@ -172,7 +200,7 @@ describe('enemy turns', () => {
     expect(effects).toEqual([
       // each enemy's move starts its own action
       {amount: 3, effectType: EffectType.BLOCK_TARGET, sourceId: A, targetId: A, startsAction: true},
-      {amount: 2, effectType: EffectType.DAMAGE_TARGET, sourceId: B, targetId: HERO, startsAction: true},
+      {amount: 2, effectType: EffectType.DAMAGE_TARGET, sourceId: B, targetId: HERO, startsAction: true, startsStrike: true},
     ]);
     const done = resolveAll(queued);
     expect(done.characterMap[A].block).toBe(3);

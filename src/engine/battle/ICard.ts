@@ -55,6 +55,11 @@ interface ICardLook {
   /** The first effect's tooltip in the card's own words, such as "Loose an arrow for 6 damage." */
   readonly flavor?: string;
   /**
+   * Its hits fly together, such as arrows loosed at once, so the hero lunges once for them all
+   * instead of once per hit.
+   */
+  readonly volley?: boolean;
+  /**
    * How often card rewards offer it compared with the other cards in its pool. Missing means 1;
    * 0.5 comes up about half as often.
    */
