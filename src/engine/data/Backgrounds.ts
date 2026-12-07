@@ -85,3 +85,6 @@ export function backgroundPool(node: Pick<IMapNode, 'type' | 'floor'>, places: I
 
 export const isBattleBackground = (value: unknown): value is BattleBackground =>
   (BATTLE_BACKGROUNDS as readonly unknown[]).includes(value);
+
+export const isCampBackground = (value: unknown): value is CampBackground =>
+  (CAMP_BACKGROUNDS as readonly unknown[]).includes(value);

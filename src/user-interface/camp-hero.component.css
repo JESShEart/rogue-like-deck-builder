@@ -1,12 +1,13 @@
 /*
  * The hero stands on the camp's ground beside the fire, the battle portrait
  * scaled down a little as they are further back than in a fight. Its ground
- * shadow and fit come from character.component.css, as in battle.
+ * shadow and fit come from character.component.css, as in battle. Each camp
+ * sets the spot their feet stand on (see CAMP_SPOT), --camp-x and --camp-ground.
  */
 .camp-hero {
   position: absolute;
-  left: 380px;
-  bottom: 360px;
+  left: calc(var(--camp-x) - 180px);
+  top: calc(var(--camp-ground) - 432px);
   width: 360px;
   height: 432px;
   margin: 0;
