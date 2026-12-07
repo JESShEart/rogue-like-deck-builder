@@ -19,7 +19,7 @@ export function characterMotion(
 ): CharacterMotion | undefined {
   if (!effect || !('targetId' in effect) || effect.targetId === undefined) { return undefined; }
   if (isLunge(effect) && 'sourceId' in effect && effect.sourceId === character.id) {
-    // one lunge per card or enemy move, even when it hits several times (Venom Strike)
+    // one lunge per strike: a card's status after its hit (Venom Strike) rides the same lunge
     if (alreadyLunged) { return undefined; }
     return character.characterType === CharacterType.ENEMY ? 'lunge-left' : 'lunge-right';
   }
@@ -37,11 +37,12 @@ function isLunge(effect: IEffect): boolean {
 }
 
 /**
- * True when an earlier effect of the same card play or enemy move already
- * lunged. Walks back through the resolved effects to where the action started.
+ * True when an earlier effect of the same strike already lunged. A new strike
+ * (each hit of Juggling Knives) lunges again; otherwise walks back through the
+ * resolved effects to where the action started.
  */
-export function actionAlreadyLunged(effectLog: readonly IEffect[], active?: IEffect): boolean {
-  if (!active || active.startsAction) { return false; }
+export function strikeAlreadyLunged(effectLog: readonly IEffect[], active?: IEffect): boolean {
+  if (!active || active.startsAction || active.startsStrike) { return false; }
   for (let i = effectLog.length - 1; i >= 0; i--) {
     const effect = effectLog[i];
     if (isLunge(effect)) { return true; }

@@ -284,11 +284,11 @@ export class BattleService {
     battle = StatusService.tickPoison(battle, battle.enemyList);
     battle = StatusService.regenerate(battle, battle.enemyList);
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) =>
-      BattleService.markActionStart((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect => (
+      BattleService.markActionStart(BattleService.markStrikes((enemy.intent ? enemy.intent.effectList : []).map((effect): IEffect[] => [
         effect.effectType === EffectType.SUMMON || effect.effectType === EffectType.ADD_TO_DRAW_PILE
           ? {...effect, sourceId: enemy.id}
-          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id}
-      ))),
+          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? battle.hero : enemy.id},
+      ]))),
     );
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {
@@ -337,8 +337,22 @@ export class BattleService {
     return effects.map((effect, i) => (i === 0 ? {...effect, startsAction: true} : effect));
   }
 
+  /**
+   * Flags the first hit of each strike. Each group is what one listed effect became once
+   * targeted, so a hit on every enemy is one strike; a volley is one strike in all.
+   */
+  private static markStrikes(groups: IEffect[][], volley = false): IEffect[] {
+    let struck = false;
+    return groups.flatMap(([first, ...rest]): IEffect[] => {
+      if (!first) { return []; }
+      if (first.effectType !== EffectType.DAMAGE_TARGET || (volley && struck)) { return [first, ...rest]; }
+      struck = true;
+      return [{...first, startsStrike: true}, ...rest];
+    });
+  }
+
   private static prepCardEffects(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
-    return BattleService.markActionStart(BattleService.prepCardTargets(battle, card, targetId));
+    return BattleService.markActionStart(BattleService.markStrikes(BattleService.prepCardTargets(battle, card, targetId), card.volley));
   }
 
   /**
@@ -381,9 +395,9 @@ export class BattleService {
    * marked for all enemies hit every living enemy. Other effects of a targeted
    * card hit the chosen target; on an untargeted card they apply to the hero.
    */
-  private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
+  private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[][] {
     const heroId = battle.hero;
-    return BattleService.resolveCardEffects(battle, card).flatMap((effect): IEffect[] => {
+    return BattleService.resolveCardEffects(battle, card).map((effect): IEffect[] => {
       if (effect.effectType === EffectType.BLOCK_TARGET) {
         return [{...effect, sourceId: heroId, targetId: heroId}];
       }

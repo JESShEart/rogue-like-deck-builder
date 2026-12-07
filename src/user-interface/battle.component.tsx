@@ -12,7 +12,7 @@ import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CardChoice from './card-choice.component';
 import CharacterComponent from './character.component';
-import {actionAlreadyLunged} from './characterMotion';
+import {strikeAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
@@ -107,7 +107,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
     return drag.targetId === id ? 'locked' : 'available';
   };
 
-  const alreadyLunged = actionAlreadyLunged(battle.effectLog, battle.activeEffect);
+  const alreadyLunged = strikeAlreadyLunged(battle.effectLog, battle.activeEffect);
   // what the hero stands to lose if the turn ends now, striped on their health bar
   const incoming = useMemo(() => incomingDamage(battle), [battle]);
   // on the enemies' turn: whose plan is firing, and whose fires next

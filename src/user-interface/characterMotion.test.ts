@@ -1,7 +1,7 @@
 import {CharacterType, IdentifiedCharacter} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
-import {actionAlreadyLunged, characterMotion} from './characterMotion';
+import {strikeAlreadyLunged, characterMotion} from './characterMotion';
 
 const hero = {id: 1, characterType: CharacterType.HERO} as IdentifiedCharacter;
 const enemy = {id: 2, characterType: CharacterType.ENEMY} as IdentifiedCharacter;
@@ -39,19 +39,30 @@ describe('one lunge per action', () => {
   ] as const;
 
   it('lunges on the first hit of a card and not on the rest', () => {
-    expect(actionAlreadyLunged([], venomStrike[0])).toBe(false);
-    expect(actionAlreadyLunged([venomStrike[0]], venomStrike[1])).toBe(true);
+    expect(strikeAlreadyLunged([], venomStrike[0])).toBe(false);
+    expect(strikeAlreadyLunged([venomStrike[0]], venomStrike[1])).toBe(true);
     expect(characterMotion(hero, venomStrike[1], true)).toBeUndefined();
     // the target still reacts to every hit
     expect(characterMotion(enemy, {...venomStrike[0], dealt: 5}, true)).toBe('hit');
   });
 
   it('lunges again for the next card, even the same one', () => {
-    expect(actionAlreadyLunged([venomStrike[0], venomStrike[1]], venomStrike[0])).toBe(false);
+    expect(strikeAlreadyLunged([venomStrike[0], venomStrike[1]], venomStrike[0])).toBe(false);
+  });
+
+  it('lunges again for each strike of a multi-hit card', () => {
+    const knife = {...strike, amount: 3};
+    const knives = [{...knife, startsAction: true, startsStrike: true}, {...knife, startsStrike: true}] as const;
+    expect(strikeAlreadyLunged([knives[0]], knives[1])).toBe(false);
+  });
+
+  it('lunges once for the hits of one strike, such as a volley', () => {
+    const arrow = {...strike, amount: 3};
+    expect(strikeAlreadyLunged([{...arrow, startsAction: true, startsStrike: true}], arrow)).toBe(true);
   });
 
   it('still lunges when a card blocks first and attacks second', () => {
     const block = {effectType: EffectType.BLOCK_TARGET, amount: 5, sourceId: 1, targetId: 1, startsAction: true} as const;
-    expect(actionAlreadyLunged([block], {...strike})).toBe(false);
+    expect(strikeAlreadyLunged([block], {...strike})).toBe(false);
   });
 });
