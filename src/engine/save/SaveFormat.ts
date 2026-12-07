@@ -2,19 +2,23 @@ import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
 import {BOUNTIES, findBounty} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
-import {IRun, IRunMap, RunScreen} from '../run/IRun';
+import {IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
 
 /**
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
-export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices'> & {
+export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
   readonly deck: string[];
   readonly rewardChoices?: string[];
+  readonly shop?: {
+    readonly offers: {readonly card: string; readonly price: number; readonly sold: boolean}[];
+    readonly removalSold: boolean;
+  };
 };
 
 export interface ISaveFile {
@@ -114,6 +118,9 @@ const MIGRATIONS: {[from: number]: Migration} = {
   6: newBoss('overlord-2', 'bog-witch', 'The Bog Witch', 'The Mire Troll', 7),
   // version 8 gives the third bounty its own boss, the Frost Giant, and his elite, the Ice Wraith
   7: newBoss('overlord-3', 'frost-giant', 'The Frost Giant', 'The Ice Wraith', 8),
+  // version 9 adds shops. Older saves have none in their stock or on their maps, so only the version changes:
+  // a map from before shops plays out without one, and the next bounty's map has its shop
+  8: (save) => ({...save, version: 9}),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -122,12 +129,28 @@ const toCards = (names: unknown): ICard[] =>
     .map((name) => cardByName.get(String(name)))
     .filter((card): card is ICard => card !== undefined);
 
+/** A saved shop's stock, leaving out any card the game no longer has. */
+function toShop(shop: unknown): IShop | undefined {
+  if (!isObject(shop) || !Array.isArray(shop.offers)) { return undefined; }
+  const offers = shop.offers.flatMap((offer): IShopOffer[] => {
+    const card = isObject(offer) ? cardByName.get(String(offer.card)) : undefined;
+    return card && isObject(offer) && typeof offer.price === 'number'
+      ? [{card, price: offer.price, sold: offer.sold === true}]
+      : [];
+  });
+  return {offers, removalSold: shop.removalSold === true};
+}
+
 export function toSave(run: IRun, savedAt: number): ISaveFile {
   return {
     run: {
       ...run,
       deck: run.deck.map((card) => card.name),
       rewardChoices: run.rewardChoices?.map((card) => card.name),
+      shop: run.shop && {
+        ...run.shop,
+        offers: run.shop.offers.map((offer) => ({...offer, card: offer.card.name})),
+      },
     },
     savedAt,
     version: SAVE_VERSION,
@@ -163,11 +186,13 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
     && run.bounties.every((posting) => isObject(posting) && findBounty(posting.id as string) && typeof posting.cleared === 'boolean')
     // away from the board, the run is out on a bounty's map
     && (atBoard || (!!findBounty(run.bountyId as string) && isObject(map) && Array.isArray(map.floors) && map.floors.length > 0));
-  if (!valid) { return undefined; }
+  const shop = toShop(run.shop);
+  // in a shop, its stock is saved with it
+  if (!valid || (run.screen === RunScreen.SHOP && !shop)) { return undefined; }
 
   const rewardChoices = run.rewardChoices === undefined ? undefined : toCards(run.rewardChoices);
   return {
-    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices},
+    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices, shop},
     savedAt: typeof save.savedAt === 'number' ? save.savedAt : 0,
   };
 }

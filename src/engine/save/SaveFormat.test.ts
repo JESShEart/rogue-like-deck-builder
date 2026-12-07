@@ -2,7 +2,7 @@ import {huntingRun} from '../run/testRuns';
 import {ALL_CARDS, FIGHTER_CARDS as REWARD_POOL, strike} from '../data/Cards';
 import {BOUNTIES} from '../data/Bounties';
 import {HEROES} from '../data/Heroes';
-import {NodeType, RunScreen} from '../run/IRun';
+import {IMapNode, NodeType, RunScreen} from '../run/IRun';
 import RunService from '../run/RunService';
 import {fromSave, SAVE_VERSION, summarize, toSave} from './SaveFormat';
 
@@ -20,6 +20,35 @@ describe('save format', () => {
     expect(loaded.run).toEqual(run);
     // cards come back as the game's own cards, not copies
     expect(loaded.run.deck[0]).toBe(strike);
+  });
+
+  it('round-trips a run in a shop, its stock stored by name', () => {
+    const hunting = huntingRun(7);
+    const shopNode = hunting.map!.floors.flat().find((n) => n.type === NodeType.SHOP)!;
+    const [shop] = RunService.shopStock(HEROES[0], hunting.deck, 5);
+    const run = {
+      ...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP,
+      shop: {...shop, offers: shop.offers.map((o, i) => ({...o, sold: i === 0}))},
+    };
+    const save = toSave(run, 0);
+    expect(save.run.shop!.offers[0]).toEqual({card: shop.offers[0].card.name, price: shop.offers[0].price, sold: true});
+    const loaded = roundTrip(save)!.run;
+    expect(loaded).toEqual(run);
+    expect(loaded.shop!.offers[1].card).toBe(shop.offers[1].card);
+    // a card the game no longer has drops off the shelf
+    const offers = [...save.run.shop!.offers, {card: 'Retired Card', price: 50, sold: false}];
+    expect(roundTrip({...save, run: {...save.run, shop: {...save.run.shop!, offers}}})!.run.shop).toEqual(run.shop);
+  });
+
+  it('loads a run from before shops as it was, its map without one', () => {
+    const run = huntingRun(4);
+    const noShop = (node: IMapNode): IMapNode =>
+      (node.type === NodeType.SHOP ? {...node, background: 'field', type: NodeType.BATTLE} : node);
+    const floors = run.map!.floors.map((floor) => floor.map(noShop));
+    const old = {...run, map: {floors}};
+    const loaded = roundTrip({...toSave(old, 0), version: 8})!.run;
+    expect(loaded).toEqual(old);
+    expect(loaded.shop).toBeUndefined();
   });
 
   it('stores cards by name and the version number', () => {
@@ -59,7 +88,7 @@ describe('save format', () => {
     const floors = save.run.map!.floors.map((floor) => floor.map((node) => ({...node, background: undefined})));
     const v1 = {...save, run: {...save.run, map: {floors}}, version: 1};
     const loaded = roundTrip(v1)!;
-    const fights = loaded.run.map!.floors.flat().filter((n) => n.type !== NodeType.REST);
+    const fights = loaded.run.map!.floors.flat().filter((n) => n.type !== NodeType.REST && n.type !== NodeType.SHOP);
     expect(fights.every((n) => n.background)).toBe(true);
     expect(roundTrip(v1)!.run.map!).toEqual(loaded.run.map!);
   });

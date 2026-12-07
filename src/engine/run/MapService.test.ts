@@ -1,7 +1,7 @@
 import {NodeType} from './IRun';
-import {backgroundPool, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS} from '../data/Backgrounds';
+import {backgroundPool, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS, SHOP_BACKGROUNDS} from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
-import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap} from './MapService';
+import {assignBackgrounds, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
 
 describe('generateMap', () => {
   it('is the same for the same seed and differs between seeds', () => {
@@ -22,6 +22,10 @@ describe('generateMap', () => {
       expect(floors[FLOORS_BEFORE_BOSS - 1].every((n) => n.type === NodeType.REST)).toBe(true);
       expect(floors[FLOORS_BEFORE_BOSS]).toHaveLength(1);
       expect(floors[FLOORS_BEFORE_BOSS][0].type).toBe(NodeType.BOSS);
+      // one shop, on a middle floor
+      const shops = floors.flat().filter((n) => n.type === NodeType.SHOP);
+      expect(shops).toHaveLength(1);
+      expect(SHOP_FLOORS).toContain(shops[0].floor);
 
       floors.forEach((floor, f) => {
         if (f === floors.length - 1) { return; }
@@ -37,10 +41,24 @@ describe('generateMap', () => {
     });
   }
 
-  it('gives every fight a background from its pool, and rest stops none', () => {
+  it('puts the shop on different floors and spots for different seeds', () => {
+    const spots = new Set<string>();
+    for (let seed = 1; seed <= 50; seed++) {
+      spots.add(generateMap(seed)[0].floors.flat().find((n) => n.type === NodeType.SHOP)!.id);
+    }
+    SHOP_FLOORS.forEach((floor) => expect([...spots].some((id) => id.startsWith(`${floor}-`))).toBe(true));
+  });
+
+  it('shows the bounty\'s shop on its shop node', () => {
+    const [{floors}] = generateMap(7, {shop: 'hermits-hut'});
+    expect(floors.flat().find((n) => n.type === NodeType.SHOP)!.background).toBe('hermits-hut');
+    expect(backgroundPool({type: NodeType.SHOP, floor: 3})).toEqual([]);
+  });
+
+  it('gives every fight a background from its pool, and rest stops and a shop without places none', () => {
     for (let seed = 1; seed <= 50; seed++) {
       generateMap(seed)[0].floors.flat().forEach((node) => {
-        if (node.type === NodeType.REST) {
+        if (node.type === NodeType.REST || node.type === NodeType.SHOP) {
           expect(node.background).toBeUndefined();
         } else {
           expect(isBattleBackground(node.background)).toBe(true);
@@ -70,11 +88,15 @@ describe('generateMap', () => {
   });
 
   it('gives every bounty places of its own, apart from the shared ones and each other\'s', () => {
-    const own = BOUNTIES.flatMap(({places}) => (places ? [...places.fights ?? [], places.elite, places.boss] : []))
+    const own = BOUNTIES.flatMap(({places}) => (places ? [...places.fights ?? [], places.elite, places.boss, places.shop] : []))
       .filter((id) => id !== undefined);
     expect(own.length).toBeGreaterThan(0);
-    expect(own.filter((id) => SHARED_BACKGROUNDS.includes(id))).toEqual([]);
+    expect(own.filter((id) => (SHARED_BACKGROUNDS as readonly string[]).includes(id))).toEqual([]);
     expect(new Set(own).size).toBe(own.length);
+  });
+
+  it('gives every bounty a shop', () => {
+    expect(BOUNTIES.map(({places}) => places?.shop).sort()).toEqual([...SHOP_BACKGROUNDS].sort());
   });
 
   it('deals fight backgrounds without repeats until the pool runs out', () => {

@@ -1,11 +1,11 @@
-import {BATTLE_BACKGROUNDS} from '../engine/data/Backgrounds';
+import {BATTLE_BACKGROUNDS, SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {IMapNode, NodeType} from '../engine/run/IRun';
 
 const files = import.meta.glob<string>('./backgrounds/*.webp', {eager: true, import: 'default', query: '?url'});
 
-/** Picture URL for each battle background id. */
+/** Picture URL for each background id, battles' and shops'. */
 export const BACKGROUND_ART: {[id: string]: string} = Object.fromEntries(
-  BATTLE_BACKGROUNDS.map((id) => [id, files[`./backgrounds/${id}.webp`]]),
+  [...BATTLE_BACKGROUNDS, ...SHOP_BACKGROUNDS].map((id) => [id, files[`./backgrounds/${id}.webp`]]),
 );
 
 /** Inline style that shows a background, or nothing (the default field) for an unknown id. */
@@ -26,8 +26,11 @@ export function backdropStyle(id?: string): React.CSSProperties | undefined {
 /** Stands in for rest stops on the map until they get a place of their own, such as an inn. */
 const REST_ART = files['./backgrounds/tavern.webp'];
 
-/** The picture a map node previews: its fight's background, or the placeholder for a rest stop. */
+/**
+ * The picture a map node previews: its place, a fight's background or a shop, or the tavern for
+ * a rest stop and for a shop without a picture of its own.
+ */
 export function nodeArt(node: IMapNode): string | undefined {
   if (node.background) { return BACKGROUND_ART[node.background]; }
-  return node.type === NodeType.REST ? REST_ART : undefined;
+  return node.type === NodeType.REST || node.type === NodeType.SHOP ? REST_ART : undefined;
 }

@@ -5,7 +5,7 @@ import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
 import BountyBoard, {BountiesSign} from './bounty-board.component';
 import BountyCleared from './bounty-payout.component';
-import {backdropStyle} from './battleBackgrounds';
+import {backdropStyle, nodeArt} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
@@ -23,7 +23,8 @@ import './character-effect.component.css';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
-import {runReducer} from './runReducer';
+import {RunAction, runReducer} from './runReducer';
+import Shop from './shop.component';
 
 interface IProps {
   readonly initialRun: IRun;
@@ -127,8 +128,12 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const deckViewer = deckOpen && (
     <DeckViewer cards={run.deck} title='Your deck' owner={owner} onClose={() => setDeckOpen(false)}/>
   );
-  /** Picks a card to remove. It stays open after beating the boss, so several can go. */
-  const remover = (title: string, stayOpen = false) => removing && (
+  /**
+   * Picks a card to remove, by default for free. It stays open after beating the boss, so several can go.
+   * A shop sells the removal instead.
+   */
+  const removeForFree = (cardName: string): RunAction => ({type: 'REMOVE_CARD', cardName});
+  const remover = (title: string, stayOpen = false, remove = removeForFree) => removing && (
     <DeckViewer
       cards={run.deck}
       title={title}
@@ -139,7 +144,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
         onPick: (cardName) => {
           pickSound();
           if (!stayOpen) { setRemoving(false); }
-          dispatch({type: 'REMOVE_CARD', cardName});
+          dispatch(remove(cardName));
         },
         verb: 'Remove',
       }}
@@ -260,6 +265,24 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
           </button>
         </div>
         {remover('Remove a card')}
+        {deckViewer}
+      </div>
+    );
+  }
+
+  const shopNode = RunService.currentNode(run);
+  if (run.screen === RunScreen.SHOP && shopNode) {
+    const art = nodeArt(shopNode);
+    return (
+      <div className='run run-panel shop-screen' style={art ? {backgroundImage: `url('${art}')`} : undefined}>
+        {status}
+        <Shop
+          run={run}
+          onBuyCard={(index) => dispatch({type: 'BUY_CARD', index})}
+          onBuyRemoval={() => setRemoving(true)}
+          onLeave={() => dispatch({type: 'LEAVE_SHOP'})}
+        />
+        {remover('Remove a card', false, (cardName) => ({type: 'BUY_REMOVAL', cardName}))}
         {deckViewer}
       </div>
     );

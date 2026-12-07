@@ -262,6 +262,7 @@
 /* the legend's icons keep their map colours, brightened for the dark plaque */
 .run-map-screen .map-legend .node-icon-elite { color: #ff8a80; }
 .run-map-screen .map-legend .node-icon-rest { color: #ffb74d; }
+.run-map-screen .map-legend .node-icon-shop { color: #a5d6a7; }
 .run-map-screen .map-legend .node-icon-boss { color: #ffd54f; }
 
 .run-map-screen > h2 {
