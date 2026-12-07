@@ -36,6 +36,7 @@ Sizes are `small` (status bars and headers), `medium` (the default) and `large` 
   - campfire choices
   - reward cards
   - deck viewer pick cards
+  - a duo's crest in the deck viewer, which flips their cards
 
   A new one-off needs a good reason. Mark it with `// eslint-disable-next-line no-restricted-syntax -- one-off: <why>`.
 - **Cascade layers:** `App.css` declares `@layer reset, buttons`. The shared button look sits in the `buttons` layer, so any component rule outside a layer wins over it without a specificity fight.

@@ -117,3 +117,14 @@ export function playedSide<T extends ICard>(card: T, lead?: string): T {
   if (!card.flip || !lead || card.flip.partner !== lead) { return card; }
   return {...card, effectList: card.flip.effectList, flavor: card.flip.flavor, partner: card.flip.partner};
 }
+
+/**
+ * A flip card turned over to this partner's side, as if it were printed that way: their side
+ * becomes its own, and its own side becomes the flip. Used to preview a duo's deck from either
+ * partner outside a fight. Any other card, or the card already on that side, is unchanged.
+ */
+export function turnedTo<T extends ICard>(card: T, partner: string): T {
+  if (!card.flip || !card.partner || card.flip.partner !== partner) { return card; }
+  const own: ICardSide = {effectList: card.effectList, flavor: card.flavor, partner: card.partner};
+  return {...playedSide(card, partner), flip: own};
+}

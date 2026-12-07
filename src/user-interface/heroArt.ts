@@ -47,13 +47,15 @@ export interface IPartnerArt {
   readonly art: string;
   /** Their most beaten-up look, lined up with their usual art. Missing means they keep their usual art. */
   readonly damaged?: string;
+  /** Where their face sits for a round crest; see IHeroLook. */
+  readonly crest: readonly [number, number];
 }
 
 /** A duo hero's partners, in the order they lead (the same order as the hero's partners). */
 export const DUO_ART: {[heroId: string]: readonly IPartnerArt[]} = {
   oathbound: [
-    {art: paladin, damaged: paladinDamaged, id: 'paladin'},
-    {art: priestess, damaged: priestessDamaged, id: 'priestess'},
+    {art: paladin, crest: [-180, -24], damaged: paladinDamaged, id: 'paladin'},
+    {art: priestess, crest: [-182, -84], damaged: priestessDamaged, id: 'priestess'},
   ],
 };
 
@@ -118,8 +120,11 @@ export const heroFit = (art: string): IArtFit => {
 /** How a hero's class is branded: an accent color and where their face sits for a round crest. */
 export interface IHeroLook {
   readonly accent: string;
-  /** Background offset, in px, that centers the face in a 72px crest when the art is 720px tall. */
-  readonly crest: readonly [number, number];
+  /**
+   * Background offset, in px, that centers the face in a 72px crest when the art is 720px tall.
+   * A duo hero leaves it out: each partner has their own, in DUO_ART.
+   */
+  readonly crest?: readonly [number, number];
 }
 
 export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
@@ -128,11 +133,19 @@ export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
   sorceress: {accent: '#a77bd6', crest: [-82, -43]},
   trickster: {accent: '#e0559b', crest: [-124, -46]},
   brawler: {accent: '#c0703a', crest: [-158, -150]},
-  // the Paladin's face, and the deep blue of his cape and her sash
-  oathbound: {accent: '#3d6fd1', crest: [-150, -20]},
+  // the deep blue of his cape and her sash
+  oathbound: {accent: '#3d6fd1'},
 };
 
 export const heroLook = (heroId: string | undefined): IHeroLook => (heroId && HERO_LOOK[heroId]) || HERO_LOOK.fighter;
+
+/** The art and face offset for a hero's crest. A duo shows the partner asked for, or else the one who leads first. */
+export const crestArt = (heroId: string, partnerId?: string): {art: string; crest: readonly [number, number]} => {
+  const partners = DUO_ART[heroId];
+  if (partners) { return partners.find((p) => p.id === partnerId) ?? partners[0]; }
+  const look = HERO_LOOK[heroId] ? heroId : 'fighter';
+  return {art: heroArt(look), crest: HERO_LOOK[look].crest ?? [0, 0]};
+};
 
 /** The CSS variable that carries a hero's class color, for a panel that shows their crest or class tag. */
 export const classAccent = (heroId: string): CSSProperties => ({'--class-accent': heroLook(heroId).accent} as CSSProperties);
