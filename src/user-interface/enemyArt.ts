@@ -53,8 +53,9 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
   overlord: {scale: 1.12, shadowX: 0, shadowY: 46, shadowWidth: 1.2},
-  // hunched and broad: a little less growth keeps his mossy back clear of his name
-  'mire-troll': {scale: 1.12, shadowX: 10, shadowY: 20, shadowWidth: 1.3},
+  // hunched and broad: a little less growth keeps his mossy back clear of his name. His back foot is planted
+  // well above the front one, so the shadow rises to sit under both and reaches back to the anchor's tip
+  'mire-troll': {scale: 1.12, shadowX: 20, shadowY: 26, shadowWidth: 1.5},
   // tall and slender: less growth keeps her face below her name and statuses (her antlers and staff may rise behind them),
   // and her gown pools on the ground around her bare feet
   'bog-witch': {scale: 1.15, shadowX: -20, shadowY: 20, shadowWidth: 1.2},
