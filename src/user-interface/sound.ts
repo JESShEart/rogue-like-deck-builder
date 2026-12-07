@@ -14,9 +14,18 @@ const readyListeners: ((ctx: AudioContext) => void)[] = [];
 /**
  * Calls back once the audio context exists, inside the first user gesture, so
  * the background music can start there too. Calls straight away if it already exists.
+ * Returns a function that cancels the call if it hasn't happened yet.
  */
-export function onAudioReady(listener: (ctx: AudioContext) => void): void {
-  if (context) { listener(context); } else { readyListeners.push(listener); }
+export function onAudioReady(listener: (ctx: AudioContext) => void): () => void {
+  if (context) {
+    listener(context);
+  } else {
+    readyListeners.push(listener);
+  }
+  return () => {
+    const index = readyListeners.indexOf(listener);
+    if (index >= 0) { readyListeners.splice(index, 1); }
+  };
 }
 
 function audio(): {ctx: AudioContext; out: GainNode} | undefined {
