@@ -7,7 +7,7 @@ import {fighter, heroRewardPool} from '../engine/data/Heroes';
 const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
 import RunService, {
-  MAX_DECK_SIZE, MIN_DECK_SIZE, SHOP_CARD_PRICE, SHOP_RARE_PRICE, SHOP_REMOVAL_PRICE,
+  BOUNTY_FREE_REMOVALS, MAX_DECK_SIZE, MIN_DECK_SIZE, SHOP_CARD_PRICE, SHOP_RARE_PRICE, SHOP_REMOVAL_PRICE,
 } from '../engine/run/RunService';
 import {CROSS_OUT_MS} from './bounty-payout.component';
 import {REST_HEAL_MS} from './camp-hero.component';
@@ -273,6 +273,24 @@ describe('RunComponent', () => {
       expect(screen.getByText('80/80 HP')).toBeTruthy();
       expect(screen.getByText('11 cards')).toBeTruthy();
       expect(screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'})).toBeTruthy();
+    });
+
+    it(`removes up to ${BOUNTY_FREE_REMOVALS} cards for free before collecting`, () => {
+      const run = {...paidOut(), bountyRemovalsLeft: BOUNTY_FREE_REMOVALS, deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 3)]};
+      render(<RunComponent initialRun={run} onExit={() => {}}/>);
+      act(() => { vi.advanceTimersByTime(CROSS_OUT_MS); });
+      fireEvent.click(screen.getByRole('button', {name: 'Remove a card (2 free left)'}));
+      expect(screen.getByRole('heading', {name: /Remove up to 2 cards for free/})).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
+      // still open for the second one, which closes it
+      expect(screen.getByRole('heading', {name: /Remove 1 more card for free/})).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', {name: 'Remove Defend'}));
+      fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
+      expect(screen.queryByRole('button', {name: 'Remove Strike'})).toBeNull();
+      const used = screen.getByRole('button', {name: 'Remove a card (0 free left)'}) as HTMLButtonElement;
+      expect(used.disabled).toBe(true);
+      expect(screen.getByText('11 cards')).toBeTruthy();
     });
 
     it('can pass on the card for a little more gold', () => {

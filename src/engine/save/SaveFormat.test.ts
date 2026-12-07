@@ -3,7 +3,7 @@ import {ALL_CARDS, blessedAegis, FIGHTER_CARDS as REWARD_POOL, smite, strike} fr
 import {BOUNTIES} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
 import {IMapNode, NodeType, RunScreen} from '../run/IRun';
-import RunService from '../run/RunService';
+import RunService, {BOUNTY_FREE_REMOVALS} from '../run/RunService';
 import {fromSave, SAVE_VERSION, summarize, toSave} from './SaveFormat';
 
 const roundTrip = (data: unknown) => fromSave(JSON.parse(JSON.stringify(data)));
@@ -66,6 +66,15 @@ describe('save format', () => {
     expect(loaded.deck).toEqual(run.deck);
     expect(loaded.rewardChoices).toEqual([blessedAegis, smite]);
     expect(loaded.shop!.offers[0].card).toBe(blessedAegis);
+  });
+
+  it('gives a version 10 run saved on a bounty\'s payout its free removals, and leaves other runs alone', () => {
+    const run = huntingRun(2);
+    const payout = {...run, rewardChoices: REWARD_POOL.slice(0, 3), rewardGold: 100, screen: RunScreen.BOUNTY};
+    expect(roundTrip({...toSave(payout, 0), version: 10})!.run).toEqual({...payout, bountyRemovalsLeft: BOUNTY_FREE_REMOVALS});
+    expect(roundTrip({...toSave(run, 0), version: 10})!.run).toEqual(run);
+    const used = {...payout, bountyRemovalsLeft: 1};
+    expect(roundTrip(toSave(used, 0))!.run).toEqual(used);
   });
 
   it('stores cards by name and the version number', () => {

@@ -96,6 +96,8 @@ export interface IRun {
   readonly rewardChoices?: ICard[];
   /** Gold the fight or bounty just won paid out, shown with its card choices. */
   readonly rewardGold?: number;
+  /** Free card removals left on a bounty's payout. */
+  readonly bountyRemovalsLeft?: number;
   /** The shop's stock, while on the shop screen. */
   readonly shop?: IShop;
   /** A short note for the player, such as how much a rest healed. */

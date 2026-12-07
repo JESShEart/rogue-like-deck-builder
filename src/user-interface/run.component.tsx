@@ -110,8 +110,8 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     <DeckViewer cards={run.deck} title='Your deck' owner={owner} onClose={() => setDeckOpen(false)}/>
   );
   /**
-   * Picks a card to remove, by default for free. It stays open after beating the boss, so several can go.
-   * A shop sells the removal instead.
+   * Picks a card to remove, by default for free. It stays open where several can go, as on a
+   * bounty's payout or after the last bounty. A shop sells the removal instead.
    */
   const removeForFree = (cardName: string): RunAction => ({type: 'REMOVE_CARD', cardName});
   const remover = (title: string, stayOpen = false, remove = removeForFree) => removing && (
@@ -202,6 +202,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const bounty = RunService.currentBounty(run);
   if (run.screen === RunScreen.BOUNTY && bounty) {
     const arena = RunService.currentNode(run)?.background;
+    const removalsLeft = RunService.bountyRemovalsLeft(run);
     return (
       <div className='run run-panel run-backdrop bounty-cleared' style={backdropStyle(arena)}>
         {status}
@@ -211,10 +212,12 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
           gold={run.rewardGold ?? bounty.gold}
           cards={run.rewardChoices ?? []}
           deckFull={RunService.deckFull(run)}
+          removalsLeft={removalsLeft}
           onCollect={(card) => dispatch({type: 'COLLECT_BOUNTY', card})}
-          onManageDeck={() => setRemoving(true)}
+          onRemoveCards={() => setRemoving(true)}
         />
-        {remover('Manage your deck', true)}
+        {/* the last free removal closes it */}
+        {remover(`Remove ${removalsLeft === 1 ? '1 more card' : `up to ${removalsLeft} cards`} for free`, removalsLeft > 1)}
         {deckViewer}
       </div>
     );
