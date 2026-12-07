@@ -1,7 +1,7 @@
 import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {amountText, cardKeywords, effectLines, hitsEveryEnemy, hitsEveryEnemyInPart, hitsRandomEnemies, ICardContext} from './cardLook';
+import {amountText, cardKeywords, effectBoxes, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext, IEffectLine} from './cardLook';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -35,6 +35,27 @@ function gemTip(card: ICard, hero: IHero, lead?: string) {
   return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
 }
 
+/** One effect: a big icon and number, then a short word. Its tooltip has the full sentence. */
+function EffectRow({line}: {line: IEffectLine}) {
+  return (
+    <div
+      className={`card-effect card-effect-${line.theme}`}
+      // a status gets the same explanation as its chip on a character, under the card's own sentence
+      {...(line.help ? tip(line.help, line.sentence, BESIDE_CARD) : tip(line.sentence, undefined, BESIDE_CARD))}
+    >
+      <span className='card-effect-icon' aria-hidden='true'><Icon name={line.icon}/></span>
+      {line.amount !== undefined && (
+        <span className='card-effect-amount' aria-hidden='true'>
+          {amountText(line)}
+          {line.times !== undefined && <span className='card-effect-times'>×{line.times}</span>}
+        </span>
+      )}
+      <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
+      <span className='visually-hidden'>{line.sentence}</span>
+    </div>
+  );
+}
+
 interface IProps {
   card: ICard | IdentifiedCard;
   /** In a fight: what scaling cards count and the hero's statuses, so the card shows its real numbers. */
@@ -42,13 +63,12 @@ interface IProps {
 }
 
 /**
- * The printed side of a card: cost, name, and one icon row per effect. A class
+ * The printed side of a card: cost, name, and one icon row per effect, in boxes (see effectBoxes). A class
  * card's frame is in its hero's color with a gem at the top, and a rare card has a gold frame
  * and a gold "Rare" mark.
  */
 export default function CardFace({card, context}: IProps) {
   const hero = findHero(card.heroClass);
-  const markEveryEnemy = hitsEveryEnemyInPart(card);
   const flip = otherSide(card, hero, context?.lead);
   return (
     <>
@@ -65,23 +85,10 @@ export default function CardFace({card, context}: IProps) {
 
       <CardTitle name={card.name}/>
       <div className='card-text'>
-        {effectLines(card, context).map((line, i) => (
-          <div
-            key={i}
-            className={`card-effect card-effect-${line.theme}`}
-            // a status gets the same explanation as its chip on a character, under the card's own sentence
-            {...(line.help ? tip(line.help, line.sentence, BESIDE_CARD) : tip(line.sentence, undefined, BESIDE_CARD))}
-          >
-            <span className='card-effect-icon' aria-hidden='true'><Icon name={line.icon}/></span>
-            {line.amount !== undefined && (
-              <span className='card-effect-amount' aria-hidden='true'>
-                {amountText(line)}
-                {line.times !== undefined && <span className='card-effect-times'>×{line.times}</span>}
-              </span>
-            )}
-            <span className='card-effect-label' aria-hidden='true'>{line.label}</span>
-            {markEveryEnemy && line.everyEnemy && <span className='card-effect-scope' aria-hidden='true'>every enemy</span>}
-            <span className='visually-hidden'>{line.sentence}</span>
+        {effectBoxes(card, context).map((box, i) => (
+          <div key={i} className='card-effect-box'>
+            {box.lines.map((line, j) => <EffectRow key={j} line={line}/>)}
+            {box.everyEnemy && <span className='card-effect-scope' aria-hidden='true'>every enemy</span>}
           </div>
         ))}
         {flip && (

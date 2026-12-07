@@ -2,10 +2,10 @@ import {StatusType} from '../engine/battle/IStatus';
 import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
-  ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse, judgment, tradePlaces,
+  ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse, judgment, tradePlaces, radiance,
 } from '../engine/data/Cards';
 import {
-  amountText, cardClass, cardKeywords, cardTheme, CURSE, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
+  amountText, cardClass, cardKeywords, cardTheme, CURSE, effectBoxes, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
   hitsRandomEnemies, UNIQUE,
 } from './cardLook';
 import {statusHelp} from './statusLabels';
@@ -79,6 +79,17 @@ describe('class flavor', () => {
     expect(hitsEveryEnemy(smokeAndMirrors)).toBe(false);
     expect(hitsEveryEnemyInPart(smokeAndMirrors)).toBe(true);
     expect(effectLines(smokeAndMirrors).map((l) => l.everyEnemy)).toEqual([undefined, true]);
+  });
+
+  it('boxes lines that belong together, so a busy card still fits', () => {
+    const shape = (boxes: ReturnType<typeof effectBoxes>) => boxes.map((box) => [box.lines.map((l) => l.icon), box.everyEnemy]);
+    // Radiance's damage and Weak both hit every enemy, so they share one box and one "every enemy"
+    expect(shape(effectBoxes(radiance))).toEqual([[['attack', 'weak'], true], [['heal'], false]]);
+    expect(shape(effectBoxes(smokeAndMirrors))).toEqual([[['block'], false], [['confuse'], true]]);
+    // a status each hit applies sits with its hits
+    expect(shape(effectBoxes(arrowStorm))).toEqual([[['attack', 'poison'], false]]);
+    // a card that hits every enemy with everything says so in its play hint, so its boxes aren't marked
+    expect(shape(effectBoxes(chainLightning))).toEqual([[['attack'], false]]);
   });
 
   it('describes hit-all, Delayed Blast and Foresight', () => {

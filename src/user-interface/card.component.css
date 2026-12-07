@@ -83,6 +83,13 @@
 .card-skill { background: #e3f6e3; }
 .card-curse { background: #d8dcc8; }
 
+/* a box of effects that belong together, such as a run that hits every enemy: usually just one */
+.card-effect-box {
+  padding: 2px 4px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
 /* one row per effect: big icon and number, then a short word */
 /* a line too wide for the card, such as Brawl's 2–5×3, puts its label on a second row */
 .card-effect {
@@ -91,9 +98,6 @@
   align-items: center;
   justify-content: center;
   gap: 0 5px;
-  padding: 2px 4px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.7);
   white-space: nowrap;
 }
 
@@ -112,9 +116,9 @@
   color: #333;
 }
 
-/* on a card where only some effects hit every enemy, their own row says so, on a line of its own */
+/* on a card where only some effects hit every enemy, their box says so once, under them */
 .card-effect-scope {
-  flex-basis: 100%;
+  display: block;
   font-size: 12px;
   font-weight: bold;
   color: #555;
