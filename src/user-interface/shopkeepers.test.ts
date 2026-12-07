@@ -1,8 +1,9 @@
 import {keenEdge} from '../engine/data/Cards';
 import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
+import {HEROES} from '../engine/data/Heroes';
 import {IShop} from '../engine/run/IRun';
 import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import {broke, keeperLine, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {broke, keeperLine, keeperLines, lineMs, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
 
 describe('shopkeepers', () => {
   it('keeps every bounty\'s shop, and no shop without a picture of its own', () => {
@@ -12,9 +13,26 @@ describe('shopkeepers', () => {
   });
 
   it('keeps lines short and punchy', () => {
-    Object.values(SHOPKEEPERS).forEach((keeper) => Object.values(keeper.lines).flat().forEach((line) => {
-      expect(line.length).toBeLessThanOrEqual(52);
-    }));
+    Object.values(SHOPKEEPERS).forEach((keeper) => {
+      [...Object.values(keeper.lines), ...Object.values(keeper.heroGreet)].flat().forEach((line) => {
+        expect(line.length).toBeLessThanOrEqual(52);
+      });
+    });
+  });
+
+  it('greets every hero in words meant for them, and only heroes there are', () => {
+    const heroIds = HEROES.map((hero) => hero.id).sort();
+    Object.values(SHOPKEEPERS).forEach((keeper) => {
+      expect(Object.keys(keeper.heroGreet).sort()).toEqual(heroIds);
+      Object.values(keeper.heroGreet).forEach((lines) => expect(lines.length).toBeGreaterThan(0));
+    });
+  });
+
+  it('greets a hero with their own lines, and anyone else with the usual ones', () => {
+    const keeper = SHOPKEEPERS['roadside-shrine'];
+    expect(keeperLines(keeper, 'greet', 'brawler')).toBe(keeper.heroGreet.brawler);
+    expect(keeperLines(keeper, 'greet', 'nobody')).toBe(keeper.lines.greet);
+    expect(keeperLines(keeper, 'buy', 'brawler')).toBe(keeper.lines.buy);
   });
 
   it('holds a line about 2.5 seconds, longer for a longer one, never past 3.5', () => {
@@ -33,9 +51,9 @@ describe('shopkeepers', () => {
     const keeper = SHOPKEEPERS['hunters-lodge'];
     const count = keeper.lines.buy.length;
     [0, -823659253, 376070891].forEach((seed) => {
-      const said = Array.from({length: count}, (_, n) => keeperLine(keeper, 'buy', seed + n));
+      const said = Array.from({length: count}, (_, n) => keeperLine(keeper, 'buy', 'fighter', seed + n));
       expect(new Set(said).size).toBe(count);
-      expect(keeperLine(keeper, 'buy', seed + count)).toBe(said[0]);
+      expect(keeperLine(keeper, 'buy', 'fighter', seed + count)).toBe(said[0]);
     });
   });
 

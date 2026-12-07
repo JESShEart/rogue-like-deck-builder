@@ -17,6 +17,8 @@ interface ISaid {
   readonly wait: number;
   /** Where in each moment's lines this visit starts, so shops don't always open with the same words. */
   readonly offset: number;
+  /** Who walked in, so the greeting can be meant for them. */
+  readonly heroId: string;
   /** The shop as the keeper last saw it, to notice a sale. */
   readonly tally: IShopTally;
   /** How many times each moment has been spoken to, so the next line comes up. */
@@ -26,23 +28,24 @@ interface ISaid {
 function say(said: ISaid, keeper: IShopkeeper, moment: KeeperMoment, tally: IShopTally, wait = 0): ISaid {
   const nth = said.counts[moment] ?? 0;
   return {
-    text: keeperLine(keeper, moment, said.offset + nth),
+    text: keeperLine(keeper, moment, said.heroId, said.offset + nth),
     key: said.key + 1,
     wait,
     offset: said.offset,
+    heroId: said.heroId,
     tally,
     counts: {...said.counts, [moment]: nth + 1},
   };
 }
 
 /**
- * The keeper's latest line: a greeting when the shop opens (or a shrug at an empty purse), then a word on each
+ * The keeper's latest line: a greeting for the hero when the shop opens (or a shrug at an empty purse), then a word on each
  * card bought or removed. A new line replaces the one up at once, and each goes by itself after a few seconds.
  */
-function useKeeperLine(keeper: IShopkeeper, shop: IShop, gold: number, seed: number): ISaid {
+function useKeeperLine(keeper: IShopkeeper, shop: IShop, gold: number, seed: number, heroId: string): ISaid {
   const tally = shopTally(shop);
   const [said, setSaid] = useState<ISaid>(() => say(
-    {key: 0, wait: 0, offset: seed, tally, counts: {}}, keeper, broke(shop, gold) ? 'broke' : 'greet', tally, HERO_ARRIVE_MS,
+    {key: 0, wait: 0, offset: seed, heroId, tally, counts: {}}, keeper, broke(shop, gold) ? 'broke' : 'greet', tally, HERO_ARRIVE_MS,
   ));
   if (tally.sold !== said.tally.sold || tally.removalSold !== said.tally.removalSold) {
     // adjusting state during render: React re-renders straight away, before painting
@@ -71,7 +74,7 @@ interface IProps {
  * up in a speech bubble beside their head and never need closing.
  */
 export default function ShopStage({run, shop, keeper}: IProps) {
-  const said = useKeeperLine(keeper, shop, run.gold, run.seed);
+  const said = useKeeperLine(keeper, shop, run.gold, run.seed, run.heroId);
   const art = artAtHealth(heroArt(run.heroId), run.health, run.maxHealth);
   const keeperFit = fitStyle({...NO_FIT, ...keeper.fit});
   const standAt = ({x, ground}: IStandSpot) => ({'--stand-x': `${x}px`, '--stand-ground': `${ground}px`} as CSSProperties);
