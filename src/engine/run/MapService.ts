@@ -63,8 +63,8 @@ export function generateMap(seed: number, places: IPlaces = {}): [IRunMap, numbe
 /**
  * Gives every fight on the map a background from its pool, in the places given. Each pool
  * deals from its own shuffled deck and reshuffles when it runs out, so a run sees them all
- * before any repeats. Battles and elites share a pool unless the elites have an arena of their
- * own, so a map spreads its fights over every place. Nodes that already have one keep it.
+ * before any repeats. Elites without an arena of their own share the bounty's places with its
+ * later battles, so a map spreads its fights over every place. Nodes that already have one keep it.
  *
  * It uses its own seed made from the map's seed, so adding backgrounds didn't
  * change the maps, fights or rewards that a seed gives.
@@ -83,7 +83,7 @@ export function assignBackgrounds(map: IRunMap, mapSeed: number, places: IPlaces
   };
   return {
     floors: map.floors.map((floor) => floor.map((node) => {
-      const pool = backgroundPool(node.type, places);
+      const pool = backgroundPool(node, places);
       if (node.background || pool.length === 0) { return node; }
       return {...node, background: deal(pool)};
     })),
