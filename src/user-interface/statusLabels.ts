@@ -48,7 +48,7 @@ export function statusHelp(status: StatusType, amount: number): string {
     case StatusType.SHARPEN:
       return `Each hit deals ${amount} more damage. Wears off at the end of this turn.`;
     case StatusType.CONFUSE:
-      return `Its attacks hit a random target: you, another enemy or itself. Lasts ${turns(amount)} of its own.`;
+      return `Each move's attacks and debuffs go to one random target: you, another enemy or itself. Lasts ${turns(amount)} of its own.`;
     case StatusType.VANISH:
       return 'Takes no damage and no new debuffs until your next turn starts.';
     case StatusType.DRUNK:

@@ -62,6 +62,29 @@ describe('Trickster', () => {
     expect(hit).toEqual(new Set([base.hero, A, B]));
   });
 
+  it('a confused enemy\'s whole move lands on one target: its hits and its debuffs together', () => {
+    const sting: IEnemyIntent = {name: 'Sting', effectList: [
+      {amount: 3, effectType: EffectType.DAMAGE_TARGET},
+      {amount: 3, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+      {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    ]};
+    const hit = new Set<number>();
+    for (let seed = 1; seed <= 40; seed++) {
+      let battle = play({...withHand(befuddle), seed}, befuddle, A);
+      const stinging: IdentifiedEnemy = {...(battle.characterMap[A] as IdentifiedEnemy), intent: sting};
+      battle = {...battle, characterMap: {...battle.characterMap, [A]: stinging}};
+      const after = enemyTurn(battle);
+      const poisoned = [after.hero, A, B].filter((id) => StatusService.amount(after.characterMap[id], StatusType.POISON) > 0);
+      const weakened = [after.hero, A, B].filter((id) => StatusService.amount(after.characterMap[id], StatusType.WEAK) > 0);
+      expect(poisoned).toHaveLength(1);
+      expect(weakened).toEqual(poisoned);
+      // the 3 damage landed there too (and the poison ticks there, if it is the hero)
+      expect(health(after, poisoned[0])).toBeLessThan(health(battle, poisoned[0]));
+      hit.add(poisoned[0]);
+    }
+    expect(hit).toEqual(new Set([base.hero, A, B]));
+  });
+
   it('a confused enemy still guards itself', () => {
     const battle = play(withHand(befuddle), befuddle, B);
     expect(enemyTurn(battle).characterMap[B].block).toBe(3);

@@ -14,19 +14,20 @@ export interface IIntentPart {
   readonly kind: IntentKind;
   /** How many times in a row it hits: 7 twice shows as 7×2. */
   readonly times: number;
-  /** An attack by a confused enemy: it hits a random target, so it may miss the hero. */
+  /** A hit or status from a confused enemy: its move goes to a random target, so it may miss the hero. */
   readonly randomTarget?: boolean;
 }
 
 function intentPart(effect: IEffect, enemy: IdentifiedCharacter, hero?: IdentifiedCharacter): IIntentPart | undefined {
+  // a confused enemy's whole move goes to one random target, so its hits and statuses may miss the hero
+  const aimed = StatusService.amount(enemy, StatusType.CONFUSE) > 0 ? {randomTarget: true} : {};
   switch (effect.effectType) {
     case EffectType.DAMAGE_TARGET: {
       const amount = StatusService.attackDamage(effect.amount, enemy, hero);
-      const randomTarget = StatusService.amount(enemy, StatusType.CONFUSE) > 0;
-      return {icon: 'attack', amount, kind: 'attack', times: 1, ...(randomTarget && {randomTarget})};
+      return {icon: 'attack', amount, kind: 'attack', times: 1, ...aimed};
     }
     case EffectType.APPLY_STATUS:
-      return {icon: STATUS_ICON[effect.status], amount: effect.amount, kind: `status-${effect.status.toLowerCase()}`, times: 1};
+      return {icon: STATUS_ICON[effect.status], amount: effect.amount, kind: `status-${effect.status.toLowerCase()}`, times: 1, ...aimed};
     case EffectType.BLOCK_TARGET:
       return {icon: 'block', amount: effect.amount, kind: 'block', times: 1};
     case EffectType.HEAL_TARGET:

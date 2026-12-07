@@ -68,4 +68,19 @@ describe('incoming damage', () => {
     // block soaks the sure hit first, and then what it can of the rest
     expect(incomingDamage(withHero(confused, {block: 3}))).toEqual({sure: 0, worst: 3});
   });
+
+  it('counts a confused enemy\'s debuffs as possible too, not sure', () => {
+    const weaken: IEnemyIntent = {name: 'Weaken', effectList: [
+      {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+      {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    ]};
+    const battle = playerTurn([weaken, attack(2)]);
+    const [first] = battle.enemyList;
+    const confused: IBattle = {
+      ...battle,
+      characterMap: {...battle.characterMap, [first]: {...battle.characterMap[first], statuses: {[StatusType.CONFUSE]: 1}}},
+    };
+    // sure: only the other enemy's 2, with no Vulnerable; worst: Vulnerable lands first, so 6 and 3
+    [1, 2, 3, 4].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: 2, worst: 6 + 3}));
+  });
 });
