@@ -10,6 +10,7 @@ import RunService, {
   MAX_DECK_SIZE, MIN_DECK_SIZE, SHOP_CARD_PRICE, SHOP_RARE_PRICE, SHOP_REMOVAL_PRICE,
 } from '../engine/run/RunService';
 import {CROSS_OUT_MS} from './bounty-payout.component';
+import {REST_HEAL_MS} from './camp-hero.component';
 import RunComponent from './run.component';
 
 afterEach(cleanup);
@@ -82,11 +83,29 @@ describe('RunComponent', () => {
     render(<RunComponent initialRun={run} onExit={() => {}}/>);
     fireEvent.click(screen.getAllByRole('button', {name: new RegExp(`Rest, stage ${rest.floor + 1}`)})[0]);
     expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: /Recover 24 HP/}));
-    expect(screen.getByText('You rest and recover 24 HP.')).toBeTruthy();
-    expect(screen.getByText('44/80 HP')).toBeTruthy();
-    // the heal floats over the hero on the map, like a heal in battle
-    expect(screen.getByRole('status').textContent).toBe('+24');
+    // the hero waits by the fire
+    expect(screen.getByRole('img', {name: run.heroName})).toBeTruthy();
+    vi.useFakeTimers();
+    try {
+      fireEvent.click(screen.getByRole('button', {name: /Recover 24 HP/}));
+      expect(screen.getByText('44/80 HP')).toBeTruthy();
+      // the heal floats over the hero at the camp, like a heal in battle, before the map shows
+      expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
+      expect(screen.getByRole('status').textContent).toBe('+24');
+      act(() => { vi.advanceTimersByTime(REST_HEAL_MS); });
+      expect(screen.getByText('You rest and recover 24 HP.')).toBeTruthy();
+      // it played at the camp, so it doesn't play again on the map
+      expect(screen.queryByRole('status')).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('goes straight to the map after a rest at full health', () => {
+    render(<RunComponent initialRun={{...atRest(), health: 80}} onExit={() => {}}/>);
+    fireEvent.click(screen.getByRole('button', {name: /Already at full HP/}));
+    expect(screen.getByText('You rest and recover 0 HP.')).toBeTruthy();
+    expect(screen.queryByRole('status')).toBeNull();
   });
 
   it('shows no heal on arriving at the map', () => {

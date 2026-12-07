@@ -5,21 +5,19 @@ import BattleComponent from './battle.component';
 import BossPortrait from './boss-portrait.component';
 import BountyBoard, {BountiesSign, DangerNote} from './bounty-board.component';
 import BountyCleared from './bounty-payout.component';
+import CampHero, {REST_HEAL_MS} from './camp-hero.component';
 import {backdropStyle, nodeArt} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
 import {cardClass} from './cardLook';
 import {artAtHealth, heroArt} from './heroArt';
-import {useArtFade} from './artFade';
-import './art-fade.css';
 import {findHero} from '../engine/data/Heroes';
 import MapComponent from './map.component';
 import {useMusic} from './music';
 import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
-import './character-effect.component.css';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
 import {clickSound, pickSound} from './sound';
@@ -34,55 +32,32 @@ interface IProps {
   readonly onExit: () => void;
 }
 
-interface IHealPop {
-  readonly amount: number;
-  /** Changes with every heal, so a second heal in a row plays again. */
-  readonly id: number;
-}
-
 /**
- * The last heal the hero got on the map, such as from resting: health that went up
- * while the map is showing. Health a battle changes is never counted, since it
- * reaches the run on the reward screen.
+ * The health a rest just gave back, while its heal plays on the hero at the camp. Resting sends
+ * the run straight to the map, so it is saved healed; the camp stays on screen until the heal has played.
  */
-function useHealPop(run: IRun): IHealPop | undefined {
-  const [seen, setSeen] = useState(run.health);
-  const [pop, setPop] = useState<IHealPop>();
-  if (run.health !== seen) {
-    setSeen(run.health);
-    if (run.health > seen && run.screen === RunScreen.MAP) {
-      setPop({amount: run.health - seen, id: (pop?.id ?? 0) + 1});
+function useRestHeal(run: IRun): number | undefined {
+  const [seen, setSeen] = useState(run);
+  const [healed, setHealed] = useState<number>();
+  if (run !== seen) {
+    setSeen(run);
+    if (seen.screen === RunScreen.REST && run.screen === RunScreen.MAP && run.health > seen.health) {
+      setHealed(run.health - seen.health);
     }
   }
-  return pop;
+  useEffect(() => {
+    if (!healed) { return; }
+    const timer = window.setTimeout(() => setHealed(undefined), REST_HEAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [healed]);
+  return healed;
 }
 
-/**
- * The hero standing by the map, beaten up at low health. A rest that heals them past
- * the threshold fades the damaged art out over the healed one.
- */
-function MapHero({run, healPop}: {run: IRun; healPop?: IHealPop}) {
-  const art = artAtHealth(heroArt(run.heroId), run.health, run.maxHealth);
-  const fade = useArtFade(art);
+/** The hero standing by the map, beaten up at low health. */
+function MapHero({run}: {run: IRun}) {
   return (
     <figure className='run-map-hero'>
-      <img
-        key={healPop?.id ?? 'hero'}
-        className={healPop ? 'run-map-hero-healed' : undefined}
-        src={art}
-        alt={run.heroName}
-        draggable={false}
-      />
-      {fade && (
-        <span key={`fade-${fade.key}`} className='art-fade-out' aria-hidden='true'>
-          <img src={fade.from} alt='' draggable={false}/>
-        </span>
-      )}
-      {healPop && (
-        <div key={healPop.id} className='effect-amount heal map-heal-pop' role='status'>
-          <span className='effect-icon'><Icon name='heal'/></span>+{healPop.amount}
-        </div>
-      )}
+      <img src={artAtHealth(heroArt(run.heroId), run.health, run.maxHealth)} alt={run.heroName} draggable={false}/>
     </figure>
   );
 }
@@ -91,14 +66,15 @@ interface IStatusProps {
   run: IRun;
   onViewDeck: () => void;
   onExit: () => void;
-  healPop?: IHealPop;
+  /** Health a rest just gave back: the readout flashes green. */
+  healed?: number;
 }
 
-function RunStatus({run, onViewDeck, onExit, healPop}: IStatusProps) {
+function RunStatus({run, onViewDeck, onExit, healed}: IStatusProps) {
   return (
     <div className='run-status'>
       <span className='run-hero-name'>{run.heroName}</span>
-      <span key={healPop?.id ?? 'hp'} className={healPop ? 'run-hp run-hp-healed' : 'run-hp'}>
+      <span className={healed ? 'run-hp run-hp-healed' : 'run-hp'}>
         <Icon name='health'/> {run.health}/{run.maxHealth} HP
       </span>
       <Purse gold={run.gold}/>
@@ -119,8 +95,8 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const [removing, setRemoving] = useState(false);
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
   useMusic(run.screen === RunScreen.BATTLE ? RunService.battleMusic(run) : 'map');
-  const healPop = useHealPop(run);
-  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healPop={healPop}/>;
+  const restHeal = useRestHeal(run);
+  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healed={restHeal}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,
   // so reloading during a battle restarts that battle
@@ -239,14 +215,16 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
     );
   }
 
-  if (run.screen === RunScreen.REST) {
-    const heal = RunService.restHealAmount(run);
+  // the camp stays up after a rest while its heal plays, with the choices out of reach
+  if (run.screen === RunScreen.REST || restHeal) {
+    const heal = restHeal ?? RunService.restHealAmount(run);
     const canRemove = RunService.canRemoveCard(run);
     return (
       <div className='run run-panel run-backdrop run-rest-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
+        <CampHero run={run} healed={restHeal}/>
         {status}
         <h2>A quiet campfire. Choose one.</h2>
-        <div className='rest-choices'>
+        <div className='rest-choices' inert={!!restHeal}>
           {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
           <button className='rest-choice' onClick={() => { pickSound(); dispatch({type: 'REST'}); }}>
             <Icon name='heal'/>
@@ -331,7 +309,7 @@ export default function RunComponent({initialRun, onChange, onExit}: IProps) {
   const map = run.map;
   return (
     <div className='run run-panel run-map-screen'>
-      <MapHero run={run} healPop={healPop}/>
+      <MapHero run={run}/>
       {status}
       <BossPortrait boss={bounty.boss} background={map.floors[map.floors.length - 1][0]?.background}/>
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
