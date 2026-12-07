@@ -74,6 +74,7 @@ export default function ShopStage({run, shop, keeper}: IProps) {
   const said = useKeeperLine(keeper, shop, run.gold, run.seed);
   const art = artAtHealth(heroArt(run.heroId), run.health, run.maxHealth);
   const ground = {'--shop-ground': `${keeper.ground}px`} as CSSProperties;
+  const keeperFit = fitStyle({...NO_FIT, ...keeper.fit});
   const standAt = (x: number) => ({'--stand-x': `${x}px`} as CSSProperties);
   return (
     <div className='shop-stage' style={ground}>
@@ -83,7 +84,7 @@ export default function ShopStage({run, shop, keeper}: IProps) {
           <img src={art} alt={run.heroName} draggable={false}/>
         </div>
       </figure>
-      <figure className='character-hero shop-figure shop-keeper' style={{...fitStyle(NO_FIT), ...standAt(keeper.keeperX)}}>
+      <figure className='character-hero shop-figure shop-keeper' style={{...keeperFit, ...standAt(keeper.keeperX)}}>
         <div className='portrait'>
           <span className='ground-shadow' aria-hidden='true'/>
           <img src={keeper.art} alt={keeper.name} draggable={false}/>

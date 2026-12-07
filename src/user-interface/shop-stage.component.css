@@ -38,7 +38,8 @@
 .shop-keeper-line {
   position: absolute;
   z-index: 2;
-  top: 24px;
+  /* beside the head, which comes down as the art is scaled down from its feet */
+  top: calc(24px + 432px * (1 - var(--art-scale, 1)));
   right: calc(100% - 64px);
   width: 300px;
   margin: 0;

@@ -1,7 +1,10 @@
 import {isShopBackground, ShopBackground} from '../engine/data/Backgrounds';
 import {IShop} from '../engine/run/IRun';
 import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import placeholder from './shopkeepers/placeholder.svg';
+import {IArtFit} from './artFit';
+import elfHuntress from './shopkeepers/elf-huntress.webp';
+import frogHermit from './shopkeepers/frog-hermit.webp';
+import monk from './shopkeepers/monk.webp';
 
 /** What a shopkeeper has something to say about. */
 export type KeeperMoment = 'greet' | 'broke' | 'buy' | 'remove';
@@ -15,6 +18,8 @@ export interface IShopkeeper {
   readonly name: string;
   /** Full-body art facing left, drawn like the heroes' (9:16, feet on the bottom edge). */
   readonly art: string;
+  /** Tuning for the art, as for heroes and enemies (see IArtFit). */
+  readonly fit?: Partial<IArtFit>;
   readonly keeperX: number;
   readonly heroX: number;
   readonly ground: number;
@@ -26,7 +31,7 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   // a calm old monk in faded robes, who sells relics to anyone who stands against the Overlord
   'roadside-shrine': {
     name: 'Brother Aldous',
-    art: placeholder,
+    art: monk,
     keeperX: 1400,
     heroX: 720,
     ground: 870,
@@ -54,10 +59,14 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   // the frog-folk hermit, an odd old peddler with jars and a lantern
   'hermits-hut': {
     name: 'Old Croaker',
-    art: placeholder,
-    keeperX: 1400,
-    heroX: 720,
-    ground: 866,
+    art: frogHermit,
+    // he stands as tall as he's drawn in his picture: about three quarters of the monk's height
+    fit: {scale: 0.75},
+    // the hut sits on a little island: both stand on its grass, by the path's front edge, and
+    // he keeps to the island's right end, clear of the drop below the services panel
+    keeperX: 1250,
+    heroX: 700,
+    ground: 790,
     lines: {
       greet: [
         'Visitors! Mind the jars, mind the jars.',
@@ -82,7 +91,7 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   // an elf huntress in furs with a bow on her back, trading gear taken from the giant's lands
   'hunters-lodge': {
     name: 'Sylvra',
-    art: placeholder,
+    art: elfHuntress,
     keeperX: 1400,
     heroX: 720,
     ground: 870,
