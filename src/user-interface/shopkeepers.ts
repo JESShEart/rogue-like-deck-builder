@@ -9,10 +9,15 @@ import monk from './shopkeepers/monk.webp';
 /** What a shopkeeper has something to say about. */
 export type KeeperMoment = 'greet' | 'broke' | 'buy' | 'remove';
 
+/** Where someone stands in front of a shop, in stage pixels: the middle of their feet. */
+export interface IStandSpot {
+  readonly x: number;
+  readonly ground: number;
+}
+
 /**
- * Who keeps a shop and where everyone stands in front of it, in stage pixels: the middle of each one's
- * feet on the shop's ground line. The keeper stands on the right facing left, below the services panel;
- * the hero walks in from the left to face them.
+ * Who keeps a shop and where everyone stands in front of it. The keeper stands on the right facing left,
+ * below the services panel; the hero walks in from the left to face them.
  */
 export interface IShopkeeper {
   readonly name: string;
@@ -20,9 +25,8 @@ export interface IShopkeeper {
   readonly art: string;
   /** Tuning for the art, as for heroes and enemies (see IArtFit). */
   readonly fit?: Partial<IArtFit>;
-  readonly keeperX: number;
-  readonly heroX: number;
-  readonly ground: number;
+  readonly keeperSpot: IStandSpot;
+  readonly heroSpot: IStandSpot;
   /** A few short lines for each moment, in the keeper's voice. */
   readonly lines: Readonly<Record<KeeperMoment, readonly string[]>>;
 }
@@ -32,9 +36,10 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   'roadside-shrine': {
     name: 'Brother Aldous',
     art: monk,
-    keeperX: 1400,
-    heroX: 720,
-    ground: 870,
+    // his feet are right of the picture's middle; the staff's tip rests further back, outside the shadow
+    fit: {shadowX: 17, shadowY: 14, shadowWidth: 0.75},
+    keeperSpot: {x: 1400, ground: 870},
+    heroSpot: {x: 720, ground: 870},
     lines: {
       greet: [
         'Peace, traveler. Rest your feet a moment.',
@@ -60,13 +65,13 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   'hermits-hut': {
     name: 'Old Croaker',
     art: frogHermit,
-    // he stands as tall as he's drawn in his picture: about three quarters of the monk's height
-    fit: {scale: 0.75},
-    // the hut sits on a little island: both stand on its grass, by the path's front edge, and
-    // he keeps to the island's right end, clear of the drop below the services panel
-    keeperX: 1250,
-    heroX: 700,
-    ground: 790,
+    // he stands as tall as he's drawn in his picture, about three quarters of the monk's height,
+    // on wide-set webbed feet, the back one raised
+    fit: {scale: 0.75, shadowX: -3, shadowY: 14, shadowWidth: 0.95},
+    // the hut sits on a little island: the hero stands on the path by its front edge, and he stands a
+    // little further back, nearer the hero and well in from the island's edge
+    keeperSpot: {x: 1170, ground: 768},
+    heroSpot: {x: 700, ground: 790},
     lines: {
       greet: [
         'Visitors! Mind the jars, mind the jars.',
@@ -92,9 +97,10 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
   'hunters-lodge': {
     name: 'Sylvra',
     art: elfHuntress,
-    keeperX: 1400,
-    heroX: 720,
-    ground: 870,
+    // her feet are right of the picture's middle, the back one raised
+    fit: {shadowX: 27, shadowY: 14, shadowWidth: 0.75},
+    keeperSpot: {x: 1400, ground: 870},
+    heroSpot: {x: 720, ground: 870},
     lines: {
       greet: [
         'Shut the door. You\'re letting the cold in.',

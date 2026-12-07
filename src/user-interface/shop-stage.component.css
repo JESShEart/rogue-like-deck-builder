@@ -1,7 +1,7 @@
 /*
  * The hero and the shopkeeper stand in front of the shop, drawn as in battle: the same 432px portrait,
- * fit and ground shadow (character.component.css). Each stands with the middle of their feet on
- * --stand-x, on the shop's ground line --shop-ground (see SHOPKEEPERS). They sit under the shop's
+ * fit and ground shadow (character.component.css). Each stands on their own spot in front of the shop
+ * (see SHOPKEEPERS), the middle of their art on --stand-x and its bottom on --stand-ground. They sit under the shop's
  * panels, so the hero walks in behind the wares.
  */
 .shop-stage {
@@ -15,7 +15,7 @@
 .shop-figure {
   position: absolute;
   left: calc(var(--stand-x) - 180px);
-  top: calc(var(--shop-ground) - 432px);
+  top: calc(var(--stand-ground) - 432px);
   width: 360px;
   height: 432px;
   margin: 0;
