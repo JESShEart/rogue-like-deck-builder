@@ -1,6 +1,7 @@
 import {BattleService} from './BattleService';
 import BattleTesterService from './BattleTesterService';
 import HistoryService from './HistoryService';
+import IBattle from './IBattle';
 import IBattleHistory from './IBattleHistory';
 
 export default class BattleHistoryService {
@@ -102,6 +103,28 @@ export default class BattleHistoryService {
     const battle = BattleService.chooseCard(battleHistory.battle, index);
     const history = HistoryService.push(battleHistory.history, battle, true);
     return BattleHistoryService.run({battle, history});
+  }
+
+  /**
+   * The player puts back the card that offered the pick: the battle goes back to the moment
+   * before it was played, so its energy is unspent and it is in the hand again. That moment
+   * holds the seed the offer was drawn with, so playing the card again offers the same cards.
+   * The offer is dropped from the timeline, as resuming from that moment would.
+   */
+  public static cancelChoice(battleHistory: IBattleHistory): IBattleHistory {
+    const {battle, history} = battleHistory;
+    if (!BattleTesterService.waitingForPlayerChoice(battle) || history.timeTraveling) { return battleHistory; }
+    // the card was played on the last settled moment of the player's turn; every step since replaced the one before
+    let index = history.timeline.length - 1;
+    while (index >= 0 && !BattleHistoryService.isSettledPlayerTurn(history.timeline[index])) { index--; }
+    if (index < 0) { return battleHistory; }
+    return BattleHistoryService.resume({battle, history: {...history, index}});
+  }
+
+  private static isSettledPlayerTurn(battle: IBattle): boolean {
+    return BattleTesterService.isPlayerTurn(battle)
+      && BattleTesterService.canPlayCard(battle)
+      && !BattleTesterService.waitingForPlayerChoice(battle);
   }
 
   public static advancePhase(battleHistory: IBattleHistory): IBattleHistory {

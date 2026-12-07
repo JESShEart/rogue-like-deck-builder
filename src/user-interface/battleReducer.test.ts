@@ -167,5 +167,39 @@ describe('battleReducer', () => {
     expect(state.battle.cardMap[state.battle.hand[0]].name).toBe(picked.name);
     expect(canPlayNow(state)).toBe(true);
   });
-});
 
+  it('puts the card back on cancel, with its energy unspent, and offers the same picks when played again', () => {
+    // costs 1 here so the refund shows; a card is played first so the timeline has earlier moments
+    const battle = BattleBuilder.from(initial().battle).putCardInHand({...bagOfTricks, cost: 1}).build();
+    let state = settle(battleReducer({battle, history: new InitialHistory(battle)}, {type: 'PLAY_CARD', cardId: 3, targetId: 2}));
+    const before = state.battle;
+    state = settle(battleReducer(state, {type: 'PLAY_CARD', cardId: 5, targetId: -1}));
+    const offered = state.battle.choice;
+    expect(offered).toHaveLength(3);
+    expect(state.battle.mana).toBe(1);
+
+    state = battleReducer(state, {type: 'CANCEL_CHOICE'});
+    expect(state.battle).toBe(before);
+    expect(state.battle.hand).toContain(5);
+    expect(state.battle.mana).toBe(2);
+    expect(state.history.timeTraveling).toBe(false);
+    expect(state.history.timeline.at(-1)).toBe(before);
+    expect(canPlayNow(state)).toBe(true);
+    expect(tickDelay(state)).toBeUndefined();
+
+    state = settle(battleReducer(state, {type: 'PLAY_CARD', cardId: 5, targetId: -1}));
+    expect(state.battle.choice).toEqual(offered);
+  });
+
+  it('ignores a cancel when there is no pick on offer', () => {
+    const state = initial();
+    expect(battleReducer(state, {type: 'CANCEL_CHOICE'})).toBe(state);
+  });
+
+  it('ignores a cancel while time traveling', () => {
+    const battle = BattleBuilder.from(initial().battle).putCardInHand(bagOfTricks).build();
+    const offered = settle(battleReducer({battle, history: new InitialHistory(battle)}, {type: 'PLAY_CARD', cardId: 5, targetId: -1}));
+    const traveling = battleReducer(offered, {type: 'TIME_TRAVEL'});
+    expect(battleReducer(traveling, {type: 'CANCEL_CHOICE'})).toBe(traveling);
+  });
+});

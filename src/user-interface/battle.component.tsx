@@ -235,7 +235,11 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
         />
       </div>
       {battle.choice && !history.timeTraveling && (
-        <CardChoice cards={battle.choice} onChoose={(index) => dispatch({type: 'CHOOSE_CARD', index})}/>
+        <CardChoice
+          cards={battle.choice}
+          onChoose={(index) => dispatch({type: 'CHOOSE_CARD', index})}
+          onCancel={() => dispatch({type: 'CANCEL_CHOICE'})}
+        />
       )}
       {showOutcome && (
         <Outcome

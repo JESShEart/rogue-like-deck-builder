@@ -6,6 +6,7 @@ import {EffectType} from '../engine/battle/IEffect';
 export type BattleAction =
   | {readonly type: 'PLAY_CARD', readonly cardId: number, readonly targetId: number}
   | {readonly type: 'CHOOSE_CARD', readonly index: number}
+  | {readonly type: 'CANCEL_CHOICE'}
   | {readonly type: 'END_TURN'}
   | {readonly type: 'TIME_TRAVEL'}
   | {readonly type: 'GO_BACK'}
@@ -80,6 +81,8 @@ export function battleReducer(state: IBattleHistory, action: BattleAction): IBat
       return BattleHistoryService.playCard(state, action.cardId, action.targetId);
     case 'CHOOSE_CARD':
       return BattleHistoryService.chooseCard(state, action.index);
+    case 'CANCEL_CHOICE':
+      return BattleHistoryService.cancelChoice(state);
     case 'END_TURN':
       return BattleHistoryService.endTurn(resumeIfTimeTraveling(state));
     case 'TIME_TRAVEL':
