@@ -172,6 +172,22 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     noise(ctx, out, 'lowpass', 1200, 180, drum, 0.1, 0.3);
   },
   /**
+   * One stroke of the red X across a cleared bounty: a felt marker dragged hard across paper,
+   * about 0.3 seconds, as long as the stroke is drawn. A dry rasp swells as the hand speeds up,
+   * with the paper's grain catching under the tip more and more often, then a quick flick as
+   * the marker lifts off.
+   */
+  crossOut: (ctx, out, t) => {
+    // the drag: a papery rasp rising a little in pitch as the stroke speeds up
+    noise(ctx, out, 'bandpass', 1300, 2600, t, 0.3, 1.5, 0.2);
+    // the grain: tiny catches of the tip on the paper, closer together as it goes
+    [0.02, 0.06, 0.095, 0.125, 0.15, 0.172, 0.19, 0.207, 0.222, 0.236, 0.249, 0.261].forEach((at, i) => {
+      noise(ctx, out, 'bandpass', 2400 + i * 80, 3400 + i * 80, t + at, 0.012, 0.25 + i * 0.04);
+    });
+    // the flick: the tip leaving the paper
+    noise(ctx, out, 'highpass', 3500, 6500, t + 0.27, 0.05, 0.5);
+  },
+  /**
    * A poison tick: a short acid sizzle, about half a second. A bright hiss swells in and sinks
    * as it burns off, with a few tiny pops of fizz across it. Kept soft, as poison ticks often.
    */
@@ -212,6 +228,8 @@ export const poisonSound = (): void => play('poison');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');
+/** One stroke of the red X on a cleared bounty. */
+export const crossOutSound = (): void => play('crossOut');
 export const startSound = (): void => play('start');
 export const drawSound = (): void => play('draw');
 export const victorySound = (): void => play('victory');

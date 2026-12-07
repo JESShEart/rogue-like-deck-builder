@@ -32,7 +32,7 @@
   padding: 4px 22px;
 }
 
-/* the two strokes of the X, one after the other, each with a thud (see bounty-payout.component.tsx) */
+/* the two strokes of the X, one after the other, each with a marker scratch (see bounty-payout.component.tsx) */
 .bounty-cleared-portrait .boss-portrait-cross path {
   stroke-dashoffset: 100;
   animation: bounty-cross-stroke 300ms ease-in 200ms forwards;
