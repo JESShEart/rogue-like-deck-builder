@@ -191,6 +191,7 @@ describe('BattleComponent battle end', () => {
     render(<BattleComponent
       initialState={{battle: nearlyWon, history: new InitialHistory(nearlyWon)}}
       onFinish={onFinish}
+      timeTravel
     />);
     const jab = cardElement('Jab');
     down(jab, 1);
@@ -203,6 +204,11 @@ describe('BattleComponent battle end', () => {
     fireEvent.click(screen.getByText('Continue'));
     expect(onFinish).toHaveBeenCalledTimes(1);
     expect(onFinish.mock.calls[0][0].battle.outcome).toBe('WON');
+  });
+
+  it('leaves the time travel panel out unless the dev settings turn it on', () => {
+    expect(screen.queryByText('Rewind')).toBeNull();
+    expect(screen.queryByText('Time travel')).toBeNull();
   });
 
   it('can rewind a won battle from the victory screen and play it out again', () => {
@@ -219,6 +225,7 @@ describe('BattleComponent battle end', () => {
     render(<BattleComponent
       initialState={{battle: nearlyWon, history: new InitialHistory(nearlyWon)}}
       onFinish={onFinish}
+      timeTravel
     />);
     const winningBlow = () => {
       const jab = cardElement('Jab');

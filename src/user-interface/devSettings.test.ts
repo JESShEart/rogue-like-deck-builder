@@ -3,12 +3,15 @@ import RunService from '../engine/run/RunService';
 import {devStart, readDevSettings} from './devSettings';
 
 describe('dev settings', () => {
-  it('reads whole numbers from the VITE_DEV_* variables, and leaves out anything else', () => {
+  it('reads whole numbers and true flags from the VITE_DEV_* variables, and leaves out anything else', () => {
     expect(readDevSettings({})).toEqual({});
     expect(readDevSettings({
       VITE_DEV_HEROES_HIRED: '2', VITE_DEV_START_BOUNTIES_CLEARED: ' 3 ', VITE_DEV_START_GOLD: '500',
-    })).toEqual({heroesHired: 2, startBountiesCleared: 3, startGold: 500});
-    expect(readDevSettings({VITE_DEV_HEROES_HIRED: 'all', VITE_DEV_START_GOLD: '-5'})).toEqual({});
+      VITE_DEV_TIME_TRAVEL: 'true',
+    })).toEqual({heroesHired: 2, startBountiesCleared: 3, startGold: 500, timeTravel: true});
+    expect(readDevSettings({
+      VITE_DEV_HEROES_HIRED: 'all', VITE_DEV_START_GOLD: '-5', VITE_DEV_TIME_TRAVEL: 'false',
+    })).toEqual({});
   });
 
   it('starts a new run as they say: with their gold and bounties cleared, finished when all of them are', () => {

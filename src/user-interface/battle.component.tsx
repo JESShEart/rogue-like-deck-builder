@@ -21,6 +21,7 @@ import ManaBarComponent from './mana-bar.component';
 import {clickSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
 import TimeTravelComponent from './time-travel.component';
+import {DEV_SETTINGS} from './devSettings';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
 
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
@@ -47,14 +48,19 @@ interface IProps {
   background?: string;
   /** Rain or snow falling over the background, from the map node. Without it the sky is dry. */
   weather?: Weather;
+  /**
+   * Shows the time travel panel. It's a developer tool for rewinding and replaying a fight,
+   * not part of the game, so it's off unless the dev settings turn it on.
+   */
+  timeTravel?: boolean;
   /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
 }
 
 /**
  * The victory or defeat screen over a finished battle. It's a modal: the battle
- * behind it is inert, apart from the time travel panel (to rewind) and the
- * music button, and its button takes focus without showing the ring.
+ * behind it is inert, apart from the music button and, in dev, the time travel
+ * panel (to rewind), and its button takes focus without showing the ring.
  * Defeat's button is the standard slate one; gold would look like a win.
  */
 function Outcome({won, finishLabel, onFinish}: {won: boolean, finishLabel: string, onFinish?: () => void}) {
@@ -72,7 +78,10 @@ function Outcome({won, finishLabel, onFinish}: {won: boolean, finishLabel: strin
   );
 }
 
-export default function BattleComponent({initialState, onFinish, finishLabel = 'Continue', title, background, weather, heroArt}: IProps) {
+export default function BattleComponent({
+  initialState, onFinish, finishLabel = 'Continue', title, background, weather, heroArt,
+  timeTravel = DEV_SETTINGS.timeTravel ?? false,
+}: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
 
@@ -145,7 +154,7 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
   );
 
   // The run only hears about the result when the player presses Continue, so until then
-  // the time travel panel (drawn above this screen) can rewind a won or lost battle
+  // the dev-only time travel panel (drawn above this screen) can rewind a won or lost battle
   // without touching the save or handing out a reward.
   const showOutcome = battle.outcome && !battle.activeEffect && !history.timeTraveling;
   useBattleSounds(battle, !!showOutcome, history.timeTraveling);
@@ -214,13 +223,15 @@ export default function BattleComponent({initialState, onFinish, finishLabel = '
             End Turn
           </GameButton>
         </div>
-        <TimeTravelComponent
-          history={history}
-          timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
-          goBack={() => dispatch({type: 'GO_BACK'})}
-          goForward={() => dispatch({type: 'GO_FORWARD'})}
-          resume={() => dispatch({type: 'RESUME'})}
-        />
+        {timeTravel && (
+          <TimeTravelComponent
+            history={history}
+            timeTravel={() => dispatch({type: 'TIME_TRAVEL'})}
+            goBack={() => dispatch({type: 'GO_BACK'})}
+            goForward={() => dispatch({type: 'GO_FORWARD'})}
+            resume={() => dispatch({type: 'RESUME'})}
+          />
+        )}
         <HandComponent
           hand={battle.hand.map((id) => battle.cardMap[id])}
           drag={drag}
