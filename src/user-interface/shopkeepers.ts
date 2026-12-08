@@ -266,8 +266,9 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
     art: goblinTinker,
     // a goblin: he stands about as tall as he's drawn, well under the hero's height, his boots planted side by side
     fit: {scale: 0.7, shadowX: 14, shadowY: 5, shadowWidth: 0.9},
-    keeperSpot: {x: 1400, ground: 870},
-    heroSpot: {x: 720, ground: 870},
+    // on the open floor left of the workbench along the right wall, not in front of it
+    keeperSpot: {x: 1150, ground: 870},
+    heroSpot: {x: 640, ground: 870},
     heroGreet: {
       fighter: [
         'Ooh, plate armor! Want gears on it? No?',
