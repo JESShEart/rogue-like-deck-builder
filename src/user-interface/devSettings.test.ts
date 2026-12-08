@@ -1,5 +1,5 @@
 import {RunScreen} from '../engine/run/IRun';
-import RunService from '../engine/run/RunService';
+import RunService, {MAX_GOLD} from '../engine/run/RunService';
 import {devStart, readDevSettings} from './devSettings';
 
 describe('dev settings', () => {
@@ -22,5 +22,6 @@ describe('dev settings', () => {
     expect(two.bounties.map((posting) => posting.cleared)).toEqual([true, true, false]);
     expect(two.screen).toBe(RunScreen.BOARD);
     expect(devStart(run, {startBountiesCleared: 3}).screen).toBe(RunScreen.WON);
+    expect(devStart(run, {startGold: 5000}).gold).toBe(MAX_GOLD);
   });
 });

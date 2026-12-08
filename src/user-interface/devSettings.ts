@@ -1,4 +1,5 @@
 import {IRun, RunScreen} from '../engine/run/IRun';
+import {MAX_GOLD} from '../engine/run/RunService';
 
 /**
  * Shortcuts to states that take a lot of play to reach, and developer tools, for trying the game out with `npm start`.
@@ -8,7 +9,7 @@ import {IRun, RunScreen} from '../engine/run/IRun';
 export interface IDevSettings {
   /** How many heroes count as hired, in place of what this browser has saved. Hiring more lasts until a reload. */
   readonly heroesHired?: number;
-  /** Gold a new run starts with. */
+  /** Gold a new run starts with, up to what the purse holds. */
   readonly startGold?: number;
   /** How many of the board's bounties a new run starts with cleared, in order. All of them starts it with every bounty cleared. */
   readonly startBountiesCleared?: number;
@@ -50,7 +51,7 @@ export function devStart(run: IRun, settings: IDevSettings = DEV_SETTINGS): IRun
   return {
     ...run,
     bounties,
-    gold: settings.startGold ?? run.gold,
+    gold: Math.min(MAX_GOLD, settings.startGold ?? run.gold),
     screen: bounties.every((posting) => posting.cleared) ? RunScreen.WON : run.screen,
   };
 }

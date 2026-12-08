@@ -8,6 +8,12 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* room for three digits, the most the purse holds (MAX_GOLD), so the status bar never reflows */
+.purse-count {
+  display: inline-block;
+  min-width: 3ch;
+}
+
 /*
  * An amount inside a sentence ("You found 16 gold") flows with the text, so the
  * number sits on the sentence's baseline and the coin is centred on its letters.
