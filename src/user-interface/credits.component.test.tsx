@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import {cleanup, fireEvent, render, screen} from '@testing-library/react';
+import packageJson from '../../package.json';
 import CreditsControl from './credits.component';
 
 afterEach(cleanup);
@@ -18,6 +19,12 @@ it('opens the credits from the info button', () => {
   expect(screen.getByRole('link', {name: /Source code/}).getAttribute('href'))
     .toBe('https://github.com/JESShEart/rogue-like-deck-builder');
   expect(document.activeElement).toBe(screen.getByRole('button', {name: 'Close credits'}));
+});
+
+it('shows the version from package.json', () => {
+  render(<CreditsControl/>);
+  open();
+  expect(screen.getByRole('dialog').textContent).toContain(`Version ${packageJson.version}`);
 });
 
 it('closes with the close button and gives focus back to the info button', () => {
