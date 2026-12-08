@@ -6,7 +6,7 @@ export enum NodeType {
   BATTLE = 'BATTLE',
   ELITE = 'ELITE',
   REST = 'REST',
-  /** A shop selling cards, a card removal and sometimes a potion, for gold. A map has one, on its middle floors. */
+  /** A shop selling cards, a card removal and a potion, for gold. A map has one, on its middle floors. */
   SHOP = 'SHOP',
   BOSS = 'BOSS',
 }
@@ -76,7 +76,7 @@ export interface IPotionOffer {
 export interface IShop {
   readonly offers: IShopOffer[];
   readonly removalSold: boolean;
-  /** Not every shop has a potion in stock. */
+  /** Its one potion. A shop saved before potions has none. */
   readonly potion?: IPotionOffer;
 }
 
