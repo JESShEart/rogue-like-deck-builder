@@ -279,20 +279,14 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     [[26, 0.36], [31, 0.5]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.3, 0.07));
   },
   /**
-   * Drinking a potion: a cork popping out, then three quick gulps, about 0.35 seconds, the same
-   * for every potion. Each gulp is a low bubble rising in pitch over a wet, muffled swallow. It
-   * stays low and short because a potion's own effect lands right after it: the heal's bells and
-   * the block's clank ring well above it, so the two layer instead of clashing.
+   * Drinking a potion: one short glassy chime, about 0.2 seconds, the same for every potion. It's
+   * B5, a note of the heal's E major chord, and it fades before the heal's bells begin, so a
+   * health potion's chime leads into its heal instead of doubling it.
    */
   drink: (ctx, out, t) => {
-    // the cork: a hollow pop falling in pitch, with a squeak of cork on glass
-    tone(ctx, out, 'sine', 950, t, 0.04, 0.5, 320);
-    noise(ctx, out, 'bandpass', 2500, 1200, t, 0.02, 0.4);
-    // the gulps: each one a bubble rising and a soft swallow under it
-    [[0.09, 190, 0.45], [0.17, 210, 0.4], [0.25, 180, 0.32]].forEach(([at, pitch, volume]) => {
-      tone(ctx, out, 'sine', pitch, t + at, 0.07, volume, pitch * 2.2);
-      noise(ctx, out, 'lowpass', 700, 250, t + at, 0.06, volume * 0.5);
-    });
+    tone(ctx, out, 'sine', note(14), t, 0.2, 0.3);
+    // a faint glassy overtone, gone almost at once
+    tone(ctx, out, 'sine', note(14) * 2.76, t, 0.07, 0.06);
   },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
