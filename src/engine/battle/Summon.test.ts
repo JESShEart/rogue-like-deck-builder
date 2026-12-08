@@ -3,7 +3,7 @@ import {BattleService, MAX_ENEMIES} from './BattleService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CharacterType, IdentifiedEnemy, IEnemyCharacter} from './ICharacter';
 import {EffectType, IEffect} from './IEffect';
-import {cogwisp, overlord, raider, warlord} from '../data/Enemies';
+import {cogwisp, overlord, raider, tombKing, warlord} from '../data/Enemies';
 
 const hero = {characterType: CharacterType.HERO, name: 'Hero', health: 50, maxHealth: 50} as const;
 const battleWith = (...enemies: IEnemyCharacter[]): IBattle => {
@@ -81,6 +81,11 @@ describe('moves used once', () => {
   it('the Overlord calls the swarm every time round', () => {
     expect(BattleService.intentFor(overlord, 1)!.name).toBe('Call the Swarm');
     expect(BattleService.intentFor(overlord, 6)!.name).toBe('Call the Swarm');
+  });
+
+  it('the Tomb King raises his first Mummy on his third move, then again every time round', () => {
+    const raises = [1, 2, 3, 4, 5, 6, 7, 8].filter((turn) => BattleService.intentFor(tombKing, turn)!.name === 'Raise the Guard');
+    expect(raises).toEqual([3, 7]);
   });
 });
 
