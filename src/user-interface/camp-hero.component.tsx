@@ -27,6 +27,9 @@ const CAMP_SPOT: Record<CampBackground, ICampSpot> = {
   'bog-camp': {x: 560, ground: 540},
   // the cave's back wall comes down low on the left: the hero stands out on the open floor
   'frost-camp': {x: 580, ground: 590},
+  'beach-camp': {x: 560, ground: 560},
+  'furnace-camp': {x: 560, ground: 560},
+  'desert-camp': {x: 560, ground: 560},
 };
 
 /** For a rest stop without a camp of its own, shown in front of the tavern. */

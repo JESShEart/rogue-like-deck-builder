@@ -1,7 +1,7 @@
 import {NodeType} from './IRun';
 import {
-  BACKGROUND_WEATHER, backgroundPool, BattleBackground, CAMP_BACKGROUNDS, isBattleBackground, SHARED_BACKGROUNDS, SHARED_FLOORS,
-  SHOP_BACKGROUNDS,
+  ALWAYS_WEATHER, BACKGROUND_WEATHER, backgroundPool, BattleBackground, CAMP_BACKGROUNDS, isBattleBackground, SHARED_BACKGROUNDS,
+  SHARED_FLOORS, SHOP_BACKGROUNDS,
 } from '../data/Backgrounds';
 import {BOUNTIES} from '../data/Bounties';
 import {assignBackgrounds, assignWeather, ELITE_FLOORS, FLOORS_BEFORE_BOSS, findNode, generateMap, SHOP_FLOORS} from './MapService';
@@ -138,6 +138,7 @@ describe('generateMap', () => {
     const maps = BOUNTIES.flatMap(({places}) => seeds.map((seed) => generateMap(seed, places)[0]));
     const nodes = maps.flatMap((map) => map.floors.flat());
     const canHaveWeather = nodes.filter((n) => isBattleBackground(n.background) && BACKGROUND_WEATHER[n.background]);
+    const always = (n: {background?: string}) => (ALWAYS_WEATHER as readonly string[]).includes(n.background ?? '');
 
     it('falls only in places that have it, and only the weather they have', () => {
       for (const node of nodes.filter((n) => n.weather)) {
@@ -145,10 +146,20 @@ describe('generateMap', () => {
       }
     });
 
-    it('falls on about half the fights whose place can have it', () => {
-      const share = canHaveWeather.filter((n) => n.weather).length / canHaveWeather.length;
+    it('falls on about half the fights whose place can have it, and on every one where it never lets up', () => {
+      const sometimes = canHaveWeather.filter((n) => !always(n));
+      const share = sometimes.filter((n) => n.weather).length / sometimes.length;
       expect(share).toBeGreaterThan(0.45);
       expect(share).toBeLessThan(0.55);
+      const stormy = canHaveWeather.filter(always);
+      expect(stormy.length).toBeGreaterThan(0);
+      stormy.forEach((n) => expect(n.weather).toBeDefined());
+    });
+
+    it('blows sand across the Tomb King\'s open desert, but never inside his tombs', () => {
+      expect(nodes.some((n) => n.background === 'buried-city' && n.weather === 'sandstorm')).toBe(true);
+      expect(BACKGROUND_WEATHER['tomb-halls']).toBeUndefined();
+      expect(BACKGROUND_WEATHER['sea-cave']).toBeUndefined();
     });
 
     it('rains in the swamp and snows in the frost lands, but never in a cave', () => {

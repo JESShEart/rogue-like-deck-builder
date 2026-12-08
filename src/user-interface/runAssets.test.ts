@@ -1,7 +1,7 @@
 import {BOUNTIES} from '../engine/data/Bounties';
 import {HEROES} from '../engine/data/Heroes';
 import {NodeType} from '../engine/run/IRun';
-import RunService from '../engine/run/RunService';
+import {huntingBounty} from '../engine/run/testRuns';
 import {BACKGROUND_ART} from './battleBackgrounds';
 import {enemyArt, ENEMY_ART} from './enemyArt';
 import {BOUNTY_ART} from './goldArt';
@@ -17,7 +17,7 @@ describe('what to fetch ahead', () => {
   BOUNTIES.forEach((bounty) => {
     describe(`once the ${bounty.id} bounty is picked`, () => {
       const hero = HEROES[1];
-      const run = RunService.chooseBounty(RunService.create(7, hero), bounty.id);
+      const run = huntingBounty(7, bounty.id, hero);
       const map = run.map!;
       const art = bountyArt(map, bounty, hero.id);
 

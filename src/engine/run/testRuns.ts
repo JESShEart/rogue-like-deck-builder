@@ -11,6 +11,11 @@ export function onBoard(run: IRun, ids: readonly string[] = BOUNTIES.slice(0, BO
   return {...run, bounties: ids.map((id, i) => ({cleared: false, gold: BOUNTY_PAYOUTS[i], id}))};
 }
 
+/** For tests: a new run on a board with just this bounty, which it has taken: at the start of its map. */
+export function huntingBounty(seed: number, bountyId: string, hero: IHero = HEROES[0]): IRun {
+  return RunService.chooseBounty(onBoard(RunService.create(seed, hero), [bountyId]), bountyId);
+}
+
 /** For tests: a new run whose board starts with the pool's first bounty, which it has taken: at the start of its map. */
 export function huntingRun(seed: number, hero: IHero = HEROES[0], name?: string): IRun {
   return RunService.chooseBounty(onBoard(RunService.create(seed, hero, name)), BOUNTIES[0].id);

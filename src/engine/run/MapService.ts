@@ -1,5 +1,5 @@
 import {nextInt, shuffled} from '../battle/Random';
-import {BACKGROUND_WEATHER, backgroundPool, IPlaces, isBattleBackground, WEATHER_CHANCE} from '../data/Backgrounds';
+import {ALWAYS_WEATHER, BACKGROUND_WEATHER, backgroundPool, IPlaces, isBattleBackground, WEATHER_CHANCE} from '../data/Backgrounds';
 import {IMapNode, IRunMap, NodeType} from './IRun';
 
 /** Floors before the boss. The last of them is always a rest stop. */
@@ -139,19 +139,21 @@ export function assignBackgrounds(map: IRunMap, mapSeed: number, places: IPlaces
 
 /**
  * Rolls the weather for every fight on the map whose place can have it, about half of them
- * (WEATHER_CHANCE). It's saved with the map, so a battle keeps its weather when the game is
- * reloaded. It uses its own seed made from the map's seed, so adding weather didn't change the
- * maps, fights or rewards that a seed gives.
+ * (WEATHER_CHANCE), and every one in a place where it never lets up (ALWAYS_WEATHER). It's saved
+ * with the map, so a battle keeps its weather when the game is reloaded. It uses its own seed made
+ * from the map's seed, so adding weather didn't change the maps, fights or rewards that a seed gives.
  */
 export function assignWeather(map: IRunMap, mapSeed: number): IRunMap {
   let seed = (mapSeed ^ 0x3c6ef372) | 0;
   return {
     floors: map.floors.map((floor) => floor.map((node) => {
-      const weather = isBattleBackground(node.background) ? BACKGROUND_WEATHER[node.background] : undefined;
-      if (!weather) { return node; }
+      const place = isBattleBackground(node.background) ? node.background : undefined;
+      const weather = place && BACKGROUND_WEATHER[place];
+      if (!place || !weather) { return node; }
+      // rolled even where the weather never lets up, so every other place keeps the weather its seed gave it
       const [roll, next] = nextInt(seed, 100);
       seed = next;
-      return roll < WEATHER_CHANCE ? {...node, weather} : node;
+      return ALWAYS_WEATHER.includes(place) || roll < WEATHER_CHANCE ? {...node, weather} : node;
     })),
   };
 }

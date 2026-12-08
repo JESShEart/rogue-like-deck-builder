@@ -10,6 +10,9 @@ export const BATTLE_BACKGROUNDS = [
   'frozen-cathedral', 'scorched-village', 'fortress-gate', 'war-camp', 'dark-throne',
   'mire-cave', 'fen-meadow', 'drowned-village', 'witch-grove', 'troll-bridge',
   'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village', 'forest-road', 'hill-path', 'river-ford',
+  'ghost-ship', 'sirens-rocks', 'shipwreck-beach', 'sea-cave', 'smugglers-docks', 'lighthouse-point', 'tide-flats', 'drowned-harbour',
+  'gear-throne', 'forge-floor', 'gearworks-hall', 'steam-vents', 'rail-bridge', 'abandoned-mine', 'tinkers-junkyard', 'smokestack-town',
+  'pharaohs-sanctum', 'dune-sea', 'ruined-temple', 'tomb-halls', 'oasis', 'canyon-pass', 'buried-city', 'scarab-pit',
 ] as const;
 
 export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
@@ -18,7 +21,9 @@ export type BattleBackground = typeof BATTLE_BACKGROUNDS[number];
  * Shop pictures, by id, with the shop front and center: nobody fights in front of them.
  * They live beside the battle backgrounds, in user-interface/backgrounds/<id>.webp.
  */
-export const SHOP_BACKGROUNDS = ['hermits-hut', 'hunters-lodge', 'roadside-shrine'] as const;
+export const SHOP_BACKGROUNDS = [
+  'hermits-hut', 'hunters-lodge', 'roadside-shrine', 'smugglers-cove', 'tinkers-workshop', 'caravan-tent',
+] as const;
 
 export type ShopBackground = typeof SHOP_BACKGROUNDS[number];
 
@@ -26,7 +31,7 @@ export type ShopBackground = typeof SHOP_BACKGROUNDS[number];
  * Camps for rest stops, by id, with the campfire in the middle: nobody fights in front of them.
  * They live beside the battle backgrounds, in user-interface/backgrounds/<id>.webp.
  */
-export const CAMP_BACKGROUNDS = ['overlord-camp', 'bog-camp', 'frost-camp'] as const;
+export const CAMP_BACKGROUNDS = ['overlord-camp', 'bog-camp', 'frost-camp', 'beach-camp', 'furnace-camp', 'desert-camp'] as const;
 
 export type CampBackground = typeof CAMP_BACKGROUNDS[number];
 
@@ -34,7 +39,7 @@ export type CampBackground = typeof CAMP_BACKGROUNDS[number];
 export type Background = BattleBackground | ShopBackground | CampBackground;
 
 /** Weather that can fall over a battle, drawn over its background and behind everyone. */
-export type Weather = 'rain' | 'snow';
+export type Weather = 'rain' | 'snow' | 'sandstorm';
 
 /**
  * The weather each outdoor battle background can have. Only places under an open, cloudy sky
@@ -52,10 +57,25 @@ export const BACKGROUND_WEATHER: Partial<Record<BattleBackground, Weather>> = {
   'snowbound-village': 'snow',
   'frozen-yard': 'snow',
   'frozen-throne': 'snow',
+  // the coast's rain, and the Clockwork Tyrant's open yards under a smoggy sky
+  'shipwreck-beach': 'rain',
+  'drowned-harbour': 'rain',
+  'lighthouse-point': 'rain',
+  'ghost-ship': 'rain',
+  'rail-bridge': 'rain',
+  'tinkers-junkyard': 'rain',
+  // sand blows across the Tomb King's open desert, never inside his tombs
+  'ruined-temple': 'sandstorm',
+  'oasis': 'sandstorm',
+  'dune-sea': 'sandstorm',
+  'buried-city': 'sandstorm',
 };
 
 /** The chance, out of 100, that a battle in a place with weather has it. */
 export const WEATHER_CHANCE = 50;
+
+/** Places whose weather never lets up: every battle there has it. */
+export const ALWAYS_WEATHER: readonly BattleBackground[] = ['lighthouse-point', 'ghost-ship', 'buried-city'];
 
 /**
  * How many floors at the start of every map hold everyday battles, in the shared places.

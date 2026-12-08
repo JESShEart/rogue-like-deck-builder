@@ -48,6 +48,20 @@ const TRACKS: {readonly [track in MusicTrack]: ITrackCredit} = {
     url: 'https://opengameart.org/content/the-relic-under-the-ice',
   },
   'winter-courtyard': {title: 'Winter Courtyard Battle', composer: 'Bobjt', url: 'https://opengameart.org/content/winter-courtyard-battle'},
+  'dark-eyes-of-the-ocean': {
+    title: 'Eyes of the Ocean (dark)',
+    composer: 'Tsorthan Grove',
+    url: 'https://opengameart.org/content/eyes-of-the-ocean',
+  },
+  'pirates-orchestra': {title: 'Pirate\'s Orchestra', composer: 'Dizzy Crow', url: 'https://opengameart.org/content/pirates-orchestra-208'},
+  'mechanical-golem': {title: 'Mechanical Golem', composer: 'Umplix', url: 'https://opengameart.org/content/mechanical-golem'},
+  'a-clockwork': {title: 'A Clockwork', composer: 'skrjablin', url: 'https://opengameart.org/content/a-clockwork'},
+  'negev-fight': {
+    title: 'Desert Calmness and Fighting (Negev Fight)',
+    composer: 'Dizzy Crow',
+    url: 'https://opengameart.org/content/desert-calmness-and-fighting-orchestral-141',
+  },
+  'osiris-tomb': {title: 'Osiris Tomb', composer: 'Bobjt', url: 'https://opengameart.org/content/osiris-tomb'},
 };
 
 interface IMusicGroup {
