@@ -13,9 +13,9 @@ import {FIGHTER_DECK as STARTER_DECK, foresight, SORCERESS_DECK} from '../data/C
 import {fighter, heroClassPool, heroRarePool, heroRewardPool} from '../data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
-import {IRun, NodeType, RunScreen} from './IRun';
+import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
-  BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
+  BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, EASY_FLOORS, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_POTION_CHANCE, SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
@@ -524,6 +524,30 @@ describe('encounters', () => {
           expect(encounterPool(node, bounty).some((e) => other.fights!.includes(e))).toBe(false));
       });
     });
+  });
+
+  it("make the first battle past the easy floors one of the bounty's own, then deal from the whole pool", () => {
+    const shared = new Set<string>();
+    BOUNTIES.forEach((bounty) => {
+      for (let seed = 1; seed <= 40; seed++) {
+        const run = RunService.chooseBounty(RunService.create(seed), bounty.id);
+        const nodes = run.map!.floors.flat();
+        const later = (n: IMapNode) => n.type === NodeType.BATTLE && n.floor >= EASY_FLOORS;
+        nodes.filter(later).forEach((battle) => {
+          const parent = nodes.find((n) => n.next.includes(battle.id))!;
+          const before = parent.floor > 0 ? nodes.find((n) => n.next.includes(parent.id))! : undefined;
+          const path = [...(before ? [before.id] : []), parent.id];
+          const fought = RunService.chooseNode({...run, currentNodeId: parent.id, path}, battle.id).encounterName!;
+          if (!later(parent) && !(before && later(before))) {
+            expect(bounty.fights!.map((e) => e.name)).toContain(fought);
+          } else {
+            if (!bounty.fights!.some((e) => e.name === fought)) { shared.add(fought); }
+          }
+        });
+      }
+    });
+    // once a path has crossed one, the shared fights come back
+    expect(shared.size).toBeGreaterThan(0);
   });
 
   it("pick a bounty's own fights more often than each shared one", () => {
