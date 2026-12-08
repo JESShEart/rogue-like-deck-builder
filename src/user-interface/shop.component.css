@@ -45,7 +45,8 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  width: 340px;
+  /* wide enough for every potion's name, and "Remove a card", to fit on one line beside its price, with room to spare */
+  width: 440px;
   /* short enough to end above the shopkeeper's head (see SHOPKEEPERS) */
   padding-bottom: 16px;
 }
@@ -206,14 +207,19 @@
   font-size: 20px;
 }
 
+/* the way out spans the panel, the same width as the choices above it */
+.shop-leave {
+  align-self: stretch;
+}
+
 /*
  * The potion card stays one height whatever it shows, so buying it doesn't shrink it: tall enough for
- * its fullest state (a two-line name, a two-line effect and a two-line "Replaces your ..."), which
- * still ends above every shopkeeper's head. Shorter states sit in its middle.
+ * its fullest state (a one-line name, an effect that may wrap to two lines and "Replaces your ..."),
+ * which still ends above every shopkeeper's head. Shorter states sit in its middle.
  */
 .shop-service.shop-potion {
   flex-shrink: 0;
-  height: 152px;
+  height: 110px;
   align-content: center;
 }
 

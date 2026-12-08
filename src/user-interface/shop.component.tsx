@@ -112,7 +112,7 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
             </span>
           )}
         </button>
-        <GameButton variant='primary' size='large' onClick={() => { clickSound(); onLeave(); }}>
+        <GameButton className='shop-leave' variant='primary' size='large' onClick={() => { clickSound(); onLeave(); }}>
           Leave the shop
         </GameButton>
       </section>
