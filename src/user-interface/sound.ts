@@ -219,7 +219,27 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     clink(t + 0.42, 3100, 0.12);
   },
   /**
-   * A poison tick:a short acid sizzle, about half a second. A bright hiss swells in and sinks
+   * Spending gold: a till's ka-ching, about 0.7 seconds, the same for any amount. The "ka" is the
+   * drawer's latch, a quick double clack of wood and metal; the "ching" is a bright little bell,
+   * a few out-of-tune partials struck twice in quick succession and left to ring.
+   */
+  purchase: (ctx, out, t) => {
+    // the ka: the latch giving, then the drawer knocking open
+    [[0, 0.35], [0.035, 0.45]].forEach(([at, volume]) => {
+      noise(ctx, out, 'bandpass', 1800, 900, t + at, 0.03, volume);
+      tone(ctx, out, 'square', 420, t + at, 0.025, 0.06, 260);
+    });
+    tone(ctx, out, 'sine', 140, t + 0.035, 0.1, 0.3, 80);
+    // the ching: the bell, a quick double strike that rings out
+    [[0.09, 0.2], [0.13, 0.26]].forEach(([at, volume]) => {
+      [[2093, 1, 0.55], [2093 * 2.32, 0.5, 0.35], [2093 * 3.9, 0.25, 0.2]].forEach(([frequency, share, length]) => {
+        tone(ctx, out, 'sine', frequency, t + at, length, volume * share);
+      });
+    });
+    noise(ctx, out, 'highpass', 6000, 9000, t + 0.13, 0.04, 0.25);
+  },
+  /**
+   * A poison tick: a short acid sizzle, about half a second. A bright hiss swells in and sinks
    * as it burns off, with a few tiny pops of fizz across it. Kept soft, as poison ticks often.
    */
   poison: (ctx, out, t) => {
@@ -281,6 +301,8 @@ export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');
 /** Gold coming into the purse, whatever the amount. */
 export const coinsSound = (): void => play('coins');
+/** Gold going out of the purse, whatever the amount. */
+export const purchaseSound = (): void => play('purchase');
 /** One stroke of the red X on a cleared bounty. */
 export const crossOutSound = (): void => play('crossOut');
 export const startSound = (): void => play('start');

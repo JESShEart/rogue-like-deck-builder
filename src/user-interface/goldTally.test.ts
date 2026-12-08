@@ -3,7 +3,8 @@ import {act, renderHook} from '@testing-library/react';
 import {TALLY_MS, tallyAt, useGoldTally} from './goldTally';
 
 const coinsSound = vi.fn();
-vi.mock('./sound', () => ({coinsSound: () => coinsSound()}));
+const purchaseSound = vi.fn();
+vi.mock('./sound', () => ({coinsSound: () => coinsSound(), purchaseSound: () => purchaseSound()}));
 
 let reduce = false;
 vi.mock('./motion', () => ({reducedMotion: () => reduce}));
@@ -34,6 +35,7 @@ describe('useGoldTally', () => {
     frames = [];
     now = 0;
     coinsSound.mockClear();
+    purchaseSound.mockClear();
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     vi.stubGlobal('requestAnimationFrame', (frame: FrameRequestCallback) => frames.push(frame));
     vi.stubGlobal('cancelAnimationFrame', () => { frames = []; });
@@ -63,11 +65,17 @@ describe('useGoldTally', () => {
     });
   });
 
-  it('drops straight away when gold is spent, without a sound', () => {
+  it('counts down over the same time when gold is spent, with a ka-ching and no hop', () => {
     const {result, rerender} = renderHook(({gold}) => useGoldTally(gold), {initialProps: {gold: 100}});
     rerender({gold: 40});
-    expect(result.current).toEqual({shown: 40, gains: 0});
+    expect(purchaseSound).toHaveBeenCalledTimes(1);
     expect(coinsSound).not.toHaveBeenCalled();
+    expect(result.current.shown).toBe(100);
+    advance(TALLY_MS / 2);
+    expect(result.current.shown).toBeGreaterThan(40);
+    expect(result.current.shown).toBeLessThan(100);
+    advance(TALLY_MS / 2);
+    expect(result.current).toEqual({shown: 40, gains: 0});
   });
 
   it('carries on from where it got to when more gold comes in mid-count', () => {
@@ -81,12 +89,15 @@ describe('useGoldTally', () => {
     expect(result.current).toEqual({shown: 110, gains: 2});
   });
 
-  it('shows new gold at once when the player asks for less motion, but still clinks', () => {
+  it('shows new gold at once when the player asks for less motion, but still plays the sounds', () => {
     reduce = true;
     const {result, rerender} = renderHook(({gold}) => useGoldTally(gold), {initialProps: {gold: 5}});
     rerender({gold: 25});
     expect(result.current).toEqual({shown: 25, gains: 1});
+    rerender({gold: 15});
+    expect(result.current).toEqual({shown: 15, gains: 1});
     expect(frames).toHaveLength(0);
     expect(coinsSound).toHaveBeenCalledTimes(1);
+    expect(purchaseSound).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,8 +4,8 @@ import './purse.component.css';
 
 /**
  * The gold the hero carries, for the status bar. Given a `tally` (from `useGoldTally`), the
- * count runs up to new gold, shining, as the purse gives a little hop. Screen readers get the
- * hero's gold straight away. `unit` spells out "gold" after the count.
+ * count runs to new gold, and shines as the purse gives a little hop when gold comes in.
+ * Screen readers get the hero's gold straight away. `unit` spells out "gold" after the count.
  */
 export default function Purse({gold, tally, unit = false}: {gold: number; tally?: IGoldTally; unit?: boolean}) {
   const shown = tally?.shown ?? gold;

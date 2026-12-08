@@ -11,7 +11,7 @@ import {POTION_EFFECT, potionHelp} from './potionArt';
 import {tip} from './tooltip';
 import {GoldAmount} from './purse.component';
 import './shop.component.css';
-import {clickSound, pickSound} from './sound';
+import {clickSound} from './sound';
 
 interface IProps {
   readonly run: IRun;
@@ -55,7 +55,8 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
                     className='reward-card'
                     disabled={!RunService.canBuyCard(run, i)}
                     aria-label={`Buy ${offer.card.name} for ${offer.price} gold`}
-                    onClick={() => { pickSound(); onBuyCard(i); }}
+                    // the purse's ka-ching is the sound of buying
+                    onClick={() => onBuyCard(i)}
                   >
                     <div className={cardClass(offer.card)}><CardFace card={offer.card}/></div>
                     {/* the price tag hangs on the card's bottom edge, so it plainly belongs to this card */}
@@ -76,7 +77,7 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
           <button
             className='rest-choice shop-service shop-potion'
             disabled={!RunService.canBuyPotion(run)}
-            onClick={() => { pickSound(); onBuyPotion(); }}
+            onClick={onBuyPotion}
             {...tip(potionHelp(potion.kind), POTIONS[potion.kind].name)}
           >
             <PotionImage kind={potion.kind}/>
