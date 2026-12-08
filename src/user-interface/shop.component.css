@@ -64,22 +64,23 @@
 .shop-offers {
   display: grid;
   grid-template-columns: repeat(2, 196px);
-  gap: 12px 24px;
+  /* tall enough for the top card's price tag to hang clear of the card under it */
+  gap: 34px 24px;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-/* a card at 1.2 times its size, its price under it */
+/* a card at 1.2 times its size, with its price tag */
 .shop-offer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
   height: 300px;
 }
 
 .shop-offer .reward-card {
+  position: relative;
   margin-top: 21px;
   transform: scale(1.2);
 }
@@ -88,10 +89,13 @@
   transform: scale(1.28) translateY(-4px);
 }
 
-/* a card the hero can't buy right now fades and stops lifting */
+/* a card the hero can't buy right now fades and stops lifting; its price tag stays clear, to say why */
 .shop-offer .reward-card:disabled {
-  opacity: 0.5;
   cursor: default;
+}
+
+.shop-offer .reward-card:disabled .card {
+  opacity: 0.5;
 }
 
 .shop-offer .reward-card:disabled .card {
@@ -112,8 +116,24 @@
   color: rgba(251, 233, 198, 0.6);
 }
 
-.shop-offer .shop-price {
-  margin-top: auto;
+/*
+ * A coin price tag pinned over the card's bottom edge. It sits inside the card's button,
+ * so it lifts and grows with the card; its size is divided by the card's 1.2 to match the other prices.
+ */
+.shop-price-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translate(-50%, 78%);
+  padding: 2px 12px;
+  border-radius: 999px;
+  background: #2a1a0d;
+  border: 1px solid rgba(255, 214, 150, 0.6);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  font-size: 20px;
+  font-weight: bold;
+  line-height: 1.2;
+  white-space: nowrap;
 }
 
 .shop-price {
