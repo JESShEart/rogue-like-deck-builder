@@ -53,6 +53,8 @@ export enum RunScreen {
 export interface IBountyPosting {
   /** Which bounty (see data/Bounties). */
   readonly id: string;
+  /** Gold paid for clearing it, dealt to it when the board was. */
+  readonly gold: number;
   readonly cleared: boolean;
 }
 

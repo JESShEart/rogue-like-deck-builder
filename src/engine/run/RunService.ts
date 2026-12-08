@@ -8,7 +8,7 @@ import {InitialHistory} from '../battle/IHistory';
 import {POTION_BELT, POTION_KINDS, PotionKind, POTIONS} from '../battle/Potion';
 import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
-import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
+import {dealBoard, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {BattleMusic, battleMusic} from '../data/Music';
 import {DIFFICULTY_TIERS, difficultyTier, scaleEnemy} from './Difficulty';
@@ -138,10 +138,14 @@ function withoutCard(deck: readonly ICard[], cardName: string): ICard[] | undefi
 }
 
 export default class RunService {
-  /** A new run for a hero, at the bounty board. An empty name falls back to the hero's default name. */
+  /**
+   * A new run for a hero, at a bounty board dealt from the pool (see dealBoard). An empty name
+   * falls back to the hero's default name.
+   */
   public static create(seed: number, hero: IHero = HEROES[0], name: string = hero.defaultNames[0]): IRun {
+    const [bounties, afterBoard] = dealBoard(seed);
     return {
-      bounties: BOUNTIES.map((bounty) => ({cleared: false, id: bounty.id})),
+      bounties,
       deck: [...hero.deck],
       gold: 0,
       health: hero.maxHealth,
@@ -150,7 +154,7 @@ export default class RunService {
       maxHealth: hero.maxHealth,
       path: [],
       screen: RunScreen.BOARD,
-      seed,
+      seed: afterBoard,
     };
   }
 
@@ -162,6 +166,11 @@ export default class RunService {
   /** The bounty being hunted. */
   public static currentBounty(run: IRun): IBounty | undefined {
     return findBounty(run.bountyId);
+  }
+
+  /** What the bounty being hunted pays, as dealt to its poster on the board. */
+  public static bountyGold(run: IRun): number {
+    return run.bounties.find((posting) => posting.id === run.bountyId)?.gold ?? 0;
   }
 
   /** What the fight on the current node plays: its bounty's elite or boss music, or one of the everyday battle tracks. */
@@ -466,11 +475,11 @@ export default class RunService {
         ...run,
         bountyRemovalsLeft: BOUNTY_FREE_REMOVALS,
         encounterName: undefined,
-        gold: run.gold + bounty.gold,
+        gold: run.gold + RunService.bountyGold(run),
         health,
         potions,
         rewardChoices,
-        rewardGold: bounty.gold,
+        rewardGold: RunService.bountyGold(run),
         screen: RunScreen.BOUNTY,
         seed,
       };
@@ -513,6 +522,7 @@ export default class RunService {
     const done = bounties.every((posting) => posting.cleared);
     const taken = valid ? ` and ${card.name}` : '';
     const passed = valid ? '' : `, ${RARE_SKIP_GOLD} more for passing on the card`;
+    const paid = run.rewardGold ?? RunService.bountyGold(run);
     return {
       ...run,
       bounties,
@@ -523,7 +533,7 @@ export default class RunService {
       gold: valid ? run.gold : run.gold + RARE_SKIP_GOLD,
       health: run.maxHealth,
       map: undefined,
-      message: `You collected ${run.rewardGold ?? bounty.gold} gold${taken} for ${bounty.boss.name}${passed}, and rested to full health.`,
+      message: `You collected ${paid} gold${taken} for ${bounty.boss.name}${passed}, and rested to full health.`,
       path: [],
       rewardChoices: undefined,
       rewardGold: undefined,

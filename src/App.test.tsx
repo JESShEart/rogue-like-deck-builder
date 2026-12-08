@@ -2,7 +2,6 @@
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {vi} from 'vitest';
 import App from './App';
-import {BOUNTIES} from './engine/data/Bounties';
 import {RunScreen} from './engine/run/IRun';
 import RunService, {HIRE_PRICE} from './engine/run/RunService';
 import {readSlot, writeSlot} from './user-interface/saveSlots';
@@ -153,9 +152,10 @@ it('offers only the starting heroes until more are hired', () => {
 });
 
 it('loads a run that cleared every bounty back to its board, where hiring a hero unlocks them for every slot', () => {
+  const run = RunService.create(1, undefined, 'Ada');
   const won = {
-    ...RunService.create(1, undefined, 'Ada'),
-    bounties: BOUNTIES.map((bounty) => ({cleared: true, id: bounty.id})),
+    ...run,
+    bounties: run.bounties.map((posting) => ({...posting, cleared: true})),
     gold: HIRE_PRICE + 10,
     screen: RunScreen.WON,
   };

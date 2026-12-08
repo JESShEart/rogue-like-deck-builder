@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {huntingRun} from '../engine/run/testRuns';
+import {huntingRun, onBoard} from '../engine/run/testRuns';
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {bulwark, FIGHTER_DECK as STARTER_DECK, keenEdge, quake} from '../engine/data/Cards';
 import {fighter, heroRewardPool} from '../engine/data/Heroes';
@@ -271,7 +271,7 @@ describe('RunComponent', () => {
   });
 
   it('starts at the bounty board, and a poster takes you to its map', () => {
-    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={RunService.create(4)} onExit={() => {}}/>);
+    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={onBoard(RunService.create(4))} onExit={() => {}}/>);
     expect(screen.getByText('Bounties 0/3')).toBeTruthy();
     const posters = screen.getAllByRole('button', {name: /^Hunt: /});
     expect(posters.map((poster) => poster.getAttribute('aria-label'))).toEqual([
@@ -289,7 +289,7 @@ describe('RunComponent', () => {
   });
 
   it('keeps cleared bounties on the board, crossed out', () => {
-    const run = RunService.create(4);
+    const run = onBoard(RunService.create(4));
     const bounties = run.bounties.map((b, i) => ({...b, cleared: i === 0}));
     const {container} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...run, bounties}} onExit={() => {}}/>);
     const cleared = screen.getByRole('button', {name: 'Cleared: The Overlord, 100 gold'}) as HTMLButtonElement;

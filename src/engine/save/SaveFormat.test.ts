@@ -202,6 +202,20 @@ describe('save format', () => {
     expect(roundTrip({...save, run: {...save.run, bounties: [{id: 'nowhere', cleared: false}]}})).toBeUndefined();
   });
 
+  it('keeps a run from before dealt boards on its board, each bounty paying what it always did', () => {
+    const save = toSave(RunService.create(3), 0);
+    const v13 = {...save.run, bounties: [
+      {cleared: true, id: 'frost-giant'}, {cleared: false, id: 'overlord-1'}, {cleared: false, id: 'bog-witch'},
+    ]};
+    const loaded = roundTrip({...save, run: v13, version: 13})!.run;
+    expect(loaded.bounties).toEqual([
+      {cleared: true, gold: 150, id: 'frost-giant'},
+      {cleared: false, gold: 100, id: 'overlord-1'},
+      {cleared: false, gold: 125, id: 'bog-witch'},
+    ]);
+    expect(roundTrip({...save, run: {...save.run, bounties: [{cleared: false, id: 'bog-witch'}]}})).toBeUndefined();
+  });
+
   it('puts a run from before the bounty board on the first bounty', () => {
     const save = toSave(huntingRun(4), 0);
     const v5 = {...save.run, bounties: undefined, bountyId: undefined};

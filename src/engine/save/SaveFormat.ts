@@ -1,6 +1,6 @@
 import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
-import {BOUNTIES, findBounty} from '../data/Bounties';
+import {findBounty} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
 import {isPotionKind} from '../battle/Potion';
 import {IPotionOffer, IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
@@ -11,7 +11,7 @@ import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -75,6 +75,13 @@ const newBoss = (oldId: string, newId: string, boss: string, elite: string, vers
   return {...save, run: {...run, bounties, bountyId: renamed(run.bountyId), encounterName}, version};
 };
 
+/**
+ * The board every run had before boards were dealt from a pool, as it was when version 6 put runs
+ * on it (versions 7 and 8 rename the copies of the Overlord), and what each of them paid.
+ */
+const FIRST_BOARD = ['overlord-1', 'overlord-2', 'overlord-3'];
+const FIXED_PAYOUTS: {[id: string]: number} = {'overlord-1': 100, 'bog-witch': 125, 'frost-giant': 150};
+
 /** MIGRATIONS[n] turns a version n save into version n + 1. */
 const MIGRATIONS: {[from: number]: Migration} = {
   // version 2 gives each fight on the map a background
@@ -110,8 +117,8 @@ const MIGRATIONS: {[from: number]: Migration} = {
     const run = save.run;
     if (!isObject(run)) { return save; }
     const won = run.screen === RunScreen.WON;
-    const bounties = BOUNTIES.map((bounty, i) => ({cleared: won && i === 0, id: bounty.id}));
-    const hunting = {...run, bounties, bountyId: BOUNTIES[0].id};
+    const bounties = FIRST_BOARD.map((id, i) => ({cleared: won && i === 0, id}));
+    const hunting = {...run, bounties, bountyId: FIRST_BOARD[0]};
     const atBoard = {
       ...run, bounties, currentNodeId: undefined, health: run.maxHealth, map: undefined, path: [], screen: RunScreen.BOARD,
     };
@@ -145,6 +152,15 @@ const MIGRATIONS: {[from: number]: Migration} = {
   11: (save) => ({...save, version: 12}),
   // version 13 adds potions. Older runs carry none, and a shop saved before them stocks none, so only the version changes
   12: (save) => ({...save, version: 13}),
+  // version 14 deals each run's board from a pool, with its payouts dealt out at random. An older run keeps its board,
+  // and each bounty on it pays what it always did
+  13: (save) => {
+    const run = save.run;
+    if (!isObject(run) || !Array.isArray(run.bounties)) { return {...save, version: 14}; }
+    const bounties = run.bounties.map((posting) =>
+      (isObject(posting) ? {...posting, gold: FIXED_PAYOUTS[posting.id as string]} : posting));
+    return {...save, run: {...run, bounties}, version: 14};
+  },
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -211,7 +227,8 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
     && Array.isArray(run.path)
     && Array.isArray(run.deck)
     && Array.isArray(run.bounties) && run.bounties.length > 0
-    && run.bounties.every((posting) => isObject(posting) && findBounty(posting.id as string) && typeof posting.cleared === 'boolean')
+    && run.bounties.every((posting) => isObject(posting) && findBounty(posting.id as string)
+      && typeof posting.gold === 'number' && typeof posting.cleared === 'boolean')
     // away from the board, the run is out on a bounty's map
     && (atBoard || (!!findBounty(run.bountyId as string) && isObject(map) && Array.isArray(map.floors) && map.floors.length > 0));
   const shop = toShop(run.shop);

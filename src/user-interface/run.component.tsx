@@ -222,7 +222,7 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
         <BountyCleared
           bounty={bounty}
           background={arena}
-          gold={run.rewardGold ?? bounty.gold}
+          gold={run.rewardGold ?? RunService.bountyGold(run)}
           cards={run.rewardChoices ?? []}
           deckFull={RunService.deckFull(run)}
           removalsLeft={removalsLeft}
