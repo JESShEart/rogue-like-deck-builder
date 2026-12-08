@@ -22,15 +22,18 @@ function lossText(loss: number, worst: number): string {
 /**
  * Health as a bar that does not rely on telling colors apart: the filled part
  * is bright, the empty part near black, a white edge marks where health ends,
- * and the whole bar is outlined. Health about to be lost is striped, and health
- * that might be lost is striped faintly.
+ * and the whole bar is outlined. Health about to be lost is striped over the end
+ * of the fill, and health that might be lost is striped faintly before that.
  */
 export default function HealthBarComponent({character, incoming}: IProps) {
   const {health, maxHealth} = character;
   const loss = Math.max(0, Math.min(incoming?.sure ?? 0, health));
   const worst = Math.max(loss, Math.min(incoming?.worst ?? 0, health));
   const lethal = loss > 0 && loss >= health;
-  const percent = percentOf(health - loss, maxHealth);
+  // The fill always shows the health the hero has, so it only moves when that changes. The preview
+  // is drawn over the end of it, so when the preview clears nothing grows back: the stripes just go.
+  const percent = percentOf(health, maxHealth);
+  const keptPercent = percentOf(health - loss, maxHealth);
   const lossPercent = percentOf(loss, maxHealth);
   const maybePercent = percentOf(worst - loss, maxHealth);
   const sure = loss > 0 ? `about to lose ${loss}` : '';
@@ -48,9 +51,9 @@ export default function HealthBarComponent({character, incoming}: IProps) {
       >
         <div className={percent < 100 && percent > 0 ? 'health-fill with-edge' : 'health-fill'} style={{width: `${percent}%`}}/>
         {worst > loss && (
-          <div className='health-maybe-bar' style={{left: `${percent - maybePercent}%`, width: `${maybePercent}%`}}/>
+          <div className='health-maybe-bar' style={{left: `${keptPercent - maybePercent}%`, width: `${maybePercent}%`}}/>
         )}
-        {loss > 0 && <div className='health-incoming-bar' style={{left: `${percent}%`, width: `${lossPercent}%`}}/>}
+        {loss > 0 && <div className='health-incoming-bar' style={{left: `${keptPercent}%`, width: `${lossPercent}%`}}/>}
       </div>
       <div className='health-text'>
         {health}/{maxHealth} HP
