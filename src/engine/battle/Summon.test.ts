@@ -67,7 +67,7 @@ describe('summoning', () => {
     const planning: IdentifiedEnemy = {...(battle.characterMap[boss] as IdentifiedEnemy), intent: overlord.intents![0]};
     battle = {...battle, characterMap: {...battle.characterMap, [boss]: planning}};
     battle = resolve(BattleService.endTurn(battle));
-    expect(BattleService.livingEnemies(battle).map((e) => e.name)).toEqual(['Overlord', 'Cogwisp 1', 'Cogwisp 2']);
+    expect(BattleService.livingEnemies(battle).map((e) => e.name)).toEqual(['Overlord', 'Hellpup 1', 'Hellpup 2']);
     expect(battle.characterMap[boss].block).toBe(8);
   });
 });

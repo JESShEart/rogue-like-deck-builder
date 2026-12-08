@@ -1,5 +1,5 @@
 import * as Enemies from '../engine/data/Enemies';
-import {ENEMY_ART, enemyArt, enemyArtId, enemyFit, enemyFlies, enemyIsLarge} from './enemyArt';
+import {ENEMY_ART, enemyArt, enemyArtId, enemyFit, enemyFlies, enemyIsLarge, SHARED_ART} from './enemyArt';
 
 describe('enemy art', () => {
   it('finds art by the enemy name, ignoring the number a repeat gets', () => {
@@ -15,8 +15,13 @@ describe('enemy art', () => {
   });
 
   it('has art for every enemy, and only for real enemies', () => {
-    const ids = Object.values(Enemies).map((e) => enemyArtId(e.name));
-    expect(Object.keys(ENEMY_ART).sort()).toEqual([...ids].sort());
+    const ids = Object.values(Enemies).map((e) => enemyArtId(e.name)).map((id) => SHARED_ART[id] ?? id);
+    expect(Object.keys(ENEMY_ART).sort()).toEqual([...new Set(ids)].sort());
+  });
+
+  it('draws a Hellpup with the Hellhound\'s art', () => {
+    expect(enemyArt('Hellpup 2')).toBe(ENEMY_ART.hellhound);
+    expect(enemyFit('Hellpup').scale).toBeLessThan(enemyFit('Hellhound').scale);
   });
 
   it('knows which enemies fly', () => {

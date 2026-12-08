@@ -38,6 +38,7 @@ describe('what to fetch ahead', () => {
         [bounty.boss, ...bounty.elites].forEach((fight) => expect(art).toContain(enemyArt(fight.enemies[0].name)));
         expect(art).toContain(ENEMY_ART.raider);
         expect(art).toContain(ENEMY_ART.cogwisp);
+        bounty.fights!.forEach((fight) => fight.enemies.forEach((enemy) => expect(art).toContain(enemyArt(enemy.name))));
       });
 
       it("fetches the hero's beaten-up look and the payout, once each", () => {

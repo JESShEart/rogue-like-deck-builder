@@ -37,10 +37,10 @@ export const NORMAL_ENCOUNTERS: IEncounter[] = [
  */
 const SIGNATURE_WEIGHT = 2;
 
-/** The Overlord's own fights, on his map past the easy floors: his Hellhounds. */
+/** The Overlord's own fights, on his map past the easy floors: his Hellhounds, who always hunt in packs. */
 export const OVERLORD_FIGHTS: IEncounter[] = [
   {name: 'Hellhound pack', enemies: [hellhound, hellhound], weight: SIGNATURE_WEIGHT},
-  {name: 'Hound master', enemies: [raider, hellhound], weight: SIGNATURE_WEIGHT},
+  {name: 'Hound master', enemies: [raider, hellhound, hellhound], weight: SIGNATURE_WEIGHT},
 ];
 
 /** The Bog Witch's own fights, in her swamp past the easy floors: her Zombies. */
@@ -61,7 +61,7 @@ export const BOUNTY_ENCOUNTERS: IEncounter[] = [...OVERLORD_FIGHTS, ...BOG_WITCH
 /** The Overlord's elite: he guards the Overlord's road. */
 export const THE_WARLORD: IEncounter = {name: 'The Warlord', enemies: [warlord]};
 
-export const THE_OVERLORD: IEncounter = {name: 'The Overlord', enemies: [overlord], hint: 'Calls Cogwisps to his side.'};
+export const THE_OVERLORD: IEncounter = {name: 'The Overlord', enemies: [overlord], hint: 'Calls Hellpups to his side.'};
 
 /** The Bog Witch's elite: he lurks on the road through her swamp. */
 export const THE_MIRE_TROLL: IEncounter = {name: 'The Mire Troll', enemies: [mireTroll]};

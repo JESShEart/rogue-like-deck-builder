@@ -36,7 +36,7 @@ describe('RunComponent', () => {
     const {container} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
     const portrait = screen.getByText('The Overlord').closest('figure')!;
     expect(portrait.getAttribute('data-tip-title')).toBe('Bounty');
-    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Overlord at the end of the road. Calls Cogwisps to his side.');
+    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Overlord at the end of the road. Calls Hellpups to his side.');
     const boss = run.map!.floors[run.map!.floors.length - 1][0];
     const window = container.querySelector<HTMLElement>('.boss-portrait-window')!;
     expect(window.style.backgroundImage).toContain(boss.background);
