@@ -307,12 +307,12 @@ export const sandWyrm = enemy('Sand Wyrm', 76, [
   ]},
 ]);
 
-/** Raises his Mummies to guard him, and drains the hero's life to mend his own. His Mummies fall with him. */
-export const tombKing = enemy('Tomb King', 110, [
-  {name: 'Raise the Guard', effectList: [
-    {amount: 1, effectType: EffectType.SUMMON, enemy: mummy, boundToSummoner: true},
-    {amount: 8, effectType: EffectType.BLOCK_TARGET},
-  ]},
+/**
+ * Raises his Mummies to guard him, and drains the hero's life to mend his own. His Mummies fall with him.
+ * Each Mummy is a full-strength guard that fights on until he falls, so he is frailer than a boss who
+ * fights alone, and he raises the first one only on his third move.
+ */
+export const tombKing = enemy('Tomb King', 90, [
   {name: 'Drain Life', effectList: [
     {amount: 10, effectType: EffectType.DAMAGE_TARGET},
     {amount: 10, effectType: EffectType.HEAL_TARGET},
@@ -320,6 +320,9 @@ export const tombKing = enemy('Tomb King', 110, [
   {name: 'Curse of Ages', effectList: [
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+  {name: 'Raise the Guard', effectList: [
+    {amount: 1, effectType: EffectType.SUMMON, enemy: mummy, boundToSummoner: true},
   ]},
   attack('Crook Smite', 17),
 ]);
