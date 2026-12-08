@@ -7,6 +7,7 @@ import HeroImage from './hero-image.component';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import './new-game.component.css';
+import {readEndlessBests} from './records';
 import {clickSound, pickSound} from './sound';
 
 interface IProps {
@@ -21,6 +22,7 @@ interface IProps {
 export default function NewGame({slot, heroes, onStart, onBack}: IProps) {
   const [hero, setHero] = useState(heroes[0]);
   const [name, setName] = useState(() => randomDefaultName(heroes[0]));
+  const [bests] = useState(() => readEndlessBests());
   const cleaned = cleanHeroName(name);
 
   const chooseHero = (next: IHero) => {
@@ -56,6 +58,7 @@ export default function NewGame({slot, heroes, onStart, onBack}: IProps) {
                     <span className='new-game-hero-stats'>
                       <span><Icon name='health'/> {h.maxHealth} HP</span>
                       <span><Icon name='draw'/> {h.deck.length} cards</span>
+                      {!!bests[h.id] && <span><Icon name='boss'/> Endless best: {bests[h.id]}</span>}
                     </span>
                   </span>
                   <Icon name='done' className='new-game-hero-check'/>

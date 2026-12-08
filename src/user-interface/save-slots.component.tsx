@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {RunScreen} from '../engine/run/IRun';
-import {summarize} from '../engine/save/SaveFormat';
+import {ISaveSummary, summarize} from '../engine/save/SaveFormat';
 import HeroCrest from './hero-crest.component';
 import {classAccent} from './heroArt';
 import GameButton from './game-button.component';
@@ -20,13 +20,20 @@ interface IProps {
 const lastPlayed = (savedAt: number) =>
   new Date(savedAt).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'});
 
+/** Where a saved run is, in a few words. */
+function whereAt(s: ISaveSummary): string {
+  if (s.screen === RunScreen.WON) { return 'Cleared every bounty'; }
+  if (s.screen === RunScreen.LOST) {
+    return s.endless ? `Fell after ${s.bountiesCleared} bounties` : `Fell at stage ${s.floor} of ${s.floors}`;
+  }
+  if (s.screen === RunScreen.BOARD || !s.bountyBoss) { return 'At the bounty board'; }
+  return `${s.bountyBoss}, stage ${s.floor} of ${s.floors}`;
+}
+
 function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
   const s = summarize(slot.run);
-  const progress = s.screen === RunScreen.WON
-    ? 'Cleared every bounty'
-    : s.screen === RunScreen.LOST ? `Fell at stage ${s.floor} of ${s.floors}`
-      : s.screen === RunScreen.BOARD || !s.bountyBoss ? 'At the bounty board'
-        : `${s.bountyBoss}, stage ${s.floor} of ${s.floors}`;
+  const progress = whereAt(s);
+  const cleared = s.endless ? `Endless hunt: ${s.bountiesCleared} bounties cleared` : `${s.bountiesCleared}/${s.bounties} bounties cleared`;
   return (
     <>
       <div className='save-slot-hero' style={classAccent(s.heroId)}>
@@ -39,7 +46,7 @@ function SlotProgress({slot}: {slot: SlotState & {kind: 'saved'}}) {
       <ul className='save-slot-stats'>
         <li><Icon name='health'/> {s.health}/{s.maxHealth} HP</li>
         <li><Icon name='rest'/> {progress}</li>
-        <li><Icon name='boss'/> {s.bountiesCleared}/{s.bounties} bounties cleared</li>
+        <li><Icon name='boss'/> {cleared}</li>
         <li className='save-slot-stats-pair'>
           <span><Icon name='draw'/> {s.deckSize} cards</span>
           <Purse gold={s.gold} unit/>
@@ -73,8 +80,8 @@ export default function SaveSlots({slots, onContinue, onNewGame, onDelete}: IPro
               </li>
             );
           }
-          // a run that cleared every bounty continues back to its finished board, to look over its deck or hire a hero;
-          // deleting it frees the slot for a new game
+          // a run that cleared every bounty continues back to its finished board, to hire a hero or go on into
+          // endless mode; deleting it frees the slot for a new game
           const lost = slot.kind === 'saved' && slot.run.screen === RunScreen.LOST;
           return (
             <li key={i} className='save-slot'>

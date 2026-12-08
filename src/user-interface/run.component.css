@@ -43,6 +43,12 @@
   --backdrop-dim: 0.35;
 }
 
+/* how an endless run measures up to the hero's best */
+.run-lost .run-lost-best {
+  font-size: 22px;
+  color: #ffcc80;
+}
+
 /* screen titles are in the display font, like the title screen and the map */
 .run-panel > h1,
 .run-panel > h2 {
@@ -359,4 +365,9 @@
 @keyframes run-hp-heal {
   0%, 100% { color: inherit; text-shadow: none; }
   25% { color: #69f0ae; text-shadow: 0 0 10px rgba(105, 240, 174, 0.8); }
+}
+
+/* the running count in endless mode, in place of the board's count */
+.run-endless {
+  color: #ffb36b;
 }

@@ -199,7 +199,7 @@
   color: #f6e7c4;
 }
 
-/* every bounty cleared: a word on the win under the posters, and the deck to look over one last time */
+/* every bounty cleared: a word on the win under the posters, and the way on into endless mode */
 .bounty-board-won {
   display: flex;
   flex-direction: column;
@@ -218,4 +218,45 @@
 .run-panel.bounty-board-screen .bounty-board-won .run-message {
   margin: 0;
   font-size: 18px;
+}
+
+/* what going on means, quieter than the win */
+.bounty-board-won .bounty-board-won-note {
+  font-size: 16px;
+  font-style: italic;
+  color: #f0c890;
+}
+
+/*
+ * Endless mode swaps a cleared board for a new one (see boardRefill.ts, whose timings these match):
+ * each poster is torn off its nail and falls away in turn, then each new one is slammed onto the
+ * board in turn. With reduced motion the new board just appears.
+ */
+.bounty-board-tearing li {
+  animation: bounty-poster-tear 450ms ease-in calc(var(--order, 0) * 220ms) both;
+}
+
+.bounty-board-landing li {
+  animation: bounty-poster-land 380ms cubic-bezier(0.5, 0, 0.75, 0) calc(var(--order, 0) * 260ms) both;
+}
+
+/* a jerk as the paper catches on the nail, then it rips free and drops */
+@keyframes bounty-poster-tear {
+  0% { transform: none; opacity: 1; }
+  25% { transform: translateY(6px) rotate(-3deg); opacity: 1; }
+  100% { transform: translateY(160px) rotate(16deg); opacity: 0; }
+}
+
+/* thrown at the board from in front of it, hitting at three quarters, then settling */
+@keyframes bounty-poster-land {
+  0% { transform: scale(1.35) translateY(-30px); opacity: 0; }
+  75% { transform: scale(0.97); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounty-board-tearing li,
+  .bounty-board-landing li {
+    animation: none;
+  }
 }

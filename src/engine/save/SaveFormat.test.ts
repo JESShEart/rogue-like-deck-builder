@@ -126,9 +126,20 @@ describe('save format', () => {
     const run = {...huntingRun(1, HEROES[0], 'Ada'), gold: 35, health: 40, path: ['0-0', '1-1']};
     expect(summarize(run)).toEqual({
       bounties: 3, bountiesCleared: 0, bountyBoss: 'The Overlord',
-      deckSize: 10, floor: 2, floors: run.map!.floors.length, gold: 35, health: 40,
+      deckSize: 10, endless: false, floor: 2, floors: run.map!.floors.length, gold: 35, health: 40,
       heroClass: 'Fighter', heroId: 'fighter', heroName: 'Ada', maxHealth: 80, screen: RunScreen.MAP,
     });
+    const board = RunService.create(1);
+    const endless = {...board, bounties: board.bounties.map((b, i) => ({...b, cleared: i === 0})), endless: {cleared: 6, undealt: []}};
+    expect(summarize(endless)).toMatchObject({bountiesCleared: 7, endless: true});
+  });
+
+  it('keeps a run in endless mode, and drops a bounty the game no longer has from its shuffle', () => {
+    const run = {...RunService.create(1), endless: {cleared: 3, undealt: ['bog-witch', 'gone']}};
+    expect(roundTrip(toSave(run, 0))!.run.endless).toEqual({cleared: 3, undealt: ['bog-witch']});
+    expect(roundTrip(toSave(RunService.create(1), 0))!.run.endless).toBeUndefined();
+    const broken = toSave(run, 0);
+    expect(roundTrip({...broken, run: {...broken.run, endless: {cleared: 'lots'}}} as unknown as typeof broken)).toBeUndefined();
   });
 
   it('gives a version 1 save backgrounds for its fights, the same each time it loads', () => {

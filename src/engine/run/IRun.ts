@@ -42,8 +42,8 @@ export enum RunScreen {
   /** A bounty's boss has fallen: its payout, gold and a rare card to pick. */
   BOUNTY = 'BOUNTY',
   /**
-   * Every bounty on the board is cleared: back at the board with each one crossed out, where a
-   * hero waits to be hired. A finished run can still be loaded back to it.
+   * Every bounty on the first board is cleared: back at the board with each one crossed out, where a
+   * hero waits to be hired. A finished run can still be loaded back to it, and can go on into endless mode.
    */
   WON = 'WON',
   LOST = 'LOST',
@@ -56,6 +56,17 @@ export interface IBountyPosting {
   /** Gold paid for clearing it, dealt to it when the board was. */
   readonly gold: number;
   readonly cleared: boolean;
+}
+
+/**
+ * A run that went on past its first board: new boards of bounties, each harder than the last,
+ * until the hero falls.
+ */
+export interface IEndless {
+  /** Bounties cleared on earlier boards, the first board's included. */
+  readonly cleared: number;
+  /** Ids of the bounties left in the current shuffle, dealt onto the next boards before any repeat. */
+  readonly undealt: readonly string[];
 }
 
 /** A card for sale in a shop. */
@@ -120,6 +131,8 @@ export interface IRun {
   readonly bountyRemovalsLeft?: number;
   /** The shop's stock, while on the shop screen. */
   readonly shop?: IShop;
+  /** Set once the run goes on into endless mode. */
+  readonly endless?: IEndless;
   /** The hero this run hired once every bounty was cleared. A run hires one at most. */
   readonly hiredHeroId?: string;
   /** A short note for the player, such as how much a rest healed. */

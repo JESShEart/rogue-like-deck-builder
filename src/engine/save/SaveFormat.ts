@@ -5,13 +5,13 @@ import {findHero, HEROES} from '../data/Heroes';
 import {isPotionKind} from '../battle/Potion';
 import {IPotionOffer, IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
-import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
+import RunService, {BOUNTY_FREE_REMOVALS} from '../run/RunService';
 
 /**
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 14;
+export const SAVE_VERSION = 15;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -40,8 +40,12 @@ export interface ISaveSummary {
   readonly heroClass: string;
   /** The boss of the bounty being hunted, if any. */
   readonly bountyBoss?: string;
+  /** Every bounty the run has cleared, on earlier boards too in endless mode. */
   readonly bountiesCleared: number;
+  /** Bounties on the board. */
   readonly bounties: number;
+  /** Whether the run has gone on into endless mode. */
+  readonly endless: boolean;
   readonly health: number;
   readonly maxHealth: number;
   /** Floors of the current map cleared or entered so far, counting from 1. */
@@ -161,6 +165,8 @@ const MIGRATIONS: {[from: number]: Migration} = {
       (isObject(posting) ? {...posting, gold: FIXED_PAYOUTS[posting.id as string]} : posting));
     return {...save, run: {...run, bounties}, version: 14};
   },
+  // version 15 adds endless mode. Older runs haven't gone on into it, so only the version changes
+  14: (save) => ({...save, version: 15}),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -229,6 +235,8 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
     && Array.isArray(run.bounties) && run.bounties.length > 0
     && run.bounties.every((posting) => isObject(posting) && findBounty(posting.id as string)
       && typeof posting.gold === 'number' && typeof posting.cleared === 'boolean')
+    && (run.endless === undefined
+      || (isObject(run.endless) && typeof run.endless.cleared === 'number' && Array.isArray(run.endless.undealt)))
     // away from the board, the run is out on a bounty's map
     && (atBoard || (!!findBounty(run.bountyId as string) && isObject(map) && Array.isArray(map.floors) && map.floors.length > 0));
   const shop = toShop(run.shop);
@@ -238,8 +246,12 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
   const rewardChoices = run.rewardChoices === undefined ? undefined : toCards(run.rewardChoices);
   // a potion the game no longer has drops off the belt
   const potions = Array.isArray(run.potions) ? {potions: run.potions.filter(isPotionKind)} : {};
+  // a bounty the game no longer has drops out of endless mode's shuffle
+  const endless = isObject(run.endless) && Array.isArray(run.endless.undealt)
+    ? {endless: {cleared: run.endless.cleared as number, undealt: run.endless.undealt.filter((id) => !!findBounty(id as string))}}
+    : {};
   return {
-    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices, shop, ...potions},
+    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices, shop, ...potions, ...endless},
     savedAt: typeof save.savedAt === 'number' ? save.savedAt : 0,
   };
 }
@@ -247,9 +259,10 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
 export function summarize(run: IRun): ISaveSummary {
   return {
     bounties: run.bounties.length,
-    bountiesCleared: run.bounties.filter((posting) => posting.cleared).length,
+    bountiesCleared: RunService.bountiesCleared(run),
     bountyBoss: findBounty(run.bountyId)?.boss.name,
     deckSize: run.deck.length,
+    endless: !!run.endless,
     floor: run.path.length,
     floors: run.map?.floors.length ?? 0,
     gold: run.gold,
