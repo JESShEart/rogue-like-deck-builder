@@ -45,6 +45,8 @@ interface IProps {
   nextIntent?: IEnemyIntent;
   /** Enemy only: the summoner it is tethered to, if any. */
   summoner?: IdentifiedCharacter;
+  /** Enemy only: fallen, but its summoner can raise it again, so it stays on the field, down (see BattleService.isDowned). */
+  downed?: boolean;
 }
 
 function renderEffect(character: IdentifiedCharacter, effect?: IEffect) {
@@ -77,7 +79,9 @@ function explainIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?: 
       case EffectType.BLOCK_TARGET:
         return `Gains ${effect.amount} block.`;
       case EffectType.HEAL_TARGET:
-        return `Heals ${effect.amount}.`;
+        return effect.toBound
+          ? `Heals each enemy tethered to it for ${effect.amount}, and raises any that has fallen with ${effect.amount} health.`
+          : `Heals ${effect.amount}.`;
       case EffectType.SUMMON:
         return effect.amount === 1
           ? `Calls in a ${effect.enemy.name}.`
@@ -107,7 +111,14 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
 const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
 
 /** Block and statuses as compact chips, in a row whose height is always reserved. */
-function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharacter) {
+/** What a tethered enemy's chip says about its summoner: a downed one is waiting to be raised. */
+function tetherHelp(summoner: IdentifiedCharacter, downed?: boolean): string {
+  return downed
+    ? `Down, but the ${summoner.name} can raise it again. Freed when the ${summoner.name} falls.`
+    : `Powered by the ${summoner.name}. Powers down when the ${summoner.name} falls.`;
+}
+
+function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharacter, downed?: boolean) {
   const statuses = Object.values(StatusType)
     .map((status) => ({amount: StatusService.amount(character, status), status}))
     .filter(({amount}) => amount > 0);
@@ -116,7 +127,7 @@ function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharact
       {summoner && (
         <span
           className='tag tag-tethered'
-          {...tip(`Powered by the ${summoner.name}. Powers down when the ${summoner.name} falls.`, 'Tethered')}
+          {...tip(tetherHelp(summoner, downed), 'Tethered')}
         >
           <Icon name='bound'/> Tethered
         </span>
@@ -138,15 +149,17 @@ function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharact
 }
 
 export default function CharacterComponent(
-  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner}: IProps,
+  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner, downed}: IProps,
 ) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   // a tethered enemy powers down when its summoner falls: it greys out and leaves like the defeated
   const poweredDown = !!summoner && !BattleService.isAlive(summoner);
-  const defeated = character.health <= 0 || poweredDown;
+  // a downed enemy stays where it fell, slumped, until its summoner raises it or falls
+  const defeated = (character.health <= 0 || poweredDown) && !downed;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
+  if (downed) { classes.push('downed'); }
   // the defeated fade away and the others slide together; a summoned enemy slides in
   if (isEnemy && defeated) { classes.push('leaving'); }
   if (isEnemy && character.arrivedOnTurn !== undefined) { classes.push('arriving'); }
@@ -154,7 +167,7 @@ export default function CharacterComponent(
   if (isEnemy && enemyIsLarge(character.name)) { classes.push('character-large'); }
   if (isEnemy && enemyIsSmall(character.name)) { classes.push('character-small'); }
   if (StatusService.amount(character, StatusType.VANISH) > 0) { classes.push('character-vanished'); }
-  const intent = isEnemy && !defeated ? character.intent : undefined;
+  const intent = isEnemy && !defeated && !downed ? character.intent : undefined;
   const motion = characterMotion(character, effect, alreadyLunged);
   // a hero at low health shows their damaged art
   const src = isEnemy ? enemyArt(character.name) : artAtHealth(art ?? heroArt(undefined), character.health, character.maxHealth);
@@ -191,7 +204,7 @@ export default function CharacterComponent(
           <div className='character-name'>{character.name}</div>
           <HealthBarComponent character={character} incoming={incoming}/>
         </div>
-        {renderTags(character, summoner)}
+        {renderTags(character, summoner, downed)}
       </div>
       {target && (
         <div className='target-reticle' aria-hidden='true'>

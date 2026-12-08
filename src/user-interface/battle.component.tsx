@@ -153,6 +153,7 @@ export default function BattleComponent({
       planCue={id === battle.hero ? undefined : planCue(id)}
       nextIntent={battle.foresight && id !== battle.hero ? BattleService.nextIntent(battle, battle.characterMap[id]) : undefined}
       summoner={summonerOf(id)}
+      downed={BattleService.isDowned(battle, battle.characterMap[id])}
     />
   );
 

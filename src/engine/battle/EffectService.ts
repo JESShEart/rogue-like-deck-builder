@@ -124,6 +124,9 @@ export default class EffectService {
     if (effect.amount <= 0) { return battle; }
 
     const target = battle.characterMap[effect.targetId];
+    if (effect.toBound && BattleService.isDowned(battle, target)) {
+      return EffectService.raise(battle, target, effect);
+    }
     if (!BattleService.isAlive(target)) { return battle; }
 
     const totalHealed = target.health + effect.amount;
@@ -134,6 +137,16 @@ export default class EffectService {
     };
 
     return {...this.updateCharacter(battle, newCharacter), activeEffect: {...effect, dealt: health - target.health}};
+  }
+
+  /**
+   * A fallen enemy rises with the heal's amount of health, its block and statuses gone. It has no
+   * plan until the enemies next pick their moves, so it acts from the next turn.
+   */
+  private static raise(battle: IBattle, target: IdentifiedEnemy, effect: ITargetedAmountEffect): IBattle {
+    const health = Math.min(effect.amount, target.maxHealth);
+    const raised = {...target, block: 0, health, healthLostSinceTurn: undefined, intent: undefined, statuses: undefined};
+    return {...this.updateCharacter(battle, raised), activeEffect: {...effect, dealt: health, raised: true}};
   }
 
   private static block(battle: IBattle, effect: ITargetedAmountEffect): IBattle {

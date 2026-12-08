@@ -2,7 +2,7 @@
 import {cleanup, render, screen} from '@testing-library/react';
 import {CharacterType, IdentifiedEnemy, IdentifiedHero} from '../engine/battle/ICharacter';
 import {StatusType} from '../engine/battle/IStatus';
-import {cogwisp, overlord} from '../engine/data/Enemies';
+import {cogwisp, enthralledSailor, overlord, siren} from '../engine/data/Enemies';
 import CharacterComponent from './character.component';
 import {HERO_ART, HERO_DAMAGED_ART} from './heroArt';
 
@@ -55,6 +55,15 @@ describe('summoned and defeated enemies', () => {
     render(<CharacterComponent character={wisp} summoner={boss(0)}/>);
     expect(classes()).toContain('defeated');
     expect(classes()).toContain('leaving');
+  });
+
+  it("a downed enemy, such as the Siren's sailor, stays slumped in the row, tethered, with no plan", () => {
+    const sailor: IdentifiedEnemy = {...enthralledSailor, boundTo: 2, health: 0, id: 3, intent: enthralledSailor.intents![0]};
+    render(<CharacterComponent character={sailor} summoner={{...siren, id: 2}} downed/>);
+    expect(classes()).toContain('downed');
+    expect(classes()).not.toContain('leaving');
+    expect(screen.getByText('Tethered')).toBeTruthy();
+    expect(document.querySelector('.intent')).toBeNull();
   });
 
   it('a defeated enemy leaves the row', () => {

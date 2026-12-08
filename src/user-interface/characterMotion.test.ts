@@ -26,6 +26,12 @@ describe('characterMotion', () => {
       .toBe('poison');
   });
 
+  it('gets a raised enemy back up, but not one only healed', () => {
+    const call = {effectType: EffectType.HEAL_TARGET, amount: 10, sourceId: 3, targetId: 2, toBound: true, dealt: 10} as const;
+    expect(characterMotion(enemy, {...call, raised: true})).toBe('rise');
+    expect(characterMotion(enemy, call)).toBeUndefined();
+  });
+
   it('does nothing for characters the effect does not involve', () => {
     expect(characterMotion({...enemy, id: 3}, {...strike, dealt: 6})).toBeUndefined();
     expect(characterMotion(hero, undefined)).toBeUndefined();
