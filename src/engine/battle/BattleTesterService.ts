@@ -2,6 +2,7 @@ import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
 import {CardType, costOf} from './ICard';
 import {CharacterType} from './ICharacter';
+import {POTIONS} from './Potion';
 
 export default class BattleTesterService {
   public static shouldActivateNextEffect(battle: IBattle): boolean {
@@ -26,6 +27,27 @@ export default class BattleTesterService {
   /** Whether any card in hand can still be paid for. */
   public static hasPlayableCard(battle: IBattle): boolean {
     return battle.hand.some((id) => BattleTesterService.canAfford(battle, id));
+  }
+
+  /**
+   * Whether the hero can drink the potion in this belt slot now: it's their turn, nothing is resolving,
+   * they have the energy for it, and, for a heal, they are hurt, so it can't be wasted at full health.
+   */
+  public static canDrinkPotion(battle: IBattle, slot = 0): boolean {
+    const kind = battle.potions?.[slot];
+    if (!kind) { return false; }
+    const potion = POTIONS[kind];
+    const hero = battle.characterMap[battle.hero];
+    return BattleTesterService.isPlayerTurn(battle)
+      && BattleTesterService.canPlayCard(battle)
+      && !BattleTesterService.waitingForPlayerChoice(battle)
+      && battle.mana >= potion.energy
+      && !!hero && (!potion.needsHurt || hero.health < hero.maxHealth);
+  }
+
+  /** Whether any potion on the belt can be drunk now. */
+  public static canDrinkAnyPotion(battle: IBattle): boolean {
+    return (battle.potions ?? []).some((_, slot) => BattleTesterService.canDrinkPotion(battle, slot));
   }
 
   /**

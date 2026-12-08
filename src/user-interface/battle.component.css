@@ -78,6 +78,7 @@
 }
 
 .control-panel .end-turn {
+  height: 56px;
   font-size: 24px;
   font-weight: bold;
   padding: 8px 28px;
@@ -93,6 +94,49 @@
   border-color: #555;
   color: #888;
 }
+
+/*
+ * The potion belt: square slots as tall as End Turn, out to its right, with a gap wide enough
+ * that a slightly wide press on a potion can't end the turn.
+ */
+.control-panel .potion-slots {
+  position: absolute;
+  left: calc(100% + 20px);
+  bottom: 0;
+  display: flex;
+  gap: 8px;
+  width: auto;
+}
+
+.potion-slots .potion-slot {
+  box-sizing: border-box;
+  width: 56px;
+  height: 56px;
+  border-radius: 10px;
+}
+
+.potion-slots .potion-slot.game-button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 3px solid #fdd835;
+  --glow-border: #fdd835;
+  --glow-size: 14px;
+  --glow-lift: 1px;
+}
+
+.potion-slots .potion-slot.game-button:disabled {
+  border-color: #555;
+}
+
+.potion-slots .potion-slot.game-button:disabled .potion-art {
+  opacity: 0.6;
+}
+
+.potion-slot .potion-art {
+  height: 40px;
+}
+
 
 /*
  * The draw and discard piles each hold a half of the plate, and each count sits

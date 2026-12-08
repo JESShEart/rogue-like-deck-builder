@@ -1,9 +1,10 @@
 import {keenEdge} from '../engine/data/Cards';
 import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {HEROES} from '../engine/data/Heroes';
+import {PotionKind} from '../engine/battle/Potion';
 import {IShop} from '../engine/run/IRun';
-import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import {broke, keeperLine, keeperLines, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
+import {broke, keeperLine, keeperLines, shopkeeper, SHOPKEEPERS, shopMoment, shopTally} from './shopkeepers';
 import {LINE_MIN_MS, lineMs} from './speechBubble';
 
 describe('shopkeepers', () => {
@@ -47,7 +48,10 @@ describe('shopkeepers', () => {
       .forEach((line) => expect(lineMs(line)).toBeGreaterThanOrEqual(line.split(' ').length * 400));
   });
 
-  it('notices a card bought or removed, and nothing else', () => {
+  it('notices a card or the potion bought, or a card removed, and nothing else', () => {
+    const potion = {kind: PotionKind.BLOCK, sold: false};
+    const shop: IShop = {offers: [{card: keenEdge, price: 45, sold: false}], potion, removalSold: false};
+    expect(shopMoment(shopTally(shop), shopTally({...shop, potion: {kind: PotionKind.BLOCK, sold: true}}))).toBe('buy');
     expect(shopMoment({sold: 0, removalSold: false}, {sold: 1, removalSold: false})).toBe('buy');
     expect(shopMoment({sold: 1, removalSold: false}, {sold: 1, removalSold: true})).toBe('remove');
     expect(shopMoment({sold: 1, removalSold: true}, {sold: 1, removalSold: true})).toBeUndefined();
@@ -70,5 +74,7 @@ describe('shopkeepers', () => {
     const soldOut: IShop = {offers: [{...shop.offers[0], sold: true}], removalSold: false};
     expect(broke(soldOut, SHOP_REMOVAL_PRICE - 1)).toBe(true);
     expect(broke(soldOut, SHOP_REMOVAL_PRICE)).toBe(false);
+    // the potion still for sale is something to buy too
+    expect(broke({...soldOut, potion: {kind: PotionKind.HEALTH, sold: false}}, SHOP_POTION_PRICE)).toBe(false);
   });
 });

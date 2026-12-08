@@ -11,13 +11,12 @@ export const WEAK_MULTIPLIER = 0.75;
 export const REGENERATE_BREAK = 2;
 
 /**
- * Statuses that only do anything to one side. Chill chills the hero's hand, and Delayed Blast and
- * Regenerate are only ever checked on enemies. Any other status works on everyone.
+ * Statuses that only do anything to one side. Chill chills the hero's hand, and Delayed Blast is
+ * only ever checked on enemies. Any other status works on everyone.
  */
 const ONLY_AFFECTS: {readonly [status in StatusType]?: CharacterType} = {
   [StatusType.CHILL]: CharacterType.HERO,
   [StatusType.BLAST]: CharacterType.ENEMY,
-  [StatusType.REGENERATE]: CharacterType.ENEMY,
 };
 
 export default class StatusService {
@@ -121,7 +120,8 @@ export default class StatusService {
   }
 
   /**
-   * At the start of their turn, regenerating enemies queue a heal of their Regenerate, unless
+   * At the start of their turn, regenerating characters (enemies such as the Mire Troll, or the hero
+   * after a Regeneration potion) queue a heal of their Regenerate, unless
    * they lost at least REGENERATE_BREAK times that much health since their last turn. Either way
    * the count of health lost starts again.
    */
@@ -130,7 +130,7 @@ export default class StatusService {
     const heals: ITargetedAmountEffect[] = [];
     ids.forEach((id) => {
       const character = characterMap[id];
-      if (!character || character.characterType !== CharacterType.ENEMY || character.health <= 0) { return; }
+      if (!character || character.health <= 0) { return; }
       const regenerate = StatusService.amount(character, StatusType.REGENERATE);
       const lost = character.healthLostSinceTurn ?? 0;
       if (regenerate > 0 && character.health < character.maxHealth && lost < regenerate * REGENERATE_BREAK) {

@@ -2,6 +2,7 @@ import IBattle, {Phase} from './IBattle';
 import {ICard} from './ICard';
 import {IEnemyCharacter, IHeroCharacter} from './ICharacter';
 import {IEffect} from './IEffect';
+import {PotionKind} from './Potion';
 
 export default class BattleBuilder {
   public static initial(): BattleBuilder {
@@ -43,6 +44,11 @@ export default class BattleBuilder {
   public build(): IBattle {
     if (!this.battle.hero) { throw new Error('Invalid battle.  Hero must be initialized.'); }
     return this.battle;
+  }
+
+  /** Potions on the hero's belt as they go into the fight. */
+  public withPotions(potions: readonly PotionKind[]): BattleBuilder {
+    return new BattleBuilder({...this.battle, potions});
   }
 
   public withHero(heroCharacter: IHeroCharacter): BattleBuilder {

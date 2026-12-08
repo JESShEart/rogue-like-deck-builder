@@ -1,10 +1,14 @@
 import {IRun} from '../engine/run/IRun';
-import RunService, {MAX_DECK_SIZE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
+import {POTIONS} from '../engine/battle/Potion';
+import RunService, {MAX_DECK_SIZE, SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
 import CardFace from './card-face.component';
 import {cardClass} from './cardLook';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {shopName} from './nodeLabels';
+import {PotionImage} from './potion.component';
+import {POTION_EFFECT, potionHelp} from './potionArt';
+import {tip} from './tooltip';
 import {GoldAmount} from './purse.component';
 import './shop.component.css';
 import {clickSound, pickSound} from './sound';
@@ -14,15 +18,16 @@ interface IProps {
   readonly onBuyCard: (index: number) => void;
   /** Opens the deck to pick the card the shop takes out. */
   readonly onBuyRemoval: () => void;
+  readonly onBuyPotion: () => void;
   readonly onLeave: () => void;
 }
 
 /**
  * The wares and services laid out on either side of the shop, which stands front and
- * center in its picture: cards to buy on the left, the card removal and the way out on the right,
+ * center in its picture: cards to buy on the left, the potion (when it has one), the card removal and the way out on the right,
  * above the shopkeeper. What was just bought shows under the status bar, clear of both.
  */
-export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
+export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave}: IProps) {
   const shop = run.shop;
   if (!shop) { return null; }
   const full = RunService.deckFull(run);
@@ -30,6 +35,10 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
   const removalNote = shop.removalSold
     ? 'Sold. One per shop.'
     : !removable ? 'Your deck is at its smallest.' : 'Take one card out of your deck';
+  const potion = shop.potion;
+  const potionNote = potion && (potion.sold
+    ? 'Sold. One per shop.'
+    : RunService.beltFull(run) ? 'Your belt is full. Drink yours first.' : POTION_EFFECT[potion.kind]);
   return (
     <>
       <section className='shop-panel shop-wares' aria-labelledby='shop-title'>
@@ -61,9 +70,28 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
       </section>
       {run.message && <p className='run-message shop-message' role='status'>{run.message}</p>}
       <section className='shop-panel shop-services' aria-label='Services'>
+        {/* not every shop has a potion in stock */}
+        {potion && (
+          // eslint-disable-next-line no-restricted-syntax -- one-off: a campfire-style choice card
+          <button
+            className='rest-choice shop-service shop-potion'
+            disabled={!RunService.canBuyPotion(run)}
+            onClick={() => { pickSound(); onBuyPotion(); }}
+            {...tip(potionHelp(potion.kind), POTIONS[potion.kind].name)}
+          >
+            <PotionImage kind={potion.kind}/>
+            <strong>{POTIONS[potion.kind].name}</strong>
+            <span>{potionNote}</span>
+            {!potion.sold && (
+              <span className={run.gold < SHOP_POTION_PRICE ? 'shop-price shop-price-short' : 'shop-price'}>
+                <GoldAmount amount={SHOP_POTION_PRICE}/>
+              </span>
+            )}
+          </button>
+        )}
         {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire-style choice card */}
         <button
-          className='rest-choice shop-removal'
+          className='rest-choice shop-service shop-removal'
           disabled={!RunService.canBuyRemoval(run)}
           onClick={() => { clickSound(); onBuyRemoval(); }}
         >
