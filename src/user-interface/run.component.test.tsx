@@ -388,8 +388,10 @@ describe('RunComponent', () => {
       expect(screen.getByRole('heading', {name: 'The Hermit\'s Hut'})).toBeTruthy();
       expect(container.querySelector<HTMLElement>('.shop-screen')!.style.backgroundImage).toContain('hermits-hut');
       const [classCard, , , rare] = run.shop!.offers;
-      expect((screen.getByRole('button', {name: `Buy ${classCard.card.name} for ${SHOP_CARD_PRICE} gold`}) as HTMLButtonElement)
-        .disabled).toBe(false);
+      const buyClassCard = screen.getByRole<HTMLButtonElement>('button', {name: `Buy ${classCard.card.name} for ${SHOP_CARD_PRICE} gold`});
+      expect(buyClassCard.disabled).toBe(false);
+      // its price tag is pinned to the card itself, not floating between the rows
+      expect(within(buyClassCard).getByLabelText(`${SHOP_CARD_PRICE} gold`).closest('.shop-price-tag')).toBeTruthy();
       // a rare costs more than the purse holds
       expect((screen.getByRole('button', {name: `Buy ${rare.card.name} for ${SHOP_RARE_PRICE} gold`}) as HTMLButtonElement)
         .disabled).toBe(true);

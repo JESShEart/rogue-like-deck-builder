@@ -49,11 +49,12 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onLeave}: IProps) {
                     onClick={() => { pickSound(); onBuyCard(i); }}
                   >
                     <div className={cardClass(offer.card)}><CardFace card={offer.card}/></div>
+                    {/* the price tag hangs on the card's bottom edge, so it plainly belongs to this card */}
+                    <span className={run.gold < offer.price ? 'shop-price-tag shop-price-short' : 'shop-price-tag'}>
+                      <GoldAmount amount={offer.price}/>
+                    </span>
                   </button>
                 )}
-              <span className={!offer.sold && run.gold < offer.price ? 'shop-price shop-price-short' : 'shop-price'}>
-                {offer.sold ? '' : <GoldAmount amount={offer.price}/>}
-              </span>
             </li>
           ))}
         </ul>
