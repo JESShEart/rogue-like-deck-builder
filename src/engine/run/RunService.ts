@@ -69,6 +69,15 @@ export const SHOP_POTION_PRICE = 50;
  */
 export const HIRE_PRICE = 400;
 
+/**
+ * The most gold the purse holds: gold past it is lost. Three digits keep the status bar steady.
+ * A run that wins every fight, never shops and skips every card ends with about 660 to 890
+ * (HirePrice.test.ts plays it), so only a dev start or a hoarder ever reaches it.
+ */
+export const MAX_GOLD = 999;
+/** Gold after some comes in, up to what the purse holds. */
+const earn = (gold: number, amount: number): number => Math.min(MAX_GOLD, gold + amount);
+
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
 
@@ -483,7 +492,7 @@ export default class RunService {
         ...run,
         bountyRemovalsLeft: BOUNTY_FREE_REMOVALS,
         encounterName: undefined,
-        gold: run.gold + RunService.bountyGold(run),
+        gold: earn(run.gold, RunService.bountyGold(run)),
         health,
         potions,
         rewardChoices,
@@ -501,7 +510,7 @@ export default class RunService {
     return {
       ...run,
       encounterName: undefined,
-      gold: run.gold + rewardGold,
+      gold: earn(run.gold, rewardGold),
       health,
       potions,
       rewardChoices,
@@ -538,7 +547,7 @@ export default class RunService {
       bountyRemovalsLeft: undefined,
       currentNodeId: undefined,
       deck: valid ? [...run.deck, card] : run.deck,
-      gold: valid ? run.gold : run.gold + RARE_SKIP_GOLD,
+      gold: valid ? run.gold : earn(run.gold, RARE_SKIP_GOLD),
       health: run.maxHealth,
       map: undefined,
       message: `You collected ${paid} gold${taken} for ${bounty.boss.name}${passed}, and rested to full health.`,
@@ -596,7 +605,7 @@ export default class RunService {
     return {
       ...run,
       deck: valid ? [...run.deck, card] : run.deck,
-      gold: valid ? run.gold : run.gold + SKIP_GOLD,
+      gold: valid ? run.gold : earn(run.gold, SKIP_GOLD),
       message: valid ? `${card.name} added to your deck.` : `You skipped the card for ${SKIP_GOLD} gold.`,
       rewardChoices: undefined,
       rewardGold: undefined,

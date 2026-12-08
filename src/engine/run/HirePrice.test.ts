@@ -2,10 +2,13 @@ import {BattleOutcome} from '../battle/IBattle';
 import {nextInt} from '../battle/Random';
 import {HEROES} from '../data/Heroes';
 import {IRun, RunScreen} from './IRun';
-import RunService, {HIRE_PRICE} from './RunService';
+import RunService, {HIRE_PRICE, MAX_GOLD} from './RunService';
 
-/** How a played run spends its gold: never at a shop, only on a potion at each one, or on everything it can afford. */
-type Spending = 'never shops' | 'buys potions' | 'spends freely';
+/**
+ * How a played run spends its gold: never at a shop, only on a potion at each one, or on everything it can afford.
+ * A hoarder never shops and skips every card for gold too.
+ */
+type Spending = 'never shops' | 'buys potions' | 'spends freely' | 'hoards';
 
 /**
  * Plays a whole run on the engine alone, winning every fight, and returns its gold at the end
@@ -35,10 +38,10 @@ function playRun(seed: number, spending: Spending): {gold: number, shops: number
         break;
       }
       case RunScreen.REWARD:
-        run = RunService.chooseReward(run, run.rewardChoices?.[0]);
+        run = RunService.chooseReward(run, spending === 'hoards' ? undefined : run.rewardChoices?.[0]);
         break;
       case RunScreen.BOUNTY:
-        run = RunService.collectBounty(run, run.rewardChoices?.[0]);
+        run = RunService.collectBounty(run, spending === 'hoards' ? undefined : run.rewardChoices?.[0]);
         break;
       case RunScreen.REST:
         run = RunService.rest(run);
@@ -51,7 +54,7 @@ function playRun(seed: number, spending: Spending): {gold: number, shops: number
           offers.forEach(({i}) => { run = RunService.buyCard(run, i); });
           if (RunService.canBuyRemoval(run)) { run = RunService.buyRemoval(run, run.deck[0].name); }
         }
-        if (spending !== 'never shops') { run = RunService.buyPotion(run); }
+        if (spending === 'buys potions' || spending === 'spends freely') { run = RunService.buyPotion(run); }
         run = RunService.leaveShop(run);
         break;
       }
@@ -79,5 +82,11 @@ describe('the hire price', () => {
     const canHire = spenders.filter((run) => run.gold >= HIRE_PRICE);
     expect(spenders.length).toBeGreaterThan(50);
     expect(canHire.length / spenders.length).toBeLessThan(0.15);
+  });
+});
+
+describe('the purse', () => {
+  it('holds all a run can earn, even one that wins every fight, never shops and skips every card', () => {
+    SEEDS.forEach((seed) => expect(playRun(seed, 'hoards').gold).toBeLessThan(MAX_GOLD));
   });
 });

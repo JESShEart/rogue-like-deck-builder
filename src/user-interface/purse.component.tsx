@@ -13,7 +13,8 @@ export default function Purse({gold, tally, unit = false}: {gold: number; tally?
   return (
     <span key={gains} className={gains ? 'purse purse-gained' : 'purse'} aria-label={`${gold} gold`}>
       <img src={PURSE_ART} alt='' draggable={false}/>
-      <span aria-hidden='true'>{unit ? `${shown} gold` : shown}</span>
+      {/* a bare count keeps room for every digit the purse can hold, so the bar doesn't shift as it counts */}
+      <span aria-hidden='true' className={unit ? undefined : 'purse-count'}>{unit ? `${shown} gold` : shown}</span>
     </span>
   );
 }

@@ -16,7 +16,7 @@ const REWARD_POOL = heroRewardPool(fighter);
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, EASY_FLOORS, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
-  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
+  MAX_DECK_SIZE, MAX_GOLD, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
 import {POTION_BELT, POTION_KINDS, PotionKind, POTIONS} from '../battle/Potion';
@@ -262,6 +262,16 @@ describe('RunService', () => {
     expect(skipped.rewardGold).toBeUndefined();
     expect(RunService.chooseReward(run, REWARD_POOL[5])).toBe(run);
     expect(RunService.chooseReward(run, REWARD_POOL[0]).gold).toBe(40);
+  });
+
+  it('fills the purse no further than it holds, and gold past that is lost', () => {
+    const run: IRun = {...huntingRun(1), gold: MAX_GOLD - 3, rewardChoices: [REWARD_POOL[0]], screen: RunScreen.REWARD};
+    expect(RunService.chooseReward(run).gold).toBe(MAX_GOLD);
+    const node = run.map!.floors[0][0];
+    const encounterName = encounterPool(node, BOUNTIES[0])[0].name;
+    const fighting: IRun = {...run, battleSeed: 1, currentNodeId: node.id, encounterName, screen: RunScreen.BATTLE};
+    const {battle} = RunService.createBattle(fighting);
+    expect(RunService.finishBattle(fighting, {...battle, outcome: BattleOutcome.WON}).gold).toBe(MAX_GOLD);
   });
 
   it('starts with an empty purse, and every won fight pays gold, elites more', () => {
