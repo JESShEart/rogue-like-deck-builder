@@ -55,6 +55,41 @@ export const cogwisp = enemy('Cogwisp', 12, [
   guard('Brass Plating', 3),
 ]);
 
+/** The Overlord's hound, loosed on his scorched lands: quick, frail, and bites twice. */
+export const hellhound = enemy('Hellhound', 20, [
+  {name: 'Savage Bite', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+  ]},
+  {name: 'Howl', effectList: [
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+    {amount: 4, effectType: EffectType.BLOCK_TARGET},
+  ]},
+]);
+
+/** Risen from the Bog Witch's swamp: slow and tough, with a bite that festers. */
+export const zombie = enemy('Zombie', 32, [
+  attack('Lurch', 7),
+  {name: 'Rotten Bite', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 3, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+  ]},
+  {name: 'Grasp', effectList: [
+    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+]);
+
+/** A frost-rimed skeleton of the Frost Giant's lands, its arrows tipped with ice. */
+export const skeleton = enemy('Skeleton', 22, [
+  guard('Bone Guard', 6),
+  attack('Rusted Blade', 8),
+  {name: 'Frost Arrow', effectList: [
+    {amount: 3, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.CHILL},
+  ]},
+]);
+
 /** Calls in Raiders, who fight on even if the Warlord falls. Only once a fight. */
 export const warlord = enemy('Warlord', 70, [
   {name: 'Rally', effectList: [

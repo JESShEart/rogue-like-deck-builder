@@ -16,11 +16,13 @@ const REWARD_POOL = heroRewardPool(fighter);
 import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
-  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
+  MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
   SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
 import {findHero, HEROES, IHero} from '../data/Heroes';
-import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {
+  BOSS_ENCOUNTERS, BOUNTY_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS,
+} from '../data/Encounters';
 import {MAX_ENEMIES} from '../battle/BattleService';
 import {EVERYDAY_BATTLE_MUSIC} from '../data/Music';
 import {cogwisp, raider} from '../data/Enemies';
@@ -477,7 +479,7 @@ describe('whole runs', () => {
 });
 
 describe('encounters', () => {
-  const all = [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS];
+  const all = [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...BOUNTY_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS];
 
   it('never have more enemies than the battle screen has room for', () => {
     all.forEach((encounter) => {
@@ -495,7 +497,38 @@ describe('encounters', () => {
   it('are easy on the first floors and harder later', () => {
     const run = huntingRun(7);
     expect(encounterPool(run.map!.floors[0][0], BOUNTIES[0])).toBe(EASY_ENCOUNTERS);
-    expect(encounterPool({...run.map!.floors[2][0], type: NodeType.BATTLE}, BOUNTIES[0])).toBe(NORMAL_ENCOUNTERS);
+    expect(encounterPool({...run.map!.floors[2][0], type: NodeType.BATTLE}, BOUNTIES[0]))
+      .toEqual([...NORMAL_ENCOUNTERS, ...BOUNTIES[0].fights!]);
+  });
+
+  it("deal each bounty's own fights only on its map, past the easy floors, in its own places", () => {
+    expect(BOUNTIES.every((bounty) => bounty.fights && bounty.fights.length > 0)).toBe(true);
+    expect(BOUNTIES.flatMap((bounty) => bounty.fights!)).toEqual(BOUNTY_ENCOUNTERS);
+    BOUNTIES.forEach((bounty, i) => {
+      const run = RunService.chooseBounty(RunService.create(7), bounty.id);
+      run.map!.floors.flat().filter((node) => node.type === NodeType.BATTLE).forEach((node) => {
+        const own = encounterPool(node, bounty).filter((e) => bounty.fights!.includes(e));
+        if (own.length > 0) { expect(bounty.places!.fights).toContain(node.background); }
+        // never another bounty's
+        BOUNTIES.filter((_, j) => j !== i).forEach((other) =>
+          expect(encounterPool(node, bounty).some((e) => other.fights!.includes(e))).toBe(false));
+      });
+    });
+  });
+
+  it("pick a bounty's own fights more often than each shared one", () => {
+    const pool = encounterPool({column: 0, floor: SHARED_FLOORS, id: 'x', next: [], type: NodeType.BATTLE}, BOUNTIES[1]);
+    const counts = new Map<string, number>();
+    let seed = 1;
+    for (let i = 0; i < 9000; i++) {
+      const [encounter, next] = pickEncounter(pool, seed);
+      seed = next;
+      counts.set(encounter.name, (counts.get(encounter.name) ?? 0) + 1);
+    }
+    const own = BOUNTIES[1].fights!.reduce((sum, e) => sum + (counts.get(e.name) ?? 0), 0);
+    // two fights of weight 2 against five of weight 1: 4 in 9
+    expect(own / 9000).toBeCloseTo(4 / 9, 1);
+    NORMAL_ENCOUNTERS.forEach((e) => expect(counts.get(e.name)).toBeGreaterThan(0));
   });
 
   it('number enemies that share a name', () => {

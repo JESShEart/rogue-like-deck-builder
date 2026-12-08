@@ -1,6 +1,7 @@
 import {IPlaces} from './Backgrounds';
 import {
-  IEncounter, THE_BOG_WITCH, THE_FROST_GIANT, THE_ICE_WRAITH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD,
+  BOG_WITCH_FIGHTS, FROST_GIANT_FIGHTS, IEncounter, OVERLORD_FIGHTS,
+  THE_BOG_WITCH, THE_FROST_GIANT, THE_ICE_WRAITH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD,
 } from './Encounters';
 import {IBountyMusic} from './Music';
 
@@ -15,6 +16,11 @@ export interface IBounty {
   readonly boss: IEncounter;
   /** The elite fights on this bounty's map. */
   readonly elites: IEncounter[];
+  /**
+   * Everyday fights of its own, such as its signature enemy's, dealt beside the shared ones past
+   * the easy floors. Those battles are in its own places, so its own fights never leave them.
+   */
+  readonly fights?: IEncounter[];
   /** Gold paid for clearing it. */
   readonly gold: number;
   /** Where its map's fights take place after the shared first floors. Left out, the shared places. */
@@ -32,7 +38,7 @@ export const BOUNTIES: IBounty[] = [
       fights: ['scorched-village', 'fortress-gate', 'dungeon', 'volcano'],
     },
     music: {elite: 'call-to-war', boss: 'army-of-darkness'},
-    boss: THE_OVERLORD, elites: [THE_WARLORD], gold: 100,
+    boss: THE_OVERLORD, elites: [THE_WARLORD], fights: OVERLORD_FIGHTS, gold: 100,
   },
   {
     id: 'bog-witch',
@@ -41,7 +47,7 @@ export const BOUNTIES: IBounty[] = [
       fights: ['swamp', 'graveyard', 'fen-meadow', 'mire-cave', 'drowned-village', 'witch-grove'],
     },
     music: {elite: 'witch-kesiah', boss: 'evil-battle'},
-    boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], gold: 125,
+    boss: THE_BOG_WITCH, elites: [THE_MIRE_TROLL], fights: BOG_WITCH_FIGHTS, gold: 125,
   },
   {
     id: 'frost-giant',
@@ -50,7 +56,7 @@ export const BOUNTIES: IBounty[] = [
       fights: ['frozen-cathedral', 'snowfield', 'ice-cave', 'frozen-lake', 'glacier-pass', 'snowbound-village'],
     },
     music: {elite: 'relic-under-the-ice', boss: 'winter-courtyard'},
-    boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], gold: 150,
+    boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], fights: FROST_GIANT_FIGHTS, gold: 150,
   },
 ];
 
