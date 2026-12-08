@@ -50,12 +50,12 @@ describe('applying statuses', () => {
     expect(chillOnHero.activeEffect).not.toHaveProperty('immune');
   });
 
-  it('only Chill, Delayed Blast and Regenerate are one-sided', () => {
+  it('only Chill and Delayed Blast are one-sided', () => {
     const hero = base.characterMap[HERO];
     const enemy = base.characterMap[ENEMY];
     Object.values(StatusType).forEach((s) => {
       const heroOnly = s === StatusType.CHILL;
-      const enemyOnly = s === StatusType.BLAST || s === StatusType.REGENERATE;
+      const enemyOnly = s === StatusType.BLAST;
       expect(StatusService.affects(hero, s)).toBe(!enemyOnly);
       expect(StatusService.affects(enemy, s)).toBe(!heroOnly);
     });

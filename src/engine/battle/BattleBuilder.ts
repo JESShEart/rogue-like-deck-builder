@@ -2,6 +2,7 @@ import IBattle, {Phase} from './IBattle';
 import {ICard} from './ICard';
 import {IEnemyCharacter, IHeroCharacter} from './ICharacter';
 import {IEffect} from './IEffect';
+import {PotionKind} from './Potion';
 
 export default class BattleBuilder {
   public static initial(): BattleBuilder {
@@ -45,8 +46,8 @@ export default class BattleBuilder {
     return this.battle;
   }
 
-  /** Health potions the hero carries into the fight. */
-  public withPotions(potions: number): BattleBuilder {
+  /** Potions on the hero's belt as they go into the fight. */
+  public withPotions(potions: readonly PotionKind[]): BattleBuilder {
     return new BattleBuilder({...this.battle, potions});
   }
 

@@ -1,6 +1,7 @@
 import {ICard, IIdentifiedCardMap} from './ICard';
 import {IIdentifiedCharacterMap} from './ICharacter';
 import {IEffect} from './IEffect';
+import {PotionKind} from './Potion';
 
 export enum Phase {
   UPKEEP = 0,
@@ -44,8 +45,8 @@ export default interface IBattle {
   /** Set once Foresight is played: each enemy's plan for the turn after this one shows too. */
   readonly foresight?: boolean;
 
-  /** Health potions on the hero's belt, carried in from the run. Missing means none. */
-  readonly potions?: number;
+  /** Potions on the hero's belt, carried in from the run. Missing means none. */
+  readonly potions?: readonly PotionKind[];
 
   /** Cards the player is picking one of (Bag of Tricks). The battle waits until they choose. */
   readonly choice?: readonly ICard[];

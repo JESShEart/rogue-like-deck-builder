@@ -4,6 +4,7 @@ import {BOUNTIES} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
 import {IMapNode, NodeType, RunScreen} from '../run/IRun';
 import RunService, {BOUNTY_FREE_REMOVALS} from '../run/RunService';
+import {PotionKind} from '../battle/Potion';
 import {fromSave, SAVE_VERSION, summarize, toSave} from './SaveFormat';
 
 const roundTrip = (data: unknown) => fromSave(JSON.parse(JSON.stringify(data)));
@@ -28,8 +29,8 @@ describe('save format', () => {
     const [shop] = RunService.shopStock(HEROES[0], hunting.deck, 5);
     const run = {
       ...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP,
-      potions: 1,
-      shop: {...shop, offers: shop.offers.map((o, i) => ({...o, sold: i === 0})), potionSold: true},
+      potions: [PotionKind.STRENGTH],
+      shop: {...shop, offers: shop.offers.map((o, i) => ({...o, sold: i === 0})), potion: {kind: PotionKind.BLOCK, sold: true}},
     };
     const save = toSave(run, 0);
     expect(save.run.shop!.offers[0]).toEqual({card: shop.offers[0].card.name, price: shop.offers[0].price, sold: true});
@@ -41,17 +42,24 @@ describe('save format', () => {
     expect(roundTrip({...save, run: {...save.run, shop: {...save.run.shop!, offers}}})!.run.shop).toEqual(run.shop);
   });
 
-  it('loads a version 12 run in a shop with no potions on the belt and the shop\'s potion for sale', () => {
+  it('loads a version 12 run in a shop with no potions on the belt or in the shop', () => {
     const hunting = huntingRun(7);
     const shopNode = hunting.map!.floors.flat().find((n) => n.type === NodeType.SHOP)!;
     const [shop] = RunService.shopStock(HEROES[0], hunting.deck, 5);
-    const run = {...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP, shop};
+    const run = {...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP, shop: {...shop, potion: undefined}};
     const save = toSave(run, 0);
     const oldShop = {offers: save.run.shop!.offers, removalSold: false};
     const loaded = roundTrip({...save, run: {...save.run, shop: oldShop}, version: 12})!.run;
-    expect(loaded).toEqual(run);
-    expect(RunService.potions(loaded)).toBe(0);
-    expect(loaded.shop!.potionSold).toBe(false);
+    expect(loaded).toEqual({...run, shop: {offers: shop.offers, removalSold: false}});
+    expect(RunService.potions(loaded)).toEqual([]);
+    expect(loaded.shop!.potion).toBeUndefined();
+  });
+
+  it('drops a potion the game no longer has, from the belt and the shop', () => {
+    const run = {...huntingRun(7), potions: [PotionKind.HEALTH]};
+    const save = toSave(run, 0);
+    const loaded = roundTrip({...save, run: {...save.run, potions: ['RETIRED', PotionKind.HEALTH]}})!.run;
+    expect(loaded.potions).toEqual([PotionKind.HEALTH]);
   });
 
   it('loads a run from before shops as it was, its map without one', () => {

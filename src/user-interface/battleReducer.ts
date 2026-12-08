@@ -5,7 +5,7 @@ import {EffectType} from '../engine/battle/IEffect';
 
 export type BattleAction =
   | {readonly type: 'PLAY_CARD', readonly cardId: number, readonly targetId: number}
-  | {readonly type: 'DRINK_POTION'}
+  | {readonly type: 'DRINK_POTION', readonly slot: number}
   | {readonly type: 'CHOOSE_CARD', readonly index: number}
   | {readonly type: 'CANCEL_CHOICE'}
   | {readonly type: 'END_TURN'}
@@ -36,7 +36,7 @@ export function tickDelay({battle, history}: IBattleHistory): number | undefined
   if (battle.effectQueue.length) { return DRAW_DELAY; }
   if (!BattleTesterService.isPlayerTurn(battle)) { return PHASE_DELAY; }
   // with nothing left to pay for, the turn ends on its own, unless a potion can still be drunk
-  if (!BattleTesterService.hasPlayableCard(battle) && !BattleTesterService.canDrinkPotion(battle)) { return AUTO_END_TURN_DELAY; }
+  if (!BattleTesterService.hasPlayableCard(battle) && !BattleTesterService.canDrinkAnyPotion(battle)) { return AUTO_END_TURN_DELAY; }
   return undefined;
 }
 
@@ -82,7 +82,7 @@ export function battleReducer(state: IBattleHistory, action: BattleAction): IBat
       if (!canPlayNow(state)) { return state; }
       return BattleHistoryService.playCard(state, action.cardId, action.targetId);
     case 'DRINK_POTION':
-      return BattleHistoryService.drinkPotion(state);
+      return BattleHistoryService.drinkPotion(state, action.slot);
     case 'CHOOSE_CARD':
       return BattleHistoryService.chooseCard(state, action.index);
     case 'CANCEL_CHOICE':

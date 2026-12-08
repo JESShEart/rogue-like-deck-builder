@@ -5,14 +5,14 @@
 }
 
 /* the potions on the hero's belt, in the status bar beside the purse and sized like it */
-.potion-count {
+.potion-belt {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  white-space: nowrap;
 }
 
-.potion-count .potion-art {
+.potion-belt .potion-art {
+  display: block;
   height: 1.6em;
   margin: -0.3em 0;
 }

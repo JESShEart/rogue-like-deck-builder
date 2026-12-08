@@ -97,13 +97,13 @@ export default class BattleHistoryService {
     return BattleHistoryService.run(battleHistory);
   }
 
-  /** The hero drinks a potion, recorded as a player action like a card, then the heal plays out. */
-  public static drinkPotion(battleHistory: IBattleHistory): IBattleHistory {
+  /** The hero drinks the potion in a belt slot, recorded as a player action like a card, then it plays out. */
+  public static drinkPotion(battleHistory: IBattleHistory, slot = 0): IBattleHistory {
     if (battleHistory.history.timeTraveling) {
       battleHistory = BattleHistoryService.resume(battleHistory);
     }
-    if (!BattleTesterService.canDrinkPotion(battleHistory.battle)) { return battleHistory; }
-    const battle = BattleService.drinkPotion(battleHistory.battle);
+    if (!BattleTesterService.canDrinkPotion(battleHistory.battle, slot)) { return battleHistory; }
+    const battle = BattleService.drinkPotion(battleHistory.battle, slot);
     const history = HistoryService.push(battleHistory.history, battle, true);
     return BattleHistoryService.run({battle, history});
   }

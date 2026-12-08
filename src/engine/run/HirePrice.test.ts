@@ -31,7 +31,7 @@ function playRun(seed: number, spending: Spending): {gold: number, shops: number
       case RunScreen.BATTLE: {
         const {battle} = RunService.createBattle(run);
         // any potion carried is drunk, so the belt has room again at the next shop
-        run = RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON, potions: 0});
+        run = RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON, potions: []});
         break;
       }
       case RunScreen.REWARD:
