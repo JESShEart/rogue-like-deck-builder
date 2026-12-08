@@ -2,6 +2,8 @@
 
 A roguelike deck builder battle game written in TypeScript and React.
 
+Play the demo here https://jessheart.github.io/demos/dawnward/
+
 The battle engine lives in `src/engine` and is pure, immutable and unit tested.
 The React UI lives in `src/user-interface`.
 
