@@ -28,7 +28,8 @@ describe('save format', () => {
     const [shop] = RunService.shopStock(HEROES[0], hunting.deck, 5);
     const run = {
       ...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP,
-      shop: {...shop, offers: shop.offers.map((o, i) => ({...o, sold: i === 0}))},
+      potions: 1,
+      shop: {...shop, offers: shop.offers.map((o, i) => ({...o, sold: i === 0})), potionSold: true},
     };
     const save = toSave(run, 0);
     expect(save.run.shop!.offers[0]).toEqual({card: shop.offers[0].card.name, price: shop.offers[0].price, sold: true});
@@ -38,6 +39,19 @@ describe('save format', () => {
     // a card the game no longer has drops off the shelf
     const offers = [...save.run.shop!.offers, {card: 'Retired Card', price: 50, sold: false}];
     expect(roundTrip({...save, run: {...save.run, shop: {...save.run.shop!, offers}}})!.run.shop).toEqual(run.shop);
+  });
+
+  it('loads a version 12 run in a shop with no potions on the belt and the shop\'s potion for sale', () => {
+    const hunting = huntingRun(7);
+    const shopNode = hunting.map!.floors.flat().find((n) => n.type === NodeType.SHOP)!;
+    const [shop] = RunService.shopStock(HEROES[0], hunting.deck, 5);
+    const run = {...hunting, currentNodeId: shopNode.id, path: [shopNode.id], screen: RunScreen.SHOP, shop};
+    const save = toSave(run, 0);
+    const oldShop = {offers: save.run.shop!.offers, removalSold: false};
+    const loaded = roundTrip({...save, run: {...save.run, shop: oldShop}, version: 12})!.run;
+    expect(loaded).toEqual(run);
+    expect(RunService.potions(loaded)).toBe(0);
+    expect(loaded.shop!.potionSold).toBe(false);
   });
 
   it('loads a run from before shops as it was, its map without one', () => {

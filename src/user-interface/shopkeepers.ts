@@ -1,6 +1,6 @@
 import {isShopBackground, ShopBackground} from '../engine/data/Backgrounds';
 import {IShop} from '../engine/run/IRun';
-import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
+import {SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
 import {IArtFit} from './artFit';
 import elfHuntress from './shopkeepers/elf-huntress.webp';
 import frogHermit from './shopkeepers/frog-hermit.webp';
@@ -211,12 +211,13 @@ export const shopkeeper = (background?: string): IShopkeeper | undefined => (
 
 /** The shop's state that its keeper reacts to. */
 export interface IShopTally {
+  /** Wares bought: cards and the potion. */
   readonly sold: number;
   readonly removalSold: boolean;
 }
 
 export const shopTally = (shop: IShop): IShopTally => (
-  {sold: shop.offers.filter((o) => o.sold).length, removalSold: shop.removalSold}
+  {sold: shop.offers.filter((o) => o.sold).length + (shop.potionSold ? 1 : 0), removalSold: shop.removalSold}
 );
 
 /** What just happened in the shop between two tallies, if anything worth a word. */
@@ -230,6 +231,7 @@ export function shopMoment(before: IShopTally, after: IShopTally): KeeperMoment 
 export function broke(shop: IShop, gold: number): boolean {
   const prices = shop.offers.filter((o) => !o.sold).map((o) => o.price);
   if (!shop.removalSold) { prices.push(SHOP_REMOVAL_PRICE); }
+  if (!shop.potionSold) { prices.push(SHOP_POTION_PRICE); }
   return prices.every((price) => gold < price);
 }
 

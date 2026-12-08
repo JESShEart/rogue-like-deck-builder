@@ -5,7 +5,7 @@ export enum NodeType {
   BATTLE = 'BATTLE',
   ELITE = 'ELITE',
   REST = 'REST',
-  /** A shop selling cards and a card removal for gold. A map has one, on its middle floors. */
+  /** A shop selling cards, a card removal and a health potion for gold. A map has one, on its middle floors. */
   SHOP = 'SHOP',
   BOSS = 'BOSS',
 }
@@ -64,10 +64,11 @@ export interface IShopOffer {
   readonly sold: boolean;
 }
 
-/** The shop the player is in: its cards, and whether its one card removal is used up. */
+/** The shop the player is in: its cards, and whether its one card removal and its one potion are sold. */
 export interface IShop {
   readonly offers: IShopOffer[];
   readonly removalSold: boolean;
+  readonly potionSold: boolean;
 }
 
 /** Everything about a run outside of a single battle. Every change makes a new object. */
@@ -81,6 +82,8 @@ export interface IRun {
   readonly health: number;
   readonly maxHealth: number;
   readonly deck: ICard[];
+  /** Health potions on the hero's belt, to drink in a fight. Missing means none. */
+  readonly potions?: number;
   /** Coins in the hero's purse. */
   readonly gold: number;
   /** The board's bounties, in the order they hang. */

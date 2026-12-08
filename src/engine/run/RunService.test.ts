@@ -17,8 +17,9 @@ import {IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
-  SHOP_REMOVAL_PRICE, SKIP_GOLD,
+  SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
+import {POTION_BELT} from '../battle/Potion';
 import {findHero, HEROES, IHero} from '../data/Heroes';
 import {
   BOSS_ENCOUNTERS, BOUNTY_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS,
@@ -285,6 +286,15 @@ describe('RunService', () => {
     elites.forEach((gold) => expect(gold).toBeGreaterThanOrEqual(ELITE_GOLD[0]));
     elites.forEach((gold) => expect(gold).toBeLessThanOrEqual(ELITE_GOLD[1]));
     expect(new Set(battles).size).toBeGreaterThan(1);
+  });
+
+  it('carries the hero\'s potions into a fight, and the ones left back out', () => {
+    const run = {...RunService.chooseNode(huntingRun(1), huntingRun(1).map!.floors[0][0].id), potions: 1};
+    const {battle} = RunService.createBattle(run);
+    expect(battle.potions).toBe(1);
+    expect(RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON}).potions).toBe(1);
+    expect(RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON, potions: 0}).potions).toBe(0);
+    expect(RunService.createBattle({...run, potions: undefined}).battle.potions).toBe(0);
   });
 
   it('losing a fight ends the run', () => {
@@ -689,6 +699,32 @@ describe('shops', () => {
     expect(RunService.buyRemoval(small, 'Strike')).toBe(small);
     const big = {...small, deck: [...STARTER_DECK, REWARD_POOL[0]]};
     expect(RunService.removeCard(big, 'Strike')).toBe(big);
+  });
+
+  it('sells one health potion per visit, onto the hero\'s belt', () => {
+    const run = inShop(100);
+    expect(run.shop!.potionSold).toBe(false);
+    expect(RunService.potions(run)).toBe(0);
+    expect(RunService.canBuyPotion(run)).toBe(true);
+    const bought = RunService.buyPotion(run);
+    expect(bought.potions).toBe(1);
+    expect(bought.gold).toBe(100 - SHOP_POTION_PRICE);
+    expect(bought.shop!.potionSold).toBe(true);
+    expect(bought.screen).toBe(RunScreen.SHOP);
+    expect(bought.message).toBe(`A health potion for your belt, for ${SHOP_POTION_PRICE} gold.`);
+    // sold out for this visit, even with room on the belt
+    expect(RunService.buyPotion({...bought, potions: 0})).toEqual({...bought, potions: 0});
+  });
+
+  it(`won't sell a potion the hero can't afford, or one a full belt of ${POTION_BELT} has no room for`, () => {
+    const poor = inShop(SHOP_POTION_PRICE - 1);
+    expect(RunService.canBuyPotion(poor)).toBe(false);
+    expect(RunService.buyPotion(poor)).toBe(poor);
+    const full = {...inShop(500), potions: POTION_BELT};
+    expect(RunService.canBuyPotion(full)).toBe(false);
+    expect(RunService.buyPotion(full)).toBe(full);
+    const away = {...inShop(500), screen: RunScreen.MAP};
+    expect(RunService.buyPotion(away)).toBe(away);
   });
 
   it('leaving the shop goes back to the map, onward from the shop', () => {

@@ -97,6 +97,17 @@ export default class BattleHistoryService {
     return BattleHistoryService.run(battleHistory);
   }
 
+  /** The hero drinks a potion, recorded as a player action like a card, then the heal plays out. */
+  public static drinkPotion(battleHistory: IBattleHistory): IBattleHistory {
+    if (battleHistory.history.timeTraveling) {
+      battleHistory = BattleHistoryService.resume(battleHistory);
+    }
+    if (!BattleTesterService.canDrinkPotion(battleHistory.battle)) { return battleHistory; }
+    const battle = BattleService.drinkPotion(battleHistory.battle);
+    const history = HistoryService.push(battleHistory.history, battle, true);
+    return BattleHistoryService.run({battle, history});
+  }
+
   /** The player picks one of the cards on offer; the battle then carries on. */
   public static chooseCard(battleHistory: IBattleHistory, index: number): IBattleHistory {
     if (!BattleTesterService.waitingForPlayerChoice(battleHistory.battle)) { return battleHistory; }

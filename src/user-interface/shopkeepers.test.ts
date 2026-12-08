@@ -2,8 +2,8 @@ import {keenEdge} from '../engine/data/Cards';
 import {SHOP_BACKGROUNDS} from '../engine/data/Backgrounds';
 import {HEROES} from '../engine/data/Heroes';
 import {IShop} from '../engine/run/IRun';
-import {SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
-import {broke, keeperLine, keeperLines, shopkeeper, SHOPKEEPERS, shopMoment} from './shopkeepers';
+import {SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
+import {broke, keeperLine, keeperLines, shopkeeper, SHOPKEEPERS, shopMoment, shopTally} from './shopkeepers';
 import {LINE_MIN_MS, lineMs} from './speechBubble';
 
 describe('shopkeepers', () => {
@@ -47,7 +47,9 @@ describe('shopkeepers', () => {
       .forEach((line) => expect(lineMs(line)).toBeGreaterThanOrEqual(line.split(' ').length * 400));
   });
 
-  it('notices a card bought or removed, and nothing else', () => {
+  it('notices a card or the potion bought, or a card removed, and nothing else', () => {
+    const shop: IShop = {offers: [{card: keenEdge, price: 45, sold: false}], potionSold: false, removalSold: false};
+    expect(shopMoment(shopTally(shop), shopTally({...shop, potionSold: true}))).toBe('buy');
     expect(shopMoment({sold: 0, removalSold: false}, {sold: 1, removalSold: false})).toBe('buy');
     expect(shopMoment({sold: 1, removalSold: false}, {sold: 1, removalSold: true})).toBe('remove');
     expect(shopMoment({sold: 1, removalSold: true}, {sold: 1, removalSold: true})).toBeUndefined();
@@ -64,11 +66,13 @@ describe('shopkeepers', () => {
   });
 
   it('calls a purse broke when it can pay for nothing still for sale', () => {
-    const shop: IShop = {offers: [{card: keenEdge, price: 45, sold: false}], removalSold: false};
+    const shop: IShop = {offers: [{card: keenEdge, price: 45, sold: false}], potionSold: true, removalSold: false};
     expect(broke(shop, 44)).toBe(true);
     expect(broke(shop, 45)).toBe(false);
-    const soldOut: IShop = {offers: [{...shop.offers[0], sold: true}], removalSold: false};
+    const soldOut: IShop = {offers: [{...shop.offers[0], sold: true}], potionSold: true, removalSold: false};
     expect(broke(soldOut, SHOP_REMOVAL_PRICE - 1)).toBe(true);
     expect(broke(soldOut, SHOP_REMOVAL_PRICE)).toBe(false);
+    // the potion still for sale is something to buy too
+    expect(broke({...soldOut, potionSold: false}, SHOP_POTION_PRICE)).toBe(false);
   });
 });

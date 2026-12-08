@@ -10,7 +10,7 @@ import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -19,6 +19,7 @@ export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
   readonly shop?: {
     readonly offers: {readonly card: string; readonly price: number; readonly sold: boolean}[];
     readonly removalSold: boolean;
+    readonly potionSold: boolean;
   };
 };
 
@@ -141,6 +142,9 @@ const MIGRATIONS: {[from: number]: Migration} = {
   },
   // version 12 lets a run that cleared every bounty hire a hero. Older runs haven't hired one, so only the version changes
   11: (save) => ({...save, version: 12}),
+  // version 13 adds the health potion. Older runs carry none, and a shop saved before it has its potion for sale,
+  // so only the version changes
+  12: (save) => ({...save, version: 13}),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -158,7 +162,7 @@ function toShop(shop: unknown): IShop | undefined {
       ? [{card, price: offer.price, sold: offer.sold === true}]
       : [];
   });
-  return {offers, removalSold: shop.removalSold === true};
+  return {offers, potionSold: shop.potionSold === true, removalSold: shop.removalSold === true};
 }
 
 export function toSave(run: IRun, savedAt: number): ISaveFile {

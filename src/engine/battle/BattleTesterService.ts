@@ -2,6 +2,7 @@ import {BattleService} from './BattleService';
 import IBattle, {Phase} from './IBattle';
 import {CardType, costOf} from './ICard';
 import {CharacterType} from './ICharacter';
+import {POTION_ENERGY} from './Potion';
 
 export default class BattleTesterService {
   public static shouldActivateNextEffect(battle: IBattle): boolean {
@@ -26,6 +27,20 @@ export default class BattleTesterService {
   /** Whether any card in hand can still be paid for. */
   public static hasPlayableCard(battle: IBattle): boolean {
     return battle.hand.some((id) => BattleTesterService.canAfford(battle, id));
+  }
+
+  /**
+   * Whether the hero can drink a potion now: it's their turn, nothing is resolving, they carry one,
+   * they have the energy for it, and they are hurt, so it can't be wasted at full health.
+   */
+  public static canDrinkPotion(battle: IBattle): boolean {
+    const hero = battle.characterMap[battle.hero];
+    return BattleTesterService.isPlayerTurn(battle)
+      && BattleTesterService.canPlayCard(battle)
+      && !BattleTesterService.waitingForPlayerChoice(battle)
+      && (battle.potions ?? 0) > 0
+      && battle.mana >= POTION_ENERGY
+      && !!hero && hero.health < hero.maxHealth;
   }
 
   /**

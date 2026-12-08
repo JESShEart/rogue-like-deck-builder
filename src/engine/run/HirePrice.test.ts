@@ -4,8 +4,8 @@ import {HEROES} from '../data/Heroes';
 import {IRun, RunScreen} from './IRun';
 import RunService, {HIRE_PRICE} from './RunService';
 
-/** How a played run spends its gold: never at a shop, or on everything it can afford at each one. */
-type Spending = 'never shops' | 'spends freely';
+/** How a played run spends its gold: never at a shop, only on a potion at each one, or on everything it can afford. */
+type Spending = 'never shops' | 'buys potions' | 'spends freely';
 
 /**
  * Plays a whole run on the engine alone, winning every fight, and returns its gold at the end
@@ -30,7 +30,8 @@ function playRun(seed: number, spending: Spending): {gold: number, shops: number
       }
       case RunScreen.BATTLE: {
         const {battle} = RunService.createBattle(run);
-        run = RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON});
+        // any potion carried is drunk, so the belt has room again at the next shop
+        run = RunService.finishBattle(run, {...battle, outcome: BattleOutcome.WON, potions: 0});
         break;
       }
       case RunScreen.REWARD:
@@ -50,6 +51,7 @@ function playRun(seed: number, spending: Spending): {gold: number, shops: number
           offers.forEach(({i}) => { run = RunService.buyCard(run, i); });
           if (RunService.canBuyRemoval(run)) { run = RunService.buyRemoval(run, run.deck[0].name); }
         }
+        if (spending !== 'never shops') { run = RunService.buyPotion(run); }
         run = RunService.leaveShop(run);
         break;
       }
@@ -65,6 +67,11 @@ const SEEDS = Array.from({length: 300}, (_, i) => (i + 1) * 7919);
 describe('the hire price', () => {
   it('is in reach of every winning run that takes its card rewards but never shops', () => {
     SEEDS.forEach((seed) => expect(playRun(seed, 'never shops').gold).toBeGreaterThanOrEqual(HIRE_PRICE));
+  });
+
+  it('is still in reach of nearly every winning run that buys a health potion at each shop', () => {
+    const canHire = SEEDS.filter((seed) => playRun(seed, 'buys potions').gold >= HIRE_PRICE);
+    expect(canHire.length / SEEDS.length).toBeGreaterThan(0.95);
   });
 
   it('is out of reach of most winning runs that spend freely at two or more shops', () => {

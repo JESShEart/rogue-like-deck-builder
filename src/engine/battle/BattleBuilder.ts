@@ -45,6 +45,11 @@ export default class BattleBuilder {
     return this.battle;
   }
 
+  /** Health potions the hero carries into the fight. */
+  public withPotions(potions: number): BattleBuilder {
+    return new BattleBuilder({...this.battle, potions});
+  }
+
   public withHero(heroCharacter: IHeroCharacter): BattleBuilder {
     const id = this.battle.nextId;
     const hero = {id, ...heroCharacter};

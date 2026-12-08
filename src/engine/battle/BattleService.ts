@@ -4,6 +4,7 @@ import {CardType, costOf, ICard, IIdentifiedCardMap, playedSide} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
 import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
+import {POTION_ENERGY, potionHealAmount} from './Potion';
 import {nextInt, shuffled} from './Random';
 import StatusService from './StatusService';
 
@@ -76,6 +77,28 @@ export class BattleService {
       effectQueue,
       hand,
       mana,
+    };
+  }
+
+  /**
+   * The hero drinks a potion from their belt: it takes its energy and heals a share of their
+   * max health, as one action of its own. It isn't a card, so it doesn't count as one played.
+   */
+  public static drinkPotion(battle: IBattle): IBattle {
+    if (!(battle.potions ?? 0) || battle.mana < POTION_ENERGY) { return battle; }
+    const hero = battle.characterMap[battle.hero];
+    const heal: IEffect = {
+      amount: potionHealAmount(hero.maxHealth),
+      effectType: EffectType.HEAL_TARGET,
+      sourceId: hero.id,
+      startsAction: true,
+      targetId: hero.id,
+    };
+    return {
+      ...battle,
+      effectQueue: [...battle.effectQueue, heal],
+      mana: battle.mana - POTION_ENERGY,
+      potions: (battle.potions ?? 0) - 1,
     };
   }
 

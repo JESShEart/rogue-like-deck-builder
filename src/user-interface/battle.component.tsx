@@ -20,6 +20,8 @@ import Icon from './icon.component';
 import ManaBarComponent from './mana-bar.component';
 import {clickSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
+import {PotionImage} from './potion.component';
+import {POTION_HELP} from './potionArt';
 import TimeTravelComponent from './time-travel.component';
 import {DEV_SETTINGS} from './devSettings';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
@@ -215,6 +217,16 @@ export default function BattleComponent({
             mana={battle.mana}
             maxMana={battle.maxMana}
           />
+          {(battle.potions ?? 0) > 0 && (
+            <GameButton
+              className='drink-potion'
+              onClick={() => dispatch({type: 'DRINK_POTION'})}
+              disabled={!BattleTesterService.canDrinkPotion(battle) || resolving}
+              {...tip(POTION_HELP, 'Health potion')}
+            >
+              <PotionImage/> Drink potion
+            </GameButton>
+          )}
           <GameButton
             className='end-turn'
             onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}

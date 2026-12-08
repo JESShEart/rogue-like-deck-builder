@@ -94,6 +94,21 @@
   color: #888;
 }
 
+/* the potion on the hero's belt, drunk on their turn */
+.control-panel .drink-potion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.control-panel .drink-potion .potion-art {
+  height: 32px;
+  margin: -6px 0;
+}
+
 /*
  * The draw and discard piles each hold a half of the plate, and each count sits
  * in a slot two digits wide (a deck holds at most 40 cards) with digits all one

@@ -5,6 +5,7 @@ import IBattleHistory from '../battle/IBattleHistory';
 import {ICard} from '../battle/ICard';
 import {CharacterType, IEnemyCharacter} from '../battle/ICharacter';
 import {InitialHistory} from '../battle/IHistory';
+import {POTION_BELT} from '../battle/Potion';
 import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
 import {BOUNTIES, findBounty, IBounty} from '../data/Bounties';
@@ -55,6 +56,11 @@ export const SHOP_CLASS_CARDS = 3;
 export const SHOP_CARD_PRICE = 45;
 export const SHOP_RARE_PRICE = 150;
 export const SHOP_REMOVAL_PRICE = 75;
+/**
+ * A health potion, one per shop. Most runs pass one shop a bounty, so a run that buys one at every
+ * shop it finds still saves up to hire a hero (HirePrice.test.ts plays it).
+ */
+export const SHOP_POTION_PRICE = 50;
 
 /**
  * What hiring a hero costs once every bounty is cleared. A run that wins its fights earns about
@@ -302,7 +308,7 @@ export default class RunService {
       ...classCards.map((card) => ({card, price: SHOP_CARD_PRICE, sold: false})),
       ...rares.map((card) => ({card, price: SHOP_RARE_PRICE, sold: false})),
     ];
-    return [{offers, removalSold: false}, next];
+    return [{offers, potionSold: false, removalSold: false}, next];
   }
 
   /** Whether the shop's card in this slot can be bought: still for sale, affordable, and the deck has room. */
@@ -345,6 +351,29 @@ export default class RunService {
     };
   }
 
+  /** Potions on the hero's belt. */
+  public static potions(run: IRun): number {
+    return run.potions ?? 0;
+  }
+
+  /** Whether the shop's potion can be bought: once per shop, if affordable and the belt has room. */
+  public static canBuyPotion(run: IRun): boolean {
+    return run.screen === RunScreen.SHOP && !!run.shop && !run.shop.potionSold
+      && run.gold >= SHOP_POTION_PRICE && RunService.potions(run) < POTION_BELT;
+  }
+
+  /** Buys the shop's potion: it goes on the hero's belt, to drink in a fight. */
+  public static buyPotion(run: IRun): IRun {
+    if (!RunService.canBuyPotion(run) || !run.shop) { return run; }
+    return {
+      ...run,
+      gold: run.gold - SHOP_POTION_PRICE,
+      message: `A health potion for your belt, for ${SHOP_POTION_PRICE} gold.`,
+      potions: RunService.potions(run) + 1,
+      shop: {...run.shop, potionSold: true},
+    };
+  }
+
   /** Leaves the shop for the map. */
   public static leaveShop(run: IRun): IRun {
     if (run.screen !== RunScreen.SHOP) { return run; }
@@ -378,17 +407,19 @@ export default class RunService {
         maxHealth: run.maxHealth,
         name: run.heroName,
       })
-      .withMana(ENERGY, ENERGY);
+      .withMana(ENERGY, ENERGY)
+      .withPotions(RunService.potions(run));
     enemies.forEach((enemy) => { builder = builder.withEnemy(enemy); });
     run.deck.forEach((card) => { builder = builder.putCardInDeck(card); });
     const battle = BattleService.startBattle(builder.build());
     return {battle, history: new InitialHistory(battle)};
   }
 
-  /** Carries the hero's health out of the fight, then offers rewards, or ends the run. */
+  /** Carries the hero's health and unused potions out of the fight, then offers rewards, or ends the run. */
   public static finishBattle(run: IRun, battle: IBattle): IRun {
     if (run.screen !== RunScreen.BATTLE || !battle.outcome) { return run; }
     const health = battle.characterMap[battle.hero].health;
+    const potions = battle.potions ?? 0;
     if (battle.outcome === BattleOutcome.LOST) {
       return {...run, health: 0, screen: RunScreen.LOST};
     }
@@ -403,6 +434,7 @@ export default class RunService {
         encounterName: undefined,
         gold: run.gold + bounty.gold,
         health,
+        potions,
         rewardChoices,
         rewardGold: bounty.gold,
         screen: RunScreen.BOUNTY,
@@ -420,6 +452,7 @@ export default class RunService {
       encounterName: undefined,
       gold: run.gold + rewardGold,
       health,
+      potions,
       rewardChoices,
       rewardGold,
       screen: RunScreen.REWARD,
