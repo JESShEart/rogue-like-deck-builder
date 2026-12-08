@@ -18,7 +18,7 @@ import HandComponent from './hand.component';
 import GameButton from './game-button.component';
 import Icon from './icon.component';
 import ManaBarComponent from './mana-bar.component';
-import {clickSound, playCardSound} from './sound';
+import {clickSound, drinkSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
 import {PotionImage} from './potion.component';
 import {potionHelp} from './potionArt';
@@ -236,7 +236,7 @@ export default function BattleComponent({
                 <GameButton
                   key={slot}
                   className='potion-slot'
-                  onClick={() => dispatch({type: 'DRINK_POTION', slot})}
+                  onClick={() => { drinkSound(); dispatch({type: 'DRINK_POTION', slot}); }}
                   disabled={!BattleTesterService.canDrinkPotion(battle, slot) || resolving}
                   aria-label={`Drink ${POTIONS[kind].name.toLowerCase()}`}
                   {...tip(potionHelp(kind), POTIONS[kind].name)}

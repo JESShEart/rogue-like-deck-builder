@@ -278,6 +278,22 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     // the glints
     [[26, 0.36], [31, 0.5]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.3, 0.07));
   },
+  /**
+   * Drinking a potion: a cork popping out, then three quick gulps, about 0.35 seconds, the same
+   * for every potion. Each gulp is a low bubble rising in pitch over a wet, muffled swallow. It
+   * stays low and short because a potion's own effect lands right after it: the heal's bells and
+   * the block's clank ring well above it, so the two layer instead of clashing.
+   */
+  drink: (ctx, out, t) => {
+    // the cork: a hollow pop falling in pitch, with a squeak of cork on glass
+    tone(ctx, out, 'sine', 950, t, 0.04, 0.5, 320);
+    noise(ctx, out, 'bandpass', 2500, 1200, t, 0.02, 0.4);
+    // the gulps: each one a bubble rising and a soft swallow under it
+    [[0.09, 190, 0.45], [0.17, 210, 0.4], [0.25, 180, 0.32]].forEach(([at, pitch, volume]) => {
+      tone(ctx, out, 'sine', pitch, t + at, 0.07, volume, pitch * 2.2);
+      noise(ctx, out, 'lowpass', 700, 250, t + at, 0.06, volume * 0.5);
+    });
+  },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
     noise(ctx, out, 'bandpass', 2200, 4500, t, 0.07, 0.9);
@@ -309,6 +325,8 @@ export const hitSound = (delay = 0.12): void => play('hit', delay);
 export const blockSound = (delay = 0): void => play('block', delay);
 export const poisonSound = (): void => play('poison');
 export const healSound = (): void => play('heal');
+/** Drinking a potion, whichever it is. Its effect (a heal, block and so on) sounds on its own right after. */
+export const drinkSound = (): void => play('drink');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');
