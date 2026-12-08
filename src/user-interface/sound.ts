@@ -197,7 +197,29 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     noise(ctx, out, 'highpass', 3500, 6500, t + 0.27, 0.05, 0.5);
   },
   /**
-   * A poison tick: a short acid sizzle, about half a second. A bright hiss swells in and sinks
+   * Gold coming in: a handful of coins dropping into a leather purse, about 0.6 seconds, the
+   * same for any amount. Each coin is a short metallic clink of a few out-of-tune partials, as a
+   * real coin rings, landing at uneven gaps and a little softer as the pile grows. Under them
+   * the purse takes the weight: a soft, low thump with a rustle of leather, then a last chink as
+   * the coins settle.
+   */
+  coins: (ctx, out, t) => {
+    const clink = (at: number, pitch: number, volume: number) => {
+      [1, 1.47, 2.09, 2.76].forEach((ratio, i) => {
+        tone(ctx, out, 'sine', pitch * ratio, at, 0.16 - i * 0.03, volume / (i + 1.5));
+      });
+      noise(ctx, out, 'highpass', 6000, 8000, at, 0.01, volume * 0.6);
+    };
+    [[0, 2350, 0.32], [0.055, 2780, 0.28], [0.1, 2150, 0.3], [0.17, 2600, 0.24], [0.21, 2450, 0.22], [0.28, 2900, 0.18]]
+      .forEach(([at, pitch, volume]) => clink(t + at, pitch, volume));
+    // the purse: a muffled thump and a brush of leather as the coins pile in
+    tone(ctx, out, 'sine', 180, t + 0.06, 0.14, 0.3, 90);
+    noise(ctx, out, 'lowpass', 1400, 500, t + 0.05, 0.3, 0.35, 0.03);
+    // the settle
+    clink(t + 0.42, 3100, 0.12);
+  },
+  /**
+   * A poison tick:a short acid sizzle, about half a second. A bright hiss swells in and sinks
    * as it burns off, with a few tiny pops of fizz across it. Kept soft, as poison ticks often.
    */
   poison: (ctx, out, t) => {
@@ -257,6 +279,8 @@ export const healSound = (): void => play('heal');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');
+/** Gold coming into the purse, whatever the amount. */
+export const coinsSound = (): void => play('coins');
 /** One stroke of the red X on a cleared bounty. */
 export const crossOutSound = (): void => play('crossOut');
 export const startSound = (): void => play('start');
