@@ -218,18 +218,6 @@ export default function BattleComponent({
             mana={battle.mana}
             maxMana={battle.maxMana}
           />
-          {(battle.potions ?? []).map((kind, slot) => (
-            <GameButton
-              key={slot}
-              className='drink-potion'
-              onClick={() => dispatch({type: 'DRINK_POTION', slot})}
-              disabled={!BattleTesterService.canDrinkPotion(battle, slot) || resolving}
-              aria-label={`Drink ${POTIONS[kind].name.toLowerCase()}`}
-              {...tip(potionHelp(kind), POTIONS[kind].name)}
-            >
-              <PotionImage kind={kind}/> Drink
-            </GameButton>
-          ))}
           <GameButton
             className='end-turn'
             onClick={() => { clickSound(); dispatch({type: 'END_TURN'}); }}
@@ -237,6 +225,26 @@ export default function BattleComponent({
           >
             End Turn
           </GameButton>
+          {/*
+            * the potions on the belt, out to the right of End Turn and apart from it. They only show
+            * once the hero carries one, and sit outside the column, so nothing moves as they come and go
+            */}
+          {!!battle.potions?.length && (
+            <div className='potion-slots'>
+              {battle.potions.map((kind, slot) => (
+                <GameButton
+                  key={slot}
+                  className='potion-slot'
+                  onClick={() => dispatch({type: 'DRINK_POTION', slot})}
+                  disabled={!BattleTesterService.canDrinkPotion(battle, slot) || resolving}
+                  aria-label={`Drink ${POTIONS[kind].name.toLowerCase()}`}
+                  {...tip(potionHelp(kind), POTIONS[kind].name)}
+                >
+                  <PotionImage kind={kind}/>
+                </GameButton>
+              ))}
+            </div>
+          )}
         </div>
         {timeTravel && (
           <TimeTravelComponent
