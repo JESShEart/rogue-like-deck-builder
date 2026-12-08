@@ -282,15 +282,20 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     [[26, 0.36], [31, 0.5]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.3, 0.07));
   },
   /**
-   * Drinking a potion: one short glassy chime, about 0.2 seconds, the same for every potion. It's
-   * B5, a note of the heal's E major chord, and it fades before the heal's bells begin, so a
-   * health potion's chime leads into its heal instead of doubling it.
+   * Drinking a potion: a magical swirl rising out of the bottle, about 0.4 seconds, the same for
+   * every potion. A breath of air sweeps upward under a quick run of bells up an E major chord,
+   * an octave below the heal's. A health potion's heal starts as the run ends, about 0.2 seconds
+   * in, and picks it up an octave higher, so the two make one long rise instead of two.
    */
   drink: (ctx, out, t) => {
-    // a gentler attack than the default, so a lone sine starts without a click
-    tone(ctx, out, 'sine', note(14), t, 0.2, 0.3, undefined, 0.03);
-    // a faint glassy overtone, gone almost at once
-    tone(ctx, out, 'sine', note(14) * 2.76, t, 0.07, 0.06, undefined, 0.02);
+    // the swirl: airy noise sweeping up, swelling in
+    noise(ctx, out, 'bandpass', 900, 4000, t, 0.4, 0.3, 0.15);
+    // the run: B3 E4 G#4 B4, each with a faint octave, coming in softly so nothing clicks
+    [-10, -5, -1, 2].forEach((n, i) => {
+      const at = t + i * 0.045;
+      tone(ctx, out, 'sine', note(n), at, 0.3, 0.24, undefined, 0.02);
+      tone(ctx, out, 'sine', note(n + 12), at, 0.18, 0.07, undefined, 0.02);
+    });
   },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
