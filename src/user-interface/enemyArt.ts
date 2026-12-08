@@ -53,6 +53,9 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   hexer: {shadowY: 18},
   // a touch smaller so it can fly higher with its wings clear of its name
   stinger: {scale: 0.85, lift: 110},
+  // the same wide stance as the Raider, the back foot planted well above the front one: the shadow rises
+  // and reaches from the back foot to the front one
+  skeleton: {shadowX: 45, shadowY: 32, shadowWidth: 1.15},
   // a small swarm machine, flying at about the hero's chest height
   cogwisp: {scale: 0.72, lift: 240},
   // a wide stance: the shadow reaches from the back boot to the front one

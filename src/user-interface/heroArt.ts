@@ -112,6 +112,8 @@ const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
   rogue: {shadowX: -40},
   // a wide stance with the back boot planted higher: the shadow widens and rises to sit under both boots
   brawler: {shadowX: -20, shadowY: 28, shadowWidth: 1.5},
+  // slight, on heeled feet set close together, a little left of the picture's middle: a small shadow just under them
+  trickster: {shadowX: -16, shadowWidth: 0.6},
   // a duo's partners each cast their own shadow: see DUO_ART
 };
 
