@@ -1,7 +1,7 @@
 import {IEnemyCharacter} from '../battle/ICharacter';
 import {
-  bogWitch, brute, clockworkTyrant, cogwisp, drownedCaptain, enthralledSailor, frostGiant, gearKnight, hellhound, hexer, iceWraith,
-  ironGolem, mireTroll, mummy, overlord, raider, sandWyrm, siren, skeleton, stinger, tombKing, warlord, zombie,
+  bogWitch, brute, clockworkTyrant, cogwisp, drownedCaptain, drownedSailor, enthralledSailor, frostGiant, gearKnight, hellhound,
+  hexer, iceWraith, ironGolem, mireTroll, mummy, overlord, raider, sandWyrm, siren, skeleton, stinger, tombKing, warlord, zombie,
 } from './Enemies';
 
 /** The battle screen has room for this many enemies. */
@@ -56,10 +56,10 @@ export const FROST_GIANT_FIGHTS: IEncounter[] = [
   {name: 'Bone ritual', enemies: [skeleton, hexer], weight: SIGNATURE_WEIGHT},
 ];
 
-/** The Drowned Captain's own fights, on his coast past the easy floors: sailors the Siren has enthralled. */
+/** The Drowned Captain's own fights, on his coast past the easy floors: his Drowned Sailors. */
 export const DROWNED_CAPTAIN_FIGHTS: IEncounter[] = [
-  {name: 'Enthralled crew', enemies: [enthralledSailor, enthralledSailor], weight: SIGNATURE_WEIGHT},
-  {name: 'Press gang', enemies: [enthralledSailor, raider], weight: SIGNATURE_WEIGHT},
+  {name: 'Drowned crew', enemies: [drownedSailor, drownedSailor], weight: SIGNATURE_WEIGHT},
+  {name: 'Press gang', enemies: [drownedSailor, raider], weight: SIGNATURE_WEIGHT},
 ];
 
 /** The Clockwork Tyrant's own fights, in his foundry past the easy floors: Gear Knights, and the Cogwisps he builds. */
