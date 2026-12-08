@@ -24,7 +24,7 @@ import {findHero, HEROES, IHero} from '../data/Heroes';
 import {
   BOSS_ENCOUNTERS, BOUNTY_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS,
 } from '../data/Encounters';
-import {MAX_ENEMIES} from '../battle/BattleService';
+import {BattleService, MAX_ENEMIES} from '../battle/BattleService';
 import {EVERYDAY_BATTLE_MUSIC} from '../data/Music';
 import {cogwisp, raider} from '../data/Enemies';
 import {difficultyTier} from './Difficulty';
@@ -600,6 +600,39 @@ describe('encounters', () => {
     const named = nameEnemies(NORMAL_ENCOUNTERS.find((e) => e.name === 'Cogwisp swarm')!.enemies);
     expect(named.map((e) => e.name)).toEqual(['Cogwisp 1', 'Cogwisp 2', 'Cogwisp 3']);
     expect(nameEnemies([raider, cogwisp]).map((e) => e.name)).toEqual(['Raider', 'Cogwisp']);
+  });
+
+  const rotationStarts = (run: IRun, type: NodeType, encounterName: string) => {
+    const node = run.map!.floors.flat().find((n) => n.type === type && (type !== NodeType.BATTLE || n.floor >= EASY_FLOORS))!;
+    const fighting: IRun = {...run, battleSeed: 5, currentNodeId: node.id, encounterName, screen: RunScreen.BATTLE};
+    const {battle} = RunService.createBattle(fighting);
+    return battle.enemyList.map((id) => (battle.characterMap[id] as IdentifiedEnemy).rotationStart);
+  };
+
+  it('starts a pack in an everyday fight at different moves, the same way each time the fight is set up', () => {
+    const run = huntingRun(1);
+    const starts = rotationStarts(run, NodeType.BATTLE, 'Hellhound pack');
+    expect(starts).toHaveLength(2);
+    expect(starts[0]).not.toBe(starts[1]);
+    // a save resumed mid-fight sets it up again from the run, and must start the same way
+    expect(rotationStarts(run, NodeType.BATTLE, 'Hellhound pack')).toEqual(starts);
+  });
+
+  it('opens elite and boss fights with their first move, as designed', () => {
+    const run = huntingRun(1);
+    const elite = rotationStarts(run, NodeType.ELITE, BOUNTIES[0].elites[0].name);
+    const boss = rotationStarts(run, NodeType.BOSS, BOUNTIES[0].boss.name);
+    expect([...elite, ...boss]).toEqual([undefined, undefined]);
+  });
+
+  it('deals the same opening hand for a seed as before enemies were staggered', () => {
+    const run = huntingRun(1);
+    const node = firstOfType(run, NodeType.BATTLE);
+    const fighting: IRun = {...run, battleSeed: 5, currentNodeId: node.id, encounterName: 'Scouts', screen: RunScreen.BATTLE};
+    const {battle} = RunService.createBattle(fighting);
+    expect(battle.enemyList).toHaveLength(2);
+    const unstaggered = BattleService.startBattle({...battle, deck: [...battle.deck].sort((a, b) => a - b), seed: 5});
+    expect(battle.deck).toEqual(unstaggered.deck);
   });
 });
 
