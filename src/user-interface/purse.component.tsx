@@ -1,22 +1,19 @@
-import {useState} from 'react';
 import {COIN_ART, PURSE_ART} from './goldArt';
+import {IGoldTally} from './goldTally';
 import './purse.component.css';
 
 /**
- * The gold the hero carries, for the status bar. The count shines and the purse
- * gives a little hop each time gold comes in. `unit` spells out "gold" after the count.
+ * The gold the hero carries, for the status bar. Given a `tally` (from `useGoldTally`), the
+ * count runs to new gold, and shines as the purse gives a little hop when gold comes in.
+ * Screen readers get the hero's gold straight away. `unit` spells out "gold" after the count.
  */
-export default function Purse({gold, unit = false}: {gold: number; unit?: boolean}) {
-  const [seen, setSeen] = useState(gold);
-  const [gain, setGain] = useState(0);
-  if (gold !== seen) {
-    setSeen(gold);
-    if (gold > seen) { setGain(gain + 1); }
-  }
+export default function Purse({gold, tally, unit = false}: {gold: number; tally?: IGoldTally; unit?: boolean}) {
+  const shown = tally?.shown ?? gold;
+  const gains = tally?.gains ?? 0;
   return (
-    <span key={gain} className={gain ? 'purse purse-gained' : 'purse'} aria-label={`${gold} gold`}>
+    <span key={gains} className={gains ? 'purse purse-gained' : 'purse'} aria-label={`${gold} gold`}>
       <img src={PURSE_ART} alt='' draggable={false}/>
-      <span aria-hidden='true'>{unit ? `${gold} gold` : gold}</span>
+      <span aria-hidden='true'>{unit ? `${shown} gold` : shown}</span>
     </span>
   );
 }

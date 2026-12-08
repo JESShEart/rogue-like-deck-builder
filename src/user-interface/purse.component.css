@@ -4,6 +4,8 @@
   gap: 6px;
   color: #ffd54f;
   white-space: nowrap;
+  /* even digits, so the count doesn't jiggle as it runs up */
+  font-variant-numeric: tabular-nums;
 }
 
 /*

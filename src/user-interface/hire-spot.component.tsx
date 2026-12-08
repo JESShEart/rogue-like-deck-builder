@@ -9,7 +9,6 @@ import {hireLine} from './heroesForHire';
 import Icon from './icon.component';
 import {GoldAmount} from './purse.component';
 import './hire-spot.component.css';
-import {pickSound} from './sound';
 import SpeechBubble from './speech-bubble.component';
 import {lineMs} from './speechBubble';
 
@@ -78,7 +77,8 @@ export default function HireSpot({run, hero, onHire}: IProps) {
             variant='primary'
             className='hire-spot-button'
             disabled={!RunService.canHire(run)}
-            onClick={() => { pickSound(); onHire(); }}
+            // the purse's ka-ching is the sound of hiring
+            onClick={onHire}
           >
             <Icon name='add'/> Hire
           </GameButton>

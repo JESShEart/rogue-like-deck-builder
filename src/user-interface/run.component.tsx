@@ -20,6 +20,7 @@ import {NODE_ICON, NODE_LABEL} from './nodeLabels';
 import GameButton from './game-button.component';
 import HireSpot from './hire-spot.component';
 import Icon from './icon.component';
+import {IGoldTally, useGoldTally} from './goldTally';
 import {PotionBelt} from './potion.component';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
@@ -78,16 +79,18 @@ interface IStatusProps {
   onExit: () => void;
   /** Health a rest just gave back: the readout flashes green. */
   healed?: number;
+  /** The purse's count, running up after gold comes in. */
+  goldTally: IGoldTally;
 }
 
-function RunStatus({run, onViewDeck, onExit, healed}: IStatusProps) {
+function RunStatus({run, onViewDeck, onExit, healed, goldTally}: IStatusProps) {
   return (
     <div className='run-status'>
       <span className='run-hero-name'>{run.heroName}</span>
       <span className={healed ? 'run-hp run-hp-healed' : 'run-hp'}>
         <Icon name='health'/> {run.health}/{run.maxHealth} HP
       </span>
-      <Purse gold={run.gold}/>
+      <Purse gold={run.gold} tally={goldTally}/>
       {RunService.potions(run).length > 0 && <PotionBelt potions={RunService.potions(run)}/>}
       <GameButton size='small' className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
@@ -107,8 +110,10 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
   const owner = {heroClass: findHero(run.heroId)?.title ?? 'Hero', heroId: run.heroId};
   useMusic(run.screen === RunScreen.BATTLE ? RunService.battleMusic(run) : 'map');
   const restHeal = useRestHeal(run);
+  // counted here, as each screen draws its own status bar and gold mostly comes in between screens
+  const goldTally = useGoldTally(run.gold);
   usePreloadBounty(run);
-  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healed={restHeal}/>;
+  const status = <RunStatus run={run} onViewDeck={() => setDeckOpen(true)} onExit={onExit} healed={restHeal} goldTally={goldTally}/>;
 
   // autosave: every change to the run is a safe point, including arriving at a fight,
   // so reloading during a battle restarts that battle
