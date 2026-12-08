@@ -16,7 +16,8 @@ export type RunAction =
   | {readonly type: 'BUY_REMOVAL', readonly cardName: string}
   | {readonly type: 'BUY_POTION'}
   | {readonly type: 'LEAVE_SHOP'}
-  | {readonly type: 'HIRE', readonly hero: IHero};
+  | {readonly type: 'HIRE', readonly hero: IHero}
+  | {readonly type: 'POST_NEW_BOARD'};
 
 export function runReducer(run: IRun, action: RunAction): IRun {
   switch (action.type) {
@@ -44,6 +45,8 @@ export function runReducer(run: IRun, action: RunAction): IRun {
       return RunService.leaveShop(run);
     case 'HIRE':
       return RunService.hire(run, action.hero);
+    case 'POST_NEW_BOARD':
+      return RunService.postNewBoard(run);
     default:
       return run;
   }

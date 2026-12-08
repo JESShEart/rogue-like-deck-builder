@@ -37,18 +37,20 @@ interface IProps {
  * Beside the bounty board, the next hero who could join the player for good: who they are, their fee,
  * and that they only work for a hero who clears every bounty. Each time the player comes back to the
  * board with a bounty cleared, they say what they think of it. Once every bounty is cleared they can be
- * hired, once a run. After that, or when there's no one left, the spot stands empty.
+ * hired, once a run. After that, or when there's no one left, the spot stands empty. A hero not hired
+ * by the time the run goes on into endless mode gets tired of waiting and leaves.
  */
 export default function HireSpot({run, hero, onHire}: IProps) {
   const cleared = run.bounties.filter((posting) => posting.cleared).length;
-  const open = !!hero && !run.hiredHeroId;
+  const left = !!hero && !run.hiredHeroId && !!run.endless;
+  const open = !!hero && !run.hiredHeroId && !run.endless;
   const line = useArrivalLine(open ? hireLine(hero.id, cleared) : undefined);
 
   if (!open) {
     return (
       <aside className='hire-spot hire-spot-empty' aria-label='Heroes for hire'>
         <span className='hire-spot-label'>For hire</span>
-        <p>No one else is looking for work.</p>
+        <p>{left ? `The ${hero.title} got tired of waiting and moved on.` : 'No one else is looking for work.'}</p>
       </aside>
     );
   }

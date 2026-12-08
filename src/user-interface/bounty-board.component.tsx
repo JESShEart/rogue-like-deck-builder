@@ -1,7 +1,8 @@
+import {CSSProperties} from 'react';
 import {findBounty} from '../engine/data/Bounties';
-import {DIFFICULTY_TIERS} from '../engine/run/Difficulty';
 import {IRun} from '../engine/run/IRun';
 import RunService from '../engine/run/RunService';
+import {RefillStep} from './boardRefill';
 import BossPortrait from './boss-portrait.component';
 import Icon from './icon.component';
 import {GoldAmount} from './purse.component';
@@ -21,9 +22,8 @@ const percentMore = (multiplier: number) => `+${Math.round((multiplier - 1) * 10
  * on the next map fight harder. Shows how much, from the run's difficulty tier.
  */
 export function DangerNote({run}: {readonly run: IRun}) {
-  const level = RunService.difficulty(run);
-  if (!level) { return null; }
-  const tier = DIFFICULTY_TIERS[level];
+  if (!RunService.bountiesCleared(run)) { return null; }
+  const tier = RunService.difficulty(run);
   return (
     <p className='bounty-board-danger'>
       Word of your deeds has spread. Foes fight harder: {percentMore(tier.health)} health, {percentMore(tier.damage)} damage.
@@ -34,21 +34,25 @@ export function DangerNote({run}: {readonly run: IRun}) {
 interface IProps {
   readonly run: IRun;
   readonly onChoose: (bountyId: string) => void;
+  /** While the board is being swapped for a new one, in endless mode. */
+  readonly refill?: RefillStep;
 }
 
 /**
  * The tavern's bounty board, where a run starts and comes back to after each
  * boss: a wanted poster for every bounty, with its boss and payout. Cleared
  * ones stay pinned up, crossed out in red, to show how far the run has come.
+ * In endless mode, a cleared board is torn down and a new one pinned up.
  */
-export default function BountyBoard({run, onChoose}: IProps) {
+export default function BountyBoard({run, onChoose, refill}: IProps) {
   return (
-    <ul className='bounty-board'>
-      {run.bounties.map((posting) => {
+    <ul className={refill ? `bounty-board bounty-board-${refill}` : 'bounty-board'} inert={!!refill}>
+      {run.bounties.map((posting, i) => {
         const bounty = findBounty(posting.id);
         if (!bounty) { return null; }
         return (
-          <li key={posting.id}>
+          // each poster comes down, or goes up, in its turn
+          <li key={posting.id} style={{'--order': i} as CSSProperties}>
             {/* eslint-disable-next-line no-restricted-syntax -- one-off: a wanted poster pinned to the board */}
             <button
               className={posting.cleared ? 'bounty-poster bounty-poster-cleared' : 'bounty-poster'}

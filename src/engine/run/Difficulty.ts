@@ -8,20 +8,24 @@ export interface IDifficultyTier {
 }
 
 /**
- * Enemies by how many bounties the run has cleared, so they keep up with a deck that
- * has grown. It goes by the count, not by which bounty, since the player picks the order.
- * Every fight on the map scales, the elite and the boss included, and so do the enemies
- * they summon.
+ * How much tougher enemies get for each bounty the run has cleared, so they keep up with a deck
+ * that has grown. It goes by the count, not by which bounty, since the player picks the order.
+ * Every fight on the map scales, the elite and the boss included, and so do the enemies they
+ * summon. The main board's third bounty fights at 1.4x health and 1.3x damage. In endless mode
+ * it keeps climbing by the same steps, with no cap, until the hero falls.
  */
-export const DIFFICULTY_TIERS: readonly IDifficultyTier[] = [
-  {health: 1, damage: 1},
-  {health: 1.2, damage: 1.15},
-  {health: 1.4, damage: 1.3},
-];
+export const DIFFICULTY_STEP: IDifficultyTier = {health: 0.2, damage: 0.15};
 
-/** The tier for a run that has cleared this many bounties. Past the last tier, the last. */
-export function difficultyTier(bountiesCleared: number): number {
-  return Math.min(Math.max(0, bountiesCleared), DIFFICULTY_TIERS.length - 1);
+/** Rounded to hundredths, so a tier's numbers read as written: 1.4, not 1.4000000000000001. */
+const hundredths = (value: number): number => Math.round(value * 100) / 100;
+
+/** How tough enemies are for a run that has cleared this many bounties. */
+export function difficultyTier(bountiesCleared: number): IDifficultyTier {
+  const steps = Math.max(0, bountiesCleared);
+  return {
+    damage: hundredths(1 + DIFFICULTY_STEP.damage * steps),
+    health: hundredths(1 + DIFFICULTY_STEP.health * steps),
+  };
 }
 
 const scaleIntent = (intent: IEnemyIntent, tier: IDifficultyTier): IEnemyIntent => ({

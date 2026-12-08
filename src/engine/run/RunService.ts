@@ -8,10 +8,10 @@ import {InitialHistory} from '../battle/IHistory';
 import {POTION_BELT, POTION_KINDS, PotionKind, POTIONS} from '../battle/Potion';
 import {nextInt, shuffled, weightedPicks} from '../battle/Random';
 import {findHero, heroClassPool, HEROES, heroRarePool, heroRewardPool, IHero} from '../data/Heroes';
-import {dealBoard, findBounty, IBounty} from '../data/Bounties';
+import {BOUNTIES, dealBoard, dealNextBoard, findBounty, IBounty} from '../data/Bounties';
 import {EASY_ENCOUNTERS, IEncounter, NORMAL_ENCOUNTERS} from '../data/Encounters';
 import {BattleMusic, battleMusic} from '../data/Music';
-import {DIFFICULTY_TIERS, difficultyTier, scaleEnemy} from './Difficulty';
+import {difficultyTier, IDifficultyTier, scaleEnemy} from './Difficulty';
 import {IMapNode, IRun, IShop, NodeType, RunScreen} from './IRun';
 import {findNode, generateMap} from './MapService';
 
@@ -165,9 +165,14 @@ export default class RunService {
     };
   }
 
-  /** How tough the run's enemies are now: one tier up for each bounty cleared (see DIFFICULTY_TIERS). */
-  public static difficulty(run: IRun): number {
-    return difficultyTier(run.bounties.filter((posting) => posting.cleared).length);
+  /** Every bounty the run has cleared: on this board, and in endless mode on the boards before it. */
+  public static bountiesCleared(run: IRun): number {
+    return (run.endless?.cleared ?? 0) + run.bounties.filter((posting) => posting.cleared).length;
+  }
+
+  /** How tough the run's enemies are now: one step tougher for each bounty cleared (see DIFFICULTY_STEP). */
+  public static difficulty(run: IRun): IDifficultyTier {
+    return difficultyTier(RunService.bountiesCleared(run));
   }
 
   /** The bounty being hunted. */
@@ -285,14 +290,13 @@ export default class RunService {
 
   /**
    * Where a card can be removed: at a rest stop (instead of healing), on a bounty's payout
-   * (up to BOUNTY_FREE_REMOVALS), after the last bounty (as many as the player likes),
-   * and on the reward screen when the deck is full.
+   * (up to BOUNTY_FREE_REMOVALS), and on the reward screen when the deck is full. Not for free
+   * after the last bounty: a lean deck going into endless mode is earned like any other.
    */
   public static removalAllowed(run: IRun): boolean {
     if (!RunService.canRemoveCard(run)) { return false; }
     switch (run.screen) {
       case RunScreen.REST:
-      case RunScreen.WON:
         return true;
       case RunScreen.BOUNTY:
         return RunService.bountyRemovalsLeft(run) > 0;
@@ -453,7 +457,7 @@ export default class RunService {
    */
   public static createBattle(run: IRun): IBattleHistory {
     const encounter = RunService.encounter(run);
-    const tier = DIFFICULTY_TIERS[RunService.difficulty(run)];
+    const tier = RunService.difficulty(run);
     const enemies: IEnemyCharacter[] = nameEnemies(encounter ? encounter.enemies : [])
       .map((enemy) => scaleEnemy(enemy, tier));
     const partners = findHero(run.heroId)?.partners?.map((partner) => partner.id);
@@ -528,7 +532,8 @@ export default class RunService {
   /**
    * Takes the chosen rare card, or passes on it for some gold, and crosses the
    * bounty off the board. Its own gold was paid when the boss fell. The hero
-   * heals fully and heads back to the board, or wins the run if it was the last bounty.
+   * heals fully and heads back to the board, or wins the run if it was the last bounty
+   * on the first board. In endless mode a cleared board waits for the next to be dealt.
    */
   public static collectBounty(run: IRun, card?: ICard): IRun {
     const bounty = RunService.currentBounty(run);
@@ -554,7 +559,36 @@ export default class RunService {
       path: [],
       rewardChoices: undefined,
       rewardGold: undefined,
-      screen: done ? RunScreen.WON : RunScreen.BOARD,
+      screen: done && !run.endless ? RunScreen.WON : RunScreen.BOARD,
+    };
+  }
+
+  /** Whether a new board can be posted, in endless mode: every bounty on this one is cleared. */
+  public static canPostNewBoard(run: IRun): boolean {
+    const between = run.screen === RunScreen.WON || (run.screen === RunScreen.BOARD && !!run.endless);
+    return between && run.bounties.every((posting) => posting.cleared);
+  }
+
+  /**
+   * Takes the cleared posters down and pins up a new board. From the won board this goes on into
+   * endless mode: the hero for hire won't wait, so hiring is over for this run. The first endless
+   * board is the bounties the run hasn't seen yet. After that, see dealNextBoard.
+   */
+  public static postNewBoard(run: IRun): IRun {
+    if (!RunService.canPostNewBoard(run)) { return run; }
+    let undealt = run.endless?.undealt;
+    let seed = run.seed;
+    if (!undealt) {
+      const posted = run.bounties.map((posting) => posting.id);
+      [undealt, seed] = shuffled(BOUNTIES.map((bounty) => bounty.id).filter((id) => !posted.includes(id)), seed);
+    }
+    const [bounties, left, next] = dealNextBoard(undealt, seed);
+    return {
+      ...run,
+      bounties,
+      endless: {cleared: RunService.bountiesCleared(run), undealt: left},
+      screen: RunScreen.BOARD,
+      seed: next,
     };
   }
 

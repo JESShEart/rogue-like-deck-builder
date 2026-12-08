@@ -4,26 +4,26 @@ import {
   BOSS_ENCOUNTERS, BOUNTY_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS,
 } from '../data/Encounters';
 import {bogWitch, mireTroll, overlord, raider} from '../data/Enemies';
-import {DIFFICULTY_TIERS, difficultyTier, scaleEnemy} from './Difficulty';
+import {difficultyTier, scaleEnemy} from './Difficulty';
 
 const damages = (enemy = raider) => enemy.intents!.flatMap((intent) => intent.effectList)
   .filter((effect) => effect.effectType === EffectType.DAMAGE_TARGET).map((effect) => effect.amount);
 
 describe('difficulty', () => {
-  it('starts at the base numbers and only gets harder, one tier per bounty cleared', () => {
-    expect(DIFFICULTY_TIERS[0]).toEqual({health: 1, damage: 1});
-    DIFFICULTY_TIERS.slice(1).forEach((tier, i) => {
-      expect(tier.health).toBeGreaterThan(DIFFICULTY_TIERS[i].health);
-      expect(tier.damage).toBeGreaterThan(DIFFICULTY_TIERS[i].damage);
-    });
-    expect([0, 1, 2].map(difficultyTier)).toEqual([0, 1, 2]);
-    expect(difficultyTier(9)).toBe(DIFFICULTY_TIERS.length - 1);
+  it('starts at the base numbers and gets harder with every bounty cleared, with no cap', () => {
+    expect([0, 1, 2].map(difficultyTier)).toEqual([
+      {health: 1, damage: 1},
+      {health: 1.2, damage: 1.15},
+      {health: 1.4, damage: 1.3},
+    ]);
+    expect(difficultyTier(10)).toEqual({health: 3, damage: 2.5});
+    expect(difficultyTier(-1)).toEqual(difficultyTier(0));
   });
 
   it('leaves enemies as they are at the first tier', () => {
     [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...BOUNTY_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS]
       .flatMap((encounter) => encounter.enemies)
-      .forEach((enemy) => expect(scaleEnemy(enemy, DIFFICULTY_TIERS[0])).toBe(enemy));
+      .forEach((enemy) => expect(scaleEnemy(enemy, difficultyTier(0))).toBe(enemy));
   });
 
   it('raises health and attack damage, rounded, and nothing else', () => {
@@ -43,7 +43,7 @@ describe('difficulty', () => {
   });
 
   it('scales the enemies a boss summons too', () => {
-    const tier = DIFFICULTY_TIERS[2];
+    const tier = difficultyTier(2);
     const summon = scaleEnemy(overlord, tier).intents![0].effectList[0] as ISummonEffect;
     const base = overlord.intents![0].effectList[0] as ISummonEffect;
     expect(summon.enemy.maxHealth).toBe(Math.round(base.enemy.maxHealth * tier.health));

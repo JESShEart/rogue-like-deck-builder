@@ -27,7 +27,7 @@ import {
 import {MAX_ENEMIES} from '../battle/BattleService';
 import {EVERYDAY_BATTLE_MUSIC} from '../data/Music';
 import {cogwisp, raider} from '../data/Enemies';
-import {DIFFICULTY_TIERS} from './Difficulty';
+import {difficultyTier} from './Difficulty';
 
 const firstOfType = (run: IRun, type: NodeType) =>
   run.map!.floors.flat().find((n) => n.type === type)!;
@@ -174,12 +174,9 @@ describe('RunService', () => {
     expect(RunService.removeCard(bigger, 'Not a card')).toBe(bigger);
   });
 
-  it('after the last bounty, removes as many cards as the player likes, down to the minimum', () => {
-    let run = {...huntingRun(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
-    run = RunService.removeCard(run, 'Strike');
-    expect(run.screen).toBe(RunScreen.WON);
-    run = RunService.removeCard(run, 'Defend');
-    expect(run.deck).toHaveLength(MIN_DECK_SIZE);
+  it('removes no cards for free after the last bounty, so a lean deck for endless mode is earned', () => {
+    const run = {...huntingRun(1), deck: [...STARTER_DECK, ...REWARD_POOL.slice(0, 2)], screen: RunScreen.WON};
+    expect(RunService.removalAllowed(run)).toBe(false);
     expect(RunService.removeCard(run, 'Strike')).toBe(run);
   });
 
@@ -332,16 +329,20 @@ describe('RunService', () => {
     };
     const run = atTheBoss(1);
     const base = BOUNTIES[0].boss.enemies.map((enemy) => enemy.maxHealth);
-    expect(RunService.difficulty(run)).toBe(0);
+    expect(RunService.difficulty(run)).toEqual(difficultyTier(0));
     expect(bossHealth(run)).toEqual(base);
     [0, 1, 2].forEach((cleared) => {
       const bounties = run.bounties.map((posting, i) => ({...posting, cleared: i === cleared}));
       const after = {...run, bounties};
-      expect(RunService.difficulty(after)).toBe(1);
-      expect(bossHealth(after)).toEqual(base.map((health) => Math.round(health * DIFFICULTY_TIERS[1].health)));
+      expect(RunService.difficulty(after)).toEqual(difficultyTier(1));
+      expect(bossHealth(after)).toEqual(base.map((health) => Math.round(health * difficultyTier(1).health)));
     });
     const twoCleared = {...run, bounties: run.bounties.map((posting, i) => ({...posting, cleared: i > 0}))};
-    expect(RunService.difficulty(twoCleared)).toBe(2);
+    expect(RunService.difficulty(twoCleared)).toEqual(difficultyTier(2));
+    // in endless mode, the bounties cleared on earlier boards count too
+    const endless = {...twoCleared, endless: {cleared: 6, undealt: []}};
+    expect(RunService.bountiesCleared(endless)).toBe(8);
+    expect(bossHealth(endless)).toEqual(base.map((health) => Math.round(health * difficultyTier(8).health)));
   });
 
   it('beating a bounty\'s boss pays its gold and offers a choice of rare cards', () => {
@@ -410,6 +411,15 @@ describe('RunService', () => {
     const run = atTheBoss(1);
     const lastOne = {...run, bounties: run.bounties.map((b, i) => ({...b, cleared: i > 0}))};
     expect(RunService.collectBounty(beatBoss(lastOne)).screen).toBe(RunScreen.WON);
+  });
+
+  it('clearing an endless board waits at the board for the next one, rather than winning again', () => {
+    const run = atTheBoss(1);
+    const lastOne = {...run, bounties: run.bounties.map((b, i) => ({...b, cleared: i > 0})), endless: {cleared: 3, undealt: []}};
+    const collected = RunService.collectBounty(beatBoss(lastOne));
+    expect(collected.screen).toBe(RunScreen.BOARD);
+    expect(RunService.canPostNewBoard(collected)).toBe(true);
+    expect(RunService.bountiesCleared(collected)).toBe(6);
   });
 
   it('starts at the bounty board, and taking a bounty draws its map', () => {
@@ -808,6 +818,54 @@ describe('shops', () => {
     expect(left.deck).toEqual(run.deck);
     expect(RunService.availableNodes(left).map((n) => n.id)).toEqual(RunService.currentNode(left)!.next);
     expect(RunService.leaveShop(left)).toBe(left);
+  });
+
+  describe('endless mode', () => {
+    const allCleared = (run: IRun): IRun => ({...run, bounties: run.bounties.map((b) => ({...b, cleared: true}))});
+    const won = (seed = 1): IRun => ({...allCleared(RunService.create(seed)), screen: RunScreen.WON});
+    const ids = (run: IRun) => run.bounties.map((posting) => posting.id);
+
+    it('goes on from the won board with the bounties the run hasn\'t seen yet', () => {
+      const run = won();
+      const next = RunService.postNewBoard(run);
+      expect(next.screen).toBe(RunScreen.BOARD);
+      expect(next.endless).toEqual({cleared: 3, undealt: []});
+      expect(next.bounties.every((posting) => !posting.cleared)).toBe(true);
+      expect(new Set([...ids(run), ...ids(next)]).size).toBe(BOUNTIES.length);
+      expect(next.bounties.map((posting) => posting.gold).sort()).toEqual([...BOUNTY_PAYOUTS].sort());
+      expect(RunService.bountiesCleared(next)).toBe(3);
+      // the same seed deals the same board
+      expect(RunService.postNewBoard(run)).toEqual(next);
+    });
+
+    it('deals every bounty once before any repeats, shuffling the whole pool again each time round', () => {
+      let run = RunService.postNewBoard(won(7));
+      const seen = [ids(won(7)), ids(run)];
+      for (let board = 0; board < 6; board++) {
+        run = RunService.postNewBoard({...allCleared(run), screen: RunScreen.BOARD});
+        seen.push(ids(run));
+      }
+      expect(RunService.bountiesCleared(run)).toBe(3 * 7);
+      // each pair of boards is the whole pool
+      for (let pair = 0; pair < seen.length; pair += 2) {
+        expect(new Set([...seen[pair], ...seen[pair + 1]]).size).toBe(BOUNTIES.length);
+      }
+    });
+
+    it('posts a new board only once every bounty on this one is cleared, and only from the won board or in endless mode', () => {
+      const fresh = RunService.create(1);
+      expect(RunService.postNewBoard(fresh)).toBe(fresh);
+      const mainBoard = {...allCleared(fresh), screen: RunScreen.BOARD};
+      expect(RunService.postNewBoard(mainBoard)).toBe(mainBoard);
+      const going = RunService.postNewBoard(won());
+      expect(RunService.postNewBoard(going)).toBe(going);
+    });
+
+    it('sends the hero for hire away: hiring is only on the won board', () => {
+      const going = RunService.postNewBoard({...won(), gold: 999});
+      expect(RunService.canHire(going)).toBe(false);
+      expect(RunService.hire(going, findHero('brawler')!)).toBe(going);
+    });
   });
 
   describe('hiring a hero', () => {

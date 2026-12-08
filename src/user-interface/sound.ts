@@ -118,6 +118,24 @@ function swell(
 
 type Recipe = (ctx: BaseAudioContext, out: AudioNode, t: number) => void;
 
+/**
+ * A quick, ragged tear of parchment as a poster comes off its nail, about 0.2 seconds: a rasp of
+ * paper sliding down in pitch, crackling at uneven gaps as the fibres snap.
+ */
+const tearRecipe: Recipe = (ctx, out, t) => {
+  noise(ctx, out, 'bandpass', 3200, 1400, t, 0.2, 1.2, 0.02);
+  [0, 0.018, 0.031, 0.052, 0.07, 0.083, 0.104, 0.127, 0.141, 0.168].forEach((at, i) => {
+    noise(ctx, out, 'bandpass', 2600 - i * 90, 1800 - i * 60, t + at, 0.014, 1.2 - i * 0.06);
+  });
+};
+
+/** One deep war-drum thud: a low boom falling in pitch, its overtone, and a soft slap of the beater on the skin. */
+const drumRecipe: Recipe = (ctx, out, t) => {
+  tone(ctx, out, 'sine', 95, t, 0.6, 0.5, 42);
+  tone(ctx, out, 'sine', 150, t, 0.18, 0.2, 70);
+  noise(ctx, out, 'lowpass', 1200, 180, t, 0.1, 0.3);
+};
+
 /** How each sound is made, starting at time t. Exported so a page can render them offline. */
 export const SOUND_RECIPES: {[name: string]: Recipe} = {
   /** A card being played: a quick paper swish. */
@@ -164,22 +182,17 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     tone(ctx, out, 'triangle', note(26), t + 0.07, 0.3, 0.36);
   },
   /**
-   * Taking a bounty: about 0.7 seconds. A quick, ragged tear of parchment as the poster comes off
-   * its nail, then one deep war-drum thud to answer the call. The tear's crackles sit at uneven
-   * gaps, as real fibres give way, and the drum is a falling sine with a soft slap of the skin.
+   * Taking a bounty: about 0.7 seconds. The poster tearing off its nail, then the war drum
+   * answering the call.
    */
   bounty: (ctx, out, t) => {
-    // the tear: a rasp of paper sliding down in pitch, crackling as the fibres snap
-    noise(ctx, out, 'bandpass', 3200, 1400, t, 0.2, 1.2, 0.02);
-    [0, 0.018, 0.031, 0.052, 0.07, 0.083, 0.104, 0.127, 0.141, 0.168].forEach((at, i) => {
-      noise(ctx, out, 'bandpass', 2600 - i * 90, 1800 - i * 60, t + at, 0.014, 1.2 - i * 0.06);
-    });
-    // the drum: a low boom falling in pitch, its overtone, and the beater on the skin
-    const drum = t + 0.24;
-    tone(ctx, out, 'sine', 95, drum, 0.6, 0.5, 42);
-    tone(ctx, out, 'sine', 150, drum, 0.18, 0.2, 70);
-    noise(ctx, out, 'lowpass', 1200, 180, drum, 0.1, 0.3);
+    tearRecipe(ctx, out, t);
+    drumRecipe(ctx, out, t + 0.24);
   },
+  /** A poster torn off the board, as when a cleared board is taken down. */
+  tear: (ctx, out, t) => tearRecipe(ctx, out, t),
+  /** A war-drum thud, as each new poster lands on the board. */
+  drum: (ctx, out, t) => drumRecipe(ctx, out, t),
   /**
    * One stroke of the red X across a cleared bounty: a felt marker dragged hard across paper,
    * about 0.3 seconds, as long as the stroke is drawn. A dry rasp swells as the hand speeds up,
@@ -299,6 +312,10 @@ export const healSound = (): void => play('heal');
 export const clickSound = (): void => play('click');
 export const pickSound = (): void => play('pick');
 export const bountySound = (): void => play('bounty');
+/** A poster torn off the board. */
+export const tearSound = (): void => play('tear');
+/** A war-drum thud as a poster lands on the board. */
+export const drumSound = (): void => play('drum');
 /** Gold coming into the purse, whatever the amount. */
 export const coinsSound = (): void => play('coins');
 /** Gold going out of the purse, whatever the amount. */

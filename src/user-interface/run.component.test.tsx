@@ -15,6 +15,7 @@ import RunComponent from './run.component';
 import {HIRE_LINES} from './heroesForHire';
 import {HIRE_LINE_WAIT_MS} from './hire-spot.component';
 import {HERO_ARRIVE_MS} from './shop-stage.component';
+import {readEndlessBests} from './records';
 import {SHOPKEEPERS} from './shopkeepers';
 import {lineMs} from './speechBubble';
 
@@ -162,17 +163,66 @@ describe('RunComponent', () => {
     expect(screen.getByText(`${MAX_DECK_SIZE} cards`)).toBeTruthy();
   });
 
-  it('lets the player trim their deck after beating the boss, down to the minimum', () => {
-    const run: IRun = {...fresh(), deck: [...STARTER_DECK, REWARD_POOL[0], REWARD_POOL[1]], screen: RunScreen.WON};
-    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
-    fireEvent.click(screen.getByRole('button', {name: /Manage your deck/}));
-    expect(screen.getByText(`A deck holds ${MIN_DECK_SIZE} to ${MAX_DECK_SIZE} cards.`)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Remove Strike'}));
-    fireEvent.click(screen.getByRole('button', {name: 'Yes, remove'}));
-    expect(screen.getByText(`Your deck is at the ${MIN_DECK_SIZE} card minimum.`)).toBeTruthy();
-    expect((screen.getByRole('button', {name: 'Remove Defend'}) as HTMLButtonElement).disabled).toBe(true);
+  describe('endless mode', () => {
+    beforeEach(() => {
+      localStorage.clear();
+      vi.useFakeTimers();
+    });
+    afterEach(() => { vi.useRealTimers(); });
+    // without motion, as in tests, the new board goes up straight away
+    const swapBoard = () => act(() => { vi.advanceTimersByTime(0); });
+    const allCleared = (run: IRun): IRun => ({...run, bounties: run.bounties.map((b) => ({...b, cleared: true}))});
+    const won = (): IRun => ({...allCleared(RunService.create(4)), screen: RunScreen.WON});
+    const posters = () => screen.getAllByRole('button', {name: /^(Hunt|Cleared): /});
+    const spot = () => screen.getByRole('complementary', {name: /for hire/i});
+
+    it('goes on from the won board to new bounties, and the hero for hire leaves', () => {
+      const run = won();
+      const onChange = vi.fn();
+      render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onChange={onChange} onExit={() => {}}/>);
+      // no free trim before going on
+      expect(screen.queryByRole('button', {name: /Manage your deck/})).toBeNull();
+      expect(screen.getByText(/The Brawler won't wait for you/)).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', {name: /Keep hunting/}));
+      swapBoard();
+      const next = RunService.postNewBoard(run);
+      expect(onChange.mock.lastCall![0]).toEqual(next);
+      expect(posters().map((poster) => poster.getAttribute('aria-label')!.startsWith('Hunt'))).toEqual([true, true, true]);
+      expect(screen.getByText('Endless hunt: 3 bounties')).toBeTruthy();
+      expect(within(spot()).getByText('The Brawler got tired of waiting and moved on.')).toBeTruthy();
+      expect(screen.getByText('Word of your deeds has spread. Foes fight harder: +60% health, +45% damage.')).toBeTruthy();
+    });
+
+    it('takes a cleared endless board down by itself and posts the next one', () => {
+      const going = RunService.postNewBoard(won());
+      const cleared = allCleared(going);
+      const onChange = vi.fn();
+      render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={cleared} onChange={onChange} onExit={() => {}}/>);
+      swapBoard();
+      expect(onChange.mock.lastCall![0]).toEqual(RunService.postNewBoard(cleared));
+      expect(screen.getByText('Endless hunt: 6 bounties')).toBeTruthy();
+      expect(screen.queryByText(/Every bounty is cleared!/)).toBeNull();
+    });
+
+    it('ends with how far the hero got, and keeps the best for that hero', () => {
+      const fallen: IRun = {...RunService.postNewBoard(won()), health: 0, screen: RunScreen.LOST};
+      const {unmount} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={fallen} onExit={() => {}}/>);
+      expect(screen.getByText('Your hunt is over')).toBeTruthy();
+      expect(screen.getByText('You cleared 3 bounties before you fell.')).toBeTruthy();
+      expect(screen.getByText('A new best for the Fighter!')).toBeTruthy();
+      expect(readEndlessBests()).toEqual({fighter: 3});
+      unmount();
+      const worse: IRun = {...fallen, endless: {cleared: 1, undealt: []}};
+      render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={worse} onExit={() => {}}/>);
+      expect(screen.getByText('Best for the Fighter: 3 bounties.')).toBeTruthy();
+      expect(readEndlessBests()).toEqual({fighter: 3});
+    });
+
+    it('keeps no record for a run that fell before going on', () => {
+      render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...fresh(), screen: RunScreen.LOST}} onExit={() => {}}/>);
+      expect(screen.getByText('Your run is over')).toBeTruthy();
+      expect(readEndlessBests()).toEqual({});
+    });
   });
 
   it('goes back to the save slots after losing', () => {

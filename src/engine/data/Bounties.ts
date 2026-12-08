@@ -105,6 +105,27 @@ export function dealBoard(seed: number, pool: readonly IBounty[] = BOUNTIES): [I
   return [postings, next];
 }
 
+/**
+ * The next board in endless mode: the bounties left in the current shuffle first, then a fresh
+ * shuffle of the whole pool once those run out, so every bounty comes up once before any repeats.
+ * Its payouts are dealt out at random, as on the first board. Returns the postings, the bounties
+ * still left in the shuffle, and the next seed.
+ */
+export function dealNextBoard(
+  undealt: readonly string[], seed: number, pool: readonly IBounty[] = BOUNTIES,
+): [IBountyPosting[], string[], number] {
+  let deck = [...undealt];
+  let next = seed;
+  if (deck.length < BOUNTY_PAYOUTS.length) {
+    const [fresh, afterShuffle] = shuffled(pool.map((bounty) => bounty.id).filter((id) => !deck.includes(id)), next);
+    deck = [...deck, ...fresh];
+    next = afterShuffle;
+  }
+  const [payouts, afterPayouts] = shuffled(BOUNTY_PAYOUTS, next);
+  const postings = deck.slice(0, payouts.length).map((id, i) => ({cleared: false, gold: payouts[i], id}));
+  return [postings, deck.slice(payouts.length), afterPayouts];
+}
+
 export function findBounty(id?: string): IBounty | undefined {
   return BOUNTIES.find((bounty) => bounty.id === id);
 }
