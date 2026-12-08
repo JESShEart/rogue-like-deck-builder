@@ -34,16 +34,25 @@ div.health-text {
 }
 
 /*
- * Health the enemies' plans will take: a striped stretch at the end of the
- * fill that breathes, so it reads as "about to go" rather than "gone".
+ * Health the enemies' plans will take: a striped stretch over the end of the
+ * fill that breathes, so it reads as "about to go" rather than "gone". It sits
+ * on the track's own black, so it breathes against the dark as the fill
+ * underneath stays put.
  */
 .health-incoming-bar {
   position: absolute;
   top: 0;
   bottom: 0;
+  background: #0b0b0b;
+  transition: left 0.5s ease-out, width 0.5s ease-out;
+}
+
+.health-incoming-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
   background: repeating-linear-gradient(-45deg, #ff8a80 0 4px, #8e1b1b 4px 8px);
   animation: health-incoming-breathe 1.4s ease-in-out infinite;
-  transition: left 0.5s ease-out, width 0.5s ease-out;
 }
 
 /*
@@ -75,5 +84,5 @@ div.health-text {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .health-incoming-bar { animation: none; }
+  .health-incoming-bar::before { animation: none; }
 }

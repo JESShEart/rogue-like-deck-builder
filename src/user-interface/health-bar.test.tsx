@@ -8,9 +8,9 @@ afterEach(cleanup);
 const hero = {characterType: CharacterType.HERO, name: 'Hero', health: 20, maxHealth: 40} as const;
 
 describe('health bar', () => {
-  it('stripes the health about to be lost and says how much', () => {
+  it('stripes the health about to be lost over the end of the fill and says how much', () => {
     const {container} = render(<HealthBarComponent character={hero} incoming={{sure: 6, worst: 6}}/>);
-    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('35%');
+    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('50%');
     const stripe = container.querySelector('.health-incoming-bar') as HTMLElement;
     expect(stripe.style.left).toBe('35%');
     expect(stripe.style.width).toBe('15%');
@@ -25,9 +25,19 @@ describe('health bar', () => {
     expect(container.querySelector('.health-incoming-bar')).toBeNull();
   });
 
+  it('keeps the fill at the health the hero has, so it does not grow back when the preview clears', () => {
+    const {container, rerender} = render(<HealthBarComponent character={hero} incoming={{sure: 6, worst: 10}}/>);
+    const fill = container.querySelector('.health-fill') as HTMLElement;
+    expect(fill.style.width).toBe('50%');
+    rerender(<HealthBarComponent character={hero}/>);
+    expect(fill.style.width).toBe('50%');
+    expect(container.querySelector('.health-incoming-bar')).toBeNull();
+    expect(container.querySelector('.health-maybe-bar')).toBeNull();
+  });
+
   it('faintly stripes what confused enemies might take too, without saying whether they will', () => {
     const {container} = render(<HealthBarComponent character={hero} incoming={{sure: 6, worst: 10}}/>);
-    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('35%');
+    expect((container.querySelector('.health-fill') as HTMLElement).style.width).toBe('50%');
     const maybe = container.querySelector('.health-maybe-bar') as HTMLElement;
     expect(maybe.style.left).toBe('25%');
     expect(maybe.style.width).toBe('10%');
