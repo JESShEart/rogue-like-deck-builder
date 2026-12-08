@@ -195,3 +195,118 @@ export const frostGiant = enemy('Frost Giant', 110, [
   ]},
   attack('Avalanche', 26),
 ]);
+
+/** A sailor the Siren's song has drowned and bound to her: he wades back out of the sea to fight for whoever holds him. */
+export const enthralledSailor = enemy('Enthralled Sailor', 24, [
+  attack('Harpoon Thrust', 7),
+  {name: 'Haul In', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+  guard('Brace on the Rocks', 5),
+]);
+
+/** A brass soldier of the Clockwork Tyrant's foundry, with a halberd and a geared shield. */
+export const gearKnight = enemy('Gear Knight', 28, [
+  guard('Shield Wall', 7),
+  attack('Halberd Sweep', 9),
+  {name: 'Grinding Gears', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+]);
+
+/** A bandaged guard of the Tomb King's halls, with a rotten touch and a khopesh. */
+export const mummy = enemy('Mummy', 30, [
+  attack('Khopesh', 7),
+  {name: 'Tomb Rot', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+  ]},
+  guard('Rewrap', 6),
+]);
+
+/**
+ * Sings on her rocks: her song weakens the hero, and once a fight she calls another drowned sailor
+ * to her side. They are freed when she falls.
+ */
+export const siren = enemy('Siren', 66, [
+  {name: 'Siren Song', effectList: [
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    {amount: 8, effectType: EffectType.BLOCK_TARGET},
+  ]},
+  {name: 'Enthrall', once: true, effectList: [
+    {amount: 1, effectType: EffectType.SUMMON, enemy: enthralledSailor, boundToSummoner: true},
+  ]},
+  attack('Riptide', 12),
+  {name: 'Drowning Embrace', effectList: [
+    {amount: 7, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+]);
+
+/** Fires broadsides from his ghost ship: many small hits, so block wears away fast. */
+export const drownedCaptain = enemy('Drowned Captain', 115, [
+  {name: 'Fog Bank', effectList: [
+    {amount: 12, effectType: EffectType.BLOCK_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+  {name: 'Broadside', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+  ]},
+  {name: 'Undertow', effectList: [
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+  attack('Cutlass Cleave', 18),
+]);
+
+/** A hulking iron construct: plates up behind heavy armor, then pounds with its piston fists. */
+export const ironGolem = enemy('Iron Golem', 84, [
+  guard('Plate Up', 16),
+  attack('Piston Fist', 16),
+  {name: 'Steam Vent', effectList: [
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+]);
+
+/** Winds himself up, then strikes harder with every tick of his clockwork, until the spring runs out and he winds up again. */
+export const clockworkTyrant = enemy('Clockwork Tyrant', 115, [
+  {name: 'Wind Up', effectList: [
+    {amount: 14, effectType: EffectType.BLOCK_TARGET},
+  ]},
+  attack('Tick', 8),
+  attack('Tock', 13),
+  attack('Mainspring Burst', 24),
+]);
+
+/** Bursts up out of the sand to bite, then burrows back under it behind a wall of sand. */
+export const sandWyrm = enemy('Sand Wyrm', 76, [
+  guard('Burrow', 18),
+  attack('Erupt', 20),
+  {name: 'Sand Blast', effectList: [
+    {amount: 6, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+]);
+
+/** Raises his Mummies to guard him, and drains the hero's life to mend his own. His Mummies fall with him. */
+export const tombKing = enemy('Tomb King', 110, [
+  {name: 'Raise the Guard', effectList: [
+    {amount: 1, effectType: EffectType.SUMMON, enemy: mummy, boundToSummoner: true},
+    {amount: 8, effectType: EffectType.BLOCK_TARGET},
+  ]},
+  {name: 'Drain Life', effectList: [
+    {amount: 10, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 10, effectType: EffectType.HEAL_TARGET},
+  ]},
+  {name: 'Curse of Ages', effectList: [
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+  ]},
+  attack('Crook Smite', 17),
+]);

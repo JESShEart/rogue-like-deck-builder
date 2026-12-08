@@ -34,7 +34,10 @@ export const enemyArt = (name: string): string => {
 };
 
 /** Elites and bosses, who fight alone: drawn larger than everyone else, rising into the space above them. */
-const LARGE = new Set(['warlord', 'overlord', 'mire-troll', 'bog-witch', 'ice-wraith', 'frost-giant']);
+const LARGE = new Set([
+  'warlord', 'overlord', 'mire-troll', 'bog-witch', 'ice-wraith', 'frost-giant',
+  'siren', 'drowned-captain', 'iron-golem', 'clockwork-tyrant', 'sand-wyrm', 'tomb-king',
+]);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
@@ -76,6 +79,24 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'ice-wraith': {scale: 1.1, lift: -80, shadowX: 60},
   // a giant: as big as the boss's art allows with his crown clear of his name
   'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
+  // mid-lunge with his spear, the back foot raised: the shadow rises to sit under both bare feet
+  'enthralled-sailor': {shadowX: 70, shadowY: 30},
+  // she sits coiled on a rock, which is her ground: the shadow spreads under its base
+  siren: {scale: 1.2, shadowY: 20, shadowWidth: 1.25},
+  // he stands in the puddle he drips: the shadow sits under it, as wide as the puddle
+  'drowned-captain': {scale: 1.2, shadowY: 18, shadowWidth: 1.15},
+  // standing at ease with his halberd, the front boot to the right and a little lower
+  'gear-knight': {shadowX: 60, shadowY: 14},
+  // a wide stance on block feet: the shadow reaches from the back foot to the front one
+  'iron-golem': {scale: 1.15, shadowX: 40, shadowY: 4, shadowWidth: 1.15},
+  // his cape and sceptre make his art wide: a little less growth keeps him in his slot, and the shadow sits under his boots
+  'clockwork-tyrant': {scale: 1.1, shadowX: 30, shadowY: 14, shadowWidth: 1.2},
+  // mid-stride, the back foot raised behind the front one
+  mummy: {shadowX: 80, shadowY: 25},
+  // standing tall with his crook, his sandals a little right of the middle
+  'tomb-king': {scale: 1.2, shadowX: 40, shadowY: 10},
+  // bursts out of a mound of sand, as wide as the art: the shadow spreads under the mound
+  'sand-wyrm': {scale: 1.1, shadowY: 40, shadowWidth: 1.6},
 };
 
 /** How to draw an enemy's art: its size and where its shadow falls. */
@@ -105,6 +126,9 @@ const PORTRAIT: {[id: string]: IPortraitFrame} = {
   overlord: {height: 270, left: -80, top: 3},
   'bog-witch': {height: 330, left: -32, top: -14},
   'frost-giant': {height: 300, left: -42, top: 4},
+  'drowned-captain': {height: 300, left: -45, top: 2},
+  'clockwork-tyrant': {height: 300, left: -110, top: 0},
+  'tomb-king': {height: 320, left: -60, top: 2},
 };
 
 /** The CSS variables boss-portrait.component.css reads to frame a boss's art. */

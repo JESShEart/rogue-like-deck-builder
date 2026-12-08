@@ -101,7 +101,7 @@ it('starts a named hero in a slot, previews their deck, and saves on arriving at
   const saved = readSlot(1);
   expect(saved.kind === 'saved' && saved.run.heroName).toBe('Ada');
   expect(saved.kind === 'saved' && saved.run.heroId).toBe('rogue');
-  fireEvent.click(screen.getAllByRole('button', {name: /^Hunt: The Overlord/})[0]);
+  fireEvent.click(screen.getAllByRole('button', {name: /^Hunt: /})[0]);
   expect(screen.getByText('Choose your path')).toBeTruthy();
   expect(screen.getByRole('img', {name: 'Ada'})).toBeTruthy();
 

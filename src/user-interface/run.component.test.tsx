@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import {huntingRun, onBoard} from '../engine/run/testRuns';
+import {huntingBounty, huntingRun, onBoard} from '../engine/run/testRuns';
 import {act, cleanup, fireEvent, render, screen, within} from '@testing-library/react';
 import {bulwark, FIGHTER_DECK as STARTER_DECK, keenEdge, quake} from '../engine/data/Cards';
 import {fighter, heroRewardPool} from '../engine/data/Heroes';
@@ -376,7 +376,7 @@ describe('RunComponent', () => {
   describe('a shop', () => {
     /** A run on the Bog Witch's map, in its shop. */
     const inShop = (gold: number, deck = fresh().deck): IRun => {
-      const run = RunService.chooseBounty(RunService.create(4), 'bog-witch');
+      const run = huntingBounty(4, 'bog-witch');
       const shop = run.map!.floors.flat().find((n) => n.type === NodeType.SHOP)!;
       const [stock] = RunService.shopStock(fighter, deck, 9);
       return {...run, currentNodeId: shop.id, deck, gold, path: [shop.id], screen: RunScreen.SHOP, shop: stock};

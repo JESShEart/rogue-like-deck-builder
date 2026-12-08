@@ -22,6 +22,9 @@ const SHOP_NAMES: {[background: string]: string} = {
   'hermits-hut': 'The Hermit\'s Hut',
   'hunters-lodge': 'The Hunter\'s Lodge',
   'roadside-shrine': 'The Roadside Shrine',
+  'smugglers-cove': 'The Smuggler\'s Cove',
+  'tinkers-workshop': 'The Tinker\'s Workshop',
+  'caravan-tent': 'The Caravan Tent',
 };
 
 /** A shop's name, from the picture on its map node. */

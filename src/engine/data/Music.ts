@@ -8,6 +8,7 @@ import {NodeType} from '../run/IRun';
 export const BATTLE_MUSIC = [
   'heartfelt', 'hope', 'theme-b',
   'call-to-war', 'army-of-darkness', 'witch-kesiah', 'evil-battle', 'relic-under-the-ice', 'winter-courtyard',
+  'dark-eyes-of-the-ocean', 'pirates-orchestra', 'mechanical-golem', 'a-clockwork', 'negev-fight', 'osiris-tomb',
 ] as const;
 
 export type BattleMusic = typeof BATTLE_MUSIC[number];

@@ -1,6 +1,6 @@
 import {SHARED_FLOORS} from '../data/Backgrounds';
 import {BOUNTIES, BOUNTY_PAYOUTS} from '../data/Bounties';
-import {huntingRun, onBoard} from './testRuns';
+import {huntingBounty, huntingRun, onBoard} from './testRuns';
 import BattleHistoryService from '../battle/BattleHistoryService';
 import BattleTesterService from '../battle/BattleTesterService';
 import {BattleOutcome, Phase} from '../battle/IBattle';
@@ -536,7 +536,7 @@ describe('encounters', () => {
     expect(BOUNTIES.every((bounty) => bounty.fights && bounty.fights.length > 0)).toBe(true);
     expect(BOUNTIES.flatMap((bounty) => bounty.fights!)).toEqual(BOUNTY_ENCOUNTERS);
     BOUNTIES.forEach((bounty, i) => {
-      const run = RunService.chooseBounty(RunService.create(7), bounty.id);
+      const run = huntingBounty(7, bounty.id);
       run.map!.floors.flat().filter((node) => node.type === NodeType.BATTLE).forEach((node) => {
         const own = encounterPool(node, bounty).filter((e) => bounty.fights!.includes(e));
         if (own.length > 0) { expect(bounty.places!.fights).toContain(node.background); }
@@ -551,7 +551,7 @@ describe('encounters', () => {
     const shared = new Set<string>();
     BOUNTIES.forEach((bounty) => {
       for (let seed = 1; seed <= 40; seed++) {
-        const run = RunService.chooseBounty(RunService.create(seed), bounty.id);
+        const run = huntingBounty(seed, bounty.id);
         const nodes = run.map!.floors.flat();
         const later = (n: IMapNode) => n.type === NodeType.BATTLE && n.floor >= EASY_FLOORS;
         nodes.filter(later).forEach((battle) => {

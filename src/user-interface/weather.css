@@ -1,6 +1,6 @@
 /*
- * Weather over a battle's background (see BACKGROUND_WEATHER in data/Backgrounds.ts): rain or
- * light snow, drawn above the picture and behind the fighters and cards. Each layer is a
+ * Weather over a battle's background (see BACKGROUND_WEATHER in data/Backgrounds.ts): rain,
+ * light snow or a sandstorm, drawn above the picture and behind the fighters and cards. Each layer is a
  * repeating tile of streaks or flakes that slides down by exactly one tile and starts again,
  * so the loop never shows a seam. Only transforms and opacity move, so phones keep up.
  */
@@ -66,6 +66,34 @@
   animation-direction: alternate-reverse;
 }
 
+/* a sandstorm blows in from the right: streaks and grains of sand slide across, under a dusty haze */
+.weather-sandstorm {
+  background: linear-gradient(rgba(196, 160, 100, 0.34), rgba(196, 160, 100, 0.18) 70%, rgba(196, 160, 100, 0.1));
+}
+
+.weather-sandstorm .weather-layer {
+  /* one tile wider than the area, so sliding left a whole tile never uncovers the right edge */
+  inset: 0 calc(-1 * var(--tile)) 0 0;
+  animation-name: weather-blow;
+}
+
+.weather-sandstorm .weather-near {
+  --tile: 320px;
+  --fall: 0.9s;
+  background-image: url('./weather/sand-near.svg');
+}
+
+.weather-sandstorm .weather-far {
+  --tile: 200px;
+  --fall: 1.6s;
+  background-image: url('./weather/sand-far.svg');
+}
+
+@keyframes weather-blow {
+  from { transform: translateX(0); }
+  to { transform: translateX(calc(-1 * var(--tile))); }
+}
+
 @keyframes weather-fall {
   from { transform: translateY(0); }
   to { transform: translateY(var(--tile)); }
@@ -82,7 +110,7 @@
   to { opacity: 1; }
 }
 
-/* the rain and snow hold still: a quiet picture of the weather, with nothing moving */
+/* the weather holds still: a quiet picture of it, with nothing moving */
 @media (prefers-reduced-motion: reduce) {
   .weather,
   .weather-layer,

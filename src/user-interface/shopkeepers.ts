@@ -4,7 +4,10 @@ import {SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE} from '../engine/run/RunService';
 import {IArtFit} from './artFit';
 import elfHuntress from './shopkeepers/elf-huntress.webp';
 import frogHermit from './shopkeepers/frog-hermit.webp';
+import goblinTinker from './shopkeepers/goblin-tinker.webp';
 import monk from './shopkeepers/monk.webp';
+import nomadTrader from './shopkeepers/nomad-trader.webp';
+import smuggler from './shopkeepers/smuggler.webp';
 
 /** What a shopkeeper has something to say about. */
 export type KeeperMoment = 'greet' | 'broke' | 'buy' | 'remove';
@@ -199,6 +202,171 @@ export const SHOPKEEPERS: Record<ShopBackground, IShopkeeper> = {
       remove: [
         'Dead weight. Gone.',
         'Travel light up there. Smart.',
+      ],
+    },
+  },
+  // a one-eyed old smuggler with a pipe and a parrot, selling what washes up and what falls off boats
+  'smugglers-cove': {
+    name: 'One-Eye Mags',
+    art: smuggler,
+    // his front boot is right of the picture's middle, the back one raised behind it
+    fit: {shadowX: 30, shadowY: 20},
+    keeperSpot: {x: 1400, ground: 870},
+    heroSpot: {x: 720, ground: 870},
+    heroGreet: {
+      fighter: [
+        'A soldier! Don\'t tell the harbormaster.',
+        'Nice blade. Where\'d you get it? Never mind.',
+      ],
+      rogue: [
+        'Ha! One of my own. Hands off the crates.',
+        'You\'ve got thief\'s eyes. I like you.',
+      ],
+      sorceress: [
+        'Can you calm a storm? I\'d pay for that.',
+        'Don\'t hex the parrot. He bites back.',
+      ],
+      trickster: [
+        'You can\'t con a conner, love.',
+        'Every coin you hand me gets bitten. Twice.',
+      ],
+      brawler: [
+        'Rum\'s under the counter. For paying folk.',
+        'You look like you\'ve sunk a ship or two.',
+      ],
+      oathbound: [
+        'Holy folk in my cove? Don\'t look too close.',
+        'Two of you. No blessings on the cargo, mind.',
+      ],
+    },
+    lines: {
+      greet: [
+        'Didn\'t see you come in. That\'s a compliment.',
+        'Fresh off the boat. Don\'t ask which boat.',
+        'Mind the tide. And mind your purse.',
+      ],
+      broke: [
+        'No coin? The sea\'s full of it. Go dive.',
+        'Looking costs nothing. Today.',
+      ],
+      buy: [
+        'Pleasure doing business. You never saw me.',
+        'Sold! Squawk says thank you.',
+        'Good choice. Barely used. Barely.',
+      ],
+      remove: [
+        'Overboard it goes.',
+        'I\'ll find someone dumb enough to buy that.',
+      ],
+    },
+  },
+  // a grinning goblin tinker in a leather apron, who builds what the Tyrant's foundry throws out
+  'tinkers-workshop': {
+    name: 'Sprocket',
+    art: goblinTinker,
+    // a goblin: he stands about as tall as he's drawn, well under the hero's height, his boots planted side by side
+    fit: {scale: 0.7, shadowX: 14, shadowY: 5, shadowWidth: 0.9},
+    keeperSpot: {x: 1400, ground: 870},
+    heroSpot: {x: 720, ground: 870},
+    heroGreet: {
+      fighter: [
+        'Ooh, plate armor! Want gears on it? No?',
+        'That sword needs a motor. I\'m just saying.',
+      ],
+      rogue: [
+        'Lockpicks? I make better ones. Cheap!',
+        'Quiet feet. Good. The springs are touchy.',
+      ],
+      sorceress: [
+        'Magic? Pah. Gears never run out of mana.',
+        'Don\'t zap anything. It all explodes.',
+      ],
+      trickster: [
+        'A trickster! I build tricks. Want one?',
+        'Which one of you is real? Both? Neat!',
+      ],
+      brawler: [
+        'Big fists! Want a punching machine?',
+        'No ale here. Only oil. Don\'t drink the oil.',
+      ],
+      oathbound: [
+        'Two at once! I\'ll build you a third.',
+        'Bless my workshop? It could use it.',
+      ],
+    },
+    lines: {
+      greet: [
+        'Welcome, welcome! Don\'t touch the red lever.',
+        'Mind the sparks. And the gears. And me.',
+        'Ooh, a customer! It\'s been ages. Hours!',
+      ],
+      broke: [
+        'No coin? I take scrap. You got scrap?',
+        'Look all you like. Just don\'t wind anything.',
+      ],
+      buy: [
+        'Sold! It mostly works. Mostly!',
+        'Hee hee! That one only blew up once.',
+        'Good pick! I knew you had taste.',
+      ],
+      remove: [
+        'Into the melting pot!',
+        'I\'ll strip it for parts. Thanks!',
+      ],
+    },
+  },
+  // a smiling desert trader with rugs and trinkets, whose caravan stops at the edge of the Tomb King's sands
+  'caravan-tent': {
+    name: 'Rashid',
+    art: nomadTrader,
+    // his sandals sit just left of the picture's middle, the rolled rug beside him
+    fit: {shadowX: -10, shadowY: 5},
+    keeperSpot: {x: 1400, ground: 870},
+    heroSpot: {x: 720, ground: 870},
+    heroGreet: {
+      fighter: [
+        'A warrior! The tombs could use fewer mummies.',
+        'Sand gets in armor, friend. Buy a cloak.',
+      ],
+      rogue: [
+        'Looking for treasure? Aren\'t we all.',
+        'Light fingers? My rugs are counted.',
+      ],
+      sorceress: [
+        'A sorceress! The old kings feared your kind.',
+        'Your magic glows. Like the tombs at night.',
+      ],
+      trickster: [
+        'A trickster in the desert? A mirage, surely.',
+        'I know that smile. I wear it myself.',
+      ],
+      brawler: [
+        'No ale out here, friend. Only water. Costly water.',
+        'Strong arms! Carry a rug for me?',
+      ],
+      oathbound: [
+        'Two blessings in my tent. Good fortune!',
+        'Holy travelers! The dead here do not rest.',
+      ],
+    },
+    lines: {
+      greet: [
+        'Welcome, traveler! Rest in the shade.',
+        'Come, come. The finest wares this side of the dunes.',
+        'Peace be with you. And with your purse.',
+      ],
+      broke: [
+        'No coin? The sand will not pay for you.',
+        'Look, friend. Dreams are free.',
+      ],
+      buy: [
+        'A fine choice! My grandmother\'s, I swear.',
+        'Sold! May it guard you in the tombs.',
+        'You drive a hard bargain. I love it.',
+      ],
+      remove: [
+        'Leave it with me. The desert forgets.',
+        'Gone, like water on hot sand.',
       ],
     },
   },

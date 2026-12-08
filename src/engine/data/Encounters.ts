@@ -1,6 +1,7 @@
 import {IEnemyCharacter} from '../battle/ICharacter';
 import {
-  bogWitch, brute, cogwisp, frostGiant, hellhound, hexer, iceWraith, mireTroll, overlord, raider, skeleton, stinger, warlord, zombie,
+  bogWitch, brute, clockworkTyrant, cogwisp, drownedCaptain, enthralledSailor, frostGiant, gearKnight, hellhound, hexer, iceWraith,
+  ironGolem, mireTroll, mummy, overlord, raider, sandWyrm, siren, skeleton, stinger, tombKing, warlord, zombie,
 } from './Enemies';
 
 /** The battle screen has room for this many enemies. */
@@ -55,8 +56,29 @@ export const FROST_GIANT_FIGHTS: IEncounter[] = [
   {name: 'Bone ritual', enemies: [skeleton, hexer], weight: SIGNATURE_WEIGHT},
 ];
 
+/** The Drowned Captain's own fights, on his coast past the easy floors: sailors the Siren has enthralled. */
+export const DROWNED_CAPTAIN_FIGHTS: IEncounter[] = [
+  {name: 'Enthralled crew', enemies: [enthralledSailor, enthralledSailor], weight: SIGNATURE_WEIGHT},
+  {name: 'Press gang', enemies: [enthralledSailor, raider], weight: SIGNATURE_WEIGHT},
+];
+
+/** The Clockwork Tyrant's own fights, in his foundry past the easy floors: Gear Knights, and the Cogwisps he builds. */
+export const CLOCKWORK_TYRANT_FIGHTS: IEncounter[] = [
+  {name: 'Gear patrol', enemies: [gearKnight, cogwisp], weight: SIGNATURE_WEIGHT},
+  {name: 'Brass guard', enemies: [gearKnight, gearKnight], weight: SIGNATURE_WEIGHT},
+];
+
+/** The Tomb King's own fights, in his desert past the easy floors: his Mummies. */
+export const TOMB_KING_FIGHTS: IEncounter[] = [
+  {name: 'Tomb guards', enemies: [mummy, mummy], weight: SIGNATURE_WEIGHT},
+  {name: 'Cursed dig', enemies: [mummy, hexer], weight: SIGNATURE_WEIGHT},
+];
+
 /** Every bounty's own everyday fights. Each belongs to a boss's map: see data/Bounties. */
-export const BOUNTY_ENCOUNTERS: IEncounter[] = [...OVERLORD_FIGHTS, ...BOG_WITCH_FIGHTS, ...FROST_GIANT_FIGHTS];
+export const BOUNTY_ENCOUNTERS: IEncounter[] = [
+  ...OVERLORD_FIGHTS, ...BOG_WITCH_FIGHTS, ...FROST_GIANT_FIGHTS,
+  ...DROWNED_CAPTAIN_FIGHTS, ...CLOCKWORK_TYRANT_FIGHTS, ...TOMB_KING_FIGHTS,
+];
 
 /** The Overlord's elite: he guards the Overlord's road. */
 export const THE_WARLORD: IEncounter = {name: 'The Warlord', enemies: [warlord]};
@@ -75,8 +97,31 @@ export const THE_FROST_GIANT: IEncounter = {
   name: 'The Frost Giant', enemies: [frostGiant], hint: 'Raises heavy armor, then swings for a huge blow.',
 };
 
+/** The Drowned Captain's elite: she sings on the rocks along his coast, with a sailor she has enthralled at her side. */
+export const THE_SIREN: IEncounter = {name: 'The Siren', enemies: [siren, enthralledSailor]};
+
+export const THE_DROWNED_CAPTAIN: IEncounter = {
+  name: 'The Drowned Captain', enemies: [drownedCaptain], hint: 'Fires broadsides: many small hits that wear your block away.',
+};
+
+/** The Clockwork Tyrant's elite: it guards the forge below his throne. */
+export const THE_IRON_GOLEM: IEncounter = {name: 'The Iron Golem', enemies: [ironGolem]};
+
+export const THE_CLOCKWORK_TYRANT: IEncounter = {
+  name: 'The Clockwork Tyrant', enemies: [clockworkTyrant], hint: 'Winds up, then hits harder with every tick.',
+};
+
+/** The Tomb King's elite: it lurks under the dunes on the road to his tomb. */
+export const THE_SAND_WYRM: IEncounter = {name: 'The Sand Wyrm', enemies: [sandWyrm]};
+
+export const THE_TOMB_KING: IEncounter = {
+  name: 'The Tomb King', enemies: [tombKing], hint: 'Raises Mummies to guard him, and drains your life to mend his own.',
+};
+
 /** Every elite fight. Each belongs to a boss's map: see data/Bounties. */
-export const ELITE_ENCOUNTERS: IEncounter[] = [THE_WARLORD, THE_MIRE_TROLL, THE_ICE_WRAITH];
+export const ELITE_ENCOUNTERS: IEncounter[] = [THE_WARLORD, THE_MIRE_TROLL, THE_ICE_WRAITH, THE_SIREN, THE_IRON_GOLEM, THE_SAND_WYRM];
 
 /** Every boss fight. Each is the end of a bounty: see data/Bounties. */
-export const BOSS_ENCOUNTERS: IEncounter[] = [THE_OVERLORD, THE_BOG_WITCH, THE_FROST_GIANT];
+export const BOSS_ENCOUNTERS: IEncounter[] = [
+  THE_OVERLORD, THE_BOG_WITCH, THE_FROST_GIANT, THE_DROWNED_CAPTAIN, THE_CLOCKWORK_TYRANT, THE_TOMB_KING,
+];

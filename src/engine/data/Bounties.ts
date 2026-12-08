@@ -2,8 +2,9 @@ import {shuffled} from '../battle/Random';
 import {IBountyPosting} from '../run/IRun';
 import {IPlaces} from './Backgrounds';
 import {
-  BOG_WITCH_FIGHTS, FROST_GIANT_FIGHTS, IEncounter, OVERLORD_FIGHTS,
-  THE_BOG_WITCH, THE_FROST_GIANT, THE_ICE_WRAITH, THE_MIRE_TROLL, THE_OVERLORD, THE_WARLORD,
+  BOG_WITCH_FIGHTS, CLOCKWORK_TYRANT_FIGHTS, DROWNED_CAPTAIN_FIGHTS, FROST_GIANT_FIGHTS, IEncounter, OVERLORD_FIGHTS,
+  THE_BOG_WITCH, THE_CLOCKWORK_TYRANT, THE_DROWNED_CAPTAIN, THE_FROST_GIANT, THE_ICE_WRAITH, THE_IRON_GOLEM, THE_MIRE_TROLL,
+  THE_OVERLORD, THE_SAND_WYRM, THE_SIREN, THE_TOMB_KING, THE_WARLORD, TOMB_KING_FIGHTS,
 } from './Encounters';
 import {IBountyMusic} from './Music';
 
@@ -57,6 +58,33 @@ export const BOUNTIES: IBounty[] = [
     },
     music: {elite: 'relic-under-the-ice', boss: 'winter-courtyard'},
     boss: THE_FROST_GIANT, elites: [THE_ICE_WRAITH], fights: FROST_GIANT_FIGHTS,
+  },
+  {
+    id: 'drowned-captain',
+    places: {
+      boss: 'ghost-ship', elite: 'sirens-rocks', shop: 'smugglers-cove', rest: 'beach-camp',
+      fights: ['shipwreck-beach', 'sea-cave', 'smugglers-docks', 'lighthouse-point', 'tide-flats', 'drowned-harbour'],
+    },
+    music: {elite: 'dark-eyes-of-the-ocean', boss: 'pirates-orchestra'},
+    boss: THE_DROWNED_CAPTAIN, elites: [THE_SIREN], fights: DROWNED_CAPTAIN_FIGHTS,
+  },
+  {
+    id: 'clockwork-tyrant',
+    places: {
+      boss: 'gear-throne', elite: 'forge-floor', shop: 'tinkers-workshop', rest: 'furnace-camp',
+      fights: ['gearworks-hall', 'steam-vents', 'rail-bridge', 'abandoned-mine', 'tinkers-junkyard', 'smokestack-town'],
+    },
+    music: {elite: 'mechanical-golem', boss: 'a-clockwork'},
+    boss: THE_CLOCKWORK_TYRANT, elites: [THE_IRON_GOLEM], fights: CLOCKWORK_TYRANT_FIGHTS,
+  },
+  {
+    id: 'tomb-king',
+    places: {
+      boss: 'pharaohs-sanctum', elite: 'dune-sea', shop: 'caravan-tent', rest: 'desert-camp',
+      fights: ['ruined-temple', 'tomb-halls', 'oasis', 'canyon-pass', 'buried-city', 'scarab-pit'],
+    },
+    music: {elite: 'negev-fight', boss: 'osiris-tomb'},
+    boss: THE_TOMB_KING, elites: [THE_SAND_WYRM], fights: TOMB_KING_FIGHTS,
   },
 ];
 
