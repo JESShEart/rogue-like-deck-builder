@@ -14,6 +14,17 @@ export interface IEncounter {
   readonly hint?: string;
   /** How often it comes up compared with the other fights in its pool. Left out, 1. */
   readonly weight?: number;
+  /**
+   * Enemies that start the fight tethered to another, by their places in enemies, such as the
+   * Siren's sailor to her. They leave the fight when it falls.
+   */
+  readonly tethers?: readonly ITether[];
+}
+
+/** One enemy of an encounter tethered to another, by their places in its enemies. */
+export interface ITether {
+  readonly enemy: number;
+  readonly to: number;
 }
 
 /** Fights on the first two floors: one strong enemy or two weak ones. */
@@ -97,8 +108,11 @@ export const THE_FROST_GIANT: IEncounter = {
   name: 'The Frost Giant', enemies: [frostGiant], hint: 'Raises heavy armor, then swings for a huge blow.',
 };
 
-/** The Drowned Captain's elite: she sings on the rocks along his coast, with a sailor she has enthralled at her side. */
-export const THE_SIREN: IEncounter = {name: 'The Siren', enemies: [siren, enthralledSailor]};
+/**
+ * The Drowned Captain's elite: she sings on the rocks along his coast, with a sailor she has enthralled
+ * tethered at her side. She calls him back up when he falls, so the way through is past him to her.
+ */
+export const THE_SIREN: IEncounter = {name: 'The Siren', enemies: [siren, enthralledSailor], tethers: [{enemy: 1, to: 0}]};
 
 export const THE_DROWNED_CAPTAIN: IEncounter = {
   name: 'The Drowned Captain', enemies: [drownedCaptain], hint: 'Fires broadsides: many small hits that wear your block away.',

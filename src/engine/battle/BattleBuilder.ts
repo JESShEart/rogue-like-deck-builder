@@ -1,6 +1,6 @@
 import IBattle, {Phase} from './IBattle';
 import {ICard} from './ICard';
-import {IEnemyCharacter, IHeroCharacter} from './ICharacter';
+import {CharacterType, IEnemyCharacter, IHeroCharacter} from './ICharacter';
 import {IEffect} from './IEffect';
 import {PotionKind} from './Potion';
 
@@ -75,6 +75,20 @@ export default class BattleBuilder {
       characterMap,
       enemyList,
       nextId,
+    });
+  }
+
+  /** Tethers the enemy at this place in the row to the one at another, as if it had summoned it bound. */
+  public tetherEnemy(enemyIndex: number, toIndex: number): BattleBuilder {
+    const id = this.battle.enemyList[enemyIndex];
+    const boundTo = this.battle.enemyList[toIndex];
+    const enemy = this.battle.characterMap[id];
+    if (!enemy || boundTo === undefined || enemy.characterType !== CharacterType.ENEMY) {
+      throw new Error(`Invalid tether: no enemies at ${enemyIndex} and ${toIndex}.`);
+    }
+    return new BattleBuilder({
+      ...this.battle,
+      characterMap: {...this.battle.characterMap, [id]: {...enemy, boundTo}},
     });
   }
 

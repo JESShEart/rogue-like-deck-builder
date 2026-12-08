@@ -246,6 +246,38 @@
 }
 
 /*
+ * A downed enemy, such as the Siren's sailor, slumps where it fell, dim and still tethered, until its
+ * summoner raises it (it gets back up) or falls (it greys out and leaves like the defeated).
+ */
+.character-enemy.downed .character-info {
+  opacity: 0.6;
+}
+
+.character-enemy.downed .portrait img {
+  transform-origin: 50% 100%;
+  transform: rotate(-9deg) scaleY(0.84);
+  filter: grayscale(0.85) brightness(0.5);
+  animation: enemy-slump 0.6s ease-in;
+}
+
+.portrait img.motion-rise {
+  transform-origin: 50% 100%;
+  animation: enemy-rise 0.6s ease-out;
+}
+
+@keyframes enemy-slump {
+  from { transform: none; filter: none; }
+}
+
+@keyframes enemy-rise {
+  from { transform: rotate(-9deg) scaleY(0.84); filter: grayscale(0.85) brightness(0.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character-enemy.downed .portrait img, .portrait img.motion-rise { animation: none; }
+}
+
+/*
  * A defeated enemy greys out, then fades away while its slot closes, so the
  * others glide together. A summoned enemy's slot opens as it fades in. Neither
  * holds up the fight. The negative margin takes back the row's gap beside it.

@@ -34,6 +34,9 @@ const scaleIntent = (intent: IEnemyIntent, tier: IDifficultyTier): IEnemyIntent 
     switch (effect.effectType) {
       case EffectType.DAMAGE_TARGET:
         return {...effect, amount: Math.round(effect.amount * tier.damage)};
+      // the health a summoner restores to its tethered enemies keeps up with their health
+      case EffectType.HEAL_TARGET:
+        return effect.toBound ? {...effect, amount: Math.round(effect.amount * tier.health)} : effect;
       case EffectType.SUMMON:
         return {...effect, enemy: scaleEnemy(effect.enemy, tier)};
       default:

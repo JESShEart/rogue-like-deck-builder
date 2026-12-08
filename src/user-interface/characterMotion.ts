@@ -8,7 +8,8 @@ export type CharacterMotion =
   | 'hit' // took direct damage: a shake
   | 'blocked' // a hit that block fully absorbed: a shield flash, no shake
   | 'poison' // damage over time: a tint pulse, no shake
-  | 'sacrifice'; // health a hero gives up to play a card: a crimson pulse and a small bow, no shake
+  | 'sacrifice' // health a hero gives up to play a card: a crimson pulse and a small bow, no shake
+  | 'rise'; // a fallen enemy raised by its summoner, such as the Siren's sailor: it gets back up
 
 /**
  * The motion for this character during the active effect, if any. Acting on
@@ -24,7 +25,9 @@ export function characterMotion(
     if (alreadyLunged) { return undefined; }
     return character.characterType === CharacterType.ENEMY ? 'lunge-left' : 'lunge-right';
   }
-  if (effect.targetId !== character.id || effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
+  if (effect.targetId !== character.id) { return undefined; }
+  if (effect.effectType === EffectType.HEAL_TARGET && effect.raised) { return 'rise'; }
+  if (effect.effectType !== EffectType.DAMAGE_TARGET) { return undefined; }
   if (effect.self) { return 'sacrifice'; }
   if (effect.ignoresBlock) { return 'poison'; }
   if ((effect.dealt ?? 0) > 0) { return 'hit'; }

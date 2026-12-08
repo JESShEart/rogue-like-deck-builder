@@ -75,10 +75,17 @@ export interface ITargetedAmountEffect {
   readonly self?: boolean;
   /** On an untargeted card: hits one living enemy picked at random as it lands. */
   readonly randomTarget?: boolean;
+  /**
+   * On an enemy's heal: it goes to the enemies tethered to it instead of to itself, and raises any of
+   * them that have fallen, with that much health. The Siren's Call mends her sailor this way.
+   */
+  readonly toBound?: boolean;
   /** A status the hit also applies to whoever it hits, such as 1 Poison per arrow. */
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
   /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */
   readonly dealt?: number;
+  /** Filled in once a heal resolves: it raised a fallen enemy (see toBound). */
+  readonly raised?: boolean;
   /** Filled in once damage resolves: how much of it block absorbed. */
   readonly blocked?: number;
 }

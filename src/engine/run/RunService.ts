@@ -474,6 +474,7 @@ export default class RunService {
       .withMana(ENERGY, ENERGY)
       .withPotions(RunService.potions(run));
     enemies.forEach((enemy) => { builder = builder.withEnemy(enemy); });
+    encounter?.tethers?.forEach(({enemy, to}) => { builder = builder.tetherEnemy(enemy, to); });
     run.deck.forEach((card) => { builder = builder.putCardInDeck(card); });
     const battle = BattleService.startBattle(builder.build());
     return {battle, history: new InitialHistory(battle)};

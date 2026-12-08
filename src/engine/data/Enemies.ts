@@ -196,7 +196,10 @@ export const frostGiant = enemy('Frost Giant', 110, [
   attack('Avalanche', 26),
 ]);
 
-/** A sailor the Siren's song has drowned and bound to her: he wades back out of the sea to fight for whoever holds him. */
+/**
+ * A sailor the Siren's song has drowned and tethered to her. When he falls she calls him back up,
+ * and he is freed when she falls.
+ */
 export const enthralledSailor = enemy('Enthralled Sailor', 24, [
   attack('Harpoon Thrust', 7),
   {name: 'Haul In', effectList: [
@@ -237,16 +240,16 @@ export const mummy = enemy('Mummy', 30, [
 ]);
 
 /**
- * Sings on her rocks: her song weakens the hero, and once a fight she calls another drowned sailor
- * to her side. They are freed when she falls.
+ * Sings on her rocks: her song weakens the hero, and her call mends the sailor tethered to her, or
+ * raises him again if he has fallen. Her sailor is freed when she falls.
  */
 export const siren = enemy('Siren', 66, [
   {name: 'Siren Song', effectList: [
     {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
     {amount: 8, effectType: EffectType.BLOCK_TARGET},
   ]},
-  {name: 'Enthrall', once: true, effectList: [
-    {amount: 1, effectType: EffectType.SUMMON, enemy: enthralledSailor, boundToSummoner: true},
+  {name: "Siren's Call", effectList: [
+    {amount: 10, effectType: EffectType.HEAL_TARGET, toBound: true},
   ]},
   attack('Riptide', 12),
   {name: 'Drowning Embrace', effectList: [

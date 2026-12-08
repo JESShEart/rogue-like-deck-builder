@@ -193,6 +193,31 @@ export class BattleService {
     return enemy.boundTo !== undefined && !BattleService.isAlive(battle.characterMap[enemy.boundTo]);
   }
 
+  /** Whether an enemy's effect heals the enemies tethered to it, raising the fallen (the Siren's Call). */
+  public static mendsBound(effect: IEffect): boolean {
+    return effect.effectType === EffectType.HEAL_TARGET && !!effect.toBound;
+  }
+
+  /** The enemies tethered to this one, standing or fallen, in the order they appear. */
+  public static boundTo(battle: IBattle, summonerId: number): IdentifiedEnemy[] {
+    return battle.enemyList
+      .map((id) => battle.characterMap[id])
+      .filter((c): c is IdentifiedEnemy => c.characterType === CharacterType.ENEMY && c.boundTo === summonerId);
+  }
+
+  /**
+   * A fallen enemy whose summoner still stands and can raise it again, such as the Siren's sailor. It
+   * stays on the field, down: it can't be targeted and doesn't act until it is raised.
+   */
+  public static isDowned(battle: IBattle, character: IdentifiedCharacter): character is IdentifiedEnemy {
+    if (character.characterType !== CharacterType.ENEMY || character.boundTo === undefined || BattleService.isAlive(character)) {
+      return false;
+    }
+    const summoner = battle.characterMap[character.boundTo];
+    return BattleService.isAlive(summoner) && summoner.characterType === CharacterType.ENEMY
+      && !!summoner.intents?.some((intent) => intent.effectList.some(BattleService.mendsBound));
+  }
+
   /** Living enemies, in the order they appear. */
   public static livingEnemies(battle: IBattle): IdentifiedEnemy[] {
     return battle.enemyList
@@ -347,11 +372,15 @@ export class BattleService {
       const [target, next] = BattleService.moveTarget(battle, enemy, seed);
       seed = next;
       const moves = enemy.intent ? enemy.intent.effectList : [];
-      return BattleService.markActionStart(BattleService.markStrikes(moves.map((effect): IEffect[] => [
-        effect.effectType === EffectType.SUMMON || effect.effectType === EffectType.ADD_TO_DRAW_PILE
-          ? {...effect, sourceId: enemy.id}
-          : {...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? target : enemy.id},
-      ])));
+      return BattleService.markActionStart(BattleService.markStrikes(moves.map((effect): IEffect[] => {
+        if (effect.effectType === EffectType.SUMMON || effect.effectType === EffectType.ADD_TO_DRAW_PILE) {
+          return [{...effect, sourceId: enemy.id}];
+        }
+        if (BattleService.mendsBound(effect)) {
+          return BattleService.boundTo(battle, enemy.id).map((thrall) => ({...effect, sourceId: enemy.id, targetId: thrall.id}));
+        }
+        return [{...effect, sourceId: enemy.id, targetId: BattleService.hitsHero(effect) ? target : enemy.id}];
+      })));
     });
     const effectQueue = [...battle.effectQueue, ...enemyEffects];
     return {
