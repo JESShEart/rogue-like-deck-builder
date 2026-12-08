@@ -11,6 +11,7 @@ import {backdropStyle, nodeArt} from './battleBackgrounds';
 import './card.component.css';
 import CardFace from './card-face.component';
 import DeckViewer from './deck-viewer.component';
+import EncounterTitle from './encounter-title.component';
 import {cardClass} from './cardLook';
 import {artAtHealth, heroArt} from './heroArt';
 import HeroImage from './hero-image.component';
@@ -197,7 +198,7 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
       <div className='run'>
         <BattleComponent
           key={battleKey}
-          title={<>{node && <Icon name={NODE_ICON[node.type]}/>} {run.encounterName || ''}</>}
+          title={<EncounterTitle run={run}/>}
           initialState={battle}
           background={node?.background}
           weather={node?.weather}

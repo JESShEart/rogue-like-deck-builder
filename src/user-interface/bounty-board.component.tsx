@@ -5,6 +5,7 @@ import RunService from '../engine/run/RunService';
 import {RefillStep} from './boardRefill';
 import BossPortrait from './boss-portrait.component';
 import Icon from './icon.component';
+import {percentMore} from './difficultyText';
 import {GoldAmount} from './purse.component';
 import './bounty-board.component.css';
 import bountiesSign from './signs/bounties.webp';
@@ -14,8 +15,6 @@ import {bountySound} from './sound';
 export function BountiesSign() {
   return <h1 className='bounty-board-sign'><img src={bountiesSign} alt='Bounties' draggable={false}/></h1>;
 }
-
-const percentMore = (multiplier: number) => `+${Math.round((multiplier - 1) * 100)}%`;
 
 /**
  * A quiet line under the posters once a bounty is cleared: word has spread, so foes
