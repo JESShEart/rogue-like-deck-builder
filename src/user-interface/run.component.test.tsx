@@ -234,6 +234,33 @@ describe('RunComponent', () => {
     expect(onExit).toHaveBeenCalled();
   });
 
+  const inFirstBattle = (run: IRun): IRun => {
+    const first = run.map!.floors[0].find((n) => n.type === NodeType.BATTLE)!;
+    return RunService.chooseNode(run, first.id);
+  };
+
+  it('heads a battle with its kind and stage, and no difficulty tag before any bounty is cleared', () => {
+    const run = inFirstBattle(fresh());
+    const {container} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
+    const title = container.querySelector('.encounter-title')!;
+    expect(within(title as HTMLElement).getByText(run.encounterName!)).toBeTruthy();
+    expect(within(title as HTMLElement).getByText('Battle')).toBeTruthy();
+    expect(within(title as HTMLElement).getByText(`Stage 1/${run.map!.floors.length}`)).toBeTruthy();
+    expect(container.querySelector('.encounter-tag-danger')).toBeNull();
+  });
+
+  it('shows how much tougher foes are once bounties are cleared, past the first board in endless mode', () => {
+    const run = inFirstBattle({...fresh(), endless: {cleared: 7, undealt: []}});
+    const {container} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
+    const tag = container.querySelector<HTMLElement>('.encounter-tag-danger')!;
+    expect(tag.textContent!.trim()).toMatch(/^\+140% +\+105%$/);
+    expect(tag.getAttribute('aria-label')).toBe('Foes fight harder: +140% health, +105% damage');
+    expect(tag.getAttribute('data-tip')).toBe(
+      'Word of your deeds has spread. You\'ve cleared 7 bounties, so foes have +140% health and deal +105% damage.'
+      + ' In the endless hunt it climbs with every bounty, with no cap.',
+    );
+  });
+
   it('reports every change so it can be saved, and can save and quit', () => {
     const onChange = vi.fn();
     const onExit = vi.fn();
