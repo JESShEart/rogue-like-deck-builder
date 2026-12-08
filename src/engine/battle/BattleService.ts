@@ -307,13 +307,15 @@ export class BattleService {
 
   /**
    * The move an enemy makes on a given turn (counting from 1): its moves in order,
-   * repeating. Moves marked once are skipped after the first time through. A
-   * summoned enemy starts from its first move on the turn it arrives.
+   * repeating, starting from its rotation start. Moves marked once are skipped after
+   * the first time through. A summoned enemy starts from its first move on the turn
+   * it arrives.
    */
   public static intentFor(enemy: IEnemyCharacter, turn: number): IEnemyIntent | undefined {
     const intents = enemy.intents || [];
-    const step = turn - (enemy.arrivedOnTurn ?? 1);
-    if (step < 0) { return undefined; }
+    const turnsIn = turn - (enemy.arrivedOnTurn ?? 1);
+    if (turnsIn < 0) { return undefined; }
+    const step = turnsIn + (enemy.rotationStart ?? 0);
     if (step < intents.length) { return intents[step]; }
     const repeating = intents.filter((intent) => !intent.once);
     return repeating.length ? repeating[(step - intents.length) % repeating.length] : undefined;
@@ -328,6 +330,29 @@ export class BattleService {
     // in upkeep the turn has moved on but the enemies have not picked their new move yet
     const next = battle.phase === Phase.UPKEEP ? battle.turn : battle.turn + 1;
     return BattleService.intentFor(enemy, next);
+  }
+
+  /**
+   * Starts each living enemy at a random move of its rotation. Enemies with the same moves, like a
+   * pair of Hellhounds, start at different ones where there are enough to go round, so they don't
+   * act in lockstep. The rolls come from the battle's seed, so history replays the same.
+   */
+  public static staggerRotations(battle: IBattle): IBattle {
+    const packs = new Map<string, IdentifiedEnemy[]>();
+    BattleService.livingEnemies(battle).forEach((enemy) => {
+      const moves = (enemy.intents ?? []).map((intent) => intent.name).join('\n');
+      packs.set(moves, [...(packs.get(moves) ?? []), enemy]);
+    });
+    let seed = battle.seed;
+    const characterMap = {...battle.characterMap};
+    packs.forEach((pack) => {
+      const moves = pack[0].intents?.length ?? 0;
+      if (moves < 2) { return; }
+      const [starts, next] = shuffled(Array.from({length: moves}, (_, i) => i), seed);
+      seed = next;
+      pack.forEach((enemy, i) => { characterMap[enemy.id] = {...enemy, rotationStart: starts[i % moves]}; });
+    });
+    return {...battle, characterMap, seed};
   }
 
   /** Each living enemy picks its next move, in order, repeating once it runs out. */

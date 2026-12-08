@@ -46,6 +46,8 @@ export interface IEnemyCharacter {
   readonly statuses?: IStatusMap;
   /** The enemy's moves, used in order and repeated. */
   readonly intents?: IEnemyIntent[];
+  /** Where in its moves the enemy starts, counting from 0, so a pack doesn't act in lockstep. Missing means 0. */
+  readonly rotationStart?: number;
   /** What the enemy will do this turn, shown to the player. */
   readonly intent?: IEnemyIntent;
   /** For a summoned enemy: the turn it first acts, so its moves start from the first. Missing means turn 1. */

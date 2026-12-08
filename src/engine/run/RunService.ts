@@ -453,7 +453,8 @@ export default class RunService {
 
   /**
    * Sets up the fight for the current node, with the run's deck and the hero's current health.
-   * Its enemies are as tough as the run's difficulty.
+   * Its enemies are as tough as the run's difficulty. In everyday fights each enemy starts at a
+   * random point in its moves. Elites and bosses always open the same way, as they were designed to.
    */
   public static createBattle(run: IRun): IBattleHistory {
     const encounter = RunService.encounter(run);
@@ -476,7 +477,9 @@ export default class RunService {
     enemies.forEach((enemy) => { builder = builder.withEnemy(enemy); });
     encounter?.tethers?.forEach(({enemy, to}) => { builder = builder.tetherEnemy(enemy, to); });
     run.deck.forEach((card) => { builder = builder.putCardInDeck(card); });
-    const battle = BattleService.startBattle(builder.build());
+    const started = BattleService.startBattle(builder.build());
+    // staggered after the deck is shuffled, so a seed still deals the same opening hand
+    const battle = RunService.currentNode(run)?.type === NodeType.BATTLE ? BattleService.staggerRotations(started) : started;
     return {battle, history: new InitialHistory(battle)};
   }
 
