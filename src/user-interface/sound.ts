@@ -67,19 +67,16 @@ function envelope(ctx: BaseAudioContext, start: number, attack: number, length: 
   return gain;
 }
 
-/**
- * A tone with a quick attack and an exponential fade. The default attack is snappy enough to tick
- * as it starts, which suits a strike; a longer attack lets a soft, pure note come in clean.
- */
+/** A tone with a quick attack and an exponential fade. */
 function tone(
   ctx: BaseAudioContext, out: AudioNode, type: OscillatorType, frequency: number, start: number, length: number, volume: number,
-  endFrequency?: number, attack = 0.01,
+  endFrequency?: number,
 ): void {
   const osc = ctx.createOscillator();
   osc.type = type;
   osc.frequency.setValueAtTime(frequency, start);
   if (endFrequency) { osc.frequency.exponentialRampToValueAtTime(endFrequency, start + length); }
-  osc.connect(envelope(ctx, start, attack, length, volume)).connect(out);
+  osc.connect(envelope(ctx, start, 0.01, length, volume)).connect(out);
   osc.start(start);
   osc.stop(start + length + 0.02);
 }
@@ -282,19 +279,19 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
     [[26, 0.36], [31, 0.5]].forEach(([n, at]) => tone(ctx, out, 'sine', note(n), t + at, 0.3, 0.07));
   },
   /**
-   * Drinking a potion: a magical swirl rising out of the bottle, about 0.4 seconds, the same for
-   * every potion. A breath of air sweeps upward under a quick run of bells up an E major chord,
-   * an octave below the heal's. A health potion's heal starts as the run ends, about 0.2 seconds
-   * in, and picks it up an octave higher, so the two make one long rise instead of two.
+   * Drinking a potion: a cork popping out, then three quick gulps, about 0.35 seconds, the same
+   * for every potion. Each gulp is a low bubble rising in pitch over a wet, muffled swallow. It
+   * stays low and short because a potion's own effect lands right after it: the heal's bells and
+   * the block's clank ring well above it, so the two layer instead of clashing.
    */
   drink: (ctx, out, t) => {
-    // the swirl: airy noise sweeping up, swelling in
-    noise(ctx, out, 'bandpass', 900, 4000, t, 0.4, 0.3, 0.15);
-    // the run: B3 E4 G#4 B4, each with a faint octave, coming in softly so nothing clicks
-    [-10, -5, -1, 2].forEach((n, i) => {
-      const at = t + i * 0.045;
-      tone(ctx, out, 'sine', note(n), at, 0.3, 0.24, undefined, 0.02);
-      tone(ctx, out, 'sine', note(n + 12), at, 0.18, 0.07, undefined, 0.02);
+    // the cork: a hollow pop falling in pitch, with a squeak of cork on glass
+    tone(ctx, out, 'sine', 950, t, 0.04, 0.5, 320);
+    noise(ctx, out, 'bandpass', 2500, 1200, t, 0.02, 0.4);
+    // the gulps: each one a bubble rising and a soft swallow under it
+    [[0.09, 190, 0.45], [0.17, 210, 0.4], [0.25, 180, 0.32]].forEach(([at, pitch, volume]) => {
+      tone(ctx, out, 'sine', pitch, t + at, 0.07, volume, pitch * 2.2);
+      noise(ctx, out, 'lowpass', 700, 250, t + at, 0.06, volume * 0.5);
     });
   },
   /** Drawing a card: a light, short flick, quieter than playing one. */
