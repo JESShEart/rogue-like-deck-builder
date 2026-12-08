@@ -41,6 +41,17 @@
   text-shadow: 0 2px 8px rgba(60, 30, 5, 0.8);
 }
 
+/* the version, small in the bottom right corner, so a player can say which build they're on */
+.title-screen-version {
+  position: absolute;
+  right: 20px;
+  bottom: 14px;
+  margin: 0;
+  font-size: 16px;
+  color: rgba(255, 244, 214, 0.75);
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
 /*
  * A brass plaque that glows like the sunrise. Every state change is a transform,
  * filter or shadow, so nothing around it reflows:

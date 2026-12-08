@@ -8,6 +8,7 @@ import {MusicTrack} from './music';
 import {clickSound} from './sound';
 import {tip} from './tooltip';
 import {useModal} from './useModal';
+import {GAME_VERSION} from './version';
 
 const REPO_URL = 'https://github.com/JESShEart/rogue-like-deck-builder';
 const AUTHOR_URL = 'https://github.com/JESShEart';
@@ -102,7 +103,7 @@ export function CreditsPanel({onClose, returnFocus}: {onClose: () => void, retur
           <Icon name='close'/>
         </GameButton>
         <h2 id='credits-title'>Dawnward</h2>
-        <p className='credits-tagline'>A roguelike deck builder</p>
+        <p className='credits-tagline'>A roguelike deck builder · Version {GAME_VERSION}</p>
 
         <dl className='credits-list'>
           <dt>Created by</dt>

@@ -3,6 +3,7 @@ import Icon from './icon.component';
 import {reducedMotion} from './motion';
 import './title-screen.component.css';
 import {startSound} from './sound';
+import {GAME_VERSION} from './version';
 
 /** The game's name until the logo art arrives. */
 export const GAME_TITLE = 'Dawnward';
@@ -39,6 +40,7 @@ export default function TitleScreen({onStart}: IProps) {
           <Icon name='play'/> Start
         </button>
       </div>
+      <p className='title-screen-version'>v{GAME_VERSION}</p>
       <div className='title-screen-sunrise' aria-hidden/>
     </div>
   );
