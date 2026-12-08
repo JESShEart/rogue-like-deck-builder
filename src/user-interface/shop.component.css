@@ -206,6 +206,17 @@
   font-size: 20px;
 }
 
+/*
+ * The potion card stays one height whatever it shows, so buying it doesn't shrink it: tall enough for
+ * its fullest state (a two-line name, a two-line effect and a two-line "Replaces your ..."), which
+ * still ends above every shopkeeper's head. Shorter states sit in its middle.
+ */
+.shop-service.shop-potion {
+  flex-shrink: 0;
+  height: 152px;
+  align-content: center;
+}
+
 /* buying with a full belt pours out the potion carried: its name and picture, in a warning amber */
 .shop-potion-swap {
   color: #ffcc80;
