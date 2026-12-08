@@ -205,3 +205,15 @@
   white-space: nowrap;
   font-size: 20px;
 }
+
+/* buying with a full belt pours out the potion carried: its name and picture, in a warning amber */
+.shop-potion-swap {
+  color: #ffcc80;
+  font-size: 15px;
+}
+
+.shop-potion-swap .potion-art {
+  height: 1.3em;
+  margin: -0.2em 0;
+  vertical-align: middle;
+}

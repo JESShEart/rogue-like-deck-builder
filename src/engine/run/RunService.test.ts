@@ -17,7 +17,7 @@ import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
 import RunService, {
   BATTLE_GOLD, BOUNTY_FREE_REMOVALS, cleanHeroName, EASY_FLOORS, ELITE_GOLD, encounterPool, HERO_HEALTH, HERO_NAME_MAX_LENGTH, HIRE_PRICE,
   MAX_DECK_SIZE, MIN_DECK_SIZE, nameEnemies, pickEncounter, RARE_SKIP_GOLD, SHOP_CARD_PRICE, SHOP_CLASS_CARDS, SHOP_RARE_PRICE,
-  SHOP_POTION_CHANCE, SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE, SKIP_GOLD,
+  SHOP_POTION_PRICE, SHOP_REMOVAL_PRICE, SKIP_GOLD,
 } from './RunService';
 import {POTION_BELT, POTION_KINDS, PotionKind, POTIONS} from '../battle/Potion';
 import {findHero, HEROES, IHero} from '../data/Heroes';
@@ -731,14 +731,12 @@ describe('shops', () => {
     return {...run, shop: {...run.shop!, potion: {kind, sold: false}}};
   };
 
-  it(`stocks a potion in about ${SHOP_POTION_CHANCE * 100}% of shops, every kind about as often, and the same for the same seed`, () => {
+  it('stocks one potion in every shop, every kind about as often, and the same for the same seed', () => {
     const stocks = Array.from({length: 2000}, (_, i) => RunService.shopStock(fighter, STARTER_DECK, i + 1)[0].potion);
-    const stocked = stocks.filter((potion) => potion !== undefined);
-    expect(stocked.length / stocks.length).toBeCloseTo(SHOP_POTION_CHANCE, 1);
+    expect(stocks.every((potion) => potion && !potion.sold)).toBe(true);
     POTION_KINDS.forEach((kind) => {
-      expect(stocked.filter((potion) => potion!.kind === kind).length / stocked.length).toBeCloseTo(1 / POTION_KINDS.length, 1);
+      expect(stocks.filter((potion) => potion!.kind === kind).length / stocks.length).toBeCloseTo(1 / POTION_KINDS.length, 1);
     });
-    expect(stocked.every((potion) => !potion!.sold)).toBe(true);
     expect(RunService.shopStock(fighter, STARTER_DECK, 7)).toEqual(RunService.shopStock(fighter, STARTER_DECK, 7));
   });
 
@@ -756,15 +754,26 @@ describe('shops', () => {
     expect(RunService.buyPotion({...bought, potions: []})).toEqual({...bought, potions: []});
   });
 
-  it(`won't sell a potion the shop doesn't have, the hero can't afford, or a full belt of ${POTION_BELT} has no room for`, () => {
+  it(`swaps the potion on a full belt of ${POTION_BELT} for the shop's, but not for one of the same kind`, () => {
+    const carrying = {...stocking(PotionKind.HEALTH, 500), potions: Array.from({length: POTION_BELT}, () => PotionKind.ENERGY)};
+    expect(RunService.potionReplaced(carrying)).toBe(PotionKind.ENERGY);
+    const swapped = RunService.buyPotion(carrying);
+    expect(swapped.potions).toHaveLength(POTION_BELT);
+    expect(swapped.potions![POTION_BELT - 1]).toBe(PotionKind.HEALTH);
+    expect(swapped.gold).toBe(500 - SHOP_POTION_PRICE);
+    expect(swapped.message).toBe(`${POTIONS[PotionKind.HEALTH].name} replaces your energy potion, for ${SHOP_POTION_PRICE} gold.`);
+    const same = {...stocking(PotionKind.ENERGY, 500), potions: carrying.potions};
+    expect(RunService.canBuyPotion(same)).toBe(false);
+    expect(RunService.buyPotion(same)).toBe(same);
+    expect(RunService.potionReplaced(stocking(PotionKind.HEALTH, 500))).toBeUndefined();
+  });
+
+  it('won\'t sell a potion the shop doesn\'t have, or the hero can\'t afford', () => {
     const none = {...inShop(500), shop: {...inShop(500).shop!, potion: undefined}};
     expect(RunService.buyPotion(none)).toBe(none);
     const poor = stocking(PotionKind.HEALTH, SHOP_POTION_PRICE - 1);
     expect(RunService.canBuyPotion(poor)).toBe(false);
     expect(RunService.buyPotion(poor)).toBe(poor);
-    const full = {...stocking(PotionKind.HEALTH, 500), potions: Array.from({length: POTION_BELT}, () => PotionKind.ENERGY)};
-    expect(RunService.beltFull(full)).toBe(true);
-    expect(RunService.buyPotion(full)).toBe(full);
     const away = {...stocking(PotionKind.HEALTH, 500), screen: RunScreen.MAP};
     expect(RunService.buyPotion(away)).toBe(away);
   });

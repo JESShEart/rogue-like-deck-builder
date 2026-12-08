@@ -61,8 +61,6 @@ export const SHOP_REMOVAL_PRICE = 75;
  * finds still saves up to hire a hero (HirePrice.test.ts plays it).
  */
 export const SHOP_POTION_PRICE = 50;
-/** Chance a shop has a potion in stock, so a potion is a lucky find rather than a sure thing. */
-export const SHOP_POTION_CHANCE = 0.6;
 
 /**
  * What hiring a hero costs once every bounty is cleared. A run that wins its fights earns about
@@ -328,14 +326,12 @@ export default class RunService {
     ];
     // the potion is rolled after the cards, so a seed stocks the same cards it did before potions
     const [potion, afterPotion] = RunService.potionStock(next);
-    return [{offers, removalSold: false, ...(potion && {potion: {kind: potion, sold: false}})}, afterPotion];
+    return [{offers, potion: {kind: potion, sold: false}, removalSold: false}, afterPotion];
   }
 
-  /** Whether a shop has a potion in stock (SHOP_POTION_CHANCE), and which kind, any kind as likely as another. */
-  public static potionStock(seed: number): [PotionKind | undefined, number] {
-    const [roll, afterRoll] = nextInt(seed, 100);
-    if (roll >= SHOP_POTION_CHANCE * 100) { return [undefined, afterRoll]; }
-    const [pick, next] = nextInt(afterRoll, POTION_KINDS.length);
+  /** The one potion a shop stocks: any kind as likely as another. */
+  public static potionStock(seed: number): [PotionKind, number] {
+    const [pick, next] = nextInt(seed, POTION_KINDS.length);
     return [POTION_KINDS[pick], next];
   }
 
@@ -384,26 +380,38 @@ export default class RunService {
     return run.potions ?? [];
   }
 
-  /** Whether the belt has no room for another potion. */
-  public static beltFull(run: IRun): boolean {
-    return RunService.potions(run).length >= POTION_BELT;
+  /**
+   * The potion buying the shop's would pour out to make room: the last one on a full belt.
+   * Undefined while the belt has room.
+   */
+  public static potionReplaced(run: IRun): PotionKind | undefined {
+    const belt = RunService.potions(run);
+    return belt.length >= POTION_BELT ? belt[belt.length - 1] : undefined;
   }
 
-  /** Whether the shop's potion can be bought: it has one in stock, it's affordable, and the belt has room. */
+  /**
+   * Whether the shop's potion can be bought: it has one in stock and it's affordable. A full belt
+   * swaps its last potion for it, unless that is the same kind, which would only waste the gold.
+   */
   public static canBuyPotion(run: IRun): boolean {
     const potion = run.screen === RunScreen.SHOP ? run.shop?.potion : undefined;
-    return !!potion && !potion.sold && run.gold >= SHOP_POTION_PRICE && !RunService.beltFull(run);
+    return !!potion && !potion.sold && run.gold >= SHOP_POTION_PRICE && RunService.potionReplaced(run) !== potion.kind;
   }
 
-  /** Buys the shop's potion: it goes on the hero's belt, to drink in a fight. */
+  /** Buys the shop's potion: it goes on the hero's belt, in place of the last one if the belt is full. */
   public static buyPotion(run: IRun): IRun {
     const potion = run.shop?.potion;
     if (!RunService.canBuyPotion(run) || !run.shop || !potion) { return run; }
+    const replaced = RunService.potionReplaced(run);
+    const belt = RunService.potions(run);
+    const name = POTIONS[potion.kind].name;
     return {
       ...run,
       gold: run.gold - SHOP_POTION_PRICE,
-      message: `${POTIONS[potion.kind].name} added to your belt for ${SHOP_POTION_PRICE} gold.`,
-      potions: [...RunService.potions(run), potion.kind],
+      message: replaced
+        ? `${name} replaces your ${POTIONS[replaced].name.toLowerCase()}, for ${SHOP_POTION_PRICE} gold.`
+        : `${name} added to your belt for ${SHOP_POTION_PRICE} gold.`,
+      potions: [...(replaced ? belt.slice(0, -1) : belt), potion.kind],
       shop: {...run.shop, potion: {...potion, sold: true}},
     };
   }

@@ -38,7 +38,9 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
   const potion = shop.potion;
   const potionNote = potion && (potion.sold
     ? 'Sold. One per shop.'
-    : RunService.beltFull(run) ? 'Your belt is full. Drink yours first.' : POTION_EFFECT[potion.kind]);
+    : RunService.potionReplaced(run) === potion.kind ? 'You already carry one.'
+      : POTION_EFFECT[potion.kind]);
+  const replaced = potion && !potion.sold && RunService.potionReplaced(run);
   return (
     <>
       <section className='shop-panel shop-wares' aria-labelledby='shop-title'>
@@ -71,7 +73,7 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
       </section>
       {run.message && <p className='run-message shop-message' role='status'>{run.message}</p>}
       <section className='shop-panel shop-services' aria-label='Services'>
-        {/* not every shop has a potion in stock */}
+        {/* a shop saved before potions has none */}
         {potion && (
           // eslint-disable-next-line no-restricted-syntax -- one-off: a campfire-style choice card
           <button
@@ -83,6 +85,11 @@ export default function Shop({run, onBuyCard, onBuyRemoval, onBuyPotion, onLeave
             <PotionImage kind={potion.kind}/>
             <strong>{POTIONS[potion.kind].name}</strong>
             <span>{potionNote}</span>
+            {replaced && replaced !== potion.kind && (
+              <span className='shop-potion-swap'>
+                Replaces your <PotionImage kind={replaced}/> {POTIONS[replaced].name.toLowerCase()}
+              </span>
+            )}
             {!potion.sold && (
               <span className={run.gold < SHOP_POTION_PRICE ? 'shop-price shop-price-short' : 'shop-price'}>
                 <GoldAmount amount={SHOP_POTION_PRICE}/>
