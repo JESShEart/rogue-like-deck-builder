@@ -96,8 +96,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'iron-golem': {scale: 1.15, shadowX: 40, shadowY: 4, shadowWidth: 1.15},
   // his cape and sceptre make his art wide: a little less growth keeps him in his slot, and the shadow sits under his boots
   'clockwork-tyrant': {scale: 1.1, shadowX: 30, shadowY: 14, shadowWidth: 1.2},
-  // mid-stride, the back foot raised behind the front one
-  mummy: {shadowX: 80, shadowY: 25},
+  // mid-stride, the back foot raised behind the front one: set a little lower, so the shadow sits under both feet
+  mummy: {shadowX: 100, shadowY: 14, shadowWidth: 1.1, lift: -24},
   // standing tall with his crook, his sandals a little right of the middle
   'tomb-king': {scale: 1.2, shadowX: 40, shadowY: 10},
   // bursts out of a mound of sand, as wide as the art: the shadow spreads under the mound
