@@ -102,6 +102,22 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
   });
 }
 
+/** Whether a node is one of a map's everyday battles past the easy floors, where a bounty's own fights are dealt. */
+const isLaterBattle = (node: IMapNode): boolean => node.type === NodeType.BATTLE && node.floor >= EASY_FLOORS;
+
+/**
+ * The fights a step onto this node can deal, on the run's current map. The first battle past the easy
+ * floors is always one of the bounty's own, so every path meets its signature enemy at least once:
+ * most paths cross only one or two of those battles. After that, the whole pool.
+ */
+export function fightsFor(run: IRun, node: IMapNode, bounty: IBounty): IEncounter[] {
+  const crossedOne = run.map !== undefined && run.path.some((id) => {
+    const visited = findNode(run.map!, id);
+    return visited !== undefined && isLaterBattle(visited);
+  });
+  return isLaterBattle(node) && !crossedOne && bounty.fights?.length ? bounty.fights : encounterPool(node, bounty);
+}
+
 /** Picks a fight from a pool, the heavier ones more often. Returns the next seed too. */
 export function pickEncounter(pool: readonly IEncounter[], seed: number): [IEncounter, number] {
   const [[encounter], next] = weightedPicks(pool, 1, (e) => e.weight ?? 1, seed);
@@ -221,7 +237,7 @@ export default class RunService {
 
     const bounty = RunService.currentBounty(run);
     if (!bounty) { return run; }
-    const pool = encounterPool(node, bounty);
+    const pool = fightsFor(run, node, bounty);
     const [encounter, afterPick] = pickEncounter(pool, run.seed);
     const [battleSeed, next] = nextInt(afterPick, 2 ** 31);
     return {
