@@ -55,6 +55,50 @@ export const cogwisp = enemy('Cogwisp', 12, [
   guard('Brass Plating', 3),
 ]);
 
+/** The Overlord's hounds, loosed on his scorched lands: quick and frail, they bite twice and hunt in packs. */
+export const hellhound = enemy('Hellhound', 18, [
+  {name: 'Savage Bite', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+  ]},
+  {name: 'Howl', effectList: [
+    {amount: 2, effectType: EffectType.APPLY_STATUS, status: StatusType.VULNERABLE},
+    {amount: 4, effectType: EffectType.BLOCK_TARGET},
+  ]},
+]);
+
+/** A young Hellhound the Overlord calls to his side. Weaker than a grown one, and it flees when he falls. */
+export const hellpup = enemy('Hellpup', 12, [
+  attack('Bite', 4),
+  {name: 'Snap', effectList: [
+    {amount: 2, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 2, effectType: EffectType.DAMAGE_TARGET},
+  ]},
+]);
+
+/** Risen from the Bog Witch's swamp: slow and tough, with a bite that festers. */
+export const zombie = enemy('Zombie', 32, [
+  attack('Lurch', 7),
+  {name: 'Rotten Bite', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 3, effectType: EffectType.APPLY_STATUS, status: StatusType.POISON},
+  ]},
+  {name: 'Grasp', effectList: [
+    {amount: 5, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+]);
+
+/** A frost-rimed skeleton of the Frost Giant's lands, with a shield and an icy sword. */
+export const skeleton = enemy('Skeleton', 22, [
+  guard('Bone Guard', 6),
+  attack('Rusted Blade', 8),
+  {name: 'Rime Slash', effectList: [
+    {amount: 3, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.CHILL},
+  ]},
+]);
+
 /** Calls in Raiders, who fight on even if the Warlord falls. Only once a fight. */
 export const warlord = enemy('Warlord', 70, [
   {name: 'Rally', effectList: [
@@ -71,10 +115,10 @@ export const warlord = enemy('Warlord', 70, [
   ]},
 ]);
 
-/** Opens every round of his moves by calling Cogwisps, who flee when he falls. */
+/** Opens every round of his moves by calling a pair of Hellpups, who flee when he falls. */
 export const overlord = enemy('Overlord', 100, [
   {name: 'Call the Swarm', effectList: [
-    {amount: 2, effectType: EffectType.SUMMON, enemy: cogwisp, boundToSummoner: true},
+    {amount: 2, effectType: EffectType.SUMMON, enemy: hellpup, boundToSummoner: true},
     {amount: 8, effectType: EffectType.BLOCK_TARGET},
   ]},
   {name: 'Fortify', effectList: [

@@ -66,7 +66,10 @@ export const HIRE_PRICE = 400;
 /** Floors (counting from 0) that use the easy fights. */
 export const EASY_FLOORS = 2;
 
-/** Which fights a node on a bounty's map can lead to. Elites and the boss are the bounty's own. */
+/**
+ * Which fights a node on a bounty's map can lead to. Elites and the boss are the bounty's own, and
+ * past the easy floors so are some of its everyday fights.
+ */
 export function encounterPool(node: IMapNode, bounty: IBounty): IEncounter[] {
   switch (node.type) {
     case NodeType.ELITE:
@@ -74,7 +77,8 @@ export function encounterPool(node: IMapNode, bounty: IBounty): IEncounter[] {
     case NodeType.BOSS:
       return [bounty.boss];
     case NodeType.BATTLE:
-      return node.floor < EASY_FLOORS ? EASY_ENCOUNTERS : NORMAL_ENCOUNTERS;
+      if (node.floor < EASY_FLOORS) { return EASY_ENCOUNTERS; }
+      return bounty.fights ? [...NORMAL_ENCOUNTERS, ...bounty.fights] : NORMAL_ENCOUNTERS;
     default:
       return [];
   }
@@ -88,6 +92,12 @@ export function nameEnemies(enemies: IEnemyCharacter[]): IEnemyCharacter[] {
     const position = enemies.slice(0, i + 1).filter((e) => e.name === enemy.name).length;
     return {...enemy, name: `${enemy.name} ${position}`};
   });
+}
+
+/** Picks a fight from a pool, the heavier ones more often. Returns the next seed too. */
+export function pickEncounter(pool: readonly IEncounter[], seed: number): [IEncounter, number] {
+  const [[encounter], next] = weightedPicks(pool, 1, (e) => e.weight ?? 1, seed);
+  return [encounter, next];
 }
 
 /** How often rewards offer a card compared with the others in its pool. */
@@ -204,13 +214,13 @@ export default class RunService {
     const bounty = RunService.currentBounty(run);
     if (!bounty) { return run; }
     const pool = encounterPool(node, bounty);
-    const [index, afterPick] = nextInt(run.seed, pool.length);
+    const [encounter, afterPick] = pickEncounter(pool, run.seed);
     const [battleSeed, next] = nextInt(afterPick, 2 ** 31);
     return {
       ...run,
       battleSeed,
       currentNodeId: node.id,
-      encounterName: pool[index].name,
+      encounterName: encounter.name,
       message: undefined,
       path: [...run.path, node.id],
       screen: RunScreen.BATTLE,

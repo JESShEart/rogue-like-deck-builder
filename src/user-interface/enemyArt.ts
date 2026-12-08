@@ -24,16 +24,22 @@ const SILHOUETTE = 'data:image/svg+xml,' + encodeURIComponent(
   + '</svg>',
 );
 
+/** Enemies drawn with another's art, by id: a Hellpup is a young Hellhound, drawn smaller. */
+export const SHARED_ART: {[id: string]: string} = {hellpup: 'hellhound'};
+
 /** Art for an enemy, by its name, or a silhouette. */
-export const enemyArt = (name: string): string => ENEMY_ART[enemyArtId(name)] ?? SILHOUETTE;
+export const enemyArt = (name: string): string => {
+  const id = enemyArtId(name);
+  return ENEMY_ART[SHARED_ART[id] ?? id] ?? SILHOUETTE;
+};
 
 /** Elites and bosses, who fight alone: drawn larger than everyone else, rising into the space above them. */
 const LARGE = new Set(['warlord', 'overlord', 'mire-troll', 'bog-witch', 'ice-wraith', 'frost-giant']);
 
 export const enemyIsLarge = (name: string): boolean => LARGE.has(enemyArtId(name));
 
-/** Small enemies, such as the boss's summoned Cogwisps: beside a large enemy they take a narrower slot, so the row still fits. */
-const SMALL = new Set(['cogwisp']);
+/** Small enemies, such as the boss's summoned Hellpups: beside a large enemy they take a narrower slot, so the row still fits. */
+const SMALL = new Set(['cogwisp', 'hellpup']);
 
 export const enemyIsSmall = (name: string): boolean => SMALL.has(enemyArtId(name));
 
@@ -51,6 +57,13 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   cogwisp: {scale: 0.72, lift: 240},
   // a wide stance: the shadow reaches from the back boot to the front one
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
+  // hunched mid-stride, the back foot raised behind the front one: the shadow rises to sit under both
+  zombie: {shadowY: 25, shadowWidth: 1.2},
+  // mid-lunge, long and low: its back paws are well above its front ones, so the shadow rises and
+  // stretches from the front paws back to the hind ones
+  hellhound: {scale: 0.85, shadowX: 40, shadowY: 40, shadowWidth: 1.6},
+  // a young Hellhound: the same art and shadow, much smaller
+  hellpup: {scale: 0.6, shadowX: 40, shadowY: 40, shadowWidth: 1.6},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
   overlord: {scale: 1.12, shadowX: 0, shadowY: 46, shadowWidth: 1.2},
   // hunched and broad: a little less growth keeps his mossy back clear of his name. His back foot is planted

@@ -1,6 +1,8 @@
 import {EffectType, ISummonEffect} from '../battle/IEffect';
 import {StatusType} from '../battle/IStatus';
-import {BOSS_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS} from '../data/Encounters';
+import {
+  BOSS_ENCOUNTERS, BOUNTY_ENCOUNTERS, EASY_ENCOUNTERS, ELITE_ENCOUNTERS, NORMAL_ENCOUNTERS,
+} from '../data/Encounters';
 import {bogWitch, mireTroll, overlord, raider} from '../data/Enemies';
 import {DIFFICULTY_TIERS, difficultyTier, scaleEnemy} from './Difficulty';
 
@@ -19,7 +21,7 @@ describe('difficulty', () => {
   });
 
   it('leaves enemies as they are at the first tier', () => {
-    [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS]
+    [...EASY_ENCOUNTERS, ...NORMAL_ENCOUNTERS, ...BOUNTY_ENCOUNTERS, ...ELITE_ENCOUNTERS, ...BOSS_ENCOUNTERS]
       .flatMap((encounter) => encounter.enemies)
       .forEach((enemy) => expect(scaleEnemy(enemy, DIFFICULTY_TIERS[0])).toBe(enemy));
   });
