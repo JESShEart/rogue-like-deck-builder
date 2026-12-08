@@ -67,16 +67,19 @@ function envelope(ctx: BaseAudioContext, start: number, attack: number, length: 
   return gain;
 }
 
-/** A tone with a quick attack and an exponential fade. */
+/**
+ * A tone with a quick attack and an exponential fade. The default attack is snappy enough to tick
+ * as it starts, which suits a strike; a longer attack lets a soft, pure note come in clean.
+ */
 function tone(
   ctx: BaseAudioContext, out: AudioNode, type: OscillatorType, frequency: number, start: number, length: number, volume: number,
-  endFrequency?: number,
+  endFrequency?: number, attack = 0.01,
 ): void {
   const osc = ctx.createOscillator();
   osc.type = type;
   osc.frequency.setValueAtTime(frequency, start);
   if (endFrequency) { osc.frequency.exponentialRampToValueAtTime(endFrequency, start + length); }
-  osc.connect(envelope(ctx, start, 0.01, length, volume)).connect(out);
+  osc.connect(envelope(ctx, start, attack, length, volume)).connect(out);
   osc.start(start);
   osc.stop(start + length + 0.02);
 }
@@ -284,9 +287,10 @@ export const SOUND_RECIPES: {[name: string]: Recipe} = {
    * health potion's chime leads into its heal instead of doubling it.
    */
   drink: (ctx, out, t) => {
-    tone(ctx, out, 'sine', note(14), t, 0.2, 0.3);
+    // a gentler attack than the default, so a lone sine starts without a click
+    tone(ctx, out, 'sine', note(14), t, 0.2, 0.3, undefined, 0.03);
     // a faint glassy overtone, gone almost at once
-    tone(ctx, out, 'sine', note(14) * 2.76, t, 0.07, 0.06);
+    tone(ctx, out, 'sine', note(14) * 2.76, t, 0.07, 0.06, undefined, 0.02);
   },
   /** Drawing a card: a light, short flick, quieter than playing one. */
   draw: (ctx, out, t) => {
