@@ -82,14 +82,14 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'ice-wraith': {scale: 1.1, lift: -80, shadowX: 60},
   // a giant: as big as the boss's art allows with his crown clear of his name
   'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
-  // hunched mid-shuffle, his back foot raised well above the front one: the shadow rises to sit under both
-  'drowned-sailor': {shadowX: 120, shadowY: 28, shadowWidth: 1.1},
+  // hunched mid-shuffle, his back foot lifted off the ground: the shadow sits under the planted front foot
+  'drowned-sailor': {shadowX: 130, shadowY: 6, shadowWidth: 0.95},
   // mid-lunge with his spear, the back foot raised: the shadow rises to sit under both bare feet
   'enthralled-sailor': {shadowX: 70, shadowY: 30},
-  // she sits coiled on a rock, which is her ground: the shadow spreads under its base
-  siren: {scale: 1.2, shadowY: 20, shadowWidth: 1.25},
-  // he stands in the puddle he drips: the shadow sits under it, as wide as the puddle
-  'drowned-captain': {scale: 1.2, shadowY: 18, shadowWidth: 1.15},
+  // she sits coiled on a rock, which is her ground: a little smaller and set lower, nearer the front, with the shadow under its base
+  siren: {scale: 1.1, shadowY: -16, shadowWidth: 1.25, lift: -40},
+  // he stands in the puddle he drips: a little smaller, so his hat clears his name; the shadow sits under the puddle
+  'drowned-captain': {scale: 1.1, shadowY: 18, shadowWidth: 1.15},
   // standing at ease with his halberd, the front boot to the right and a little lower
   'gear-knight': {shadowX: 60, shadowY: 14},
   // a wide stance on block feet: the shadow reaches from the back foot to the front one

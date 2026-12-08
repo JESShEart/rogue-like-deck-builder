@@ -6,7 +6,8 @@ import {CSSProperties} from 'react';
  * shadowX: where the feet meet the ground, in pixels of the 880-tall art from its middle (right is positive).
  * shadowY: how far to raise the shadow, in the same pixels, for feet planted above the art's bottom edge.
  * shadowWidth: the shadow's width against the usual one.
- * lift: how much higher than usual a flier hovers, in the same pixels (negative is lower); its shadow stays on the ground.
+ * lift: how much higher than usual the art sits, in the same pixels: a flier hovers (its shadow stays on the ground),
+ *   and a negative lift sets a character lower, nearer the front (move its shadow down with shadowY).
  */
 export interface IArtFit {
   scale: number;
