@@ -100,8 +100,9 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   mummy: {shadowX: 100, shadowY: 14, shadowWidth: 1.1, lift: -24},
   // standing tall with his crook, his sandals a little right of the middle
   'tomb-king': {scale: 1.2, shadowX: 40, shadowY: 10},
-  // bursts out of a mound of sand, as wide as the art: the shadow spreads under the mound
-  'sand-wyrm': {scale: 1.1, shadowY: 40, shadowWidth: 1.6},
+  // bursts out of a mound of sand, as wide as the art: set lower, the mound spilling a little past the hero's feet, with
+  // the shadow spread under it
+  'sand-wyrm': {scale: 1.1, shadowY: -20, shadowWidth: 1.6, lift: -60},
 };
 
 /** How to draw an enemy's art: its size and where its shadow falls. */
