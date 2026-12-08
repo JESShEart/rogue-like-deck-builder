@@ -206,6 +206,16 @@ export const enthralledSailor = enemy('Enthralled Sailor', 24, [
   guard('Brace on the Rocks', 5),
 ]);
 
+/** A bloated deckhand of the Drowned Captain's crew, risen from the sea: slow and heavy, dragging a rusted boarding hook. */
+export const drownedSailor = enemy('Drowned Sailor', 30, [
+  attack('Boarding Hook', 8),
+  {name: 'Drag Under', effectList: [
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET},
+    {amount: 1, effectType: EffectType.APPLY_STATUS, status: StatusType.WEAK},
+  ]},
+  guard('Waterlogged', 6),
+]);
+
 /** A brass soldier of the Clockwork Tyrant's foundry, with a halberd and a geared shield. */
 export const gearKnight = enemy('Gear Knight', 28, [
   guard('Shield Wall', 7),

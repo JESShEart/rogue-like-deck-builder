@@ -82,6 +82,8 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'ice-wraith': {scale: 1.1, lift: -80, shadowX: 60},
   // a giant: as big as the boss's art allows with his crown clear of his name
   'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
+  // hunched mid-shuffle, his back foot raised well above the front one: the shadow rises to sit under both
+  'drowned-sailor': {shadowX: 120, shadowY: 28, shadowWidth: 1.1},
   // mid-lunge with his spear, the back foot raised: the shadow rises to sit under both bare feet
   'enthralled-sailor': {shadowX: 70, shadowY: 30},
   // she sits coiled on a rock, which is her ground: the shadow spreads under its base
