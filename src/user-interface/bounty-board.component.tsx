@@ -54,7 +54,7 @@ export default function BountyBoard({run, onChoose}: IProps) {
               className={posting.cleared ? 'bounty-poster bounty-poster-cleared' : 'bounty-poster'}
               disabled={posting.cleared}
               onClick={() => { bountySound(); onChoose(bounty.id); }}
-              aria-label={`${posting.cleared ? 'Cleared' : 'Hunt'}: ${bounty.boss.name}, ${bounty.gold} gold`}
+              aria-label={`${posting.cleared ? 'Cleared' : 'Hunt'}: ${bounty.boss.name}, ${posting.gold} gold`}
             >
               <span className='bounty-poster-nail' aria-hidden='true'/>
               <strong className='bounty-poster-wanted'>Wanted</strong>
@@ -62,7 +62,7 @@ export default function BountyBoard({run, onChoose}: IProps) {
               {bounty.boss.hint && <span className='bounty-poster-hint'>{bounty.boss.hint}</span>}
               <span className='bounty-poster-reward'>
                 <span>Reward</span>
-                <GoldAmount amount={bounty.gold}/>
+                <GoldAmount amount={posting.gold}/>
               </span>
               {posting.cleared && (
                 <span className='bounty-poster-stamp' aria-hidden='true'>

@@ -1,6 +1,6 @@
 import {SHARED_FLOORS} from '../data/Backgrounds';
-import {BOUNTIES} from '../data/Bounties';
-import {huntingRun} from './testRuns';
+import {BOUNTIES, BOUNTY_PAYOUTS} from '../data/Bounties';
+import {huntingRun, onBoard} from './testRuns';
 import BattleHistoryService from '../battle/BattleHistoryService';
 import BattleTesterService from '../battle/BattleTesterService';
 import {BattleOutcome, Phase} from '../battle/IBattle';
@@ -337,8 +337,9 @@ describe('RunService', () => {
   it('beating a bounty\'s boss pays its gold and offers a choice of rare cards', () => {
     const paid = beatBoss({...atTheBoss(1), gold: 20, health: 9});
     expect(paid.screen).toBe(RunScreen.BOUNTY);
-    expect(paid.gold).toBe(20 + BOUNTIES[0].gold);
-    expect(paid.rewardGold).toBe(BOUNTIES[0].gold);
+    // the first bounty on the test board pays the first payout
+    expect(paid.gold).toBe(20 + BOUNTY_PAYOUTS[0]);
+    expect(paid.rewardGold).toBe(BOUNTY_PAYOUTS[0]);
     expect(paid.health).toBeLessThanOrEqual(9);
     expect(paid.rewardChoices).toHaveLength(3);
     expect(new Set(paid.rewardChoices).size).toBe(3);
@@ -405,14 +406,24 @@ describe('RunService', () => {
     const run = RunService.create(5);
     expect(run.screen).toBe(RunScreen.BOARD);
     expect(run.map).toBeUndefined();
-    expect(run.bounties).toEqual(BOUNTIES.map((b) => ({cleared: false, id: b.id})));
+    expect(run.bounties.map((b) => b.cleared)).toEqual([false, false, false]);
     expect(RunService.availableNodes(run)).toEqual([]);
     expect(RunService.chooseBounty(run, 'nowhere')).toBe(run);
-    const hunting = RunService.chooseBounty(run, BOUNTIES[2].id);
+    const [, second, third] = run.bounties;
+    const hunting = RunService.chooseBounty(run, third.id);
     expect(hunting.screen).toBe(RunScreen.MAP);
-    expect(hunting.bountyId).toBe(BOUNTIES[2].id);
+    expect(hunting.bountyId).toBe(third.id);
+    expect(RunService.bountyGold(hunting)).toBe(third.gold);
     expect(hunting.map!.floors.length).toBeGreaterThan(1);
-    expect(RunService.chooseBounty(hunting, BOUNTIES[1].id)).toBe(hunting);
+    expect(RunService.chooseBounty(hunting, second.id)).toBe(hunting);
+  });
+
+  it('deals a new run\'s board from the pool, with every payout on it once', () => {
+    const run = RunService.create(5);
+    expect(new Set(run.bounties.map((b) => b.id)).size).toBe(BOUNTY_PAYOUTS.length);
+    run.bounties.forEach((b) => expect(BOUNTIES.map((bounty) => bounty.id)).toContain(b.id));
+    expect(run.bounties.map((b) => b.gold).sort()).toEqual([...BOUNTY_PAYOUTS].sort());
+    expect(RunService.create(5)).toEqual(run);
   });
 
   it('fights the bounty\'s own boss and elites', () => {
@@ -424,21 +435,21 @@ describe('RunService', () => {
 
   it('fights each boss in its own arena: the Bog Witch in her den, the Frost Giant and the Overlord on their thrones', () => {
     const witch = BOUNTIES.find((bounty) => bounty.id === 'bog-witch')!;
-    const run = RunService.chooseBounty(RunService.create(5), witch.id);
+    const run = RunService.chooseBounty(onBoard(RunService.create(5)), witch.id);
     const floors = run.map!.floors;
     expect(floors[floors.length - 1][0].background).toBe('witch-den');
     expect(floors.flat().filter((n) => n.type === NodeType.ELITE).every((n) => n.background === 'troll-bridge')).toBe(true);
     expect(encounterPool(floors[floors.length - 1][0], witch).map((e) => e.name)).toEqual(['The Bog Witch']);
     expect(witch.elites.map((e) => e.name)).toEqual(['The Mire Troll']);
     const giant = BOUNTIES.find((bounty) => bounty.id === 'frost-giant')!;
-    const giantFloors = RunService.chooseBounty(RunService.create(5), giant.id).map!.floors;
+    const giantFloors = RunService.chooseBounty(onBoard(RunService.create(5)), giant.id).map!.floors;
     expect(giantFloors[giantFloors.length - 1][0].background).toBe('frozen-throne');
     // past the shared first floors, the rest of his map is frozen too
     const giantFights = new Set(giantFloors.flat()
       .filter((n) => n.type === NodeType.BATTLE && n.floor >= SHARED_FLOORS).map((n) => n.background));
     expect([...giantFights].filter((id) => !(giant.places!.fights as readonly string[]).includes(id!))).toEqual([]);
     expect(giant.elites.map((e) => e.name)).toEqual(['The Ice Wraith']);
-    const overlord = RunService.chooseBounty(RunService.create(5), BOUNTIES[0].id).map!.floors;
+    const overlord = RunService.chooseBounty(onBoard(RunService.create(5)), BOUNTIES[0].id).map!.floors;
     expect(overlord[overlord.length - 1][0].background).toBe('dark-throne');
   });
 });
@@ -790,9 +801,10 @@ describe('shops', () => {
   });
 
   describe('hiring a hero', () => {
-    const won = (gold: number): IRun => ({
-      ...RunService.create(1), bounties: BOUNTIES.map((b) => ({cleared: true, id: b.id})), gold, screen: RunScreen.WON,
-    });
+    const won = (gold: number): IRun => {
+      const run = RunService.create(1);
+      return {...run, bounties: run.bounties.map((b) => ({...b, cleared: true})), gold, screen: RunScreen.WON};
+    };
     const brawler = findHero('brawler')!;
 
     it(`hires one hero for ${HIRE_PRICE} gold once every bounty is cleared`, () => {
