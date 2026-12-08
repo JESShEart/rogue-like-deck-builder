@@ -5,6 +5,7 @@ import {CardType, ITargetedCard} from '../engine/battle/ICard';
 import {CharacterType} from '../engine/battle/ICharacter';
 import {EffectType} from '../engine/battle/IEffect';
 import {InitialHistory} from '../engine/battle/IHistory';
+import {PotionKind} from '../engine/battle/Potion';
 import {bagOfTricks} from '../engine/data/Cards';
 import {AUTO_END_TURN_DELAY, battleReducer, canPlayNow, DRAW_DELAY, EFFECT_DELAY, PHASE_DELAY, tickDelay} from './battleReducer';
 
@@ -137,6 +138,20 @@ describe('battleReducer', () => {
   it('also ends the turn when the hand is empty', () => {
     const empty = {...initial(), battle: {...initial().battle, hand: []}};
     expect(tickDelay(empty)).toBe(AUTO_END_TURN_DELAY);
+  });
+
+  it('keeps the turn open while a potion can still be drunk, and drinks it on DRINK_POTION', () => {
+    const hurt = (battle: IBattleHistory['battle']) => ({
+      ...battle, characterMap: {...battle.characterMap, 1: {...battle.characterMap[1], health: 4}}, hand: [], potions: [PotionKind.HEALTH],
+    });
+    const waiting = {...initial(), battle: hurt(initial().battle)};
+    expect(tickDelay(waiting)).toBeUndefined();
+    let drunk = battleReducer(waiting, {type: 'DRINK_POTION', slot: 0});
+    while (drunk.battle.activeEffect || drunk.battle.effectQueue.length) { drunk = battleReducer(drunk, {type: 'TICK'}); }
+    expect(drunk.battle.characterMap[1].health).toBe(6);
+    expect(drunk.battle.potions).toEqual([]);
+    // with the potion gone, there's nothing left to do
+    expect(tickDelay(drunk)).toBe(AUTO_END_TURN_DELAY);
   });
 
   it('does not end the turn while energy and a playable card remain', () => {

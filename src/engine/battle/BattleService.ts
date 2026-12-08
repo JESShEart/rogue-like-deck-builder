@@ -4,6 +4,7 @@ import {CardType, costOf, ICard, IIdentifiedCardMap, playedSide} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
 import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
+import {POTION_BLOCK, POTION_ENERGY_GAIN, POTION_STATUS, PotionKind, POTIONS, potionHealAmount} from './Potion';
 import {nextInt, shuffled} from './Random';
 import StatusService from './StatusService';
 
@@ -77,6 +78,39 @@ export class BattleService {
       hand,
       mana,
     };
+  }
+
+  /**
+   * The hero drinks the potion in this belt slot: it takes its energy and does what it does, as one
+   * action of its own. It isn't a card, so it doesn't count as one played.
+   */
+  public static drinkPotion(battle: IBattle, slot = 0): IBattle {
+    const kind = battle.potions?.[slot];
+    if (!kind || battle.mana < POTIONS[kind].energy) { return battle; }
+    const effects = BattleService.markActionStart(BattleService.potionEffects(battle, kind));
+    const gain = kind === PotionKind.ENERGY ? POTION_ENERGY_GAIN : 0;
+    return {
+      ...battle,
+      effectQueue: [...battle.effectQueue, ...effects],
+      mana: battle.mana - POTIONS[kind].energy + gain,
+      potions: battle.potions!.filter((_, i) => i !== slot),
+    };
+  }
+
+  /** What a potion does to the hero who drinks it. The energy potion's energy is not an effect: it's there at once. */
+  private static potionEffects(battle: IBattle, kind: PotionKind): IEffect[] {
+    const hero = battle.characterMap[battle.hero];
+    const on = {sourceId: hero.id, targetId: hero.id};
+    const status = POTION_STATUS[kind];
+    if (status) { return [{...on, amount: status[1], effectType: EffectType.APPLY_STATUS, status: status[0]}]; }
+    switch (kind) {
+      case PotionKind.HEALTH:
+        return [{...on, amount: potionHealAmount(hero.maxHealth), effectType: EffectType.HEAL_TARGET}];
+      case PotionKind.BLOCK:
+        return [{...on, amount: POTION_BLOCK, effectType: EffectType.BLOCK_TARGET}];
+      default:
+        return [];
+    }
   }
 
   /** Whether a played card is gone for the rest of the fight instead of going to the discard pile. */
@@ -210,8 +244,9 @@ export class BattleService {
     // the hero's block lasts through the enemies' turn, then wears off, and so does Vanish
     battle = BattleService.clearBlock(battle, [battle.hero]);
     battle = StatusService.clear(battle, [battle.hero], StatusType.VANISH);
-    // poison hurts at the start of the hero's turn, and Delayed Blasts land
+    // poison hurts at the start of the hero's turn, a Regeneration potion heals, and Delayed Blasts land
     battle = StatusService.tickPoison(battle, [battle.hero]);
+    battle = StatusService.regenerate(battle, [battle.hero]);
     battle = StatusService.detonateBlasts(battle, battle.enemyList);
     // a duo's partners take turns in front
     battle = BattleService.swapLead(battle);

@@ -146,18 +146,49 @@
   color: #ef9a9a;
 }
 
-.shop-removal.rest-choice {
+/*
+ * The potion and the card removal, each a compact choice card so both fit above the shopkeeper:
+ * its picture on the left, its name with its price beside it, and what it does under them.
+ */
+.shop-service.rest-choice {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  align-items: center;
+  column-gap: 10px;
+  box-sizing: border-box;
+  row-gap: 2px;
   width: 100%;
-  padding: 16px;
+  padding: 8px 14px;
+  font-size: 16px;
+  text-align: left;
+}
+
+.shop-service.rest-choice > :first-child {
+  grid-row: 1 / span 2;
+  justify-self: center;
+}
+
+.shop-service.rest-choice > span:not(.shop-price) {
+  grid-column: 2 / -1;
+}
+
+.shop-service.rest-choice .shop-price {
+  grid-row: 1;
+  grid-column: 3;
   font-size: 20px;
 }
 
-.shop-removal.rest-choice strong {
-  font-size: 30px;
+.shop-service.rest-choice strong {
+  font-size: 22px;
+  line-height: 1.1;
 }
 
-.shop-removal.rest-choice .icon {
-  font-size: 56px;
+.shop-service.rest-choice .icon {
+  font-size: 44px;
+}
+
+.shop-service .potion-art {
+  height: 52px;
 }
 
 /* what was just bought, in a pill under the status bar, so the services panel never grows down onto the shopkeeper */

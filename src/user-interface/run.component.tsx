@@ -21,6 +21,7 @@ import GameButton from './game-button.component';
 import HireSpot from './hire-spot.component';
 import Icon from './icon.component';
 import {IGoldTally, useGoldTally} from './goldTally';
+import {PotionBelt} from './potion.component';
 import Purse, {GoldAmount} from './purse.component';
 import './run.component.css';
 import {clickSound, healSound, pickSound} from './sound';
@@ -90,6 +91,7 @@ function RunStatus({run, onViewDeck, onExit, healed, goldTally}: IStatusProps) {
         <Icon name='health'/> {run.health}/{run.maxHealth} HP
       </span>
       <Purse gold={run.gold} tally={goldTally}/>
+      {RunService.potions(run).length > 0 && <PotionBelt potions={RunService.potions(run)}/>}
       <GameButton size='small' className='run-deck-button' onClick={() => { clickSound(); onViewDeck(); }}>
         <Icon name='draw'/> {run.deck.length} cards <span className='run-deck-button-hint'>View deck</span>
       </GameButton>
@@ -283,6 +285,7 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
           run={run}
           onBuyCard={(index) => dispatch({type: 'BUY_CARD', index})}
           onBuyRemoval={() => setRemoving(true)}
+          onBuyPotion={() => dispatch({type: 'BUY_POTION'})}
           onLeave={() => dispatch({type: 'LEAVE_SHOP'})}
         />
         {remover('Remove a card', false, (cardName) => ({type: 'BUY_REMOVAL', cardName}))}

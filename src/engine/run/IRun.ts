@@ -1,11 +1,12 @@
 import {Weather} from '../data/Backgrounds';
 import {ICard} from '../battle/ICard';
+import {PotionKind} from '../battle/Potion';
 
 export enum NodeType {
   BATTLE = 'BATTLE',
   ELITE = 'ELITE',
   REST = 'REST',
-  /** A shop selling cards and a card removal for gold. A map has one, on its middle floors. */
+  /** A shop selling cards, a card removal and sometimes a potion, for gold. A map has one, on its middle floors. */
   SHOP = 'SHOP',
   BOSS = 'BOSS',
 }
@@ -64,10 +65,19 @@ export interface IShopOffer {
   readonly sold: boolean;
 }
 
-/** The shop the player is in: its cards, and whether its one card removal is used up. */
+/** A potion for sale in a shop. */
+export interface IPotionOffer {
+  readonly kind: PotionKind;
+  /** Bought already: the shop has no more. */
+  readonly sold: boolean;
+}
+
+/** The shop the player is in: its cards, its potion if it stocks one, and whether its one card removal is used up. */
 export interface IShop {
   readonly offers: IShopOffer[];
   readonly removalSold: boolean;
+  /** Not every shop has a potion in stock. */
+  readonly potion?: IPotionOffer;
 }
 
 /** Everything about a run outside of a single battle. Every change makes a new object. */
@@ -81,6 +91,8 @@ export interface IRun {
   readonly health: number;
   readonly maxHealth: number;
   readonly deck: ICard[];
+  /** Potions on the hero's belt, to drink in a fight. Missing means none. */
+  readonly potions?: readonly PotionKind[];
   /** Coins in the hero's purse. */
   readonly gold: number;
   /** The board's bounties, in the order they hang. */

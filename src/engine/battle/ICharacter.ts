@@ -33,6 +33,8 @@ export interface IHeroCharacter {
   readonly partners?: readonly string[];
   /** A duo hero: the partner in front right now. Their side of each flip card is the one played. */
   readonly lead?: string;
+  /** With Regenerate from a potion: health lost since their last turn began, which can stop the heal. */
+  readonly healthLostSinceTurn?: number;
 }
 
 export interface IEnemyCharacter {
@@ -50,7 +52,7 @@ export interface IEnemyCharacter {
   readonly arrivedOnTurn?: number;
   /** For a summoned enemy bound to its summoner: the summoner's id. It leaves the fight when the summoner falls. */
   readonly boundTo?: number;
-  /** For an enemy with Regenerate: health lost since its last turn began, which can stop it healing. */
+  /** With Regenerate: health lost since its last turn began, which can stop it healing. */
   readonly healthLostSinceTurn?: number;
 }
 

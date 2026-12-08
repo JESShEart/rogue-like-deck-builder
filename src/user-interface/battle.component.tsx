@@ -20,6 +20,9 @@ import Icon from './icon.component';
 import ManaBarComponent from './mana-bar.component';
 import {clickSound, playCardSound} from './sound';
 import PhaseComponent from './phase.component';
+import {PotionImage} from './potion.component';
+import {potionHelp} from './potionArt';
+import {POTIONS} from '../engine/battle/Potion';
 import TimeTravelComponent from './time-travel.component';
 import {DEV_SETTINGS} from './devSettings';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
@@ -222,6 +225,26 @@ export default function BattleComponent({
           >
             End Turn
           </GameButton>
+          {/*
+            * the potions on the belt, out to the right of End Turn and apart from it. They only show
+            * once the hero carries one, and sit outside the column, so nothing moves as they come and go
+            */}
+          {!!battle.potions?.length && (
+            <div className='potion-slots'>
+              {battle.potions.map((kind, slot) => (
+                <GameButton
+                  key={slot}
+                  className='potion-slot'
+                  onClick={() => dispatch({type: 'DRINK_POTION', slot})}
+                  disabled={!BattleTesterService.canDrinkPotion(battle, slot) || resolving}
+                  aria-label={`Drink ${POTIONS[kind].name.toLowerCase()}`}
+                  {...tip(potionHelp(kind), POTIONS[kind].name)}
+                >
+                  <PotionImage kind={kind}/>
+                </GameButton>
+              ))}
+            </div>
+          )}
         </div>
         {timeTravel && (
           <TimeTravelComponent

@@ -1,6 +1,6 @@
 import {BattleService, MAX_ENEMIES} from './BattleService';
 import IBattle from './IBattle';
-import {CharacterType, IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
+import {IdentifiedCharacter, IdentifiedEnemy} from './ICharacter';
 import {EffectType, IAddToDrawPileEffect, IStatusEffect, ISummonEffect, ITargetedAmountEffect} from './IEffect';
 import {StatusType} from './IStatus';
 import {nextInt, shuffled} from './Random';
@@ -169,10 +169,9 @@ export default class EffectService {
     return this.updateCharacter(battle, StatusService.add(target, effect.status, effect.amount));
   }
 
-  /** A regenerating enemy keeps count of the health it loses, as a big enough loss stops its next heal. */
+  /** A regenerating character keeps count of the health it loses, as a big enough loss stops its next heal. */
   private static countLossForRegenerate(character: IdentifiedCharacter, lost: number): IdentifiedCharacter {
-    if (character.characterType !== CharacterType.ENEMY || lost <= 0
-      || StatusService.amount(character, StatusType.REGENERATE) <= 0) {
+    if (lost <= 0 || StatusService.amount(character, StatusType.REGENERATE) <= 0) {
       return character;
     }
     return {...character, healthLostSinceTurn: (character.healthLostSinceTurn ?? 0) + lost};

@@ -2,7 +2,8 @@ import {ICard} from '../battle/ICard';
 import {ALL_CARDS} from '../data/Cards';
 import {BOUNTIES, findBounty} from '../data/Bounties';
 import {findHero, HEROES} from '../data/Heroes';
-import {IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
+import {isPotionKind} from '../battle/Potion';
+import {IPotionOffer, IRun, IRunMap, IShop, IShopOffer, RunScreen} from '../run/IRun';
 import {assignBackgrounds} from '../run/MapService';
 import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
 
@@ -10,7 +11,7 @@ import {BOUNTY_FREE_REMOVALS} from '../run/RunService';
  * Bump this when the saved shape changes, and add a step to MIGRATIONS that
  * turns the previous version into the new one, so old saves keep loading.
  */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /** A run as stored: cards are kept by name, so changing a card's numbers updates old saves too. */
 export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
@@ -19,6 +20,7 @@ export type ISavedRun = Omit<IRun, 'deck' | 'rewardChoices' | 'shop'> & {
   readonly shop?: {
     readonly offers: {readonly card: string; readonly price: number; readonly sold: boolean}[];
     readonly removalSold: boolean;
+    readonly potion?: IPotionOffer;
   };
 };
 
@@ -141,6 +143,8 @@ const MIGRATIONS: {[from: number]: Migration} = {
   },
   // version 12 lets a run that cleared every bounty hire a hero. Older runs haven't hired one, so only the version changes
   11: (save) => ({...save, version: 12}),
+  // version 13 adds potions. Older runs carry none, and a shop saved before them stocks none, so only the version changes
+  12: (save) => ({...save, version: 13}),
 };
 
 const cardByName = new Map(ALL_CARDS.map((card) => [card.name, card]));
@@ -158,7 +162,10 @@ function toShop(shop: unknown): IShop | undefined {
       ? [{card, price: offer.price, sold: offer.sold === true}]
       : [];
   });
-  return {offers, removalSold: shop.removalSold === true};
+  const potion = isObject(shop.potion) && isPotionKind(shop.potion.kind)
+    ? {potion: {kind: shop.potion.kind, sold: shop.potion.sold === true}}
+    : {};
+  return {offers, removalSold: shop.removalSold === true, ...potion};
 }
 
 export function toSave(run: IRun, savedAt: number): ISaveFile {
@@ -212,8 +219,10 @@ export function fromSave(data: unknown): {run: IRun, savedAt: number} | undefine
   if (!valid || (run.screen === RunScreen.SHOP && !shop)) { return undefined; }
 
   const rewardChoices = run.rewardChoices === undefined ? undefined : toCards(run.rewardChoices);
+  // a potion the game no longer has drops off the belt
+  const potions = Array.isArray(run.potions) ? {potions: run.potions.filter(isPotionKind)} : {};
   return {
-    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices, shop},
+    run: {...(run as unknown as IRun), deck: toCards(run.deck), rewardChoices, shop, ...potions},
     savedAt: typeof save.savedAt === 'number' ? save.savedAt : 0,
   };
 }
