@@ -3,11 +3,10 @@
  * and sway it (see drunkHaze.ts for the thresholds). Only the picture changes: characters,
  * cards, numbers and health bars sit above it and stay sharp. The layer reaches past the
  * battlefield's edges, so neither the blur nor the sway ever shows a hard edge.
- * --backdrop-lift raises a picture whose floor sits low (see BATTLE_LIFT in battleBackgrounds.ts).
  */
 .battle-backdrop {
   position: absolute;
-  inset: calc(-40px - var(--backdrop-lift, 0px)) -40px calc(-40px + var(--backdrop-lift, 0px));
+  inset: -40px;
   z-index: -1;
   pointer-events: none;
   background: #1a0f08 url('./backgrounds/field.webp') no-repeat center / cover;

@@ -27,7 +27,7 @@ import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDr
 const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
 import {useModal} from './useModal';
-import {BACKGROUND_ART, battleBackdropStyle} from './battleBackgrounds';
+import {BACKGROUND_ART, backgroundStyle} from './battleBackgrounds';
 import {useImageReady} from './preload';
 import {drunkHaze} from './drunkHaze';
 import WeatherComponent from './weather.component';
@@ -171,7 +171,7 @@ export default function BattleComponent({
       {/* the background picture, which the hero's Drunk blurs and sways */}
       <div
         className={['battle-backdrop', haze, !backdropReady && 'art-pending'].filter(Boolean).join(' ')}
-        style={battleBackdropStyle(background)}
+        style={backgroundStyle(background)}
         aria-hidden='true'
       />
       {weather && <WeatherComponent weather={weather}/>}
