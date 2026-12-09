@@ -18,6 +18,8 @@ const draw = {effectType: EffectType.DRAW_EFFECT} as const;
 const heal = (amount: number) => ({amount, effectType: EffectType.HEAL_TARGET} as const);
 /** Health the hero gives up to play the card: it skips block, as nothing can stop it. */
 const sacrifice = (amount: number) => ({amount, effectType: EffectType.DAMAGE_TARGET, ignoresBlock: true, self: true} as const);
+/** The reward weight of a card rewards should offer less often than the others in its pool. */
+const SELDOM_OFFERED = 0.4;
 
 // ---------------------------------------------------------------- Fighter
 
@@ -213,14 +215,17 @@ export const delayedBlast: ICard = {
   name: 'Delayed Blast',
 };
 
-/** Time magic: see two turns ahead for the rest of the fight. A second copy adds nothing, so it is Unique. */
+/**
+ * Time magic: see two turns ahead for the rest of the fight. After its first play it is only a
+ * card draw, so rewards offer it less often than other cards.
+ */
 export const foresight: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 0,
   effectList: [{effectType: EffectType.FORESIGHT}, draw],
   heroClass: 'sorceress',
   name: 'Foresight',
-  unique: true,
+  rewardWeight: SELDOM_OFFERED,
 };
 
 export const hobble: ICard = {
@@ -365,7 +370,7 @@ export const bagOfTricks: ICard = {
   effectList: [{choices: 3, effectType: EffectType.CHOOSE_CARD, from: TRICKS}],
   heroClass: 'trickster',
   name: 'Bag of Tricks',
-  rewardWeight: 0.4,
+  rewardWeight: SELDOM_OFFERED,
 };
 
 // ---------------------------------------------------------------- Brawler
