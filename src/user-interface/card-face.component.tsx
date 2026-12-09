@@ -39,10 +39,19 @@ function gemTip(card: ICard, hero: IHero, lead?: string) {
 
 /**
  * A duo's card: the face of the partner who plays it, in the top corner, so Teamwork can be read
- * at a glance. A flip card shows whoever leads, as it plays their side. A card of neither has none.
+ * at a glance. A flip card shows whoever leads, as it plays their side. Trade Places shows both
+ * partners, with its swap in the tooltip (see IEffectLine.corner). Any other card of neither has none.
  */
 function PartnerCrest({card, hero, lead}: {card: ICard; hero: IHero; lead?: string}) {
   const partner = findPartner(hero, playedSide(card, lead).partner);
+  const corner = effectLines(card).find((line) => line.corner);
+  if (!partner && corner && hero.partners) {
+    return (
+      <span className='card-partner' {...tip(corner.sentence, corner.label, BESIDE_CARD)}>
+        <HeroCrest heroId={hero.id} size={PARTNER_CREST_SIZE}/>
+      </span>
+    );
+  }
   if (!partner) { return null; }
   // a flip card belongs to whoever leads, so its other partner changes with the lead
   const who = card.flip

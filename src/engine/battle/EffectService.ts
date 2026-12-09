@@ -43,6 +43,9 @@ export default class EffectService {
       case EffectType.SWAP_LEAD:
         return BattleService.swapLead(battle);
 
+      case EffectType.GAIN_ENERGY:
+        return {...battle, mana: battle.mana + battle.activeEffect.amount};
+
       case EffectType.CHOOSE_CARD: {
         const [cards, seed] = shuffled(battle.activeEffect.from, battle.seed);
         return {...battle, choice: cards.slice(0, battle.activeEffect.choices), seed};

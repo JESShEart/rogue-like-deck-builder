@@ -44,7 +44,7 @@ export default interface IBattle {
   readonly cardsPlayed?: number;
   /**
    * A duo hero: the partner whose card was played last this turn, for Teamwork. Missing at the start
-   * of a turn, or when the last card belongs to neither partner.
+   * of a turn, or when the last card belongs to neither partner. A swap (Trade Places) leaves it as it was.
    */
   readonly lastPartner?: string;
   /** Set once Foresight is played: each enemy's plan for the turn after this one shows too. */

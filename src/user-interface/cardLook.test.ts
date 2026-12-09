@@ -190,12 +190,17 @@ describe('the Oathbound\'s cards', () => {
     expect(read('priestess')).toEqual(['7 damage', '2 heal']);
   });
 
-  it('reads a sacrifice as health given up, and Trade Places as a swap', () => {
+  it('reads a sacrifice as health given up, and Trade Places as a swap with energy and a draw', () => {
     const [, sacrifice] = effectLines(judgment);
     expect(sacrifice).toMatchObject({icon: 'sacrifice', sentence: 'Lose 1 health.'});
-    expect(effectLines(tradePlaces)[0]).toMatchObject({icon: 'swap', label: 'Trade places'});
+    const [swap, energy, draw] = effectLines(tradePlaces);
+    expect(swap).toMatchObject({icon: 'swap', label: 'Trade places'});
+    expect(energy).toMatchObject({amount: 2, icon: 'energy', label: 'energy', sentence: 'Gain 2 energy.'});
+    expect(draw).toMatchObject({amount: 1, icon: 'draw'});
     expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound card-partnered');
-    expect(cardClass(tradePlaces)).toBe('card card-skill card-rare card-class card-class-oathbound');
+    // its swap shows as both partners' crest in the corner, not as a row
+    expect(effectBoxes(tradePlaces).flatMap((box) => box.lines.map((line) => line.icon))).toEqual(['energy', 'draw']);
+    expect(cardClass(tradePlaces)).toBe('card card-skill card-rare card-class card-class-oathbound card-partnered');
   });
 });
 

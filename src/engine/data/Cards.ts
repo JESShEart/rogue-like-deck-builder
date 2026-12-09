@@ -475,7 +475,8 @@ export const kegStand: ICard = {
  * cost him health; Priestess cards are softer but heal. A flip card plays the side of whoever leads,
  * and neither side is simply better: the Paladin's hits harder and costs health, the Priestess's
  * is softer and heals. Either partner's own cards can be played whoever leads, and Teamwork (see
- * BattleService) rewards playing the two partners' cards in turn.
+ * BattleService) rewards playing the two partners' cards in turn. Trade Places swaps them mid-turn
+ * without breaking it.
  */
 const paladin = {heroClass: 'oathbound', partner: 'paladin'} as const;
 const priestess = {heroClass: 'oathbound', partner: 'priestess'} as const;
@@ -568,11 +569,15 @@ export const radiance: ICard = {
   name: 'Radiance',
 };
 
-/** The partner behind steps in front at once, so the hand flips to their side. */
+/**
+ * The partner behind steps in front at once, so the hand flips to their side, with energy to spend
+ * on it. It keeps Teamwork going (see BattleService.keepsTeamwork). Used up once played.
+ */
 export const tradePlaces: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 0,
-  effectList: [{effectType: EffectType.SWAP_LEAD}, draw],
+  effectList: [{effectType: EffectType.SWAP_LEAD}, {amount: 2, effectType: EffectType.GAIN_ENERGY}, draw],
+  exhaust: true,
   heroClass: 'oathbound',
   name: 'Trade Places',
   rarity: 'rare',

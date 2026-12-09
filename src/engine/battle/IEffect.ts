@@ -20,6 +20,8 @@ export enum EffectType {
   ADD_TO_DRAW_PILE,
   /** A duo hero's partners trade places: the one behind steps in front and leads. */
   SWAP_LEAD,
+  /** The hero gains energy to spend this turn, above their usual most if need be. */
+  GAIN_ENERGY,
 }
 
 /** Damage or block that grows with something in the fight, worked out when the card is played. */
@@ -41,7 +43,10 @@ export interface IFightCounts {
   readonly cardsPlayed: number;
   /** Enemies still standing. */
   readonly enemies: number;
-  /** A duo hero: the partner whose card was played just before, this turn. Missing at the start of a turn. */
+  /**
+   * A duo hero: the partner whose card was played just before, this turn, looking past a swap (see
+   * BattleService.keepsTeamwork). Missing at the start of a turn.
+   */
   readonly lastPartner?: string;
 }
 
@@ -148,6 +153,12 @@ export interface IChooseCardEffect {
   readonly choices: number;
 }
 
+/** The hero gains this much energy, such as from Trade Places. It is gone at the end of the turn like any other. */
+export interface IGainEnergyEffect {
+  readonly effectType: EffectType.GAIN_ENERGY;
+  readonly amount: number;
+}
+
 export type IEffect = (
   IUnTargetedEffect |
   ITargetedEffect |
@@ -155,7 +166,8 @@ export type IEffect = (
   IStatusEffect |
   ISummonEffect |
   IAddToDrawPileEffect |
-  IChooseCardEffect
+  IChooseCardEffect |
+  IGainEnergyEffect
 ) & {
   /** Marks the first effect of one card play or one enemy move, so the UI can animate the action once. */
   readonly startsAction?: boolean;

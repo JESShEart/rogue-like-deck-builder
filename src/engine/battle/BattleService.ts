@@ -79,7 +79,7 @@ export class BattleService {
       discardPile,
       effectQueue,
       hand,
-      lastPartner: playedSide(card, BattleService.lead(battle)).partner,
+      lastPartner: BattleService.keepsTeamwork(card) ? battle.lastPartner : playedSide(card, BattleService.lead(battle)).partner,
       mana,
     };
   }
@@ -524,10 +524,20 @@ export class BattleService {
 
   /**
    * Teamwork: a duo's card played right after a card of the other partner, in the same turn. A flip
-   * card belongs to the partner whose side it plays. A card of neither partner breaks the chain.
+   * card belongs to the partner whose side it plays. A card of neither partner breaks the chain,
+   * unless it keeps Teamwork going (see keepsTeamwork).
    */
   public static teamwork(side: ICard, counts: IFightCounts): boolean {
     return !!side.partner && !!counts.lastPartner && side.partner !== counts.lastPartner;
+  }
+
+  /**
+   * A card that trades the partners' places (Trade Places) is teamwork itself, so it doesn't break the
+   * chain: the card after it counts from the card before it. That way a swap can set up the other
+   * side of a flip card.
+   */
+  public static keepsTeamwork(card: ICard): boolean {
+    return card.effectList.some((effect) => effect.effectType === EffectType.SWAP_LEAD);
   }
 
   /** The card's side as it plays now: with Teamwork, each of its damage and block is TEAMWORK_BONUS higher. Its health costs stay. */
@@ -565,11 +575,14 @@ export class BattleService {
   /**
    * Fills in targets. Block, heals and sacrifices always go to the hero who played the card. Effects
    * marked for all enemies hit every living enemy. Other effects of a targeted
-   * card hit the chosen target; on an untargeted card they apply to the hero.
+   * card hit the chosen target; on an untargeted card they apply to the hero. Energy is aimed at no one.
    */
   private static prepCardTargets(battle: IBattle, card: ICard, targetId?: number): IEffect[][] {
     const heroId = battle.hero;
     return BattleService.resolveCardEffects(battle, card).map((effect): IEffect[] => {
+      if (effect.effectType === EffectType.GAIN_ENERGY) {
+        return [effect];
+      }
       const onHero = effect.effectType === EffectType.BLOCK_TARGET || effect.effectType === EffectType.HEAL_TARGET
         || (effect.effectType === EffectType.DAMAGE_TARGET && !!effect.self);
       if (onHero) {

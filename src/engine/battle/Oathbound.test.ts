@@ -130,6 +130,15 @@ describe('Oathbound', () => {
     expect(lead(nextTurn(after))).toBe('paladin');
   });
 
+  it('Trade Places gives 2 energy, even above the most, draws a card and is used up', () => {
+    let battle = {...withHand('paladin', tradePlaces), mana: 3, maxMana: 3};
+    battle = BattleBuilder.from(battle).putCardInDeck(oathStrike).build();
+    const after = play(battle, 'Trade Places');
+    expect(after.mana).toBe(5);
+    expect(after.hand.map((id) => after.cardMap[id].name)).toEqual(['Oath Strike']);
+    expect(after.discardPile).toHaveLength(0);
+  });
+
   it('marks a card\'s effects with the partner who plays it, even from behind', () => {
     const battle = withHand('paladin', blessedAegis, judgment);
     const aegis = battle.hand.find((id) => battle.cardMap[id].name === 'Blessed Aegis')!;
@@ -227,6 +236,15 @@ describe('Teamwork', () => {
     const [a] = battle.enemyList;
     const jabbed = play(play(battle, 'Blessed Aegis'), 'Quick Jab', a);
     expect(dealt(jabbed, play(jabbed, 'Oath Strike', a), a)).toBe(6);
+  });
+
+  it('keeps going through Trade Places, so a swap sets up the other side of a flip card', () => {
+    // his Judgment, then she steps in front, and her side of Judgment follows his card
+    const battle = withHand('paladin', judgment, tradePlaces, judgment);
+    const [a] = battle.enemyList;
+    const swapped = play(play(battle, 'Judgment', a), 'Trade Places');
+    expect(BattleService.fightCounts(swapped).lastPartner).toBe('paladin');
+    expect(dealt(swapped, play(swapped, 'Judgment', a), a)).toBe(7 + TEAMWORK_BONUS);
   });
 
   it('starts over each turn', () => {
