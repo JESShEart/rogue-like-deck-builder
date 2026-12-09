@@ -24,7 +24,7 @@ Node.js 20.19 or newer (22 LTS recommended).
 | `npm run lint` | Lint with ESLint |
 | `npm run typecheck` | Type check with TypeScript |
 | `npm run build` | Type check and build for production into `dist/` |
-| `npm run preview` | Serve the production build locally |
+| `npm run preview` | Serve the production build locally, with the offline service worker |
 | `npm run release` | Release a new version to the demo site (see [Releasing](#releasing)) |
 
 ## Dev settings
@@ -70,10 +70,30 @@ If the build fails, it puts everything back and commits nothing. Only bump the v
 version shown in the game always matches a build on the demo site. The title screen and the credits show it, read
 from `package.json` at build time (`__APP_VERSION__` in `vite.config.ts`).
 
-Players get the new build on their next page load. Vite puts a hash of each file's contents in its name
-(`index-BLPhteRT.js`), so a changed file gets a new name and no browser can use an old cached copy. Only
-`index.html` keeps its name, and GitHub Pages tells browsers to check it again after 10 minutes. The few files in
-`public/` (icons and `manifest.json`) aren't hashed, so a changed icon can take a while to show.
+Players get the new build through the service worker (see [Installing and offline play](#installing-and-offline-play)).
+On their next visit it downloads the new version in the background, and the title screen shows an Update button.
+Pressing it reloads into the new version. If they don't, it takes over the next time every tab or window of the game
+is closed. In Chrome, if Update is the very first thing pressed after the title screen has sat idle, the switch can
+wait until the game is next opened, because the music that click starts keeps the old version busy. Vite puts a hash of each file's contents in its name (`index-BLPhteRT.js`), so only changed files are
+downloaded again.
+
+## Installing and offline play
+
+The game is a Progressive Web App, set up by [vite-plugin-pwa](https://vite-pwa-org.netlify.app/) in `vite.config.ts`.
+The build writes `manifest.webmanifest` (the app's name, icons and colours) and `sw.js`, the service worker in
+`src/service-worker/sw.ts`. It caches every file of the game, art and music included (about 40 MB), so it plays with
+no connection after the first visit. Music is answered in the byte ranges `<audio>` asks for, as Safari won't play
+it from the cache otherwise.
+
+- In Chrome and Edge, on a computer or Android, the title screen shows an Install button while the browser offers to
+  install the game (`user-interface/pwa.ts`). The browser decides where the app goes and adds it to the Start menu,
+  dock or home screen; the player doesn't choose a folder. The button hides once the game is installed.
+- Safari has no install offer for a page to show. On an iPhone or iPad, players use Share, then Add to Home Screen; on
+  a Mac, File, then Add to Dock. Firefox on a computer can't install web apps, but it still caches the game offline.
+- Saved runs are kept in the browser's storage for the site. In Chrome and Edge the installed app and the browser tab
+  share them. On an iPhone or iPad, a Home Screen app keeps its own, apart from Safari's.
+- The service worker only runs over https or on `localhost`. To try it, run `npm run build` and `npm run preview`.
+  `npm start` doesn't register it, so the dev server always serves fresh files.
 
 ## Credits
 
