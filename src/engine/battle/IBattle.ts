@@ -42,6 +42,11 @@ export default interface IBattle {
   readonly seed: number;
   /** Cards played so far this turn. Missing means 0. */
   readonly cardsPlayed?: number;
+  /**
+   * A duo hero: the partner whose card was played last this turn, for Teamwork. Missing at the start
+   * of a turn, or when the last card belongs to neither partner.
+   */
+  readonly lastPartner?: string;
   /** Set once Foresight is played: each enemy's plan for the turn after this one shows too. */
   readonly foresight?: boolean;
 

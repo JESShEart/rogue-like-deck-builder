@@ -1,7 +1,9 @@
+import {TEAMWORK_BONUS} from '../engine/battle/BattleService';
 import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
 import {amountText, cardKeywords, effectBoxes, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext, IEffectLine} from './cardLook';
+import HeroCrest from './hero-crest.component';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -35,11 +37,35 @@ function gemTip(card: ICard, hero: IHero, lead?: string) {
   return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
 }
 
+/**
+ * A duo's card: the face of the partner who plays it, in the top corner, so Teamwork can be read
+ * at a glance. A flip card shows whoever leads, as it plays their side. A card of neither has none.
+ */
+function PartnerCrest({card, hero, lead}: {card: ICard; hero: IHero; lead?: string}) {
+  const partner = findPartner(hero, playedSide(card, lead).partner);
+  if (!partner) { return null; }
+  // a flip card belongs to whoever leads, so its other partner changes with the lead
+  const who = card.flip
+    ? `Whoever leads plays it: this side is the ${partner.title}'s.`
+    : `The ${partner.title} plays it, whoever leads.`;
+  const other = card.flip ? 'the other partner\'s card' : `a ${hero.partners?.find((p) => p.id !== partner.id)?.title} card`;
+  const teamwork = `Teamwork: play it right after ${other} in the same turn for ${TEAMWORK_BONUS} more damage and block.`;
+  const text = `${who} ${teamwork}`;
+  return (
+    <span className='card-partner' {...tip(text, `${partner.title}'s card`, BESIDE_CARD)}>
+      <HeroCrest heroId={hero.id} partner={partner.id} size={PARTNER_CREST_SIZE}/>
+    </span>
+  );
+}
+
+/** The partner's crest on a duo's card, in px: the size of the cost badge across from it. */
+const PARTNER_CREST_SIZE = 32;
+
 /** One effect: a big icon and number, then a short word. Its tooltip has the full sentence. */
 function EffectRow({line}: {line: IEffectLine}) {
   return (
     <div
-      className={`card-effect card-effect-${line.theme}`}
+      className={['card-effect', `card-effect-${line.theme}`, line.teamwork && 'card-effect-teamwork'].filter(Boolean).join(' ')}
       // a status gets the same explanation as its chip on a character, under the card's own sentence
       {...(line.help ? tip(line.help, line.sentence, BESIDE_CARD) : tip(line.sentence, undefined, BESIDE_CARD))}
     >
@@ -82,6 +108,7 @@ export default function CardFace({card, context}: IProps) {
       {hero && (
         <span className='card-class-gem' {...gemTip(card, hero, context?.lead)}/>
       )}
+      {hero && <PartnerCrest card={card} hero={hero} lead={context?.lead}/>}
 
       <CardTitle name={card.name}/>
       <div className='card-text'>

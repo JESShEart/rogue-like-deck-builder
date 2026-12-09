@@ -2,7 +2,7 @@ import {useContext} from 'react';
 import {createPortal} from 'react-dom';
 import {IdentifiedCard} from '../engine/battle/ICard';
 import CardFace from './card-face.component';
-import {cardClass, ICardContext} from './cardLook';
+import {cardClass, ICardContext, teamworkReady} from './cardLook';
 import './card.component.css';
 import {ICardDrag} from './cardDrag';
 import {StageScaleContext} from './stageScale';
@@ -24,6 +24,8 @@ export default function CardComponent({card, dragHandlers, drag, playable = true
   const classes = [cardClass(card)];
   if (drag) { classes.push('card-dragging'); }
   if (!playable) { classes.push('card-unplayable'); }
+  // a duo's card that Teamwork adds to if it's played now glows
+  if (teamworkReady(card, context)) { classes.push('card-teamwork'); }
   return (
     <>
       <div

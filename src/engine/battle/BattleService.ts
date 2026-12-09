@@ -2,7 +2,7 @@ import EffectService from './EffectService';
 import IBattle, {BattleOutcome, Phase} from './IBattle';
 import {CardType, costOf, ICard, IIdentifiedCardMap, playedSide} from './ICard';
 import {CharacterType, IdentifiedCharacter, IdentifiedEnemy, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
-import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, IUnTargetedEffect} from './IEffect';
+import {EffectType, ICardEffect, IEffect, IFightCounts, IScaling, ITargetedAmountEffect, IUnTargetedEffect} from './IEffect';
 import {StatusType} from './IStatus';
 import {POTION_BLOCK, POTION_ENERGY_GAIN, POTION_STATUS, PotionKind, POTIONS, potionHealAmount} from './Potion';
 import {nextInt, shuffled} from './Random';
@@ -12,6 +12,9 @@ export const HAND_SIZE = 5;
 
 /** The battle screen has room for this many enemies, so summons stop there. */
 export const MAX_ENEMIES = 3;
+
+/** Teamwork: what a duo's card adds to each of its damage and block, played right after the other partner's card. */
+export const TEAMWORK_BONUS = 3;
 
 export class BattleService {
 
@@ -76,6 +79,7 @@ export class BattleService {
       discardPile,
       effectQueue,
       hand,
+      lastPartner: playedSide(card, BattleService.lead(battle)).partner,
       mana,
     };
   }
@@ -435,6 +439,7 @@ export class BattleService {
     return {
       ...StatusService.chillHand(battle),
       cardsPlayed: 0,
+      lastPartner: undefined,
       phase,
     };
   }
@@ -485,7 +490,16 @@ export class BattleService {
   }
 
   private static prepCardEffects(battle: IBattle, card: ICard, targetId?: number): IEffect[] {
-    return BattleService.markActionStart(BattleService.markStrikes(BattleService.prepCardTargets(battle, card, targetId), card.volley));
+    const targeted = BattleService.prepCardTargets(battle, card, targetId);
+    const effects = BattleService.markActionStart(BattleService.markStrikes(targeted, card.volley));
+    // a duo's card is played by its own partner, whoever leads
+    const partner = playedSide(card, BattleService.lead(battle)).partner;
+    return partner ? effects.map((effect) => ({...effect, partner})) : effects;
+  }
+
+  /** A duo's partner seen acting right now: whose card is resolving, even from behind. Undefined between cards. */
+  public static actingPartner(battle: IBattle): string | undefined {
+    return (battle.activeEffect ?? battle.effectQueue[0])?.partner;
   }
 
   /**
@@ -504,18 +518,42 @@ export class BattleService {
       block: battle.characterMap[battle.hero]?.block ?? 0,
       cardsPlayed: battle.cardsPlayed ?? 0,
       enemies: BattleService.livingEnemies(battle).length,
+      lastPartner: battle.lastPartner,
     };
   }
 
   /**
-   * A card's effects as it is played: a flip card plays the leading partner's side, an effect
-   * repeated per status (Last Call's hit per Drunk) appears that many times, and scaling damage
-   * and block get their amount for now.
+   * Teamwork: a duo's card played right after a card of the other partner, in the same turn. A flip
+   * card belongs to the partner whose side it plays. A card of neither partner breaks the chain.
+   */
+  public static teamwork(side: ICard, counts: IFightCounts): boolean {
+    return !!side.partner && !!counts.lastPartner && side.partner !== counts.lastPartner;
+  }
+
+  /** The card's side as it plays now: with Teamwork, each of its damage and block is TEAMWORK_BONUS higher. Its health costs stay. */
+  public static withTeamwork<T extends ICard>(side: T, counts: IFightCounts): T {
+    if (!BattleService.teamwork(side, counts)) { return side; }
+    const effectList = side.effectList.map((effect) => (
+      BattleService.teamworkAddsTo(effect) ? {...effect, amount: effect.amount + TEAMWORK_BONUS} : effect
+    ));
+    return {...side, effectList};
+  }
+
+  /** What Teamwork adds to: a card's damage and block, never the health it costs. */
+  public static teamworkAddsTo<T extends IEffect>(effect: T): effect is T & ITargetedAmountEffect {
+    return (effect.effectType === EffectType.DAMAGE_TARGET && !effect.self) || effect.effectType === EffectType.BLOCK_TARGET;
+  }
+
+  /**
+   * A card's effects as it is played: a flip card plays the leading partner's side, Teamwork adds
+   * to a duo card's damage and block, an effect repeated per status (Last Call's hit per Drunk)
+   * appears that many times, and scaling damage and block get their amount for now.
    */
   private static resolveCardEffects(battle: IBattle, card: ICard): ICardEffect[] {
     const hero = battle.characterMap[battle.hero];
     const counts = BattleService.fightCounts(battle);
-    return playedSide(card, BattleService.lead(battle)).effectList.flatMap((effect): ICardEffect[] => {
+    const side = BattleService.withTeamwork(playedSide(card, BattleService.lead(battle)), counts);
+    return side.effectList.flatMap((effect): ICardEffect[] => {
       const scaled = 'scaling' in effect && effect.scaling
         ? {...effect, amount: BattleService.scaledAmount(effect.amount, effect.scaling, counts)}
         : effect;

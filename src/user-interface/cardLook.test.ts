@@ -3,10 +3,11 @@ import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
   ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse, judgment, tradePlaces, radiance,
+  blessedAegis, holyFire, oathStrike,
 } from '../engine/data/Cards';
 import {
   amountText, cardClass, cardKeywords, cardTheme, CURSE, effectBoxes, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
-  hitsRandomEnemies, UNIQUE,
+  hitsRandomEnemies, teamworkReady, UNIQUE,
 } from './cardLook';
 import {statusHelp} from './statusLabels';
 
@@ -183,15 +184,43 @@ describe('the Oathbound\'s cards', () => {
     const counts = {block: 0, cardsPlayed: 0, enemies: 1};
     const read = (lead?: string) => effectLines(judgment, lead ? {...counts, lead} : undefined)
       .map((line) => `${line.amount} ${line.label}`);
-    expect(read()).toEqual(['10 damage', '2 lose HP']);
-    expect(read('paladin')).toEqual(['10 damage', '2 lose HP']);
-    expect(read('priestess')).toEqual(['5 damage', '2 heal']);
+    expect(read()).toEqual(['10 damage', '1 lose HP']);
+    expect(read('paladin')).toEqual(['10 damage', '1 lose HP']);
+    expect(read('priestess')).toEqual(['7 damage', '2 heal']);
   });
 
   it('reads a sacrifice as health given up, and Trade Places as a swap', () => {
     const [, sacrifice] = effectLines(judgment);
-    expect(sacrifice).toMatchObject({icon: 'sacrifice', sentence: 'Lose 2 health.'});
+    expect(sacrifice).toMatchObject({icon: 'sacrifice', sentence: 'Lose 1 health.'});
     expect(effectLines(tradePlaces)[0]).toMatchObject({icon: 'swap', label: 'Trade places'});
-    expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound');
+    expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound card-partnered');
+    expect(cardClass(tradePlaces)).toBe('card card-skill card-rare card-class card-class-oathbound');
+  });
+});
+
+describe('Teamwork on a duo\'s cards', () => {
+  const fight = {block: 0, cardsPlayed: 1, enemies: 2, lead: 'paladin'};
+
+  it('raises the numbers of a card played right after the other partner\'s card, and says so', () => {
+    const after = {...fight, lastPartner: 'priestess'};
+    expect(teamworkReady(oathStrike, after)).toBe(true);
+    expect(effectLines(oathStrike, after)[0]).toMatchObject({amount: 9, teamwork: true, sentence: 'Deal 9 damage. Teamwork adds 3.'});
+    // Holy Fire's hit to every enemy gains it; the health it costs doesn't
+    expect(effectLines(holyFire, after).map((line) => [line.amount, line.teamwork])).toEqual([[13, true], [2, undefined]]);
+  });
+
+  it('leaves a card alone after its own partner\'s card, at the start of a turn, and outside a fight', () => {
+    expect(teamworkReady(oathStrike, {...fight, lastPartner: 'paladin'})).toBe(false);
+    expect(teamworkReady(oathStrike, fight)).toBe(false);
+    expect(teamworkReady(oathStrike)).toBe(false);
+    expect(effectLines(oathStrike, fight)[0]).toMatchObject({amount: 6});
+    expect(effectLines(oathStrike, fight)[0].teamwork).toBeUndefined();
+    expect(effectLines(blessedAegis)[0]).toMatchObject({amount: 5});
+  });
+
+  it('counts a flip card as whoever leads', () => {
+    expect(teamworkReady(judgment, {...fight, lastPartner: 'priestess'})).toBe(true);
+    expect(teamworkReady(judgment, {...fight, lead: 'priestess', lastPartner: 'priestess'})).toBe(false);
+    expect(effectLines(judgment, {...fight, lead: 'priestess', lastPartner: 'paladin'})[0]).toMatchObject({amount: 10});
   });
 });

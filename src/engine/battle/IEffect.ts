@@ -41,6 +41,8 @@ export interface IFightCounts {
   readonly cardsPlayed: number;
   /** Enemies still standing. */
   readonly enemies: number;
+  /** A duo hero: the partner whose card was played just before, this turn. Missing at the start of a turn. */
+  readonly lastPartner?: string;
 }
 
 export interface IUnTargetedEffect {
@@ -163,6 +165,8 @@ export type IEffect = (
    * hits all fly as one strike (Twin Shot).
    */
   readonly startsStrike?: boolean;
+  /** From a duo's card: the partner whose card it is, so the UI shows them acting, even from behind. */
+  readonly partner?: string;
 };
 
 /** What a card can do: anything but summon and adding cards to the draw pile, which only enemies do. */

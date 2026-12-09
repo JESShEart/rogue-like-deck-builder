@@ -395,7 +395,8 @@
   width: 240px;
   height: 44px;
   border-radius: 50%;
-  background: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0) 100%);
+  --ground-shadow-fill: radial-gradient(ellipse closest-side, rgba(0, 0, 0, 0.78) 0%, rgba(0, 0, 0, 0.55) 50%, rgba(0, 0, 0, 0) 100%);
+  background: var(--ground-shadow-fill);
   pointer-events: none;
 }
 
@@ -445,15 +446,18 @@
   opacity: 0.5;
 }
 
-.ground-shadow.motion-lunge-right {
+.ground-shadow.motion-lunge-right,
+.duo-shadow-oval.motion-lunge-right {
   animation: lunge-right 0.45s ease-in-out;
 }
 
-.ground-shadow.motion-lunge-left {
+.ground-shadow.motion-lunge-left,
+.duo-shadow-oval.motion-lunge-left {
   animation: lunge-left 0.45s ease-in-out;
 }
 
-.ground-shadow.motion-hit {
+.ground-shadow.motion-hit,
+.duo-shadow-oval.motion-hit {
   animation: shadow-hit 0.4s ease-out 0.12s;
 }
 
@@ -472,7 +476,8 @@
 
   .portrait img.motion-lunge-right,
   .portrait img.motion-lunge-left,
-  .ground-shadow[class*='motion-'] {
+  .ground-shadow[class*='motion-'],
+  .duo-shadow-oval[class*='motion-'] {
     animation: none;
   }
 
