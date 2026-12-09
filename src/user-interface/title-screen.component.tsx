@@ -1,8 +1,11 @@
 import {useEffect, useRef, useState} from 'react';
+import GameButton from './game-button.component';
 import Icon from './icon.component';
 import {reducedMotion} from './motion';
 import './title-screen.component.css';
-import {startSound} from './sound';
+import {installGame, updateGame, usePwa} from './pwa';
+import {clickSound, startSound} from './sound';
+import {tip} from './tooltip';
 import {GAME_VERSION} from './version';
 
 /** The game's name until the logo art arrives. */
@@ -18,6 +21,7 @@ interface IProps {
 /** The first screen: the three heroes on a hilltop at sunrise, the title and a start button. */
 export default function TitleScreen({onStart}: IProps) {
   const [leaving, setLeaving] = useState(false);
+  const {canInstall, canUpdate} = usePwa();
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -40,7 +44,28 @@ export default function TitleScreen({onStart}: IProps) {
           <Icon name='play'/> Start
         </button>
       </div>
-      <p className='title-screen-version'>v{GAME_VERSION}</p>
+      <div className='title-screen-corner'>
+        {canUpdate && (
+          <GameButton
+            size='small'
+            {...tip('A new version of the game is ready. Your saved runs carry over.', 'Update')}
+            onClick={() => { clickSound(); updateGame(); }}
+          >
+            <Icon name='update'/> Update
+          </GameButton>
+        )}
+        {/* only while the browser offers it; it hides once the game is installed */}
+        {canInstall && (
+          <GameButton
+            size='small'
+            {...tip('Add the game to this device as an app, to play it offline.', 'Install')}
+            onClick={() => { clickSound(); void installGame(); }}
+          >
+            <Icon name='install'/> Install
+          </GameButton>
+        )}
+        <p className='title-screen-version'>v{GAME_VERSION}</p>
+      </div>
       <div className='title-screen-sunrise' aria-hidden/>
     </div>
   );
