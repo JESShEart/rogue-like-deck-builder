@@ -67,6 +67,16 @@ describe('Brawler', () => {
     expect(after.hand.map((id) => after.cardMap[id].name)).toEqual(['Punch']);
   });
 
+  it('Hair of the Dog is used up once played, so copies cannot draw each other forever', () => {
+    // nothing left to draw: without Exhaust the discard pile would shuffle the played copy straight back
+    const battle = withHand(hairOfTheDog, hairOfTheDog);
+    const after = play(play(battle, 'Hair of the Dog'), 'Hair of the Dog');
+    expect(drunk(after)).toBe(2);
+    expect(after.hand).toEqual([]);
+    expect(after.discardPile).toEqual([]);
+    expect(after.deck).toEqual([]);
+  });
+
   it('Back to the Wall gives 4 block plus 3 for each enemy still standing', () => {
     const battle = withHand(backToTheWall, backToTheWall);
     expect(play(battle, 'Back to the Wall').characterMap[battle.hero].block).toBe(13);
