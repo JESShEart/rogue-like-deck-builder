@@ -428,10 +428,15 @@ export const chairSwing: ICard = {
   name: 'Chair Swing',
 };
 
+/**
+ * Free, so it's used up once played: if it went back to the discard pile, a deck of them could
+ * draw each other forever, for as much Drunk as the hero liked.
+ */
 export const hairOfTheDog: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 0,
   effectList: [status(StatusType.DRUNK, 1), draw],
+  exhaust: true,
   heroClass: 'brawler',
   name: 'Hair of the Dog',
 };
