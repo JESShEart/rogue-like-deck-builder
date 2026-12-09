@@ -193,7 +193,8 @@ describe('the Oathbound\'s cards', () => {
     const [, sacrifice] = effectLines(judgment);
     expect(sacrifice).toMatchObject({icon: 'sacrifice', sentence: 'Lose 1 health.'});
     expect(effectLines(tradePlaces)[0]).toMatchObject({icon: 'swap', label: 'Trade places'});
-    expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound');
+    expect(cardClass(judgment)).toBe('card card-attack card-class card-class-oathbound card-partnered');
+    expect(cardClass(tradePlaces)).toBe('card card-skill card-rare card-class card-class-oathbound');
   });
 });
 

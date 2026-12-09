@@ -344,6 +344,8 @@ export function cardClass(card: ICard | IdentifiedCard, ...extra: string[]): str
   const classes = ['card', `card-${cardTheme(card)}`];
   if (card.rarity === 'rare') { classes.push('card-rare'); }
   if (card.heroClass) { classes.push('card-class', `card-class-${card.heroClass}`); }
+  // a duo's card, with its partner's crest in the corner
+  if (card.partner) { classes.push('card-partnered'); }
   if (card.ethereal) { classes.push('card-ethereal'); }
   if ('chilled' in card && card.chilled) { classes.push('card-chilled'); }
   return [...classes, ...extra].join(' ');

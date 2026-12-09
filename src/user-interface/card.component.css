@@ -192,6 +192,27 @@
   border-color: var(--class-accent);
 }
 
+/*
+ * A duo's card: the face of the partner who plays it, across from the cost (see card-face.component).
+ * Like the gem, it sits on the frame, so it takes little room from the title.
+ */
+.card-partner {
+  position: absolute;
+  top: -9px;
+  right: -9px;
+}
+
+.card-partner .hero-crest {
+  display: block;
+  border-width: 2px;
+  box-shadow: 0 0 3px rgba(0, 0, 0, 0.45);
+}
+
+/* its title keeps clear of the crest, as it does of the cost */
+.card-partnered .card-name {
+  padding-right: 20px;
+}
+
 .card-class-gem {
   position: absolute;
   top: -11px;

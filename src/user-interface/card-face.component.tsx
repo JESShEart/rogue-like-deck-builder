@@ -3,6 +3,7 @@ import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '.
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
 import {amountText, cardKeywords, effectBoxes, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext, IEffectLine} from './cardLook';
+import HeroCrest from './hero-crest.component';
 import Icon from './icon.component';
 
 /** Card tooltips sit beside the card so they never cover it. */
@@ -29,20 +30,36 @@ function otherSide(card: ICard, hero: IHero | undefined, lead?: string): {title:
   return {text: `Flips with whoever leads. While the ${partner} leads: ${text}`, title: 'Flip card'};
 }
 
-/**
- * Whose card it is, for the gem's tooltip: the hero, and for a duo, which partner's. A duo's card
- * also says how it earns Teamwork: played right after the other partner's card.
- */
+/** Whose card it is, for the gem's tooltip: the hero, and for a duo, which partner's. */
 function gemTip(card: ICard, hero: IHero, lead?: string) {
-  const side = playedSide(card, lead);
-  const partner = findPartner(hero, side.partner);
+  const partner = findPartner(hero, playedSide(card, lead).partner);
   const title = partner && !card.flip ? `${hero.title} card: ${partner.title}` : `${hero.title} card`;
-  // a flip card belongs to whoever leads, so its other partner changes with the lead
-  const other = card.flip ? 'the other partner\'s card' : `a ${hero.partners?.find((p) => p.id !== partner?.id)?.title} card`;
-  const more = `it deals ${TEAMWORK_BONUS} more damage and gives ${TEAMWORK_BONUS} more block`;
-  const teamwork = partner ? ` Teamwork: played right after ${other} in the same turn, ${more}.` : '';
-  return tip(`Only the ${hero.title} finds this card.${teamwork}`, title, BESIDE_CARD);
+  return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
 }
+
+/**
+ * A duo's card: the face of the partner who plays it, in the top corner, so Teamwork can be read
+ * at a glance. A flip card shows whoever leads, as it plays their side. A card of neither has none.
+ */
+function PartnerCrest({card, hero, lead}: {card: ICard; hero: IHero; lead?: string}) {
+  const partner = findPartner(hero, playedSide(card, lead).partner);
+  if (!partner) { return null; }
+  // a flip card belongs to whoever leads, so its other partner changes with the lead
+  const who = card.flip
+    ? `Whoever leads plays it: this side is the ${partner.title}'s.`
+    : `The ${partner.title} plays it, whoever leads.`;
+  const other = card.flip ? 'the other partner\'s card' : `a ${hero.partners?.find((p) => p.id !== partner.id)?.title} card`;
+  const teamwork = `Teamwork: play it right after ${other} in the same turn for ${TEAMWORK_BONUS} more damage and block.`;
+  const text = `${who} ${teamwork}`;
+  return (
+    <span className='card-partner' {...tip(text, `${partner.title}'s card`, BESIDE_CARD)}>
+      <HeroCrest heroId={hero.id} partner={partner.id} size={PARTNER_CREST_SIZE}/>
+    </span>
+  );
+}
+
+/** The partner's crest on a duo's card, in px: the size of the cost badge across from it. */
+const PARTNER_CREST_SIZE = 32;
 
 /** One effect: a big icon and number, then a short word. Its tooltip has the full sentence. */
 function EffectRow({line}: {line: IEffectLine}) {
@@ -91,6 +108,7 @@ export default function CardFace({card, context}: IProps) {
       {hero && (
         <span className='card-class-gem' {...gemTip(card, hero, context?.lead)}/>
       )}
+      {hero && <PartnerCrest card={card} hero={hero} lead={context?.lead}/>}
 
       <CardTitle name={card.name}/>
       <div className='card-text'>

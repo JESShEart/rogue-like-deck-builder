@@ -27,3 +27,13 @@ it('shows a solo hero\'s face whole', () => {
   expect(container.querySelector('.hero-crest-split')).toBeNull();
   expect(backgrounds(container)).toEqual([HERO_ART.rogue]);
 });
+
+it('draws a smaller crest with the face framed the same, only smaller', () => {
+  const {container} = render(<HeroCrest heroId='rogue' size={36}/>);
+  const crest = container.querySelector<HTMLElement>('.hero-crest')!;
+  expect([crest.style.width, crest.style.height]).toEqual(['36px', '36px']);
+  const full = render(<HeroCrest heroId='rogue'/>).container.querySelector<HTMLElement>('.hero-crest')!;
+  const half = (value: string) => value.split(' ').map((v) => (v === 'auto' ? v : `${parseFloat(v) / 2}px`)).join(' ');
+  expect(crest.style.backgroundSize).toBe(half(full.style.backgroundSize));
+  expect(crest.style.backgroundPosition).toBe(half(full.style.backgroundPosition));
+});
