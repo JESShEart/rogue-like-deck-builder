@@ -43,3 +43,14 @@ describe('the partner crest on a duo\'s card', () => {
     expect(partnerCrest(strike)).toBeUndefined();
   });
 });
+
+describe('a chilled card\'s cost', () => {
+  it('shows its raised cost with a snowflake, which a card that isn\'t chilled leaves off', () => {
+    const {container} = render(<CardFace card={{...strike, id: 1, chilled: true}}/>);
+    const cost = container.querySelector('.card-cost-chilled')!;
+    expect(cost.textContent).toBe(String(strike.cost + 1));
+    expect(cost.querySelector('.card-cost-flake')).not.toBeNull();
+    cleanup();
+    expect(render(<CardFace card={{...strike, id: 1}}/>).container.querySelector('.card-cost-flake')).toBeNull();
+  });
+});
