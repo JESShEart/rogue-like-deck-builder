@@ -31,6 +31,11 @@ export interface IEffectLine {
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
   /** In a fight, Teamwork adds to this line's number (see BattleService.withTeamwork). */
   readonly teamwork?: boolean;
+  /**
+   * Shown by the crest in the card's top corner instead of as a row: Trade Places' swap shows both
+   * partners there, where a duo's own cards show whose card it is.
+   */
+  readonly corner?: boolean;
 }
 
 /**
@@ -161,8 +166,12 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
       const sentence = all ? `Apply ${effect.amount} ${label} to every enemy.` : `Apply ${effect.amount} ${label}.`;
       return {icon, amount: effect.amount, everyEnemy: all, label, sentence, help, theme: 'debuff'};
     }
-    case EffectType.SWAP_LEAD:
-      return {icon: 'swap', label: 'Trade places', sentence: 'The partner behind steps in front now.', theme: 'skill'};
+    case EffectType.SWAP_LEAD: {
+      const sentence = 'The partner behind steps in front now. Teamwork carries on past it.';
+      return {corner: true, icon: 'swap', label: 'Trade places', sentence, theme: 'skill'};
+    }
+    case EffectType.GAIN_ENERGY:
+      return {icon: 'energy', amount: effect.amount, label: 'energy', sentence: `Gain ${effect.amount} energy.`, theme: 'skill'};
     case EffectType.DRAW_EFFECT:
       return {icon: 'draw', amount: 1, label: 'draw', sentence: 'Draw a card.', theme: 'skill'};
     case EffectType.FORESIGHT:
@@ -249,7 +258,7 @@ export interface IEffectBox {
 
 export function effectBoxes(card: ICard, context?: ICardContext): IEffectBox[] {
   const markEveryEnemy = hitsEveryEnemyInPart(card);
-  return effectLines(card, context).reduce<IEffectBox[]>((boxes, line) => {
+  return effectLines(card, context).filter((line) => !line.corner).reduce<IEffectBox[]>((boxes, line) => {
     const last = boxes[boxes.length - 1];
     const lastLine = last?.lines[last.lines.length - 1];
     const perHit = lastLine?.onHit !== undefined;
@@ -344,8 +353,8 @@ export function cardClass(card: ICard | IdentifiedCard, ...extra: string[]): str
   const classes = ['card', `card-${cardTheme(card)}`];
   if (card.rarity === 'rare') { classes.push('card-rare'); }
   if (card.heroClass) { classes.push('card-class', `card-class-${card.heroClass}`); }
-  // a duo's card, with its partner's crest in the corner
-  if (card.partner) { classes.push('card-partnered'); }
+  // a duo's card, with its partner's crest in the corner, or Trade Places, with both partners there
+  if (card.partner || effectLines(card).some((line) => line.corner)) { classes.push('card-partnered'); }
   if (card.ethereal) { classes.push('card-ethereal'); }
   if ('chilled' in card && card.chilled) { classes.push('card-chilled'); }
   return [...classes, ...extra].join(' ');

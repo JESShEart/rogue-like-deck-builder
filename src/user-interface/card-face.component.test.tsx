@@ -38,9 +38,16 @@ describe('the partner crest on a duo\'s card', () => {
     expect(flipped?.text).toContain('right after the other partner\'s card');
   });
 
-  it('is left off a card of neither partner, and every other hero\'s cards', () => {
-    expect(partnerCrest(tradePlaces)).toBeUndefined();
+  it('is left off every other hero\'s cards', () => {
     expect(partnerCrest(strike)).toBeUndefined();
+  });
+
+  it('shows both partners on Trade Places, with its swap in the tooltip', () => {
+    const {container} = render(<CardFace card={tradePlaces}/>);
+    const crest = container.querySelector<HTMLElement>('.card-partner')!;
+    expect(crest.querySelector('.hero-crest-split')).not.toBeNull();
+    expect(crest.getAttribute(TIP_TITLE_ATTRIBUTE)).toBe('Trade places');
+    expect(crest.getAttribute(TIP_ATTRIBUTE)).toBe('The partner behind steps in front now. Teamwork carries on past it.');
   });
 });
 
