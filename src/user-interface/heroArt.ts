@@ -108,6 +108,8 @@ export const duoArt = (art: string): IPartnerArt[] | undefined => {
 
 /** Art that needs tuning, by hero id; see IArtFit. */
 const HERO_FIT: {[heroId: string]: Partial<IArtFit>} = {
+  // her boots are a little right of the picture's middle
+  fighter: {shadowX: 20},
   // her feet are left of the picture's middle
   rogue: {shadowX: -40},
   // a wide stance with the back boot planted higher: the shadow widens and rises to sit under both boots
@@ -134,7 +136,7 @@ export interface IHeroLook {
 }
 
 export const HERO_LOOK: {[heroId: string]: IHeroLook} = {
-  fighter: {accent: '#d9534f', crest: [-160, -46]},
+  fighter: {accent: '#d9534f', crest: [-131, -46]},
   rogue: {accent: '#5cb85c', crest: [-111, -16]},
   sorceress: {accent: '#a77bd6', crest: [-82, -43]},
   trickster: {accent: '#e0559b', crest: [-124, -46]},
