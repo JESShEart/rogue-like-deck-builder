@@ -134,7 +134,8 @@ describe('statusHelp', () => {
     expect(cardKeywords(vanish)).toEqual([EXHAUST]);
     expect(cardKeywords(rabbit)).toEqual([ETHEREAL]);
     expect(cardKeywords(strike)).toEqual([]);
-    expect(cardKeywords(foresight)).toEqual([UNIQUE]);
+    expect(cardKeywords(foresight)).toEqual([]);
+    expect(cardKeywords({...strike, unique: true})).toEqual([UNIQUE]);
     expect(cardKeywords({...vanish, unique: true})).toEqual([EXHAUST, UNIQUE]);
     expect(cardClass(rabbit)).toBe('card card-skill card-class card-class-trickster card-ethereal');
     // two draws show as one line

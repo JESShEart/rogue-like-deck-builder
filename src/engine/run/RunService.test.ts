@@ -9,8 +9,8 @@ import {CardType, ICard} from '../battle/ICard';
 import {CharacterType, IdentifiedEnemy} from '../battle/ICharacter';
 import {EffectType} from '../battle/IEffect';
 import StatusService from '../battle/StatusService';
-import {FIGHTER_DECK as STARTER_DECK, foresight, SORCERESS_DECK} from '../data/Cards';
-import {fighter, heroClassPool, heroRarePool, heroRewardPool} from '../data/Heroes';
+import {FIGHTER_DECK as STARTER_DECK, hex} from '../data/Cards';
+import {fighter, heroClassPool, heroRarePool, heroRewardPool, sorceress} from '../data/Heroes';
 
 const REWARD_POOL = heroRewardPool(fighter);
 import {IMapNode, IRun, NodeType, RunScreen} from './IRun';
@@ -46,6 +46,10 @@ const incomingDamage = (battle: IBattleHistory['battle']): number =>
 
 const blockOf = (card: ICard) => card.effectList
   .map((e) => (e.effectType === EffectType.BLOCK_TARGET ? e.amount : 0)).reduce((a, b) => a + b, 0);
+
+/** No card is Unique yet, so the tests of the keyword give the Sorceress one of their own. */
+const oneOfAKind: ICard = {...hex, name: 'One of a Kind', unique: true};
+const uniqueSorceress: IHero = {...sorceress, cardPool: [...sorceress.cardPool, oneOfAKind]};
 
 /**
  * Plays a battle like a careful beginner: block until the coming hits are covered,
@@ -674,19 +678,23 @@ describe('hero names', () => {
     expect(offered('Bag of Tricks')).toBeLessThan(offered('Befuddle') * 0.6);
   });
 
+  it('offers Foresight less often than the Sorceress\'s other class cards', () => {
+    const offered = (name: string) => Array.from({length: 2000}, (_, seed) => RunService.rewardCards(sorceress, [], false, seed + 1)[0])
+      .filter((cards) => cards.some((card) => card.name === name)).length;
+    expect(offered('Foresight')).toBeLessThan(offered('Hex') * 0.6);
+  });
+
   it('never offers a Unique card the deck already has, but offers it again once removed', () => {
-    const sorceress = findHero('sorceress')!;
     const seeds = Array.from({length: 300}, (_, seed) => seed + 1);
-    const offersForesight = (deck: readonly ICard[], elite: boolean) =>
-      seeds.some((seed) => RunService.rewardCards(sorceress, deck, elite, seed)[0].includes(foresight));
-    expect(offersForesight(SORCERESS_DECK, false)).toBe(false);
-    expect(offersForesight(SORCERESS_DECK, true)).toBe(false);
-    const removed = SORCERESS_DECK.filter((card) => card !== foresight);
-    expect(offersForesight(removed, false)).toBe(true);
+    const offersUnique = (deck: readonly ICard[], elite: boolean) =>
+      seeds.some((seed) => RunService.rewardCards(uniqueSorceress, deck, elite, seed)[0].includes(oneOfAKind));
+    expect(offersUnique([oneOfAKind], false)).toBe(false);
+    expect(offersUnique([oneOfAKind], true)).toBe(false);
+    expect(offersUnique([], false)).toBe(true);
 
     // a bounty payout leaves it out too
-    const uniqueRare: ICard = {...foresight, name: 'One of a Kind', rarity: 'rare'};
-    const hero = {...sorceress, rareCards: [uniqueRare]};
+    const uniqueRare: ICard = {...oneOfAKind, rarity: 'rare'};
+    const hero = {...uniqueSorceress, rareCards: [uniqueRare]};
     const paysOut = (deck: readonly ICard[]) => seeds.some((seed) => RunService.rareCards(hero, deck, seed)[0].includes(uniqueRare));
     expect(paysOut([uniqueRare])).toBe(false);
     expect(paysOut([])).toBe(true);
@@ -731,12 +739,11 @@ describe('shops', () => {
   });
 
   it('never stocks a Unique card the deck already has', () => {
-    const sorceress = findHero('sorceress')!;
     const seeds = Array.from({length: 300}, (_, seed) => seed + 1);
     const stocks = (deck: readonly ICard[]) =>
-      seeds.some((seed) => RunService.shopStock(sorceress, deck, seed)[0].offers.some((o) => o.card === foresight));
-    expect(stocks(SORCERESS_DECK)).toBe(false);
-    expect(stocks(SORCERESS_DECK.filter((card) => card !== foresight))).toBe(true);
+      seeds.some((seed) => RunService.shopStock(uniqueSorceress, deck, seed)[0].offers.some((o) => o.card === oneOfAKind));
+    expect(stocks([oneOfAKind])).toBe(false);
+    expect(stocks([])).toBe(true);
   });
 
   it('sells a card for its price, adding it to the deck and marking its slot sold', () => {
