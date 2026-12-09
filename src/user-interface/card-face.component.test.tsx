@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import {cleanup, render} from '@testing-library/react';
 import {ICard} from '../engine/battle/ICard';
-import {blessedAegis, judgment, oathStrike, strike, tradePlaces} from '../engine/data/Cards';
+import {blessedAegis, guardiansVow, judgment, oathStrike, strike, tradePlaces} from '../engine/data/Cards';
 import CardFace from './card-face.component';
 import {DUO_ART} from './heroArt';
 import {TIP_ATTRIBUTE, TIP_TITLE_ATTRIBUTE} from './tooltip';
@@ -24,10 +24,18 @@ describe('the partner crest on a duo\'s card', () => {
     expect(partnerCrest(oathStrike, 'priestess')).toEqual({
       face: paladinArt,
       text: 'The Paladin plays it, whoever leads. '
-        + 'Teamwork: play it right after a Priestess card in the same turn for 3 more damage and block.',
+        + 'Teamwork: play it right after a Priestess card in the same turn for 3 more damage.',
       title: 'Paladin\'s card',
     });
     expect(partnerCrest(blessedAegis)).toMatchObject({face: priestessArt, title: 'Priestess\'s card'});
+  });
+
+  it('names only what Teamwork adds to on the card: damage, block, or both', () => {
+    expect(partnerCrest(oathStrike)?.text).toMatch(/for 3 more damage\.$/);
+    expect(partnerCrest(blessedAegis)?.text).toMatch(/for 3 more block\.$/);
+    expect(partnerCrest(guardiansVow, 'priestess')?.text).toMatch(/for 3 more block\.$/);
+    const both = {...oathStrike, effectList: [...oathStrike.effectList, ...blessedAegis.effectList]};
+    expect(partnerCrest(both)?.text).toMatch(/for 3 more damage and block\.$/);
   });
 
   it('shows the leader on a flip card, as it plays their side', () => {

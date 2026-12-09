@@ -1,4 +1,5 @@
-import {TEAMWORK_BONUS} from '../engine/battle/BattleService';
+import {BattleService, TEAMWORK_BONUS} from '../engine/battle/BattleService';
+import {EffectType} from '../engine/battle/IEffect';
 import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
@@ -37,6 +38,16 @@ function gemTip(card: ICard, hero: IHero, lead?: string) {
   return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
 }
 
+/** What Teamwork adds to on this side of a card, in words: its damage, its block, or both (see BattleService.teamworkAddsTo). */
+function teamworkAdds(side: ICard): string | undefined {
+  const boosted = side.effectList.filter((effect) => BattleService.teamworkAddsTo(effect));
+  const damage = boosted.some((effect) => effect.effectType === EffectType.DAMAGE_TARGET);
+  const block = boosted.some((effect) => effect.effectType === EffectType.BLOCK_TARGET);
+  if (damage && block) { return 'damage and block'; }
+  if (damage) { return 'damage'; }
+  return block ? 'block' : undefined;
+}
+
 /**
  * A duo's card: the face of the partner who plays it, in the top corner, so Teamwork can be read
  * at a glance. A flip card shows whoever leads, as it plays their side. Trade Places shows both
@@ -58,8 +69,8 @@ function PartnerCrest({card, hero, lead}: {card: ICard; hero: IHero; lead?: stri
     ? `Whoever leads plays it: this side is the ${partner.title}'s.`
     : `The ${partner.title} plays it, whoever leads.`;
   const other = card.flip ? 'the other partner\'s card' : `a ${hero.partners?.find((p) => p.id !== partner.id)?.title} card`;
-  const teamwork = `Teamwork: play it right after ${other} in the same turn for ${TEAMWORK_BONUS} more damage and block.`;
-  const text = `${who} ${teamwork}`;
+  const adds = teamworkAdds(playedSide(card, lead));
+  const text = adds ? `${who} Teamwork: play it right after ${other} in the same turn for ${TEAMWORK_BONUS} more ${adds}.` : who;
   return (
     <span className='card-partner' {...tip(text, `${partner.title}'s card`, BESIDE_CARD)}>
       <HeroCrest heroId={hero.id} partner={partner.id} size={PARTNER_CREST_SIZE}/>
