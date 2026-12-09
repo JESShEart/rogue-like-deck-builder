@@ -65,11 +65,12 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   warlord: {shadowX: 60, shadowY: 20, shadowWidth: 1.25},
   // hunched mid-stride, the back foot raised behind the front one: the shadow rises to sit under both
   zombie: {shadowY: 25, shadowWidth: 1.2},
-  // mid-lunge, long and low: its back paws are well above its front ones, so the shadow rises and
-  // stretches from the front paws back to the hind ones
-  hellhound: {scale: 0.85, shadowX: 40, shadowY: 40, shadowWidth: 1.6},
-  // a young Hellhound: the same art and shadow, much smaller
-  hellpup: {scale: 0.6, shadowX: 40, shadowY: 40, shadowWidth: 1.6},
+  // mid-lunge, long and low: its front paws reach the art's bottom edge and its hind paws stop about 205px
+  // above it, so it is set lower by half that gap (lift does not grow with scale, so the gap is scaled first). The
+  // ground line then runs between its front and hind paws, and the shadow on it stretches under all four
+  hellhound: {scale: 0.85, lift: -87, shadowWidth: 1.4},
+  // a young Hellhound: the same art, much smaller, set lower by the same share of its height
+  hellpup: {scale: 0.6, lift: -61, shadowWidth: 1.4},
   // the boss: his art is already wide, so a little less growth keeps his head clear of his name
   overlord: {scale: 1.12, shadowX: 0, shadowY: 46, shadowWidth: 1.2},
   // hunched and broad: a little less growth keeps his mossy back clear of his name. His back foot is planted
@@ -82,8 +83,9 @@ const FIT: {[id: string]: Partial<IArtFit>} = {
   'ice-wraith': {scale: 1.1, lift: -80, shadowX: 60},
   // a giant: as big as the boss's art allows with his crown clear of his name
   'frost-giant': {scale: 1.15, shadowX: 10, shadowY: 10, shadowWidth: 1.3},
-  // hunched mid-shuffle, his back foot lifted off the ground: the shadow sits under the planted front foot
-  'drowned-sailor': {shadowX: 130, shadowY: 6, shadowWidth: 0.95},
+  // hunched mid-shuffle, his back foot about 100px above the front one: set lower by half that, so the ground
+  // line runs between his feet, with the shadow on it reaching from one foot to the other
+  'drowned-sailor': {lift: -50, shadowX: 70, shadowWidth: 1.05},
   // mid-lunge with his spear, the back foot raised: the shadow rises to sit under both bare feet
   'enthralled-sailor': {shadowX: 70, shadowY: 30},
   // she sits coiled on a rock, which is her ground: a little smaller and set lower, nearer the front, with the shadow under its base
