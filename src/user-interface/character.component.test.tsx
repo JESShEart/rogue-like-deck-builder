@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import {cleanup, render, screen} from '@testing-library/react';
 import {CharacterType, IdentifiedEnemy, IdentifiedHero} from '../engine/battle/ICharacter';
+import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
 import {cogwisp, enthralledSailor, overlord, siren} from '../engine/data/Enemies';
 import CharacterComponent from './character.component';
@@ -102,3 +103,32 @@ describe('ground shadows', () => {
     expect(places()).toEqual([['duo-shadow', 'duo-back'], ['duo-shadow', 'duo-front']]);
   });
 });
+
+describe('a duo partner acting from behind', () => {
+  const duo: IdentifiedHero = {...hero(50), lead: 'paladin', partners: ['paladin', 'priestess']};
+  const pictures = () => [...document.querySelectorAll('.duo-art > .duo-partner')];
+  const strike = {amount: 6, effectType: EffectType.DAMAGE_TARGET, sourceId: 1, targetId: 2, startsAction: true} as IEffect;
+
+  it('steps out from the back, and only they lunge, while their card plays; the lead stays in front', () => {
+    const {rerender} = render(
+      <CharacterComponent character={duo} art={HERO_ART.oathbound} actor='priestess' effect={strike} effectKey={1}/>,
+    );
+    const [paladin, priestess] = pictures();
+    expect([...paladin.classList]).toEqual(['duo-partner', 'duo-front']);
+    expect([...priestess.classList]).toEqual(['duo-partner', 'duo-back', 'duo-acting']);
+    expect(paladin.querySelector('img')!.className).toBe('');
+    expect(priestess.querySelector('img')!.className).toBe('motion-lunge-right');
+
+    // once the card is done she steps back, and her place is the same element, so she slides
+    rerender(<CharacterComponent character={duo} art={HERO_ART.oathbound} effectKey={2}/>);
+    expect(pictures()[1]).toBe(priestess);
+    expect([...priestess.classList]).toEqual(['duo-partner', 'duo-back']);
+  });
+
+  it('moves both partners together when no partner is acting, such as when an enemy hits them', () => {
+    const hit = {amount: 6, effectType: EffectType.DAMAGE_TARGET, sourceId: 2, targetId: 1, dealt: 6} as IEffect;
+    render(<CharacterComponent character={duo} art={HERO_ART.oathbound} effect={hit} effectKey={1}/>);
+    expect(pictures().map((p) => p.querySelector('img')!.className)).toEqual(['motion-hit', 'motion-hit']);
+  });
+});
+

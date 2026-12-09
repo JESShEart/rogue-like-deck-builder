@@ -24,6 +24,8 @@ import {tip} from './tooltip';
 interface IProps {
   character: IdentifiedCharacter;
   effect?: IEffect;
+  /** A duo hero only: the partner whose card is being played, who acts even from behind. */
+  actor?: string;
   /** The hero, so enemy intents can show the damage they will really do. */
   hero?: IdentifiedCharacter;
   /**
@@ -149,7 +151,7 @@ function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharact
 }
 
 export default function CharacterComponent(
-  {character, effect, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner, downed}: IProps,
+  {character, effect, actor, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner, downed}: IProps,
 ) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
   // a tethered enemy powers down when its summoner falls: it greys out and leaves like the defeated
@@ -237,13 +239,14 @@ export default function CharacterComponent(
           )
           : (
             <HeroImage
-              key={motion ? `${effectKey}-${motion}` : 'still'}
-              className={[motion && `motion-${motion}`, !artReady && 'art-pending'].filter(Boolean).join(' ') || undefined}
+              motionKey={motion ? `${effectKey}-${motion}` : 'still'}
+              motion={motion && `motion-${motion}`}
+              className={artReady ? undefined : 'art-pending'}
               art={src}
               alt={character.name}
               lead={character.lead}
+              actor={actor}
               grounded
-              shadowClassName={motion && `motion-${motion}`}
             />
           )}
         {fade && (
@@ -261,11 +264,12 @@ export default function CharacterComponent(
               )
               : (
                 <HeroImage
-                  key={motion ? `${effectKey}-${motion}` : 'still'}
-                  className={motion ? `motion-${motion}` : undefined}
+                  motionKey={motion ? `${effectKey}-${motion}` : 'still'}
+                  motion={motion && `motion-${motion}`}
                   art={fade.from}
                   alt=''
                   lead={character.lead}
+                  actor={actor}
                 />
               )}
           </span>

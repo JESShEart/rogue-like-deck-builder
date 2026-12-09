@@ -1,4 +1,4 @@
-import {BattleService} from '../engine/battle/BattleService';
+import {BattleService, TEAMWORK_BONUS} from '../engine/battle/BattleService';
 import {ICard, IdentifiedCard, playedSide} from '../engine/battle/ICard';
 import {EffectType, IEffect, IFightCounts, IScaling, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import {IStatusMap, StatusType} from '../engine/battle/IStatus';
@@ -29,6 +29,8 @@ export interface IEffectLine {
   readonly everyEnemy?: boolean;
   /** A status each hit of a damage line also applies, shown as its own line under it. */
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
+  /** In a fight, Teamwork adds to this line's number (see BattleService.withTeamwork). */
+  readonly teamwork?: boolean;
 }
 
 /**
@@ -183,6 +185,14 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
 }
 
 /**
+ * Whether the card gets Teamwork if it's played now: a duo's card played right after a card of the
+ * other partner, this turn (see BattleService.teamwork). Only in a fight.
+ */
+export function teamworkReady(card: ICard, context?: ICardContext): boolean {
+  return !!context && BattleService.teamwork(playedSide(card, context.lead), context);
+}
+
+/**
  * One line per effect, with repeated hits of the same size folded into one
  * (Twin Shot's 3 and 3 show as 3×2). A card's flavor words replace
  * the first line's icon and tooltip, so Shoot shows a bow and reads like a shot.
@@ -190,8 +200,14 @@ function effectLine(effect: IEffect, context?: ICardContext): IEffectLine | unde
  */
 export function effectLines(original: ICard, context?: ICardContext): IEffectLine[] {
   const card = playedSide(original, context?.lead);
-  const lines = card.effectList
-    .map((effect) => effectLine(effect, context))
+  const teamwork = teamworkReady(original, context);
+  const lines = (context ? BattleService.withTeamwork(card, context) : card).effectList
+    .map((effect) => {
+      const line = effectLine(effect, context);
+      return line && teamwork && BattleService.teamworkAddsTo(effect)
+        ? {...line, sentence: `${line.sentence} Teamwork adds ${TEAMWORK_BONUS}.`, teamwork}
+        : line;
+    })
     .filter((line): line is IEffectLine => line !== undefined)
     .reduce<IEffectLine[]>((folded, line) => {
       const last = folded[folded.length - 1];

@@ -1,6 +1,6 @@
-import {blessedAegis, holyFire, judgment, oathStrike, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
+import {blessedAegis, guardiansVow, holyFire, judgment, oathStrike, quickJab, smite, tradePlaces, wrathOfDawn} from '../data/Cards';
 import BattleBuilder from './BattleBuilder';
-import {BattleService} from './BattleService';
+import {BattleService, TEAMWORK_BONUS} from './BattleService';
 import IBattle, {Phase} from './IBattle';
 import {ICard, playedSide, turnedTo} from './ICard';
 import {CharacterType, IEnemyCharacter, IEnemyIntent, IHeroCharacter} from './ICharacter';
@@ -76,14 +76,14 @@ describe('Oathbound', () => {
     const [a] = battle.enemyList;
     const after = play(battle, 'Judgment', a);
     expect(health(battle, a) - health(after, a)).toBe(10);
-    expect(health(battle) - health(after)).toBe(2);
+    expect(health(battle) - health(after)).toBe(1);
   });
 
   it('plays the Priestess side of Judgment while she leads: a softer hit that heals', () => {
     const battle = withHand('priestess', judgment);
     const [a] = battle.enemyList;
     const after = play(battle, 'Judgment', a);
-    expect(health(battle, a) - health(after, a)).toBe(5);
+    expect(health(battle, a) - health(after, a)).toBe(7);
     expect(health(after) - health(battle)).toBe(2);
   });
 
@@ -91,7 +91,7 @@ describe('Oathbound', () => {
     const battle = withHand('paladin', blessedAegis, judgment);
     const [a] = battle.enemyList;
     const after = play(play(battle, 'Blessed Aegis'), 'Judgment', a);
-    expect(health(battle) - health(after)).toBe(2);
+    expect(health(battle) - health(after)).toBe(1);
     expect(after.characterMap[after.hero].block).toBe(5);
   });
 
@@ -99,7 +99,7 @@ describe('Oathbound', () => {
     const battle = withHand('paladin', smite);
     const [a] = battle.enemyList;
     const after = play(battle, 'Smite', a);
-    expect(health(battle, a) - health(after, a)).toBe(4);
+    expect(health(battle, a) - health(after, a)).toBe(6);
     expect(health(after) - health(battle)).toBe(2);
   });
 
@@ -107,7 +107,7 @@ describe('Oathbound', () => {
     const battle = withHand('paladin', holyFire);
     const after = play(battle, 'Holy Fire');
     after.enemyList.forEach((id) => expect(health(battle, id) - health(after, id)).toBe(10));
-    expect(health(battle) - health(after)).toBe(3);
+    expect(health(battle) - health(after)).toBe(2);
   });
 
   it('never lunges for a sacrifice', () => {
@@ -125,9 +125,21 @@ describe('Oathbound', () => {
     expect(lead(battle)).toBe('priestess');
     const [a] = battle.enemyList;
     const after = play(battle, 'Judgment', a);
-    expect(health(battle, a) - health(after, a)).toBe(5);
+    expect(health(battle, a) - health(after, a)).toBe(7);
     // the next turn's swap carries on from whoever leads now
     expect(lead(nextTurn(after))).toBe('paladin');
+  });
+
+  it('marks a card\'s effects with the partner who plays it, even from behind', () => {
+    const battle = withHand('paladin', blessedAegis, judgment);
+    const aegis = battle.hand.find((id) => battle.cardMap[id].name === 'Blessed Aegis')!;
+    const played = BattleService.playCard(battle, aegis);
+    expect(BattleService.actingPartner(played)).toBe('priestess');
+    expect(BattleService.actingPartner(resolve(played))).toBeUndefined();
+    // a flip card is played by whoever leads
+    const judged = BattleService.playCard(battle, battle.hand.find((id) => battle.cardMap[id].name === 'Judgment')!, battle.enemyList[0]);
+    expect(BattleService.actingPartner(judged)).toBe('paladin');
+    expect(BattleService.actingPartner(BattleService.playCard(battle, aegis))).toBe('priestess');
   });
 
   it('shows the leading partner\'s side of a flip card', () => {
@@ -158,5 +170,69 @@ describe('Oathbound', () => {
       expect(amount(card.effectList, EffectType.DAMAGE_TARGET, true)).toBeGreaterThan(0);
       expect(amount(flip, EffectType.HEAL_TARGET)).toBeGreaterThan(0);
     });
+  });
+});
+
+describe('Teamwork', () => {
+  const block = (battle: IBattle) => battle.characterMap[battle.hero].block;
+  const dealt = (before: IBattle, after: IBattle, id: number) => health(before, id) - health(after, id);
+
+  it('adds to a card played right after a card of the other partner, both ways', () => {
+    const battle = withHand('paladin', oathStrike, blessedAegis, oathStrike);
+    const [a] = battle.enemyList;
+    const first = play(battle, 'Oath Strike', a);
+    expect(dealt(battle, first, a)).toBe(6);
+    const second = play(first, 'Blessed Aegis');
+    expect(block(second)).toBe(5 + TEAMWORK_BONUS);
+    const third = play(second, 'Oath Strike', a);
+    expect(dealt(second, third, a)).toBe(6 + TEAMWORK_BONUS);
+  });
+
+  it('adds nothing to the first card of a turn, or to a card after one of the same partner', () => {
+    const battle = withHand('paladin', blessedAegis, smite);
+    const [a] = battle.enemyList;
+    const after = play(play(battle, 'Blessed Aegis'), 'Smite', a);
+    expect(block(after)).toBe(5);
+    expect(dealt(battle, after, a)).toBe(6);
+  });
+
+  it('counts a flip card as the partner whose side it plays', () => {
+    // she leads, so Judgment is hers, and Oath Strike before it is his
+    const battle = withHand('priestess', oathStrike, judgment, blessedAegis);
+    const [a] = battle.enemyList;
+    const struck = play(battle, 'Oath Strike', a);
+    const judged = play(struck, 'Judgment', a);
+    expect(dealt(struck, judged, a)).toBe(7 + TEAMWORK_BONUS);
+    // Judgment was hers, so her Aegis after it gets nothing
+    expect(block(play(judged, 'Blessed Aegis'))).toBe(5);
+  });
+
+  it('adds to every enemy a card hits, but never to its health cost or heal', () => {
+    const battle = withHand('paladin', blessedAegis, holyFire);
+    const shielded = play(battle, 'Blessed Aegis');
+    const after = play(shielded, 'Holy Fire');
+    after.enemyList.forEach((id) => expect(dealt(shielded, after, id)).toBe(10 + TEAMWORK_BONUS));
+    expect(health(shielded) - health(after)).toBe(2);
+
+    const healing = withHand('priestess', oathStrike, guardiansVow);
+    const [a] = healing.enemyList;
+    const struck = play(healing, 'Oath Strike', a);
+    const vowed = play(struck, 'Guardian\'s Vow');
+    expect(block(vowed)).toBe(6 + TEAMWORK_BONUS);
+    expect(health(vowed) - health(struck)).toBe(1);
+  });
+
+  it('is broken by a card of neither partner', () => {
+    const battle = withHand('paladin', blessedAegis, quickJab, oathStrike);
+    const [a] = battle.enemyList;
+    const jabbed = play(play(battle, 'Blessed Aegis'), 'Quick Jab', a);
+    expect(dealt(jabbed, play(jabbed, 'Oath Strike', a), a)).toBe(6);
+  });
+
+  it('starts over each turn', () => {
+    let battle = withHand('paladin', blessedAegis);
+    battle = play(battle, 'Blessed Aegis');
+    expect(BattleService.fightCounts(battle).lastPartner).toBe('priestess');
+    expect(BattleService.fightCounts(nextTurn(battle)).lastPartner).toBeUndefined();
   });
 });

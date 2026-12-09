@@ -13,32 +13,54 @@
   container-type: size;
 }
 
-.duo-art > img.duo-partner {
+/*
+ * Each partner's place holds their picture. The place slides when they trade places or step out;
+ * the picture inside plays any motion (a lunge, a hit), so the two never fight over translate.
+ */
+.duo-art > .duo-partner {
   position: absolute;
   bottom: 0;
   left: 50%;
   z-index: 1;
+  display: block;
+  height: 100%;
+  translate: calc(-50% + var(--duo-x, 0cqh)) 0;
+  scale: var(--duo-scale, 1);
+  transform-origin: 50% 100%;
+  transition: translate 0.55s ease-in-out, filter 0.55s ease-in-out, scale 0.55s ease-in-out;
+}
+
+.duo-art > .duo-partner > img {
+  display: block;
   height: 100%;
   width: auto;
   max-width: none;
   max-height: none;
-  translate: calc(-50% + var(--duo-x, 0cqh)) 0;
-  scale: var(--duo-scale, 1);
-  transition: translate 0.55s ease-in-out, filter 0.55s ease-in-out, scale 0.55s ease-in-out, opacity 0.4s ease-out;
+  scale: none;
+  translate: none;
 }
 
 /*
  * Each partner's own shadow, under both pictures. It follows their place (--duo-x and --duo-scale)
  * and sits under their feet as their fit says (--shadow-x, --shadow-y and --shadow-width, in pixels
  * of the 880-tall art, which the box draws 100cqh tall); its size and look are a solo hero's.
+ * Like the pictures, the place slides and the oval inside it plays any motion.
  */
 .duo-art > .duo-shadow {
   z-index: 0;
+  background: none;
   translate:
     calc(var(--duo-x, 0cqh) + var(--shadow-x) * var(--duo-scale, 1) * 100cqh / 880)
     calc(var(--shadow-y) * var(--duo-scale, 1) * -100cqh / 880);
   scale: calc(var(--duo-scale, 1) * var(--shadow-width)) var(--duo-scale, 1);
   transition: translate 0.55s ease-in-out, scale 0.55s ease-in-out;
+}
+
+.duo-art > .duo-shadow > .duo-shadow-oval {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--ground-shadow-fill);
 }
 
 /*
@@ -54,7 +76,7 @@
   --duo-x: calc(var(--duo-spread) * -1);
 }
 
-.duo-art > img.duo-still-1 {
+.duo-art > .duo-still-1 {
   z-index: 2;
 }
 
@@ -66,7 +88,7 @@
   --duo-x: calc(var(--duo-spread) * 0.8);
 }
 
-.duo-art > img.duo-front {
+.duo-art > .duo-partner.duo-front {
   z-index: 2;
 }
 
@@ -75,13 +97,33 @@
   --duo-scale: 0.92;
 }
 
-.duo-art > img.duo-back {
+.duo-art > .duo-partner.duo-back {
   filter: brightness(0.6) saturate(0.75) blur(1.5px);
 }
 
+/*
+ * The partner behind steps out to play their own card: forward to stand nearly level with the one
+ * in front, out of the blur and in front of them while they act, then back once it's done.
+ */
+.duo-art > .duo-back.duo-acting {
+  --duo-x: calc(var(--duo-spread) * -0.1);
+  --duo-scale: 0.98;
+}
+
+.duo-art > .duo-partner.duo-back.duo-acting {
+  z-index: 3;
+  filter: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .duo-art > img.duo-partner {
-    transition: opacity 0.4s ease-out;
+  /* no sliding: places change at once, and stepping out only lifts the blur */
+  .duo-art > .duo-partner {
+    transition: none;
+  }
+
+  .duo-art > .duo-back.duo-acting {
+    --duo-x: calc(var(--duo-spread) * -1.1);
+    --duo-scale: 0.92;
   }
 
   .duo-art > .duo-shadow {

@@ -461,10 +461,11 @@ export const kegStand: ICard = {
 // ---------------------------------------------------------------- Oathbound
 
 /*
- * A paladin and a priestess who share one life and take turns in front. Paladin cards hit hard and
+ * A paladin and a priestess who share one life and take turns in front. Paladin attacks hit hard and
  * cost him health; Priestess cards are softer but heal. A flip card plays the side of whoever leads,
  * and neither side is simply better: the Paladin's hits harder and costs health, the Priestess's
- * is softer and heals.
+ * is softer and heals. Either partner's own cards can be played whoever leads, and Teamwork (see
+ * BattleService) rewards playing the two partners' cards in turn.
  */
 const paladin = {heroClass: 'oathbound', partner: 'paladin'} as const;
 const priestess = {heroClass: 'oathbound', partner: 'priestess'} as const;
@@ -492,8 +493,8 @@ export const judgment: ICard = {
   ...paladin,
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [damage(10), sacrifice(2)],
-  flip: {effectList: [damage(5), heal(2)], partner: 'priestess'},
+  effectList: [damage(10), sacrifice(1)],
+  flip: {effectList: [damage(7), heal(2)], partner: 'priestess'},
   name: 'Judgment',
 };
 
@@ -501,7 +502,7 @@ export const guardiansVow: ICard = {
   ...paladin,
   cardType: CardType.UN_TARGETED,
   cost: 1,
-  effectList: [block(10), sacrifice(1)],
+  effectList: [block(10)],
   flip: {effectList: [block(6), heal(1)], partner: 'priestess'},
   name: 'Guardian\'s Vow',
 };
@@ -510,8 +511,8 @@ export const holyFire: ICard = {
   ...paladin,
   cardType: CardType.UN_TARGETED,
   cost: 2,
-  effectList: [{...damage(10), allEnemies: true}, sacrifice(3)],
-  flip: {effectList: [{...damage(5), allEnemies: true}, heal(3)], partner: 'priestess'},
+  effectList: [{...damage(10), allEnemies: true}, sacrifice(2)],
+  flip: {effectList: [{...damage(7), allEnemies: true}, heal(3)], partner: 'priestess'},
   name: 'Holy Fire',
 };
 
@@ -535,8 +536,8 @@ export const smite: ICard = {
   ...priestess,
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [damage(4), heal(2)],
-  flavor: 'Call down holy light on an enemy for 4 damage.',
+  effectList: [damage(6), heal(2)],
+  flavor: 'Call down holy light on an enemy for 6 damage.',
   name: 'Smite',
 };
 

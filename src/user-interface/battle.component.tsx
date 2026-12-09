@@ -144,6 +144,7 @@ export default function BattleComponent({
       key={id}
       character={battle.characterMap[id]}
       effect={battle.activeEffect}
+      actor={id === battle.hero ? BattleService.actingPartner(battle) : undefined}
       hero={battle.characterMap[battle.hero]}
       target={targetState(id)}
       effectKey={battle.effectLog.length}

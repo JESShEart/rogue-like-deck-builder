@@ -1,3 +1,4 @@
+import {TEAMWORK_BONUS} from '../engine/battle/BattleService';
 import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
@@ -28,18 +29,26 @@ function otherSide(card: ICard, hero: IHero | undefined, lead?: string): {title:
   return {text: `Flips with whoever leads. While the ${partner} leads: ${text}`, title: 'Flip card'};
 }
 
-/** Whose card it is, for the gem's tooltip: the hero, and for a duo, which partner's. */
+/**
+ * Whose card it is, for the gem's tooltip: the hero, and for a duo, which partner's. A duo's card
+ * also says how it earns Teamwork: played right after the other partner's card.
+ */
 function gemTip(card: ICard, hero: IHero, lead?: string) {
-  const partner = findPartner(hero, playedSide(card, lead).partner);
+  const side = playedSide(card, lead);
+  const partner = findPartner(hero, side.partner);
   const title = partner && !card.flip ? `${hero.title} card: ${partner.title}` : `${hero.title} card`;
-  return tip(`Only the ${hero.title} finds this card.`, title, BESIDE_CARD);
+  // a flip card belongs to whoever leads, so its other partner changes with the lead
+  const other = card.flip ? 'the other partner\'s card' : `a ${hero.partners?.find((p) => p.id !== partner?.id)?.title} card`;
+  const more = `it deals ${TEAMWORK_BONUS} more damage and gives ${TEAMWORK_BONUS} more block`;
+  const teamwork = partner ? ` Teamwork: played right after ${other} in the same turn, ${more}.` : '';
+  return tip(`Only the ${hero.title} finds this card.${teamwork}`, title, BESIDE_CARD);
 }
 
 /** One effect: a big icon and number, then a short word. Its tooltip has the full sentence. */
 function EffectRow({line}: {line: IEffectLine}) {
   return (
     <div
-      className={`card-effect card-effect-${line.theme}`}
+      className={['card-effect', `card-effect-${line.theme}`, line.teamwork && 'card-effect-teamwork'].filter(Boolean).join(' ')}
       // a status gets the same explanation as its chip on a character, under the card's own sentence
       {...(line.help ? tip(line.help, line.sentence, BESIDE_CARD) : tip(line.sentence, undefined, BESIDE_CARD))}
     >
