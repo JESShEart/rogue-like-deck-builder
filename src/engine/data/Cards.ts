@@ -45,12 +45,14 @@ export const sunder: ICard = {
   name: 'Sunder',
 };
 
-/** Hits as hard as the fighter's block: Defend first, then slam. */
+/**
+ * Hits as hard as the fighter's block plus 3, then raises the shield for 3 more. It's worth a card
+ * on its own, and it grows after Defend or Shield Wall, or another Slam.
+ */
 export const shieldSlam: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [{...damage(0), scaling: {amount: 1, per: 'block'}}],
-  flavor: 'Deal damage equal to your block.',
+  effectList: [{...damage(3), scaling: {amount: 1, per: 'block'}}, block(3)],
   heroClass: 'fighter',
   name: 'Shield Slam',
 };
@@ -58,7 +60,7 @@ export const shieldSlam: ICard = {
 export const heavyBlow: ICard = {
   cardType: CardType.TARGETED,
   cost: 2,
-  effectList: [damage(12)],
+  effectList: [damage(16)],
   heroClass: 'fighter',
   name: 'Heavy Blow',
 };
@@ -66,7 +68,7 @@ export const heavyBlow: ICard = {
 export const shieldWall: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 2,
-  effectList: [block(13)],
+  effectList: [block(17)],
   heroClass: 'fighter',
   name: 'Shield Wall',
 };
@@ -74,7 +76,7 @@ export const shieldWall: ICard = {
 export const shieldBash: ICard = {
   cardType: CardType.TARGETED,
   cost: 1,
-  effectList: [damage(5), block(5)],
+  effectList: [damage(6), block(6)],
   heroClass: 'fighter',
   name: 'Shield Bash',
 };

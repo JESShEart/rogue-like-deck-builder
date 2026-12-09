@@ -44,10 +44,21 @@ const play = (battle: IBattle, card: ICard, target?: number): IBattle => {
 const health = (battle: IBattle, id: number) => battle.characterMap[id].health;
 
 describe('class card mechanics', () => {
-  it('Shield Slam hits as hard as the hero\'s block', () => {
+  it('Shield Slam hits as hard as the hero\'s block plus 3, then gains 3 block', () => {
     let battle = withHand(shieldSlam);
     battle = {...battle, characterMap: {...battle.characterMap, [battle.hero]: {...battle.characterMap[battle.hero], block: 11}}};
-    expect(health(play(battle, shieldSlam, A), A)).toBe(29);
+    const slammed = play(battle, shieldSlam, A);
+    expect(health(slammed, A)).toBe(26);
+    expect(slammed.characterMap[slammed.hero].block).toBe(14);
+  });
+
+  it('Shield Slam is worth playing with no block, and a second Slam hits harder', () => {
+    const once = play(withHand(shieldSlam, shieldSlam), shieldSlam, A);
+    expect(health(once, A)).toBe(37);
+    expect(once.characterMap[once.hero].block).toBe(3);
+    const twice = play(once, shieldSlam, A);
+    expect(health(twice, A)).toBe(31);
+    expect(twice.characterMap[twice.hero].block).toBe(6);
   });
 
   it('Flurry gains 2 damage for each card played before it this turn, and the count resets each turn', () => {

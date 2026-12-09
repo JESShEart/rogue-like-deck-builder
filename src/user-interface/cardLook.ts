@@ -64,9 +64,10 @@ function scalingSentence(verb: 'Deal' | 'Gain', noun: 'damage' | 'block', amount
   return `${verb} ${amount} ${noun}, plus ${scaling.amount} ${SCALING_WORDS[scaling.per].each}.`;
 }
 
-/** The short form of a scaling rule, shown in place of a number outside a fight: "= block" or "4 +3/enemy". */
+/** The short form of a scaling rule, shown in place of a number outside a fight: "block +3" or "4 +3/enemy". */
 function scalingRule(amount: number, scaling: IScaling): string {
-  return scaling.per === 'block' ? '= block' : `${amount} +${scaling.amount}/${SCALING_WORDS[scaling.per].unit}`;
+  if (scaling.per === 'block') { return amount ? `block +${amount}` : '= block'; }
+  return `${amount} +${scaling.amount}/${SCALING_WORDS[scaling.per].unit}`;
 }
 
 /** Health a duo's Paladin gives up to play a card. Nothing adds to it, and block doesn't stop it. */

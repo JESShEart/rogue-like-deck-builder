@@ -66,12 +66,13 @@ describe('class flavor', () => {
     });
     const sharpened = {cardsPlayed: 0, enemies: 1, statuses: {[StatusType.SHARPEN]: 2}};
     expect(line(twinShot, {...sharpened, block: 0})).toMatchObject({amount: 5, times: 2});
-    expect(line(shieldSlam, {...sharpened, block: 5})).toMatchObject({amount: 7});
+    expect(line(shieldSlam, {...sharpened, block: 5})).toMatchObject({amount: 10});
   });
 
   it('shows the rule for scaling damage, and the real number in a fight', () => {
-    expect(line(shieldSlam)).toMatchObject({amount: undefined, label: '= block'});
-    expect(line(shieldSlam, {block: 9, cardsPlayed: 0, enemies: 1})).toMatchObject({amount: 9, label: 'damage'});
+    expect(line(shieldSlam)).toMatchObject({amount: undefined, label: 'block +3', sentence: 'Deal damage equal to your block plus 3.'});
+    expect(line(shieldSlam, {block: 9, cardsPlayed: 0, enemies: 1})).toMatchObject({amount: 12, label: 'damage'});
+    expect(effectLines(shieldSlam)[1]).toMatchObject({amount: 3, icon: 'block', sentence: 'Gain 3 block.'});
     expect(line(flurry, {block: 0, cardsPlayed: 3, enemies: 1})).toMatchObject({amount: 9});
   });
 
