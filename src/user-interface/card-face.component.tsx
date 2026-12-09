@@ -102,6 +102,7 @@ export default function CardFace({card, context}: IProps) {
         ? (
           <div className='card-cost card-cost-chilled' {...tip(`Costs ${CHILL_COST} more this turn.`, 'Chilled', BESIDE_CARD)}>
             {costOf(card)}
+            <Icon name='chill' className='card-cost-flake'/>
           </div>
         )
         : <div className='card-cost'>{card.cost}</div>}

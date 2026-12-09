@@ -37,16 +37,36 @@
   font-size: 18px;
 }
 
-/* a chilled card costs more this turn: frost creeps in from its edges, and its cost is frosted over */
+/*
+ * a chilled card costs more this turn: frost creeps in from its edges, and its cost is frozen over, an
+ * icy number on a frosted gem with a snowflake on its corner. The snowflake is a shape rather than a
+ * color, so it still shows when the card is grayed out because the chill put it out of reach.
+ */
 .card.card-chilled {
   box-shadow: 0 0 12px rgba(129, 212, 250, 0.9), inset 0 0 22px rgba(179, 229, 252, 0.95);
 }
 
 .card-cost-chilled {
-  background: linear-gradient(#ffffff, #e1f5fe 45%, #b3e5fc);
-  border-color: #4fc3f7;
-  color: #01579b;
-  box-shadow: 0 0 8px #81d4fa;
+  background: radial-gradient(circle at 35% 28%, #ffffff 0 30%, #e1f5fe 55%, #81d4fa);
+  border-color: #ffffff;
+  color: #0288d1;
+  text-shadow: 0 0 3px #ffffff, 0 0 1px #ffffff;
+  box-shadow: 0 0 0 2px #0288d1, 0 0 10px 4px rgba(79, 195, 247, 0.95);
+}
+
+/* off the gem's lower right corner, clear of the number */
+.card-cost-flake {
+  position: absolute;
+  right: -11px;
+  bottom: -9px;
+  width: 12px;
+  height: 12px;
+  padding: 1.5px;
+  border-radius: 50%;
+  background: #0277bd;
+  color: #ffffff;
+  stroke-width: 2.6;
+  box-shadow: 0 0 0 1.5px #ffffff;
 }
 
 .card-name {
