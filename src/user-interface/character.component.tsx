@@ -118,7 +118,7 @@ const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other s
 function tetherHelp(summoner: IdentifiedCharacter, downed?: boolean): string {
   return downed
     ? `Down, but the ${summoner.name} can raise it again. Freed when the ${summoner.name} falls.`
-    : `Powered by the ${summoner.name}. Powers down when the ${summoner.name} falls.`;
+    : `Bound to the ${summoner.name}. Flees when the ${summoner.name} falls.`;
 }
 
 function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharacter, downed?: boolean) {
@@ -155,10 +155,10 @@ export default function CharacterComponent(
   {character, effect, actor, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner, downed}: IProps,
 ) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
-  // a tethered enemy powers down when its summoner falls: it greys out and leaves like the defeated
-  const poweredDown = !!summoner && !BattleService.isAlive(summoner);
+  // a tethered enemy flees when its summoner falls: it greys out and leaves like the defeated
+  const summonerFallen = !!summoner && !BattleService.isAlive(summoner);
   // a downed enemy stays where it fell, slumped, until its summoner raises it or falls
-  const defeated = (character.health <= 0 || poweredDown) && !downed;
+  const defeated = (character.health <= 0 || summonerFallen) && !downed;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
