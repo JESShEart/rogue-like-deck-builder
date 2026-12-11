@@ -268,7 +268,8 @@ export class BattleService {
     // TODO stuff like, tick buffs and expire any that have timed out
     const mana = battle.maxMana; // TODO possibly factor in any buffs/de-buffs for this
     const turn = battle.turn + 1;
-    // the enemies' turn is over: their Weak and Vulnerable count down
+    // the enemies' turn is over: they bleed, and their Weak and Vulnerable count down
+    battle = StatusService.tickBleed(battle, battle.enemyList);
     battle = StatusService.tickDurations(battle, battle.enemyList);
     // the hero's block lasts through the enemies' turn, then wears off, and so does Vanish
     battle = BattleService.clearBlock(battle, [battle.hero]);

@@ -83,6 +83,24 @@ export const shieldBash: ICard = {
   name: 'Shield Bash',
 };
 
+/** Opens a wound that keeps bleeding, after each of the enemy's moves, until the fight ends. */
+export const rend: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 1,
+  effectList: [damage(4), status(StatusType.BLEED, 2)],
+  heroClass: 'fighter',
+  name: 'Rend',
+};
+
+/** The payoff for Bleed: a heavy hit that grows with every Bleed on its target. */
+export const openWound: ICard = {
+  cardType: CardType.TARGETED,
+  cost: 2,
+  effectList: [{...damage(6), bonusPer: {amount: 2, status: StatusType.BLEED}}],
+  heroClass: 'fighter',
+  name: 'Open Wound',
+};
+
 export const quake: ICard = {
   cardType: CardType.UN_TARGETED,
   cost: 2,
@@ -675,7 +693,7 @@ export const BRAWLER_DECK = basics(punch, duck, ale, brawl);
 export const OATHBOUND_DECK = basics(oathStrike, blessedAegis, judgment, guardiansVow);
 
 /** Class cards each hero can win after a fight. */
-export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash];
+export const FIGHTER_CARDS = [sunder, shieldSlam, heavyBlow, shieldWall, shieldBash, rend, openWound];
 export const ROGUE_CARDS = [twinShot, poisonArrow, toxicDart, venomStrike, flurry, sharpen];
 export const SORCERESS_CARDS = [delayedBlast, foresight, hobble, hex, chainLightning];
 export const TRICKSTER_CARDS = [bagOfTricks, befuddle, pieInTheFace, jugglingKnives, smokeAndMirrors];
