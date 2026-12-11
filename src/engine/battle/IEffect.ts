@@ -87,6 +87,10 @@ export interface ITargetedAmountEffect {
    * them that have fallen, with that much health. The Siren's Call mends her sailor this way.
    */
   readonly toBound?: boolean;
+  /** On a card's damage: this much more for each of a status the target has as the hit lands, such as 2 per Bleed. */
+  readonly bonusPer?: {readonly status: StatusType; readonly amount: number};
+  /** On damage: the status that dealt it, such as a Bleed tick, so it can be shown as that status. */
+  readonly fromStatus?: StatusType;
   /** A status the hit also applies to whoever it hits, such as 1 Poison per arrow. */
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
   /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */

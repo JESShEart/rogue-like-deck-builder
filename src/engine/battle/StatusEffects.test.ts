@@ -50,12 +50,12 @@ describe('applying statuses', () => {
     expect(chillOnHero.activeEffect).not.toHaveProperty('immune');
   });
 
-  it('only Chill and Delayed Blast are one-sided', () => {
+  it('only Chill, Delayed Blast and Bleed are one-sided', () => {
     const hero = base.characterMap[HERO];
     const enemy = base.characterMap[ENEMY];
     Object.values(StatusType).forEach((s) => {
       const heroOnly = s === StatusType.CHILL;
-      const enemyOnly = s === StatusType.BLAST;
+      const enemyOnly = s === StatusType.BLAST || s === StatusType.BLEED;
       expect(StatusService.affects(hero, s)).toBe(!enemyOnly);
       expect(StatusService.affects(enemy, s)).toBe(!heroOnly);
     });
@@ -254,6 +254,50 @@ describe('poison', () => {
     expect(status(battle, HERO, StatusType.POISON)).toBe(0);
     const again = resolve(BattleService.advanceNonPlayerPhase({...battle, phase: Phase.ENEMY_ACTION}));
     expect(health(again, HERO)).toBe(49);
+  });
+});
+
+describe('bleed', () => {
+  const withEnemy = (battle: IBattle, changes: Partial<IdentifiedEnemy>): IBattle => ({
+    ...battle,
+    characterMap: {...battle.characterMap, [ENEMY]: {...(battle.characterMap[ENEMY] as IdentifiedEnemy), ...changes}},
+  });
+  const guardAndHit = {name: 'Guard and hit', effectList: [
+    {amount: 3, effectType: EffectType.BLOCK_TARGET as const},
+    {amount: 4, effectType: EffectType.DAMAGE_TARGET as const},
+  ]};
+
+  it('waits while the enemy makes its move, then hits once the enemies\' turn is over, and never goes down', () => {
+    let battle = withEnemy(withStatus({...base, phase: Phase.PLAYER_ACTION}, ENEMY, StatusType.BLEED, 5), {block: 0, intent: guardAndHit});
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // enemy action
+    expect(health(battle, ENEMY)).toBe(50);
+    expect(health(battle, HERO)).toBe(46);
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // upkeep
+    // the block the enemy just raised soaks up 3 of the 5
+    expect(health(battle, ENEMY)).toBe(48);
+    expect(battle.characterMap[ENEMY].block).toBe(0);
+    expect(status(battle, ENEMY, StatusType.BLEED)).toBe(5);
+  });
+
+  it('shows as a Bleed hit', () => {
+    const battle = withStatus({...base, phase: Phase.ENEMY_ACTION}, ENEMY, StatusType.BLEED, 2);
+    const upkeep = BattleService.activateNextEffect(BattleService.advanceNonPlayerPhase(battle));
+    expect(upkeep.activeEffect).toMatchObject({amount: 2, fromStatus: StatusType.BLEED, targetId: ENEMY});
+  });
+
+  it('a lethally bleeding enemy still makes its move, then falls and wins the battle', () => {
+    let battle = withEnemy(withStatus({...base, phase: Phase.PLAYER_ACTION}, ENEMY, StatusType.BLEED, 5), {health: 5, intent: guardAndHit});
+    battle = withEnemy(battle, {intent: {name: 'Hit', effectList: [{amount: 4, effectType: EffectType.DAMAGE_TARGET as const}]}});
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // enemy action
+    expect(health(battle, HERO)).toBe(46);
+    expect(battle.outcome).toBeUndefined();
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // upkeep
+    expect(battle.outcome).toBe(BattleOutcome.WON);
+  });
+
+  it('never lands on the hero', () => {
+    const battle = resolve(base, apply(StatusType.BLEED, 3, ENEMY, HERO));
+    expect(status(battle, HERO, StatusType.BLEED)).toBe(0);
   });
 });
 

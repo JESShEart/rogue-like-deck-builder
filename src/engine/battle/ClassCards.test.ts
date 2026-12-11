@@ -1,6 +1,6 @@
 import {
   arrowStorm, sharpen, twinShot,
-  chainLightning, delayedBlast, quake, flurry, foresight, quickJab, shieldSlam,
+  chainLightning, delayedBlast, quake, flurry, foresight, openWound, quickJab, rend, shieldSlam,
 } from '../data/Cards';
 import BattleBuilder from './BattleBuilder';
 import {BattleService} from './BattleService';
@@ -44,6 +44,19 @@ const play = (battle: IBattle, card: ICard, target?: number): IBattle => {
 const health = (battle: IBattle, id: number) => battle.characterMap[id].health;
 
 describe('class card mechanics', () => {
+  it('Rend hits and leaves Bleed, and Open Wound hits 2 harder for each Bleed on its target', () => {
+    let battle = play(withHand(rend, rend, openWound, openWound), rend, A);
+    expect(health(battle, A)).toBe(36);
+    expect(StatusService.amount(battle.characterMap[A], StatusType.BLEED)).toBe(2);
+    battle = play(battle, rend, A);
+    battle = play(battle, openWound, A);
+    // 6, plus 2 for each of the 4 Bleed
+    expect(health(battle, A)).toBe(32 - 14);
+    // B isn't bleeding, so it takes just the 6
+    battle = play(battle, openWound, B);
+    expect(health(battle, B)).toBe(34);
+  });
+
   it('Shield Slam hits as hard as the hero\'s block plus 3, then gains 3 block', () => {
     let battle = withHand(shieldSlam);
     battle = {...battle, characterMap: {...battle.characterMap, [battle.hero]: {...battle.characterMap[battle.hero], block: 11}}};

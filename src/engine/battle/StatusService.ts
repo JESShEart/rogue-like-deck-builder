@@ -11,12 +11,13 @@ export const WEAK_MULTIPLIER = 0.75;
 export const REGENERATE_BREAK = 2;
 
 /**
- * Statuses that only do anything to one side. Chill chills the hero's hand, and Delayed Blast is
- * only ever checked on enemies. Any other status works on everyone.
+ * Statuses that only do anything to one side. Chill chills the hero's hand, and Delayed Blast and
+ * Bleed are only ever checked on enemies. Any other status works on everyone.
  */
 const ONLY_AFFECTS: {readonly [status in StatusType]?: CharacterType} = {
   [StatusType.CHILL]: CharacterType.HERO,
   [StatusType.BLAST]: CharacterType.ENEMY,
+  [StatusType.BLEED]: CharacterType.ENEMY,
 };
 
 export default class StatusService {
@@ -99,6 +100,21 @@ export default class StatusService {
       characterMap[id] = StatusService.add(character, StatusType.POISON, -1);
     });
     return {...battle, characterMap, effectQueue: [...battle.effectQueue, ...poisonEffects]};
+  }
+
+  /**
+   * Once the enemies' turn is over, each bleeding character takes a hit of its Bleed. Block soaks
+   * it up and Vulnerable adds to it, as for any hit. Bleed never goes down.
+   */
+  public static tickBleed(battle: IBattle, ids: number[]): IBattle {
+    const bleeds: ITargetedAmountEffect[] = [];
+    ids.forEach((id) => {
+      const character = battle.characterMap[id];
+      const bleed = StatusService.amount(character, StatusType.BLEED);
+      if (!character || character.health <= 0 || bleed <= 0) { return; }
+      bleeds.push({amount: bleed, effectType: EffectType.DAMAGE_TARGET, fromStatus: StatusType.BLEED, targetId: id});
+    });
+    return {...battle, effectQueue: [...battle.effectQueue, ...bleeds]};
   }
 
   /**
