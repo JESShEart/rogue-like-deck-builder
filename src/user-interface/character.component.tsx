@@ -17,7 +17,7 @@ import {useArtFade} from './artFade';
 import {useImageReady} from './preload';
 import './art-fade.css';
 import {intentParts} from './intentParts';
-import {STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
+import {BLOCK_HELP, STATUS_ICON, STATUS_LABEL, statusHelp} from './statusLabels';
 import {DROP_TARGET_ATTRIBUTE} from './useCardDrag';
 import {tip} from './tooltip';
 
@@ -109,8 +109,6 @@ function describeIntent(intent: IEnemyIntent, enemy: IdentifiedCharacter, hero?:
     </span>
   ));
 }
-
-const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other side's next turn.";
 
 /** Block and statuses as compact chips, in a row whose height is always reserved. */
 /** What a tethered enemy's chip says about its summoner: a downed one is waiting to be raised. */

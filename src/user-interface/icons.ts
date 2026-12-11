@@ -130,6 +130,16 @@ export const ICONS = {
     ['path', {d: 'M12 16v-4'}],
     ['path', {d: 'M12 8h.01'}],
   ],
+  // lucide: book-open
+  encyclopedia: [
+    ['path', {d: 'M12 7v14'}],
+    ['path', {d: 'M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z'}],
+  ],
+  // lucide: search
+  search: [
+    ['path', {d: 'm21 21-4.34-4.34'}],
+    ['circle', {cx: '11', cy: '11', r: '8'}],
+  ],
   // lucide: external-link
   external: [
     ['path', {d: 'M15 3h6v6'}],
