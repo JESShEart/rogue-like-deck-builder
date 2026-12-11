@@ -6,6 +6,11 @@ import {CharacterType, IEnemyIntent} from './ICharacter';
 import {EffectType} from './IEffect';
 import {StatusType} from './IStatus';
 
+/** What the hero stands to lose: attacks after block, and poison. */
+const loss = (attacks: number, poison = 0) => ({attacks, poison});
+/** The same loss whatever confused enemies do. */
+const both = (attacks: number, poison = 0) => ({sure: loss(attacks, poison), worst: loss(attacks, poison)});
+
 const attack = (amount: number): IEnemyIntent => ({name: 'Attack', effectList: [{amount, effectType: EffectType.DAMAGE_TARGET}]});
 
 const resolveAll = (battle: IBattle): IBattle => {
@@ -36,16 +41,37 @@ const withHero = (battle: IBattle, changes: object): IBattle => ({
 
 describe('incoming damage', () => {
   it('adds up every enemy attack', () => {
-    expect(incomingDamage(playerTurn([attack(4), attack(2)]))).toEqual({sure: 6, worst: 6});
+    expect(incomingDamage(playerTurn([attack(4), attack(2)]))).toEqual(both(6));
+  });
+
+  it('shows the whole damage of a lethal turn, not just the health that is left', () => {
+    // the first hit kills a hero on 5, and the second would have landed too
+    expect(incomingDamage(withHero(playerTurn([attack(8), attack(4)]), {health: 5}))).toEqual(both(12));
+    expect(incomingDamage(withHero(playerTurn([attack(8), attack(4)]), {health: 5, block: 3}))).toEqual(both(9));
+  });
+
+  it('still reads as lethal when Regeneration would heal after the killing blow', () => {
+    const battle = withHero(playerTurn([attack(5)]), {health: 5, statuses: {[StatusType.REGENERATE]: 3}});
+    expect(incomingDamage(battle)).toEqual(both(5));
+  });
+
+  it('keeps poison apart from the attacks, since block can\'t stop it', () => {
+    const battle = withHero(playerTurn([attack(4)]), {block: 10, statuses: {[StatusType.POISON]: 3}});
+    expect(incomingDamage(battle)).toEqual(both(0, 3));
+  });
+
+  it('shows the whole poison of a turn the attacks make lethal', () => {
+    const battle = withHero(playerTurn([attack(8)]), {health: 5, statuses: {[StatusType.POISON]: 3}});
+    expect(incomingDamage(battle)).toEqual(both(8, 3));
   });
 
   it('takes block off first', () => {
-    expect(incomingDamage(withHero(playerTurn([attack(4), attack(2)]), {block: 5}))).toEqual({sure: 1, worst: 1});
+    expect(incomingDamage(withHero(playerTurn([attack(4), attack(2)]), {block: 5}))).toEqual(both(1));
   });
 
   it('counts Vulnerable (as it stands after ticking down) and the poison that ticks next turn', () => {
     const battle = withHero(playerTurn([attack(4)]), {statuses: {[StatusType.VULNERABLE]: 2, [StatusType.POISON]: 3}});
-    expect(incomingDamage(battle)).toEqual({sure: 6 + 3, worst: 6 + 3});
+    expect(incomingDamage(battle)).toEqual(both(6, 3));
   });
 
   it('is nothing to show outside the player turn, and leaves the battle alone', () => {
@@ -64,9 +90,9 @@ describe('incoming damage', () => {
       characterMap: {...battle.characterMap, [first]: {...battle.characterMap[first], statuses: {[StatusType.CONFUSE]: 1}}},
     };
     // the same for every seed: only the other enemy's 2 is sure, and the 4 might land too
-    [1, 2, 3, 4, 5, 6].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: 2, worst: 6}));
+    [1, 2, 3, 4, 5, 6].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: loss(2), worst: loss(6)}));
     // block soaks the sure hit first, and then what it can of the rest
-    expect(incomingDamage(withHero(confused, {block: 3}))).toEqual({sure: 0, worst: 3});
+    expect(incomingDamage(withHero(confused, {block: 3}))).toEqual({sure: loss(0), worst: loss(3)});
   });
 
   it('counts a confused enemy\'s debuffs as possible too, not sure', () => {
@@ -81,6 +107,6 @@ describe('incoming damage', () => {
       characterMap: {...battle.characterMap, [first]: {...battle.characterMap[first], statuses: {[StatusType.CONFUSE]: 1}}},
     };
     // sure: only the other enemy's 2, with no Vulnerable; worst: Vulnerable lands first, so 6 and 3
-    [1, 2, 3, 4].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: 2, worst: 6 + 3}));
+    [1, 2, 3, 4].forEach((seed) => expect(incomingDamage({...confused, seed})).toEqual({sure: loss(2), worst: loss(6 + 3)}));
   });
 });
