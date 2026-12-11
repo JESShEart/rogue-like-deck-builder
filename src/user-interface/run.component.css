@@ -172,6 +172,13 @@
   font-size: 34px;
 }
 
+/* what a capped rest really heals, quieter than the full amount above it */
+.rest-choice-note {
+  margin-top: -6px;
+  font-size: 18px;
+  opacity: 0.75;
+}
+
 .rest-choice:hover:not(:disabled) {
   box-shadow: var(--hover-glow);
   transform: translateY(-4px);

@@ -279,6 +279,7 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
   // the camp stays up after a rest while its heal plays, with the choices out of reach
   if (run.screen === RunScreen.REST || restHeal) {
     const heal = restHeal ?? RunService.restHealAmount(run);
+    const fullHeal = RunService.restHealFull(run);
     const canRemove = RunService.canRemoveCard(run);
     return (
       <div className='run run-panel run-backdrop run-rest-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
@@ -294,7 +295,11 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
           >
             <Icon name='heal'/>
             <strong>Rest</strong>
-            <span>{heal > 0 ? `Recover ${heal} HP` : 'Already at full HP'}</span>
+            {/* always the rest's full heal, so it reads the same every visit; a note says when missing health caps it */}
+            <span>Recover {fullHeal} HP</span>
+            {heal < fullHeal && (
+              <span className='rest-choice-note'>{heal > 0 ? `Only ${heal} HP to full` : 'Already at full HP'}</span>
+            )}
           </button>
           {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
           <button

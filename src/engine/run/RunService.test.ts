@@ -155,6 +155,7 @@ describe('RunService', () => {
     expect(rested.message).toBe('You rest and recover 24 HP.');
     expect(RunService.rest(atRest(75)).health).toBe(HERO_HEALTH);
     expect(RunService.restHealAmount(atRest(75))).toBe(5);
+    expect(RunService.restHealFull(atRest(75))).toBe(24);
   });
 
   it('removes one copy of a card at a rest stop instead of healing', () => {
