@@ -1,0 +1,145 @@
+/* The encyclopedia sits over the battle like the deck viewer, in the same panel. */
+.encyclopedia-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.encyclopedia {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  width: 1480px;
+  height: 820px;
+  padding: 20px 24px;
+  border: 3px solid white;
+  border-radius: 12px;
+  background: #1a2228;
+  color: white;
+  text-align: left;
+}
+
+.encyclopedia-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 16px;
+}
+
+.encyclopedia-header h2 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 34px;
+  text-shadow: none;
+}
+
+.encyclopedia-tabs {
+  display: flex;
+  gap: 8px;
+}
+
+.encyclopedia-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  font-size: 20px;
+}
+
+/* the icon sits inside the box, so the focus ring wraps the whole box */
+.encyclopedia-search .icon {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+}
+
+.encyclopedia-search input {
+  box-sizing: border-box;
+  width: 300px;
+  padding: 8px 12px 8px 42px;
+  border: 2px solid #607080;
+  border-radius: 8px;
+  background: #0f1519;
+  color: white;
+  font: inherit;
+}
+
+.encyclopedia-search input::placeholder {
+  color: #9aa8b4;
+}
+
+.encyclopedia-body {
+  flex: 1;
+  padding-right: 12px;
+  overflow-y: auto;
+}
+
+.encyclopedia-section h3 {
+  margin: 8px 0 12px;
+  font-size: 22px;
+  color: #ffe082;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.encyclopedia-keywords {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 32px;
+  margin: 0 0 20px;
+}
+
+.encyclopedia-keyword {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.encyclopedia-keyword dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.encyclopedia-keyword dd {
+  margin: 4px 0 0 32px;
+  font-size: 19px;
+  line-height: 1.35;
+  color: #e0e0e0;
+}
+
+.encyclopedia-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 170px);
+  grid-auto-rows: 214px;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  /* room for the gem that pokes out over the top edge of a class card */
+  padding: 8px 0 0;
+  list-style: none;
+}
+
+.encyclopedia-cards li {
+  display: flex;
+  justify-content: center;
+}
+
+.encyclopedia-cards .card {
+  cursor: default;
+}
+
+.encyclopedia-empty {
+  margin-top: 40px;
+  font-size: 22px;
+  text-align: center;
+  color: #c0c8d0;
+}

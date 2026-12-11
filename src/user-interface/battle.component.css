@@ -25,6 +25,12 @@
   background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0));
 }
 
+.battle-top-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
 .characters {
   position: absolute;
   top: 44px;
