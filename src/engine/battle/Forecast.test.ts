@@ -39,6 +39,17 @@ describe('incoming damage', () => {
     expect(incomingDamage(playerTurn([attack(4), attack(2)]))).toEqual({sure: 6, worst: 6});
   });
 
+  it('shows the whole damage of a lethal turn, not just the health that is left', () => {
+    // the first hit kills a hero on 5, and the second would have landed too
+    expect(incomingDamage(withHero(playerTurn([attack(8), attack(4)]), {health: 5}))).toEqual({sure: 12, worst: 12});
+    expect(incomingDamage(withHero(playerTurn([attack(8), attack(4)]), {health: 5, block: 3}))).toEqual({sure: 9, worst: 9});
+  });
+
+  it('still reads as lethal when Regeneration would heal after the killing blow', () => {
+    const battle = withHero(playerTurn([attack(5)]), {health: 5, statuses: {[StatusType.REGENERATE]: 3}});
+    expect(incomingDamage(battle)).toEqual({sure: 5, worst: 5});
+  });
+
   it('takes block off first', () => {
     expect(incomingDamage(withHero(playerTurn([attack(4), attack(2)]), {block: 5}))).toEqual({sure: 1, worst: 1});
   });

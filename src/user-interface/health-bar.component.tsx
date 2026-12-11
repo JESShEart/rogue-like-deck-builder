@@ -27,15 +27,19 @@ function lossText(loss: number, worst: number): string {
  */
 export default function HealthBarComponent({character, incoming}: IProps) {
   const {health, maxHealth} = character;
-  const loss = Math.max(0, Math.min(incoming?.sure ?? 0, health));
-  const worst = Math.max(loss, Math.min(incoming?.worst ?? 0, health));
+  // The numbers say the whole damage, even past the health that is left, so a lethal turn
+  // shows how far short the block falls. The stripes stop at the health that is left.
+  const loss = Math.max(0, incoming?.sure ?? 0);
+  const worst = Math.max(loss, incoming?.worst ?? 0);
   const lethal = loss > 0 && loss >= health;
+  const lossShown = Math.min(loss, health);
+  const worstShown = Math.min(worst, health);
   // The fill always shows the health the hero has, so it only moves when that changes. The preview
   // is drawn over the end of it, so when the preview clears nothing grows back: the stripes just go.
   const percent = percentOf(health, maxHealth);
-  const keptPercent = percentOf(health - loss, maxHealth);
-  const lossPercent = percentOf(loss, maxHealth);
-  const maybePercent = percentOf(worst - loss, maxHealth);
+  const keptPercent = percentOf(health - lossShown, maxHealth);
+  const lossPercent = percentOf(lossShown, maxHealth);
+  const maybePercent = percentOf(worstShown - lossShown, maxHealth);
   const sure = loss > 0 ? `about to lose ${loss}` : '';
   const about = worst > loss ? [sure, `maybe up to ${worst}`].filter((part) => part).join(', ') : sure;
   return (
@@ -50,10 +54,10 @@ export default function HealthBarComponent({character, incoming}: IProps) {
         aria-valuetext={worst > 0 ? `${health} of ${maxHealth}, ${about}` : undefined}
       >
         <div className={percent < 100 && percent > 0 ? 'health-fill with-edge' : 'health-fill'} style={{width: `${percent}%`}}/>
-        {worst > loss && (
+        {worstShown > lossShown && (
           <div className='health-maybe-bar' style={{left: `${keptPercent - maybePercent}%`, width: `${maybePercent}%`}}/>
         )}
-        {loss > 0 && <div className='health-incoming-bar' style={{left: `${keptPercent}%`, width: `${lossPercent}%`}}/>}
+        {lossShown > 0 && <div className='health-incoming-bar' style={{left: `${keptPercent}%`, width: `${lossPercent}%`}}/>}
       </div>
       <div className='health-text'>
         {health}/{maxHealth} HP

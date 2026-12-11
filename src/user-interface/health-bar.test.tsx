@@ -21,6 +21,12 @@ describe('health bar', () => {
   it('marks a lethal turn and shows nothing when no damage is coming', () => {
     const {container, rerender} = render(<HealthBarComponent character={hero} incoming={{sure: 25, worst: 25}}/>);
     expect(container.querySelector('.health-bar-lethal')).not.toBeNull();
+    expect(screen.getByText('−25')).toBeTruthy();
+    expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, about to lose 25');
+    // the stripe stops at the health that is left
+    const stripe = container.querySelector('.health-incoming-bar') as HTMLElement;
+    expect(stripe.style.left).toBe('0%');
+    expect(stripe.style.width).toBe('50%');
     rerender(<HealthBarComponent character={hero} incoming={{sure: 0, worst: 0}}/>);
     expect(container.querySelector('.health-incoming-bar')).toBeNull();
   });

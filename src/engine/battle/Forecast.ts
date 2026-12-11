@@ -24,14 +24,38 @@ function resolveAll(battle: IBattle): IBattle {
   return battle;
 }
 
-/** Plays the enemies' turn on a copy of the battle and returns the health the hero lost. */
-function healthLost(battle: IBattle): number {
+/** Plays the enemies' turn on a copy of the battle and returns how much the hero's health falls. */
+function healthFall(battle: IBattle): number {
   const before = battle.characterMap[battle.hero].health;
   let future = resolveAll(battle);
   future = resolveAll(BattleService.endTurn(future));
   future = resolveAll(BattleService.advanceNonPlayerPhase(future));
-  const after = Math.max(0, future.characterMap[battle.hero].health);
-  return Math.max(0, before - after);
+  return before - future.characterMap[battle.hero].health;
+}
+
+/** More health than any turn could take, so a hero given it can't die. */
+const SPARE_HEALTH = 1_000_000;
+
+/**
+ * The battle with a hero who can't die: health and max health both raised by the
+ * same amount, so heals and Regeneration act just as they would.
+ */
+function unkillableHero(battle: IBattle): IBattle {
+  const hero = battle.characterMap[battle.hero];
+  const unkillable = {...hero, health: hero.health + SPARE_HEALTH, maxHealth: hero.maxHealth + SPARE_HEALTH};
+  return {...battle, characterMap: {...battle.characterMap, [battle.hero]: unkillable}};
+}
+
+/**
+ * The health the hero loses in the enemies' turn. A killing blow ends the battle, so
+ * the moves after it never land and the blow itself is cut to the health that was left.
+ * To show the whole damage of a lethal turn, it is played again with a hero who can't
+ * die, and is never less than the health the hero has, so it still reads as lethal.
+ */
+function healthLost(battle: IBattle): number {
+  const health = battle.characterMap[battle.hero].health;
+  const lost = Math.max(0, healthFall(battle));
+  return lost < health ? lost : Math.max(health, healthFall(unkillableHero(battle)));
 }
 
 const isConfused = (battle: IBattle, id: number) => StatusService.amount(battle.characterMap[id], StatusType.CONFUSE) > 0;
