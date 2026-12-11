@@ -32,12 +32,13 @@ describe('RunComponent', () => {
     expect(screen.getByText('80/80 HP')).toBeTruthy();
   });
 
-  it('shows the boss as the run\'s goal, in the place you\'ll fight him', () => {
+  it('shows the boss as the run\'s goal, in the place you\'ll fight him, and what his bounty pays', () => {
     const run = fresh();
     const {container} = render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
     const portrait = screen.getByText('The Overlord').closest('figure')!;
     expect(portrait.getAttribute('data-tip-title')).toBe('Bounty');
-    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Overlord at the end of the road. Calls Hellpups to his side.');
+    expect(portrait.getAttribute('data-tip'))
+      .toBe(`Defeat The Overlord at the end of the road for ${RunService.bountyGold(run)} gold. Calls Hellpups to his side.`);
     const boss = run.map!.floors[run.map!.floors.length - 1][0];
     const window = container.querySelector<HTMLElement>('.boss-portrait-window')!;
     expect(window.style.backgroundImage).toContain(boss.background);
@@ -360,9 +361,10 @@ describe('RunComponent', () => {
     fireEvent.click(posters[1]);
     expect(screen.getByText('Choose your path')).toBeTruthy();
     expect(screen.getByText('Stage 0/7')).toBeTruthy();
-    // the map's boss portrait is the Bog Witch, in her swamp, with her bounty's warning
+    // the map's boss portrait is the Bog Witch, in her swamp, with her poster's payout and warning
     const portrait = screen.getByText('The Bog Witch').closest('figure')!;
-    expect(portrait.getAttribute('data-tip')).toBe('Defeat The Bog Witch at the end of the road. Poisons you and curses your deck.');
+    expect(portrait.getAttribute('data-tip'))
+      .toBe('Defeat The Bog Witch at the end of the road for 125 gold. Poisons you and curses your deck.');
   });
 
   it('keeps cleared bounties on the board, crossed out', () => {

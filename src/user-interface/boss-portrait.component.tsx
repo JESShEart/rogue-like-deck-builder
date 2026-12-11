@@ -13,15 +13,18 @@ interface IProps {
   readonly plain?: boolean;
   /** His bounty is cleared: a red X is painted across him. */
   readonly crossed?: boolean;
+  /** What his bounty pays, told in his tooltip, as on the map, where the poster is out of sight. */
+  readonly reward?: number;
 }
 
 /**
  * A bounty's boss: a round portrait of him in the place you'll fight him, with
  * the map's boss crown set on its rim.
  */
-export default function BossPortrait({boss, background, plain = false, crossed = false}: IProps) {
-  // his name is already on the plaque, so the tooltip is the bounty: what to do, and what you'll face
-  const bounty = [`Defeat ${boss.name} at the end of the road.`, boss.hint].filter(Boolean).join(' ');
+export default function BossPortrait({boss, background, plain = false, crossed = false, reward}: IProps) {
+  // his name is already on the plaque, so the tooltip is the bounty: what to do, what it pays, and what you'll face
+  const pays = reward === undefined ? '' : ` for ${reward} gold`;
+  const bounty = [`Defeat ${boss.name} at the end of the road${pays}.`, boss.hint].filter(Boolean).join(' ');
   return (
     <figure className='boss-portrait' {...(plain ? {} : tip(bounty, 'Bounty'))}>
       <span className='boss-portrait-window' style={backgroundStyle(background)}>
