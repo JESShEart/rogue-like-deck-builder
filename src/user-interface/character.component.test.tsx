@@ -52,7 +52,7 @@ describe('summoned and defeated enemies', () => {
     expect(classes()).not.toContain('leaving');
   });
 
-  it('a tethered summon collapses and leaves when its summoner falls', () => {
+  it('a tethered summon flees when its summoner falls', () => {
     render(<CharacterComponent character={wisp} summoner={boss(0)}/>);
     expect(classes()).toContain('defeated');
     expect(classes()).toContain('leaving');
