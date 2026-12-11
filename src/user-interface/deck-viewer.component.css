@@ -174,3 +174,10 @@
 .deck-viewer-class {
   margin-bottom: 4px;
 }
+
+.deck-viewer p.deck-viewer-empty {
+  margin: 48px 0;
+  font-size: 22px;
+  color: #e0e0e0;
+  text-align: center;
+}

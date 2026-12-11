@@ -266,3 +266,36 @@ describe('BattleComponent turn flow', () => {
     expect(screen.getByText(/Turn 2/)).toBeTruthy();
   });
 });
+
+describe('BattleComponent piles', () => {
+  const withPiles = BattleBuilder.initial()
+    .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 50, maxHealth: 50})
+    .withEnemy({characterType: CharacterType.ENEMY, name: 'Enemy 1', health: 50, maxHealth: 50})
+    .withMana(3, 3)
+    .withPhase(Phase.PLAYER_ACTION)
+    .putCardInDeck(card('Zap', 1))
+    .putCardInDeck(card('Axe', 1))
+    .putCardInDeck(card('Zap', 1))
+    .putCardInDeck(card('Mace', 1))
+    .build();
+
+  beforeEach(() => {
+    cleanup();
+    render(<BattleComponent initialState={{battle: withPiles, history: new InitialHistory(withPiles)}}/>);
+  });
+
+  it('shows the draw pile sorted, so the draw order stays hidden', () => {
+    fireEvent.click(screen.getByRole('button', {name: 'Draw pile, 4 cards'}));
+    const dialog = screen.getByRole('dialog', {name: 'Draw pile'});
+    const names = [...dialog.querySelectorAll('.card-name')].map((title) => title.textContent);
+    expect(names).toEqual(['Axe', 'Mace', 'Zap']);
+    expect(dialog.querySelector('.deck-viewer-copies')?.textContent).toBe('×2');
+  });
+
+  it('says so when the discard pile is empty, and closes', () => {
+    fireEvent.click(screen.getByRole('button', {name: 'Discard pile, 0 cards'}));
+    expect(screen.getByText('Nothing has been discarded yet.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', {name: 'Close'}));
+    expect(screen.queryByRole('dialog', {name: 'Discard pile'})).toBeNull();
+  });
+});
