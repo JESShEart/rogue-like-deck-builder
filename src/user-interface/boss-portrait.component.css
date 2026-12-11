@@ -89,3 +89,31 @@
   stroke-dasharray: 100;
   stroke-dashoffset: 0;
 }
+
+/*
+ * His bounty's payout, hung under his name like the poster's reward: a small
+ * plaque in the name's ink, so the map keeps the poster's promise in sight.
+ */
+.boss-portrait-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 12px;
+  border-radius: 10px;
+  background: rgba(28, 17, 9, 0.86);
+  border: 1px solid rgba(255, 214, 150, 0.35);
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.boss-portrait-reward > span:first-child {
+  color: #e8d5b0;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.boss-portrait-reward .gold-amount {
+  font-size: 18px;
+}

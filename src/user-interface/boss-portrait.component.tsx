@@ -3,6 +3,7 @@ import {backgroundStyle} from './battleBackgrounds';
 import {enemyArt, portraitStyle} from './enemyArt';
 import Icon from './icon.component';
 import './boss-portrait.component.css';
+import {GoldAmount} from './purse.component';
 import {tip} from './tooltip';
 
 interface IProps {
@@ -13,13 +14,15 @@ interface IProps {
   readonly plain?: boolean;
   /** His bounty is cleared: a red X is painted across him. */
   readonly crossed?: boolean;
+  /** What his bounty pays, shown under his name, as on the map, where the poster is out of sight. */
+  readonly reward?: number;
 }
 
 /**
  * A bounty's boss: a round portrait of him in the place you'll fight him, with
- * the map's boss crown set on its rim.
+ * the map's boss crown set on its rim. Given a `reward`, his payout hangs under his name.
  */
-export default function BossPortrait({boss, background, plain = false, crossed = false}: IProps) {
+export default function BossPortrait({boss, background, plain = false, crossed = false, reward}: IProps) {
   // his name is already on the plaque, so the tooltip is the bounty: what to do, and what you'll face
   const bounty = [`Defeat ${boss.name} at the end of the road.`, boss.hint].filter(Boolean).join(' ');
   return (
@@ -35,6 +38,12 @@ export default function BossPortrait({boss, background, plain = false, crossed =
       )}
       <span className='boss-portrait-crown' aria-hidden='true'><Icon name='boss'/></span>
       <figcaption>{boss.name}</figcaption>
+      {reward !== undefined && (
+        <span className='boss-portrait-reward'>
+          <span>Reward</span>
+          <GoldAmount amount={reward}/>
+        </span>
+      )}
     </figure>
   );
 }

@@ -386,7 +386,11 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
     <div className='run run-panel run-map-screen'>
       <MapHero run={run}/>
       {status}
-      <BossPortrait boss={bounty.boss} background={map.floors[map.floors.length - 1][0]?.background}/>
+      <BossPortrait
+        boss={bounty.boss}
+        background={map.floors[map.floors.length - 1][0]?.background}
+        reward={RunService.bountyGold(run)}
+      />
       <h2>{run.path.length ? 'Choose your next stop' : 'Choose your path'}</h2>
       {run.message && <p className='run-message'>{run.message}</p>}
       <MapComponent

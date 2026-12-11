@@ -43,6 +43,14 @@ describe('RunComponent', () => {
     expect(window.style.backgroundImage).toContain(boss.background);
   });
 
+  it('reminds you on the map what the bounty pays', () => {
+    const run = fresh();
+    const gold = RunService.bountyGold(run);
+    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={run} onExit={() => {}}/>);
+    const portrait = screen.getByText('The Overlord').closest('figure')!;
+    expect(within(portrait).getByLabelText(`${gold} gold`).textContent).toBe(`${gold}`);
+  });
+
   it('keeps places covered until you can go there, and uncovers the ones you\'ve cleared', () => {
     const run = fresh();
     const [first] = run.map!.floors[0];
