@@ -1,5 +1,5 @@
 import {BattleService, MAX_ENEMIES} from '../engine/battle/BattleService';
-import {IForecast} from '../engine/battle/Forecast';
+import {IForecast, totalLoss} from '../engine/battle/Forecast';
 import {CharacterType, IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
@@ -8,6 +8,7 @@ import CharacterEffectComponent from './character-effect.component';
 import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
+import {incomingText} from './incomingText';
 import Icon from './icon.component';
 import {enemyArt, enemyFit, enemyFlies, enemyIsLarge, enemyIsSmall} from './enemyArt';
 import {fitStyle} from './artFit';
@@ -202,7 +203,10 @@ export default function CharacterComponent(
             </div>
           )}
         </div>
-        <div className='vitals'>
+        <div
+          className='vitals'
+          {...(incoming && totalLoss(incoming.worst) > 0 ? tip(incomingText(character, incoming), 'Incoming damage') : {})}
+        >
           <div className='character-name'>{character.name}</div>
           <HealthBarComponent character={character} incoming={incoming}/>
         </div>
