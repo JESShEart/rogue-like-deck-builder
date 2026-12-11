@@ -61,7 +61,7 @@ describe('health bar', () => {
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, maybe 10 more');
   });
 
-  it('stripes poison in green before the attacks and says it apart', () => {
+  it('stripes poison in green before the attacks, with one number for both', () => {
     const {container} = render(<HealthBarComponent character={hero} incoming={both(6, 4)}/>);
     const attacks = container.querySelector('.health-incoming-bar') as HTMLElement;
     expect(attacks.style.left).toBe('35%');
@@ -69,8 +69,7 @@ describe('health bar', () => {
     const poison = container.querySelector('.health-poison-bar') as HTMLElement;
     expect(poison.style.left).toBe('25%');
     expect(poison.style.width).toBe('10%');
-    expect(screen.getByText('−6')).toBeTruthy();
-    expect(screen.getByText('−4')).toBeTruthy();
+    expect(screen.getByText('−10')).toBeTruthy();
     expect(screen.getByRole('progressbar').getAttribute('aria-valuetext')).toBe('20 of 40, about to lose 6 to attacks, 4 to poison');
   });
 

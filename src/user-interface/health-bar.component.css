@@ -56,15 +56,23 @@ div.health-text {
 }
 
 /*
- * Health the hero's poison will take as their next turn starts: green stripes, still rather
- * than breathing, so they read apart from the attacks without needing the color.
+ * Health the hero's poison will take as their next turn starts: the same breathing stripes
+ * in green. The tooltip on the hero's health says which part is which.
  */
 .health-poison-bar {
   position: absolute;
   top: 0;
   bottom: 0;
-  background: repeating-linear-gradient(45deg, #c5e1a5 0 4px, #33691e 4px 8px);
+  background: #0b0b0b;
   transition: left 0.5s ease-out, width 0.5s ease-out;
+}
+
+.health-poison-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-45deg, #c5e1a5 0 4px, #33691e 4px 8px);
+  animation: health-incoming-breathe 1.4s ease-in-out infinite;
 }
 
 /*
@@ -90,17 +98,12 @@ div.health-text {
   font-weight: bold;
 }
 
-.health-incoming-poison {
-  margin-left: 8px;
-  color: #aed581;
-  font-weight: bold;
-}
-
 @keyframes health-incoming-breathe {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.55; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .health-incoming-bar::before { animation: none; }
+  .health-incoming-bar::before,
+  .health-poison-bar::before { animation: none; }
 }

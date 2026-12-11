@@ -1,8 +1,5 @@
 import {IForecast, NO_LOSS, totalLoss} from '../engine/battle/Forecast';
 import {ICharacter} from '../engine/battle/ICharacter';
-import {StatusType} from '../engine/battle/IStatus';
-import Icon from './icon.component';
-import {STATUS_ICON} from './statusLabels';
 import './health-bar.component.css';
 
 interface IProps {
@@ -17,7 +14,7 @@ interface IProps {
 
 const percentOf = (value: number, max: number) => (max > 0 ? Math.max(0, Math.min(100, (value / max) * 100)) : 0);
 
-/** What the bar says is about to go: "−6", or "−6 to 16" (or "up to −16") when confused enemies might hit too. */
+/** What the bar says is about to go, attacks and poison together: "−6", or "−6 to 16" (or "up to −16") if confused enemies hit too. */
 function lossText(loss: number, worst: number): string {
   if (worst === loss) { return `−${loss}`; }
   return loss > 0 ? `−${loss} to ${worst}` : `up to −${worst}`;
@@ -80,12 +77,7 @@ export default function HealthBarComponent({character, incoming}: IProps) {
       </div>
       <div className='health-text'>
         {health}/{maxHealth} HP
-        {worst.attacks > 0 && <span className='health-incoming'>{lossText(sure.attacks, worst.attacks)}</span>}
-        {worst.poison > 0 && (
-          <span className='health-incoming-poison'>
-            <Icon name={STATUS_ICON[StatusType.POISON]}/> {lossText(sure.poison, worst.poison)}
-          </span>
-        )}
+        {totalLoss(worst) > 0 && <span className='health-incoming'>{lossText(totalLoss(sure), totalLoss(worst))}</span>}
       </div>
     </div>
   );
