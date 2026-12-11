@@ -3,7 +3,7 @@ import BattleTesterService from '../engine/battle/BattleTesterService';
 import {BattleService} from '../engine/battle/BattleService';
 import {incomingDamage} from '../engine/battle/Forecast';
 import {BattleOutcome, Phase} from '../engine/battle/IBattle';
-import {CardType} from '../engine/battle/ICard';
+import {CardType, playedSide} from '../engine/battle/ICard';
 import {IEffect} from '../engine/battle/IEffect';
 import IBattleHistory from '../engine/battle/IBattleHistory';
 import './battle.component.css';
@@ -13,6 +13,7 @@ import {battleReducer, canPlayNow, tickDelay} from './battleReducer';
 import {useBattleSounds} from './battleSounds';
 import CardChoice from './card-choice.component';
 import CharacterComponent from './character.component';
+import DeckViewer from './deck-viewer.component';
 import Encyclopedia from './encyclopedia.component';
 import {heroCards, uniqueCards} from './encyclopedia';
 import {strikeAlreadyLunged} from './characterMotion';
@@ -29,7 +30,6 @@ import TimeTravelComponent from './time-travel.component';
 import {DEV_SETTINGS} from './devSettings';
 import {DROP_TARGET_ATTRIBUTE, NO_DROP_ATTRIBUTE, useCardDrag} from './useCardDrag';
 
-const DISCARD_HELP = 'Played cards. They are shuffled back in when the draw pile runs out.';
 import {tip} from './tooltip';
 import {useModal} from './useModal';
 import {BACKGROUND_ART, backgroundStyle} from './battleBackgrounds';
@@ -38,6 +38,23 @@ import {drunkHaze} from './drunkHaze';
 import WeatherComponent from './weather.component';
 import {Weather} from '../engine/data/Backgrounds';
 import {findHero} from '../engine/data/Heroes';
+
+type Pile = 'draw' | 'discard';
+
+const PILES: {[pile in Pile]: {name: string, help: string, note: string, empty: string}} = {
+  discard: {
+    empty: 'Nothing has been discarded yet.',
+    help: 'Played cards. They are shuffled back in when the draw pile runs out. Click to see them.',
+    name: 'Discard pile',
+    note: 'Shuffled back into the draw pile when it runs out.',
+  },
+  draw: {
+    empty: 'The draw pile is empty. The discard pile is shuffled in at your next draw.',
+    help: 'Cards left to draw. Click to see them, sorted so the draw order stays hidden.',
+    name: 'Draw pile',
+    note: 'Sorted, so the order you will draw them in stays hidden.',
+  },
+};
 
 /** The character an effect came from, if any. */
 const sourceOf = (effect?: IEffect): number | undefined => (effect && 'sourceId' in effect ? effect.sourceId : undefined);
@@ -92,6 +109,7 @@ export default function BattleComponent({
 }: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
   const {battle, history} = state;
+  const [openPile, setOpenPile] = useState<Pile>();
 
   // Advance the battle on its own (effects, enemy phases) one step at a time.
   // Any new state cancels the pending step, so it never acts on stale data.
@@ -168,6 +186,9 @@ export default function BattleComponent({
   // without touching the save or handing out a reward.
   const showOutcome = battle.outcome && !battle.activeEffect && !history.timeTraveling;
   useBattleSounds(battle, !!showOutcome, history.timeTraveling);
+  // a flip card shows the side it would play right now, as it does in the hand
+  const pileCards = (pile: Pile) => (pile === 'draw' ? battle.deck : battle.discardPile)
+    .map((id) => playedSide(battle.cardMap[id], BattleService.lead(battle)));
   const haze = drunkHaze(battle.characterMap[battle.hero].statuses);
   // a background that wasn't fetched ahead fades in once it arrives, instead of popping in
   const backdropReady = useImageReady(background ? BACKGROUND_ART[background] : undefined);
@@ -227,12 +248,18 @@ export default function BattleComponent({
           {/* top to bottom: glance-only info first, then what you act on, End Turn nearest the hand */}
           <PhaseComponent phase={battle.phase}/>
           <div className='pile-counts'>
-            <span className='pile-count' {...tip('Cards left to draw.', 'Draw pile')}>
-              <Icon name='draw'/><span className='pile-count-number'>{battle.deck.length}</span>
-            </span>
-            <span className='pile-count' {...tip(DISCARD_HELP, 'Discard pile')}>
-              <Icon name='discard'/><span className='pile-count-number'>{battle.discardPile.length}</span>
-            </span>
+            {(['draw', 'discard'] as const).map((pile) => (
+              <GameButton
+                key={pile}
+                size='small'
+                className='pile-count'
+                aria-label={`${PILES[pile].name}, ${pileCards(pile).length} cards`}
+                onClick={() => { clickSound(); setOpenPile(pile); }}
+                {...tip(PILES[pile].help, PILES[pile].name)}
+              >
+                <Icon name={pile}/><span className='pile-count-number'>{pileCards(pile).length}</span>
+              </GameButton>
+            ))}
           </div>
           <ManaBarComponent
             mana={battle.mana}
@@ -301,6 +328,16 @@ export default function BattleComponent({
           cards={hero ? heroCards(hero) : uniqueCards(Object.values(battle.cardMap))}
           onClose={() => setEncyclopediaOpen(false)}
           returnFocus={encyclopediaButton}
+        />
+      )}
+      {openPile && (
+        <DeckViewer
+          // groupDeck sorts the cards, so the draw pile never gives away what comes next
+          cards={pileCards(openPile)}
+          title={PILES[openPile].name}
+          note={PILES[openPile].note}
+          empty={PILES[openPile].empty}
+          onClose={() => setOpenPile(undefined)}
         />
       )}
       {showOutcome && (
