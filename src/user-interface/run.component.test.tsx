@@ -107,9 +107,14 @@ describe('RunComponent', () => {
     }
   });
 
+  it('shows the full heal at a rest stop, with a note when missing health caps it', () => {
+    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...atRest(), health: 75}} onExit={() => {}}/>);
+    expect(screen.getByRole('button', {name: /Recover 24 HP\s*Only 5 HP to full/})).toBeTruthy();
+  });
+
   it('goes straight to the map after a rest at full health', () => {
     render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...atRest(), health: 80}} onExit={() => {}}/>);
-    fireEvent.click(screen.getByRole('button', {name: /Already at full HP/}));
+    fireEvent.click(screen.getByRole('button', {name: /Recover 24 HP\s*Already at full HP/}));
     expect(screen.getByText('You rest and recover 0 HP.')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
   });
