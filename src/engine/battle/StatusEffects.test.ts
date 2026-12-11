@@ -154,12 +154,19 @@ describe('vulnerable and weak', () => {
 });
 
 describe('poison', () => {
-  it('hurts an enemy at the start of its turn, through block, then goes down by one', () => {
-    let battle = withStatus({...base, phase: Phase.PLAYER_ACTION}, ENEMY, StatusType.POISON, 3);
-    battle = {...battle, characterMap: {...battle.characterMap, [ENEMY]: {...battle.characterMap[ENEMY], block: 0}}};
-    const queued = BattleService.advanceNonPlayerPhase(battle);
+  it('hurts an enemy once its turn is over, through block, then goes down by one', () => {
+    let battle = withStatus({...base, phase: Phase.ENEMY_ACTION}, ENEMY, StatusType.POISON, 3);
+    battle = {...battle, characterMap: {...battle.characterMap, [ENEMY]: {...battle.characterMap[ENEMY], block: 10}}};
+    const queued = BattleService.advanceNonPlayerPhase(battle); // upkeep
     expect(status(queued, ENEMY, StatusType.POISON)).toBe(2);
     expect(health(resolve(queued), ENEMY)).toBe(47);
+  });
+
+  it('waits while the enemies act: ending the turn does not tick it', () => {
+    const battle = withStatus({...base, phase: Phase.PLAYER_ACTION}, ENEMY, StatusType.POISON, 3);
+    const queued = BattleService.advanceNonPlayerPhase(battle); // enemy action
+    expect(status(queued, ENEMY, StatusType.POISON)).toBe(3);
+    expect(health(resolve(queued), ENEMY)).toBe(50);
   });
 
   it('ignores block and is not changed by vulnerable', () => {
@@ -177,7 +184,7 @@ describe('poison', () => {
     expect(status(result, HERO, StatusType.POISON)).toBe(1);
   });
 
-  it('can win the battle, and an enemy killed by poison does not act', () => {
+  it('can win the battle, but only after a lethally poisoned enemy has made its move', () => {
     let battle = withStatus({...base, phase: Phase.PLAYER_ACTION}, ENEMY, StatusType.POISON, 5);
     battle = {
       ...battle,
@@ -190,12 +197,24 @@ describe('poison', () => {
         },
       },
     };
-    const result = resolve(BattleService.advanceNonPlayerPhase(battle));
-    expect(result.outcome).toBe(BattleOutcome.WON);
-    expect(health(result, HERO)).toBe(50);
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // enemy action
+    expect(health(battle, HERO)).toBe(40);
+    expect(battle.outcome).toBeUndefined();
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // upkeep
+    expect(health(battle, ENEMY)).toBe(0);
+    expect(battle.outcome).toBe(BattleOutcome.WON);
   });
 
-  it('an enemy killed by poison skips its whole move, while the other enemies still act', () => {
+  it('when it kills the last enemy, the hero\'s own poison does not tick', () => {
+    let battle = withStatus({...base, phase: Phase.ENEMY_ACTION}, ENEMY, StatusType.POISON, 5);
+    battle = withStatus(battle, HERO, StatusType.POISON, 3);
+    battle = {...battle, characterMap: {...battle.characterMap, [ENEMY]: {...battle.characterMap[ENEMY], health: 5}}};
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // upkeep
+    expect(battle.outcome).toBe(BattleOutcome.WON);
+    expect(health(battle, HERO)).toBe(50);
+  });
+
+  it('a lethally poisoned enemy still makes its whole move, then falls once the enemies\' turn is over', () => {
     const two = BattleBuilder.from(base)
       .withEnemy({characterType: CharacterType.ENEMY, name: 'Other', health: 50, maxHealth: 50})
       .withPhase(Phase.PLAYER_ACTION)
@@ -215,22 +234,14 @@ describe('poison', () => {
       },
     };
 
-    // step through by hand to see every effect that actually becomes active
-    battle = BattleService.advanceNonPlayerPhase(battle);
-    const activated: IEffect[] = [];
-    while (battle.activeEffect || battle.effectQueue.length) {
-      battle = BattleService.completeActiveEffect(battle);
-      if (battle.effectQueue.length) {
-        battle = BattleService.activateNextEffect(battle);
-        if (battle.activeEffect) { activated.push(battle.activeEffect); }
-      }
-    }
-
-    expect(health(battle, poisoned)).toBe(0);
-    expect(activated.some((effect) => 'sourceId' in effect && effect.sourceId === poisoned)).toBe(false);
-    expect(battle.characterMap[poisoned].block || 0).toBe(0);
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // enemy action
+    expect(battle.characterMap[poisoned].block).toBe(6);
     expect(battle.characterMap[other].block).toBe(6);
-    expect(health(battle, HERO)).toBe(46);
+    expect(health(battle, HERO)).toBe(42);
+
+    battle = resolve(BattleService.advanceNonPlayerPhase(battle)); // upkeep
+    expect(health(battle, poisoned)).toBe(0);
+    expect(health(battle, other)).toBe(50);
     expect(battle.outcome).toBeUndefined();
   });
 

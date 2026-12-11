@@ -85,8 +85,10 @@ export default class StatusService {
   }
 
   /**
-   * At the start of their turn, poisoned characters queue the poison damage
-   * (shown like any other hit) and their poison goes down by one.
+   * As the enemies' turn ends, poisoned characters queue the poison damage
+   * (shown like any other hit) and their poison goes down by one. For enemies
+   * that is the end of their own turn, after their move; for the hero it is the
+   * start of theirs.
    */
   public static tickPoison(battle: IBattle, ids: number[]): IBattle {
     const characterMap = {...battle.characterMap};

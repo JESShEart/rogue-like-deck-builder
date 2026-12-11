@@ -141,7 +141,7 @@ export class BattleService {
 
   /**
    * Starts the next queued effect. Effects from a character who has died since they
-   * were queued (such as an enemy killed by its own poison before its move) are
+   * were queued (such as an enemy killed by a teammate's confused attack before its move) are
    * dropped: the dead never act, not even for a no-op animation.
    */
   public static activateNextEffect(battle: IBattle): IBattle {
@@ -268,7 +268,8 @@ export class BattleService {
     // TODO stuff like, tick buffs and expire any that have timed out
     const mana = battle.maxMana; // TODO possibly factor in any buffs/de-buffs for this
     const turn = battle.turn + 1;
-    // the enemies' turn is over: their Weak and Vulnerable count down
+    // the enemies' turn is over: their poison hurts, and their Weak and Vulnerable count down
+    battle = StatusService.tickPoison(battle, battle.enemyList);
     battle = StatusService.tickDurations(battle, battle.enemyList);
     // the hero's block lasts through the enemies' turn, then wears off, and so does Vanish
     battle = BattleService.clearBlock(battle, [battle.hero]);
@@ -387,14 +388,13 @@ export class BattleService {
 
   /**
    * The hero's turn is over, so the hero's Weak and Vulnerable count down. Enemies
-   * lose last turn's block, take their poison and regenerate, then carry out the
-   * moves they showed the player.
+   * lose last turn's block and regenerate, then carry out the moves they showed the
+   * player. Their poison waits until their turn is over (see doUpkeep).
    */
   private static queueEnemyActions(battle: IBattle): IBattle {
     const phase = Phase.ENEMY_ACTION;
     battle = StatusService.tickDurations(battle, [battle.hero]);
     battle = BattleService.clearBlock(battle, battle.enemyList);
-    battle = StatusService.tickPoison(battle, battle.enemyList);
     battle = StatusService.regenerate(battle, battle.enemyList);
     let seed = battle.seed;
     const enemyEffects = BattleService.livingEnemies(battle).flatMap((enemy) => {

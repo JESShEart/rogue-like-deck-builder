@@ -124,7 +124,7 @@ describe('curses', () => {
 
 describe('statusHelp', () => {
   it('explains each status at its amount, the same way for cards and character chips', () => {
-    expect(statusHelp(StatusType.POISON, 3)).toBe('Loses 3 health at the start of its turn, then Poison goes down by 1.');
+    expect(statusHelp(StatusType.POISON, 3)).toBe("Loses 3 health when the enemies' turn ends, then Poison goes down by 1.");
     expect(statusHelp(StatusType.WEAK, 1)).toBe('Deals 25% less damage with attacks. Lasts 1 turn of its own.');
     expect(statusHelp(StatusType.VULNERABLE, 2)).toBe('Takes 50% more damage from attacks. Lasts 2 turns of its own.');
   });

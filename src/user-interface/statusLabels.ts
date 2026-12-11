@@ -42,7 +42,7 @@ export function statusHelp(status: StatusType, amount: number): string {
     case StatusType.WEAK:
       return `Deals 25% less damage with attacks. Lasts ${turns(amount)} of its own.`;
     case StatusType.POISON:
-      return `Loses ${amount} health at the start of its turn, then Poison goes down by 1.`;
+      return `Loses ${amount} health when the enemies' turn ends, then Poison goes down by 1.`;
     case StatusType.BLAST:
       return `Takes ${amount} damage when your next turn starts. Block and Vulnerable count.`;
     case StatusType.SHARPEN:
