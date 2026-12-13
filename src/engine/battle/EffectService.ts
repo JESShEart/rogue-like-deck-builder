@@ -106,7 +106,8 @@ export default class EffectService {
     const amount = vanished ? 0 : hit;
     const currentBlock = target.block || 0;
     const blocked = effect.ignoresBlock ? 0 : Math.min(currentBlock, amount);
-    const damage = Math.min(amount - blocked, target.health);
+    const unblocked = amount - blocked;
+    const damage = Math.min(unblocked, target.health);
     const newCharacter = EffectService.countLossForRegenerate({
       ...target,
       block: currentBlock - blocked,
@@ -118,7 +119,10 @@ export default class EffectService {
       && StatusService.affects(newCharacter, effect.onHit.status)
       ? StatusService.add(newCharacter, effect.onHit.status, effect.onHit.amount)
       : newCharacter;
-    const resolved = {...this.updateCharacter(battle, hitCharacter), activeEffect: {...effect, blocked, dealt: damage}};
+    const resolved = {
+      ...this.updateCharacter(battle, hitCharacter),
+      activeEffect: {...effect, blocked, dealt: damage, uncapped: unblocked},
+    };
     return BattleService.checkOutcome(resolved);
   }
 
@@ -139,7 +143,10 @@ export default class EffectService {
       health,
     };
 
-    return {...this.updateCharacter(battle, newCharacter), activeEffect: {...effect, dealt: health - target.health}};
+    return {
+      ...this.updateCharacter(battle, newCharacter),
+      activeEffect: {...effect, dealt: health - target.health, uncapped: effect.amount},
+    };
   }
 
   /**
@@ -149,7 +156,7 @@ export default class EffectService {
   private static raise(battle: IBattle, target: IdentifiedEnemy, effect: ITargetedAmountEffect): IBattle {
     const health = Math.min(effect.amount, target.maxHealth);
     const raised = {...target, block: 0, health, healthLostSinceTurn: undefined, intent: undefined, statuses: undefined};
-    return {...this.updateCharacter(battle, raised), activeEffect: {...effect, dealt: health, raised: true}};
+    return {...this.updateCharacter(battle, raised), activeEffect: {...effect, dealt: health, raised: true, uncapped: effect.amount}};
   }
 
   private static block(battle: IBattle, effect: ITargetedAmountEffect): IBattle {

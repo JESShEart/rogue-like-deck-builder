@@ -172,7 +172,7 @@
   font-size: 34px;
 }
 
-/* what a capped rest really heals, quieter than the full amount above it */
+/* what the rest's share comes to in HP, quieter than the share above it */
 .rest-choice-note {
   margin-top: -6px;
   font-size: 18px;

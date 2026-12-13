@@ -91,6 +91,11 @@ export interface ITargetedAmountEffect {
   readonly onHit?: {readonly status: StatusType; readonly amount: number};
   /** Filled in once the effect resolves: health actually lost (damage) or gained (heal). */
   readonly dealt?: number;
+  /**
+   * Filled in once the effect resolves: the full damage past block, or the full heal, before the
+   * target's health capped it, so overkill and overheal included. The number that pops up.
+   */
+  readonly uncapped?: number;
   /** Filled in once a heal resolves: it raised a fallen enemy (see toBound). */
   readonly raised?: boolean;
   /** Filled in once damage resolves: how much of it block absorbed. */
