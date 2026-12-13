@@ -50,13 +50,20 @@ interface IProps {
    * A duo's crest is a button that flips every flip card over to the other partner's side.
    */
   readonly owner?: IDeckOwner;
+  /** The line under the title. Defaults to how many cards a deck may hold. */
+  readonly note?: ReactNode;
+  /** Shown in place of the grid when there are no cards. */
+  readonly empty?: ReactNode;
 }
 
 /**
  * Every card in a deck, with copies grouped as one card and a count, in a grid
  * that scrolls, so it works for a deck of any size.
  */
-export default function DeckViewer({cards, title, inline = false, onClose, pick, owner}: IProps) {
+export default function DeckViewer({
+  cards, title, inline = false, onClose, pick, owner,
+  note = `A deck holds ${MIN_DECK_SIZE} to ${MAX_DECK_SIZE} cards.`, empty = 'No cards.',
+}: IProps) {
   const [sort, setSort] = useState<DeckSort>('cost');
   const [chosen, setChosen] = useState<string>();
   const partners = owner && findHero(owner.heroId)?.partners;
@@ -79,8 +86,8 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
           : <HeroCrest heroId={owner.heroId}/>)}
         <div className='deck-viewer-title'>
           {owner && <span className='class-tag deck-viewer-class'>{owner.heroClass} deck</span>}
-          <h2>{title} <span className='deck-viewer-count'>{cards.length} cards</span></h2>
-          <p className='deck-viewer-limits'>A deck holds {MIN_DECK_SIZE} to {MAX_DECK_SIZE} cards.</p>
+          <h2>{title} <span className='deck-viewer-count'>{cards.length} {cards.length === 1 ? 'card' : 'cards'}</span></h2>
+          <p className='deck-viewer-limits'>{note}</p>
         </div>
         <div className='deck-viewer-sort' role='group' aria-label='Sort by'>
           <span>Sort by</span>
@@ -108,6 +115,7 @@ export default function DeckViewer({cards, title, inline = false, onClose, pick,
           </GameButton>
         )}
       </header>
+      {groups.length === 0 && <p className='deck-viewer-empty'>{empty}</p>}
       <ul className='deck-viewer-grid'>
         {groups.map(({card, count}) => {
           const face = <div className={cardClass(card)}><CardFace card={shown ? turnedTo(card, shown) : card}/></div>;

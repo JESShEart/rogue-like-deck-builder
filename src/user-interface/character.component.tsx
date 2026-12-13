@@ -1,5 +1,5 @@
 import {BattleService, MAX_ENEMIES} from '../engine/battle/BattleService';
-import {IForecast} from '../engine/battle/Forecast';
+import {IForecast, totalLoss} from '../engine/battle/Forecast';
 import {CharacterType, IdentifiedCharacter, IEnemyIntent} from '../engine/battle/ICharacter';
 import {EffectType, IEffect} from '../engine/battle/IEffect';
 import {StatusType} from '../engine/battle/IStatus';
@@ -8,6 +8,7 @@ import CharacterEffectComponent from './character-effect.component';
 import {characterMotion} from './characterMotion';
 import './character.component.css';
 import HealthBarComponent from './health-bar.component';
+import {incomingText} from './incomingText';
 import Icon from './icon.component';
 import {enemyArt, enemyFit, enemyFlies, enemyIsLarge, enemyIsSmall} from './enemyArt';
 import {fitStyle} from './artFit';
@@ -117,7 +118,7 @@ const BLOCK_HELP = "Absorbs damage before health does. Lasts through the other s
 function tetherHelp(summoner: IdentifiedCharacter, downed?: boolean): string {
   return downed
     ? `Down, but the ${summoner.name} can raise it again. Freed when the ${summoner.name} falls.`
-    : `Powered by the ${summoner.name}. Powers down when the ${summoner.name} falls.`;
+    : `Bound to the ${summoner.name}. Flees when the ${summoner.name} falls.`;
 }
 
 function renderTags(character: IdentifiedCharacter, summoner?: IdentifiedCharacter, downed?: boolean) {
@@ -154,10 +155,10 @@ export default function CharacterComponent(
   {character, effect, actor, hero, target, effectKey, alreadyLunged, art, incoming, planCue, nextIntent, summoner, downed}: IProps,
 ) {
   const isEnemy = character.characterType === CharacterType.ENEMY;
-  // a tethered enemy powers down when its summoner falls: it greys out and leaves like the defeated
-  const poweredDown = !!summoner && !BattleService.isAlive(summoner);
+  // a tethered enemy flees when its summoner falls: it greys out and leaves like the defeated
+  const summonerFallen = !!summoner && !BattleService.isAlive(summoner);
   // a downed enemy stays where it fell, slumped, until its summoner raises it or falls
-  const defeated = (character.health <= 0 || poweredDown) && !downed;
+  const defeated = (character.health <= 0 || summonerFallen) && !downed;
   const classes = ['character', isEnemy ? 'character-enemy' : 'character-hero'];
   if (target) { classes.push(`target-${target}`); }
   if (defeated) { classes.push('defeated'); }
@@ -202,7 +203,10 @@ export default function CharacterComponent(
             </div>
           )}
         </div>
-        <div className='vitals'>
+        <div
+          className='vitals'
+          {...(incoming && totalLoss(incoming.worst) > 0 ? tip(incomingText(character, incoming), 'Incoming damage') : {})}
+        >
           <div className='character-name'>{character.name}</div>
           <HealthBarComponent character={character} incoming={incoming}/>
         </div>
