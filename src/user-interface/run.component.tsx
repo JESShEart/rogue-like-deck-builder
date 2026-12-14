@@ -203,6 +203,7 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
           background={node?.background}
           weather={node?.weather}
           heroArt={heroArt(run.heroId)}
+          heroId={run.heroId}
           onFinish={(finished) => dispatch({type: 'FINISH_BATTLE', battle: finished.battle})}
         />
       </div>

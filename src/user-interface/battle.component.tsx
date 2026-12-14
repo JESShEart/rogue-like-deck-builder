@@ -14,6 +14,8 @@ import {useBattleSounds} from './battleSounds';
 import CardChoice from './card-choice.component';
 import CharacterComponent from './character.component';
 import DeckViewer from './deck-viewer.component';
+import Encyclopedia from './encyclopedia.component';
+import {heroCards, uniqueCards} from './encyclopedia';
 import {strikeAlreadyLunged} from './characterMotion';
 import HandComponent from './hand.component';
 import GameButton from './game-button.component';
@@ -35,6 +37,7 @@ import {useImageReady} from './preload';
 import {drunkHaze} from './drunkHaze';
 import WeatherComponent from './weather.component';
 import {Weather} from '../engine/data/Backgrounds';
+import {findHero} from '../engine/data/Heroes';
 
 type Pile = 'draw' | 'discard';
 
@@ -75,6 +78,8 @@ interface IProps {
   timeTravel?: boolean;
   /** Art for the hero. Without one the battle shows the fighter. */
   heroArt?: string;
+  /** Which hero is fighting, so the encyclopedia lists their cards. Without one it lists the cards in this fight. */
+  heroId?: string;
 }
 
 /**
@@ -99,7 +104,7 @@ function Outcome({won, finishLabel, onFinish}: {won: boolean, finishLabel: strin
 }
 
 export default function BattleComponent({
-  initialState, onFinish, finishLabel = 'Continue', title, background, weather, heroArt,
+  initialState, onFinish, finishLabel = 'Continue', title, background, weather, heroArt, heroId,
   timeTravel = DEV_SETTINGS.timeTravel ?? false,
 }: IProps) {
   const [state, dispatch] = useReducer(battleReducer, initialState);
@@ -187,6 +192,9 @@ export default function BattleComponent({
   const haze = drunkHaze(battle.characterMap[battle.hero].statuses);
   // a background that wasn't fetched ahead fades in once it arrives, instead of popping in
   const backdropReady = useImageReady(background ? BACKGROUND_ART[background] : undefined);
+  const [encyclopediaOpen, setEncyclopediaOpen] = useState(false);
+  const encyclopediaButton = useRef<HTMLButtonElement>(null);
+  const hero = findHero(heroId);
 
   return (
     <div
@@ -203,7 +211,17 @@ export default function BattleComponent({
       {weather && <WeatherComponent weather={weather}/>}
       <div className='battle-top-bar'>
         <span className='battle-title'>{title}</span>
-        <span className='battle-turn'>Turn {battle.turn}</span>
+        <span className='battle-top-right'>
+          <span className='battle-turn'>Turn {battle.turn}</span>
+          <GameButton
+            ref={encyclopediaButton}
+            size='small'
+            onClick={() => { clickSound(); setEncyclopediaOpen(true); }}
+            {...tip('What each keyword means, and every card.', 'Encyclopedia')}
+          >
+            <Icon name='encyclopedia'/> Encyclopedia
+          </GameButton>
+        </span>
       </div>
       <div className='characters'>
         <div className='hero-zone'>
@@ -302,6 +320,14 @@ export default function BattleComponent({
           cards={battle.choice}
           onChoose={(index) => dispatch({type: 'CHOOSE_CARD', index})}
           onCancel={() => dispatch({type: 'CANCEL_CHOICE'})}
+        />
+      )}
+      {/* a fight can end while the player reads, on the enemies' turn: Victory or Defeat then takes over */}
+      {encyclopediaOpen && !showOutcome && (
+        <Encyclopedia
+          cards={hero ? heroCards(hero) : uniqueCards(Object.values(battle.cardMap))}
+          onClose={() => setEncyclopediaOpen(false)}
+          returnFocus={encyclopediaButton}
         />
       )}
       {openPile && (

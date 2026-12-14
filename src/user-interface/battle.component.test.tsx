@@ -267,6 +267,43 @@ describe('BattleComponent turn flow', () => {
   });
 });
 
+describe('BattleComponent encyclopedia', () => {
+  const open = () => fireEvent.click(screen.getByRole('button', {name: /Encyclopedia/}));
+
+  it('opens over the battle with every keyword, and closes with Escape back to its button', () => {
+    open();
+    const dialog = screen.getByRole('dialog', {name: 'Encyclopedia'});
+    expect(dialog.textContent).toContain('Vulnerable');
+    expect(dialog.textContent).toContain('Exhaust');
+    expect(document.activeElement).toBe(screen.getByLabelText('Search keywords'));
+    fireEvent.keyDown(window, {key: 'Escape'});
+    expect(screen.queryByRole('dialog', {name: 'Encyclopedia'})).toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole('button', {name: /Encyclopedia/}));
+  });
+
+  it('searches the cards, here the cards in this fight as no hero is named', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', {name: 'Cards'}));
+    const dialog = screen.getByRole('dialog', {name: 'Encyclopedia'});
+    expect(dialog.querySelectorAll('.card')).toHaveLength(2);
+    fireEvent.change(screen.getByLabelText('Search cards'), {target: {value: 'kick'}});
+    expect(dialog.querySelectorAll('.card')).toHaveLength(1);
+    expect(dialog.textContent).toContain('Kick');
+    fireEvent.change(screen.getByLabelText('Search cards'), {target: {value: 'nothing like it'}});
+    expect(dialog.textContent).toContain('No card matches');
+  });
+
+  it('lists every card the named hero can hold', () => {
+    cleanup();
+    render(<BattleComponent initialState={{battle, history: new InitialHistory(battle)}} heroId='fighter'/>);
+    open();
+    fireEvent.click(screen.getByRole('button', {name: 'Cards'}));
+    const dialog = screen.getByRole('dialog', {name: 'Encyclopedia'});
+    expect(dialog.textContent).toContain('Shield Bash');
+    expect(dialog.textContent).not.toContain('Kick');
+  });
+});
+
 describe('BattleComponent piles', () => {
   const withPiles = BattleBuilder.initial()
     .withHero({characterType: CharacterType.HERO, name: 'Hero', health: 50, maxHealth: 50})

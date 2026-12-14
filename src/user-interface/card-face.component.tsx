@@ -1,9 +1,11 @@
 import {BattleService, TEAMWORK_BONUS} from '../engine/battle/BattleService';
 import {EffectType} from '../engine/battle/IEffect';
-import {CardType, CHILL_COST, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
+import {CardType, costOf, IdentifiedCard, ICard, playedSide} from '../engine/battle/ICard';
 import {findHero, findPartner, IHero} from '../engine/data/Heroes';
 import CardTitle from './card-title.component';
-import {amountText, cardKeywords, effectBoxes, effectLines, hitsEveryEnemy, hitsRandomEnemies, ICardContext, IEffectLine} from './cardLook';
+import {
+  amountText, cardKeywords, CHILLED, effectBoxes, effectLines, FLIP, hitsEveryEnemy, hitsRandomEnemies, ICardContext, IEffectLine, RARE,
+} from './cardLook';
 import HeroCrest from './hero-crest.component';
 import Icon from './icon.component';
 
@@ -120,9 +122,9 @@ export default function CardFace({card, context}: IProps) {
     <>
       {'chilled' in card && card.chilled
         ? (
-          <div className='card-cost card-cost-chilled' {...tip(`Costs ${CHILL_COST} more this turn.`, 'Chilled', BESIDE_CARD)}>
+          <div className='card-cost card-cost-chilled' {...tip(CHILLED.help, CHILLED.label, BESIDE_CARD)}>
             {costOf(card)}
-            <Icon name='chill' className='card-cost-flake'/>
+            <Icon name={CHILLED.icon} className='card-cost-flake'/>
           </div>
         )
         : <div className='card-cost'>{card.cost}</div>}
@@ -141,7 +143,7 @@ export default function CardFace({card, context}: IProps) {
         ))}
         {flip && (
           <div className='card-keyword card-flip' {...tip(flip.text, flip.title, BESIDE_CARD)}>
-            <Icon name='flip'/> Flip
+            <Icon name={FLIP.icon}/> {FLIP.label}
           </div>
         )}
         {cardKeywords(card).map((keyword) => (
@@ -151,8 +153,8 @@ export default function CardFace({card, context}: IProps) {
         ))}
       </div>
       {card.rarity === 'rare' && (
-        <div className='card-rarity' {...tip('Stronger than most cards. Elite fights offer one.', 'Rare card', BESIDE_CARD)}>
-          <Icon name='rare'/> Rare
+        <div className='card-rarity' {...tip(RARE.help, 'Rare card', BESIDE_CARD)}>
+          <Icon name={RARE.icon}/> {RARE.label}
         </div>
       )}
       <div className='card-kind'>{cardKind(card)}</div>

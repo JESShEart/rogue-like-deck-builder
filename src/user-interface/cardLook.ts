@@ -1,5 +1,5 @@
 import {BattleService, TEAMWORK_BONUS} from '../engine/battle/BattleService';
-import {ICard, IdentifiedCard, playedSide} from '../engine/battle/ICard';
+import {CHILL_COST, ICard, IdentifiedCard, playedSide} from '../engine/battle/ICard';
 import {EffectType, IEffect, IFightCounts, IScaling, ITargetedAmountEffect} from '../engine/battle/IEffect';
 import {IStatusMap, StatusType} from '../engine/battle/IStatus';
 import StatusService from '../engine/battle/StatusService';
@@ -310,6 +310,30 @@ export const UNIQUE: IKeyword = {
   help: 'Only one per deck: rewards don\'t offer it while it is in your deck. Remove it and it can be offered again.',
   icon: 'unique',
   label: 'Unique',
+};
+
+export const RARE: IKeyword = {
+  help: 'Stronger than most cards. Elite fights offer one.',
+  icon: 'rare',
+  label: 'Rare',
+};
+
+export const CHILLED: IKeyword = {
+  help: `Costs ${CHILL_COST} more this turn.`,
+  icon: 'chill',
+  label: 'Chilled',
+};
+
+export const FLIP: IKeyword = {
+  help: 'A duo\'s card with a side for each partner. It plays the side of whoever leads.',
+  icon: 'flip',
+  label: 'Flip',
+};
+
+export const TEAMWORK: IKeyword = {
+  help: `A duo's card played right after a card of the other partner, in the same turn, adds ${TEAMWORK_BONUS} to its damage and block.`,
+  icon: 'add',
+  label: 'Teamwork',
 };
 
 /** The card's keywords. Ethereal already means it is used up when played, so it never shows Exhaust too. */
