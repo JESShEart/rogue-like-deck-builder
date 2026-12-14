@@ -108,6 +108,11 @@ it from the cache otherwise.
   share them. On an iPhone or iPad, a Home Screen app keeps its own, apart from Safari's.
 - The service worker only runs over https or on `localhost`. To try it, run `npm run build` and `npm run preview`.
   `npm start` doesn't register it, so the dev server always serves fresh files.
+- Other games share the demos site's origin (`jessheart.github.io`), so Dawnward keeps to its own folder. Its manifest
+  `id` is `dawnward`: a browser resolves the id against the origin, not the folder, so `./` would make every game on the
+  site the same app, and installing one would look like installing the other. Never change it, as a new id is a new
+  app to everyone who installed the game. Its `scope`, `start_url` and service worker are all `./`, its folder; its
+  cache names include that scope; and its saves are in localStorage under `rogue-like-deck-builder/`.
 
 ## Credits
 
