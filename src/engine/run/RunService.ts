@@ -273,9 +273,14 @@ export default class RunService {
     };
   }
 
+  /** How much a rest heals at most: its share of max health, before missing health caps it. */
+  public static restHealFull(run: IRun): number {
+    return Math.floor(run.maxHealth * REST_HEAL);
+  }
+
   /** How much resting would heal right now. */
   public static restHealAmount(run: IRun): number {
-    return Math.min(run.maxHealth - run.health, Math.floor(run.maxHealth * REST_HEAL));
+    return Math.min(run.maxHealth - run.health, RunService.restHealFull(run));
   }
 
   /** Whether the deck is big enough to lose a card. */

@@ -1,6 +1,6 @@
 import {useCallback, useEffect, useMemo, useReducer, useState} from 'react';
 import {IRun, NodeType, RunScreen} from '../engine/run/IRun';
-import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, SKIP_GOLD} from '../engine/run/RunService';
+import RunService, {MAX_DECK_SIZE, MIN_DECK_SIZE, REST_HEAL, SKIP_GOLD} from '../engine/run/RunService';
 import BattleComponent from './battle.component';
 import {useBoardRefill} from './boardRefill';
 import BossPortrait from './boss-portrait.component';
@@ -47,8 +47,9 @@ interface IProps {
 }
 
 /**
- * The health a rest just gave back, while its heal plays on the hero at the camp. Resting sends
- * the run straight to the map, so it is saved healed; the camp stays on screen until the heal has played.
+ * The heal a rest just gave, while it plays on the hero at the camp: its full amount, overheal
+ * included, as heals show in battle. Resting sends the run straight to the map, so it is saved
+ * healed; the camp stays on screen until the heal has played.
  */
 function useRestHeal(run: IRun): number | undefined {
   const [seen, setSeen] = useState(run);
@@ -56,7 +57,7 @@ function useRestHeal(run: IRun): number | undefined {
   if (run !== seen) {
     setSeen(run);
     if (seen.screen === RunScreen.REST && run.screen === RunScreen.MAP && run.health > seen.health) {
-      setHealed(run.health - seen.health);
+      setHealed(RunService.restHealFull(run));
     }
   }
   useEffect(() => {
@@ -80,7 +81,7 @@ interface IStatusProps {
   run: IRun;
   onViewDeck: () => void;
   onExit: () => void;
-  /** Health a rest just gave back: the readout flashes green. */
+  /** The heal a rest just gave: the readout flashes green. */
   healed?: number;
   /** The purse's count, running up after gold comes in. */
   goldTally: IGoldTally;
@@ -278,7 +279,8 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
 
   // the camp stays up after a rest while its heal plays, with the choices out of reach
   if (run.screen === RunScreen.REST || restHeal) {
-    const heal = restHeal ?? RunService.restHealAmount(run);
+    // while a rest's heal plays the hero is already healed, so the choice still reads as it did
+    const atFullHealth = !restHeal && run.health >= run.maxHealth;
     const canRemove = RunService.canRemoveCard(run);
     return (
       <div className='run run-panel run-backdrop run-rest-screen' style={backdropStyle(RunService.currentNode(run)?.background)}>
@@ -290,11 +292,13 @@ export default function RunComponent({initialRun, onChange, onExit, heroesHired,
           <button
             className='rest-choice'
             // resting heals with the same shimmer as in battle, as the green number rises; at full HP it is just a choice
-            onClick={() => { if (heal > 0) { healSound(); } else { pickSound(); } dispatch({type: 'REST'}); }}
+            onClick={() => { if (atFullHealth) { pickSound(); } else { healSound(); } dispatch({type: 'REST'}); }}
           >
             <Icon name='heal'/>
             <strong>Rest</strong>
-            <span>{heal > 0 ? `Recover ${heal} HP` : 'Already at full HP'}</span>
+            {/* the rest's full heal, the same every visit, with what it comes to in HP so there is no math to do */}
+            <span>Recover {Math.round(REST_HEAL * 100)}% HP</span>
+            <span className='rest-choice-note'>{atFullHealth ? 'Already at full HP' : `+${RunService.restHealFull(run)} HP`}</span>
           </button>
           {/* eslint-disable-next-line no-restricted-syntax -- one-off: a campfire choice card */}
           <button

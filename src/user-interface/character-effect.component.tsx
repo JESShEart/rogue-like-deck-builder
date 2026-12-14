@@ -20,7 +20,8 @@ interface IPopUp {
 function popUpFor(effect: ITargetedAmountEffect | IStatusEffect): IPopUp {
   switch (effect.effectType) {
     case EffectType.DAMAGE_TARGET: {
-      const amount = effect.dealt ?? effect.amount;
+      // the hit's full amount past block, overkill included: a big combo's last blow pops up big
+      const amount = effect.uncapped ?? effect.amount;
       const blocked = effect.blocked || undefined;
       // a sacrifice is health given up: a cracked heart, in the color of a hit
       if (effect.self) { return {amount, className: 'damage', icon: 'sacrifice'}; }
@@ -29,7 +30,8 @@ function popUpFor(effect: ITargetedAmountEffect | IStatusEffect): IPopUp {
         : {amount, blocked, className: 'damage', icon: 'attack'};
     }
     case EffectType.HEAL_TARGET:
-      return {amount: effect.dealt ?? effect.amount, className: 'heal', icon: 'heal'};
+      // the heal's full amount, overheal included
+      return {amount: effect.uncapped ?? effect.amount, className: 'heal', icon: 'heal'};
     case EffectType.BLOCK_TARGET:
       return {amount: effect.amount, className: 'block-gain', icon: 'block'};
     case EffectType.APPLY_STATUS:

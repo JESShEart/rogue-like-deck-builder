@@ -94,7 +94,7 @@ describe('RunComponent', () => {
     expect(screen.getByRole('img', {name: run.heroName})).toBeTruthy();
     vi.useFakeTimers();
     try {
-      fireEvent.click(screen.getByRole('button', {name: /Recover 24 HP/}));
+      fireEvent.click(screen.getByRole('button', {name: /Recover 30% HP\s*\+24 HP/}));
       expect(screen.getByText('44/80 HP')).toBeTruthy();
       // the heal floats over the hero at the camp, like a heal in battle, before the map shows
       expect(screen.getByText('A quiet campfire. Choose one.')).toBeTruthy();
@@ -108,9 +108,16 @@ describe('RunComponent', () => {
     }
   });
 
+  it('shows the full heal at a rest stop, and pops it up over the hero, overheal included', () => {
+    render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...atRest(), health: 75}} onExit={() => {}}/>);
+    fireEvent.click(screen.getByRole('button', {name: /Recover 30% HP\s*\+24 HP/}));
+    expect(screen.getByText('80/80 HP')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('+24');
+  });
+
   it('goes straight to the map after a rest at full health', () => {
     render(<RunComponent heroesHired={0} onHire={() => {}} initialRun={{...atRest(), health: 80}} onExit={() => {}}/>);
-    fireEvent.click(screen.getByRole('button', {name: /Already at full HP/}));
+    fireEvent.click(screen.getByRole('button', {name: /Recover 30% HP\s*Already at full HP/}));
     expect(screen.getByText('You rest and recover 0 HP.')).toBeTruthy();
     expect(screen.queryByRole('status')).toBeNull();
   });

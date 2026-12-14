@@ -43,7 +43,7 @@ function campSpot(run: IRun): CSSProperties {
 
 interface IProps {
   readonly run: IRun;
-  /** Health a rest just gave back, while it plays. */
+  /** The heal a rest just gave, overheal included, while it plays. */
   readonly healed?: number;
 }
 

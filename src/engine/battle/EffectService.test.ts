@@ -92,3 +92,24 @@ test('over heal hero', () => {
   const result = EffectService.activate(testBattle);
   expect(result.characterMap[HERO].health).toBe(100);
 });
+
+test('a killing blow records its full damage past block, overkill included', () => {
+  const testBattle = {
+    ...baseBattle,
+    activeEffect: {amount: 30, effectType: EffectType.DAMAGE_TARGET as const, targetId: ENEMY},
+    characterMap: {...baseBattle.characterMap, [ENEMY]: {...baseBattle.characterMap[ENEMY], health: 10, block: 5}},
+  };
+  const result = EffectService.activate(testBattle);
+  expect(result.activeEffect).toMatchObject({blocked: 5, dealt: 10, uncapped: 25});
+});
+
+test('a heal records its full amount, overheal included', () => {
+  const testBattle = {
+    ...baseBattle,
+    activeEffect: {amount: 12, effectType: EffectType.HEAL_TARGET as const, targetId: HERO},
+    characterMap: {...baseBattle.characterMap, [HERO]: {...baseBattle.characterMap[HERO], health: 95}},
+  };
+  const result = EffectService.activate(testBattle);
+  expect(result.characterMap[HERO].health).toBe(100);
+  expect(result.activeEffect).toMatchObject({dealt: 5, uncapped: 12});
+});
