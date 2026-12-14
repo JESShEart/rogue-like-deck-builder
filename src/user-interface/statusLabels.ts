@@ -14,6 +14,7 @@ export const STATUS_LABEL: {[status in StatusType]: string} = {
   [StatusType.DRUNK]: 'Drunk',
   [StatusType.REGENERATE]: 'Regenerate',
   [StatusType.CHILL]: 'Chill',
+  [StatusType.BLEED]: 'Bleed',
 };
 
 export const STATUS_ICON: {[status in StatusType]: IconName} = {
@@ -27,6 +28,7 @@ export const STATUS_ICON: {[status in StatusType]: IconName} = {
   [StatusType.DRUNK]: 'drunk',
   [StatusType.REGENERATE]: 'regenerate',
   [StatusType.CHILL]: 'chill',
+  [StatusType.BLEED]: 'bleed',
 };
 
 const turns = (amount: number) => (amount === 1 ? '1 turn' : `${amount} turns`);
@@ -55,6 +57,8 @@ export function statusHelp(status: StatusType, amount: number): string {
       return `Each hit deals ${amount} more damage. Goes down by 1 at the end of each turn.`;
     case StatusType.REGENERATE:
       return `Heals ${amount} at the start of its turn, unless it lost ${amount * REGENERATE_BREAK} or more health since its last turn.`;
+    case StatusType.BLEED:
+      return `Takes ${amount} damage once the enemies' turn is over. Block and Vulnerable count. Never goes down.`;
     case StatusType.CHILL: {
       const cards = amount === 1 ? '1 card' : `${amount} cards`;
       return `As your next turn starts, ${cards} in your hand cost ${CHILL_COST} more for that turn.`;

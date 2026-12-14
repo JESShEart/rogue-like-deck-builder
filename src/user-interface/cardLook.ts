@@ -109,6 +109,13 @@ function damageLine(effect: ITargetedAmountEffect, context?: ICardContext): IEff
     const range = {amount: effect.amount + perHit, maxAmount: effect.maxAmount + perHit};
     return {...extras, ...range, label, sentence: `Deal ${amountText(range)} damage${where}.`};
   }
+  if (effect.bonusPer) {
+    // counted on the target as the hit lands, so the card can't know it yet
+    const status = STATUS_LABEL[effect.bonusPer.status];
+    const amount = effect.amount + perHit;
+    const sentence = `Deal ${amount} damage${where}, plus ${effect.bonusPer.amount} for each ${status} on the target.`;
+    return {...extras, label: `${amount} +${effect.bonusPer.amount}/${status}`, sentence};
+  }
   const scaling = effect.scaling;
   if (!scaling) {
     const amount = effect.amount + perHit;

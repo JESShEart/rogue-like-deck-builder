@@ -3,7 +3,7 @@ import {
   arrowStorm, chainLightning, defend, delayedBlast, flurry, foresight, keenEdge, secondWind, sharpen, shieldBash, shieldSlam,
   shoot, strike, sunder, toxicDart, twinShot, ward, bagOfTricks, TRICKS, vanish,
   ale, backToTheWall, brawl, lastCall, smokeAndMirrors, bogCurse, judgment, tradePlaces, radiance,
-  blessedAegis, holyFire, oathStrike,
+  blessedAegis, holyFire, oathStrike, openWound, rend,
 } from '../engine/data/Cards';
 import {
   amountText, cardClass, cardKeywords, cardTheme, CURSE, effectBoxes, effectLines, ETHEREAL, EXHAUST, hitsEveryEnemy, hitsEveryEnemyInPart,
@@ -127,6 +127,15 @@ describe('statusHelp', () => {
     expect(statusHelp(StatusType.POISON, 3)).toBe('Loses 3 health at the start of its turn, then Poison goes down by 1.');
     expect(statusHelp(StatusType.WEAK, 1)).toBe('Deals 25% less damage with attacks. Lasts 1 turn of its own.');
     expect(statusHelp(StatusType.VULNERABLE, 2)).toBe('Takes 50% more damage from attacks. Lasts 2 turns of its own.');
+    expect(statusHelp(StatusType.BLEED, 4))
+      .toBe("Takes 4 damage once the enemies' turn is over. Block and Vulnerable count. Never goes down.");
+  });
+
+  it('shows Bleed on Rend, and Open Wound\'s damage per Bleed on the target', () => {
+    expect(effectLines(rend)[1]).toMatchObject({amount: 2, icon: 'bleed', label: 'Bleed', theme: 'debuff'});
+    expect(effectLines(openWound)[0]).toMatchObject({
+      label: '6 +2/Bleed', sentence: 'Deal 6 damage, plus 2 for each Bleed on the target.',
+    });
   });
 
   it('shows the Trickster\'s keywords and tricks', () => {

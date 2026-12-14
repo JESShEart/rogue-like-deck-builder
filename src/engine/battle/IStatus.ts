@@ -36,6 +36,11 @@ export enum StatusType {
    * until the end of that turn. Then the Chill is used up. From the Ice Wraith.
    */
   CHILL = 'CHILL',
+  /**
+   * Takes this much damage once the enemies' turn is over, after its own move. Block soaks it up
+   * and Vulnerable adds to it, as for any hit. Never goes down. From the Fighter.
+   */
+  BLEED = 'BLEED',
 }
 
 export type IStatusMap = {

@@ -24,6 +24,8 @@ function popUpFor(effect: ITargetedAmountEffect | IStatusEffect): IPopUp {
       const blocked = effect.blocked || undefined;
       // a sacrifice is health given up: a cracked heart, in the color of a hit
       if (effect.self) { return {amount, className: 'damage', icon: 'sacrifice'}; }
+      // a status's tick, such as Bleed, shows that status's icon
+      if (effect.fromStatus) { return {amount, blocked, className: 'damage', icon: STATUS_ICON[effect.fromStatus]}; }
       return effect.ignoresBlock
         ? {amount, className: 'poison', icon: STATUS_ICON.POISON}
         : {amount, blocked, className: 'damage', icon: 'attack'};

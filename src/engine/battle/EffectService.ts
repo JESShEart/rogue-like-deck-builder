@@ -83,7 +83,8 @@ export default class EffectService {
   }
 
   /**
-   * Attacks are changed by the attacker's Weak and the target's Vulnerable, then
+   * Attacks grow with any status on the target they count (bonusPer), are changed by the
+   * attacker's Weak and the target's Vulnerable, then
    * block soaks up damage first; whatever is left comes off health. Damage that
    * ignores block (poison) skips all of that. A vanished character takes none at all.
    */
@@ -102,7 +103,9 @@ export default class EffectService {
     }
 
     const vanished = EffectService.isVanished(target);
-    const hit = effect.ignoresBlock ? effect.amount : StatusService.attackDamage(effect.amount, source, target);
+    // a hit such as Open Wound's grows with a status on its target, counted as it lands
+    const base = effect.amount + (effect.bonusPer ? effect.bonusPer.amount * StatusService.amount(target, effect.bonusPer.status) : 0);
+    const hit = effect.ignoresBlock ? base : StatusService.attackDamage(base, source, target);
     const amount = vanished ? 0 : hit;
     const currentBlock = target.block || 0;
     const blocked = effect.ignoresBlock ? 0 : Math.min(currentBlock, amount);
