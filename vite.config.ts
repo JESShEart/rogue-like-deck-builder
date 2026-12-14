@@ -17,7 +17,10 @@ export default defineConfig({
       // the game registers it in user-interface/pwa.ts, once the page has loaded
       injectRegister: false,
       manifest: {
-        id: './',
+        // Who the installed app is. A browser resolves it against the origin, not the folder, so
+        // './' would make every game on jessheart.github.io the same app. It names the game, not
+        // its folder, and must never change: a new id is a new app for everyone who installed it.
+        id: 'dawnward',
         name: 'Dawnward',
         short_name: 'Dawnward',
         description: 'A roguelike deck builder battle game',
